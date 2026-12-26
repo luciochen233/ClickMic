@@ -1,0 +1,5 @@
+"CFBundleDisplayName" = "巧麦";
+"CFBundleName" = "巧麦";
+"NSBluetoothAlwaysUsageDescription" = "连接支持的遥控器，接收按键与麦克风声音。";
+"NSAppleEventsUsageDescription" = "允许巧麦切换系统的浅色和深色外观。";
+"NSMicrophoneUsageDescription" = "只有在备用麦克风开启时，巧麦才会使用你所选的麦克风，让你不用遥控器也能语音输入。";

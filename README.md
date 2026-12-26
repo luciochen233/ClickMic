@@ -1,0 +1,125 @@
+# ClickMic
+
+[简体中文](README.zh-Hans.md)
+
+ClickMic turns a Xiaomi Bluetooth remote into a wireless microphone and shortcut pad for your Mac. Hold the voice button, speak, and your voice typing app turns it into text.
+
+It is free and open source, has no account and no paid features, and contains no network code: ClickMic itself sends your voice, text and settings nowhere. Your voice typing app may work online, so check its own privacy policy.
+
+## What it does
+
+- **Voice from the remote.** The remote's microphone is sent to a virtual microphone that any voice typing app can use if it lets you choose the microphone.
+- **Backup microphone.** Use a Mac microphone when the remote isn't at hand: switched on by hand, only while an app is listening (needs a recent macOS), or always on. In the last two modes, pressing the remote's voice button switches to the remote.
+- **Button mapping.** Give every button except the voice button an action for a single press, a double press and a long press: keys, shortcuts, opening apps, scrolling, moving the mouse.
+- **Per-app focus and scrolling.** Jump to an app's input field or scroll its content area from the remote.
+- **Reflections.** Optionally keep your dictated text and recordings, only for the apps you choose.
+- **English and Simplified Chinese.**
+
+## What you need
+
+To use ClickMic:
+
+- A Mac with Apple silicon and macOS 14 or later, or an Intel Mac with macOS 13 or later
+- Optional: Xiaomi Bluetooth Remote 2 (RC001) or 2 Pro (RC003). Without one, ClickMic uses your Mac's microphone, and you can add a remote later.
+- A voice typing app, such as Typeless, Vokie or Qianwen Input
+- A [virtual microphone](#virtual-microphone)
+
+To build it:
+
+- A Mac with Apple silicon
+- Xcode 27 or later. It was tested with Xcode 27.3, which needs macOS 26.6 or later.
+
+There are no ready-made downloads yet, so you have to build the app yourself. You can build it on one Mac and use it on another.
+
+## Install
+
+Install a [virtual microphone](#virtual-microphone) first, and open Xcode once so that it can finish its own setup. Then open the Terminal app and run these two commands, one after the other. They get the source, then build and install the app:
+
+```bash
+git clone https://github.com/luciochen233/remote-mic-app.git
+```
+
+```bash
+cd remote-mic-app && ./scripts/install-app.sh
+```
+
+This puts ClickMic in the Applications folder of your home folder and opens it. The setup guide then walks you through the permissions and, if you have a remote, pairing and a voice test.
+
+To update later, run `git pull` in the same folder, then `./scripts/install-app.sh` again.
+
+### For another Mac
+
+Build the app without installing it. For an Intel Mac:
+
+```bash
+RELEASE_VARIANT=intel ./scripts/build-app.sh
+```
+
+For another Mac with Apple silicon:
+
+```bash
+./scripts/build-app.sh
+```
+
+Then copy `dist/ClickMic.app` to the Applications folder of the other Mac and open it there. If macOS blocks it the first time, open System Settings > Privacy & Security and click **Open Anyway**.
+
+### Permissions
+
+macOS asks for these permissions. Without a remote you only need Input Monitoring and Microphone.
+
+| Permission | Used for |
+| --- | --- |
+| Bluetooth | connecting to the remote and receiving its sound |
+| Input Monitoring | reading the remote's buttons, and noticing your voice key when you use a Mac microphone |
+| Accessibility | sending keys and shortcuts to other apps, finding their input fields and scroll areas, and reading dictated text for Reflections |
+| Microphone | only for using a Mac microphone |
+| Automation (System Events) | only for the button action that switches between light and dark mode |
+
+Newer versions of macOS use another name for Accessibility: **Device Control and Data Access** in macOS 27.0 to 27.2, and **System & App Protection Override** from macOS 27.3.
+
+### Signing
+
+The scripts sign the app without a certificate ("ad hoc") and with a fixed app ID, so macOS keeps your permissions when you rebuild. The price is that macOS could mistake another program on your Mac for ClickMic if it is signed with the same ID. If you have a signing certificate, you can avoid this by putting `CODE_SIGN_IDENTITY="name of your certificate"` in front of the command.
+
+## Virtual microphone
+
+ClickMic plays the remote's voice into a virtual audio device, and your voice typing app records from that same device. Install one of these:
+
+- **[BlackHole 2ch](https://github.com/ExistentialAudio/BlackHole)**, a free audio driver with its own installer. This is the easiest choice.
+- **The ClickMic driver**, built from BlackHole's source. It appears as a USB device named ClickMic, which helps with apps that ignore virtual devices.
+
+To build and install the ClickMic driver:
+
+```bash
+./scripts/build-virtual-mic-driver.sh
+```
+
+```bash
+./scripts/install-virtual-mic-driver.sh
+```
+
+For an Intel Mac, put `RELEASE_VARIANT=intel` in front of the first command, copy the whole project folder to that Mac, and run the second command there.
+
+The sound on your Mac stops for a moment while the driver is installed.
+
+Then select the device in two places: under **Output device** on ClickMic's Connection page, and as the microphone in your voice typing app. To remove the ClickMic driver, run `./scripts/uninstall-virtual-mic-driver.sh`.
+
+## Your data
+
+Everything is stored on your Mac:
+
+- Settings and statistics: macOS preferences for `com.luciochen.clickmic`. You can export and import your settings as a `.clickmic` file.
+- Reflections: `~/Library/Application Support/ClickMic`. Nothing is saved until you turn it on and add an app.
+- Logs: `~/Library/Logs/ClickMic`, plain text. They contain times, the remote buttons you press and what they do, the IDs of the apps you use ClickMic with and the names of your audio devices, but not what you say or type. Old logs go to the Trash after seven days, or sooner if there are many.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License and credit
+
+ClickMic is based on SayAll by HD838A.
+
+It is released under the [GNU General Public License v3.0](LICENSE.md). See [COPYRIGHT.md](COPYRIGHT.md) for copyright and the changes made, and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the other projects it builds on.
+
+ClickMic is not affiliated with or endorsed by SayAll or Xiaomi. Xiaomi is a trademark of its owner.

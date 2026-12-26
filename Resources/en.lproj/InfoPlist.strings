@@ -1,0 +1,5 @@
+"CFBundleDisplayName" = "ClickMic";
+"CFBundleName" = "ClickMic";
+"NSBluetoothAlwaysUsageDescription" = "Connect to supported remotes to receive button presses and microphone audio.";
+"NSAppleEventsUsageDescription" = "Allow ClickMic to switch the system appearance between Light and Dark.";
+"NSMicrophoneUsageDescription" = "ClickMic uses the microphone you choose only when the backup microphone is on, so you can dictate without the remote.";

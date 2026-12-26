@@ -1,0 +1,20 @@
+.build/
+.swiftpm/
+dist/
+DerivedData/
+*.profraw
+.DS_Store
+*.xcuserstate
+xcuserdata/
+
+# Credentials and signing files
+.env
+.env.*
+*.p12
+*.p8
+*.key
+*.pem
+*.cer
+*.mobileprovision
+*.provisionprofile
+*.keychain*

@@ -1,0 +1,81 @@
+#!/bin/zsh
+# Build dist/ClickMic.app from this checkout. Needs Xcode 27 or later.
+#
+#   RELEASE_VARIANT=intel           build for Intel Macs (macOS 13 or later)
+#   CODE_SIGN_IDENTITY="..."        sign with your own certificate instead of ad hoc
+#   APP_BUILD=<number>              override the build number
+#   CLICKMIC_BUILD_CHANNEL=release  log the build as a release instead of a local build
+set -euo pipefail
+
+ROOT="${0:A:h:h}"
+APP="$ROOT/dist/ClickMic.app"
+SIGN="${CODE_SIGN_IDENTITY:--}"
+
+case "${RELEASE_VARIANT:-apple-silicon}" in
+  apple-silicon) TRIPLE=arm64-apple-macosx14.0 MINIMUM=14.0 ICON=AppIcon.icns ;;
+  intel) TRIPLE=x86_64-apple-macosx13.0 MINIMUM=13.0 ICON=AppIcon-intel.icns ;;
+  *) print -u2 "RELEASE_VARIANT must be apple-silicon or intel"; exit 1 ;;
+esac
+xcode="$(xcodebuild -version | awk 'NR == 1 { print int($2) }' || true)"
+(( ${xcode:-0} >= 27 )) || {
+  print -u2 "Building ClickMic needs Xcode 27 or later, on a Mac with Apple silicon."
+  print -u2 "If it is installed, select it: sudo xcode-select --switch /Applications/Xcode.app"
+  exit 1
+}
+
+# The prefix map keeps this Mac's folder names out of the binary.
+build_flags=(--package-path "$ROOT" --disable-keychain -c release --triple "$TRIPLE"
+  -Xswiftc -file-prefix-map -Xswiftc "$ROOT=." -Xcc "-ffile-prefix-map=$ROOT=.")
+xcrun swift build "${build_flags[@]}" --product RemoteMic
+BIN="$(xcrun swift build "${build_flags[@]}" --show-bin-path)/RemoteMic"
+
+if [[ -e "$APP" ]]; then
+  mv "$APP" "$HOME/.Trash/ClickMic.app.build-$(date +%Y%m%dT%H%M%S)-$$"
+fi
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+RESOURCES="$APP/Contents/Resources"
+copy() { ditto --norsrc --noextattr --noqtn --noacl "$1" "$2"; }
+
+copy "$BIN" "$APP/Contents/MacOS/RemoteMic"
+strip -S -x "$APP/Contents/MacOS/RemoteMic"
+copy "$ROOT/Resources/$ICON" "$RESOURCES/AppIcon.icns"
+for item in AppIcons Fonts Onboarding RC001-remote-photo.png RC003-remote-photo.png \
+  StatusIconTemplate.png StatusIconTemplate@2x.png \
+  StatusIconActiveTemplate.png StatusIconActiveTemplate@2x.png; do
+  copy "$ROOT/Resources/$item" "$RESOURCES/$item"
+done
+for localization in "$ROOT"/Resources/*.lproj; do
+  copy "$localization" "$RESOURCES/${localization:t}"
+done
+for document in LICENSE.md COPYRIGHT.md THIRD_PARTY_NOTICES.md; do
+  copy "$ROOT/$document" "$RESOURCES/$document"
+done
+
+PLIST="$APP/Contents/Info.plist"
+copy "$ROOT/Resources/Info.plist" "$PLIST"
+plutil -replace LSMinimumSystemVersion -string "$MINIMUM" "$PLIST"
+[[ -z "${APP_BUILD:-}" ]] || plutil -replace CFBundleVersion -string "$APP_BUILD" "$PLIST"
+plutil -insert ClickMicBuildChannel -string "${CLICKMIC_BUILD_CHANNEL:-local}" "$PLIST"
+if commit="$(git -C "$ROOT" rev-parse HEAD 2>/dev/null)"; then
+  dirty=false
+  [[ -z "$(git -C "$ROOT" status --porcelain)" ]] || dirty=true
+  plutil -insert ClickMicSourceCommit -string "$commit" "$PLIST"
+  plutil -insert ClickMicSourceDirty -bool "$dirty" "$PLIST"
+fi
+
+find "$APP" -type d -exec chmod 755 {} +
+find "$APP" -type f -exec chmod 644 {} +
+chmod 755 "$APP/Contents/MacOS/RemoteMic"
+
+if [[ "$SIGN" == - ]]; then
+  # A fixed requirement lets macOS keep the granted permissions across local rebuilds.
+  identifier="$(plutil -extract CFBundleIdentifier raw -o - "$PLIST")"
+  codesign --force --timestamp=none --sign - \
+    --requirements "=designated => identifier \"$identifier\"" \
+    --entitlements "$ROOT/Resources/app.entitlements" "$APP"
+else
+  codesign --force --options runtime --timestamp --sign "$SIGN" \
+    --entitlements "$ROOT/Resources/app.entitlements" "$APP"
+fi
+"$ROOT/scripts/verify-app.sh" "$APP"
+print "Built: $APP"
