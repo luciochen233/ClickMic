@@ -8,6 +8,9 @@
 #   scripts/translations.rb review LANGUAGE         list texts that may not use the word list
 require "json"
 
+# Stop quietly when the reader has seen enough, as in “review de | head”.
+Signal.trap("PIPE", "SYSTEM_DEFAULT")
+
 ROOT = File.expand_path("..", __dir__)
 RESOURCES = File.join(ROOT, "Resources")
 GLOSSARY = File.join(ROOT, "Translations", "glossary.json")
