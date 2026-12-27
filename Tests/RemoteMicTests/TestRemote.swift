@@ -83,13 +83,12 @@ enum TestRemote {
 
     private static func model() -> SCNNode {
         let front = CGFloat(size.z) / 2
-        let node = SCNNode(geometry: SCNBox(width: CGFloat(size.x), height: CGFloat(size.y), length: CGFloat(size.z), chamferRadius: 0))
+        let body = SCNBox(width: CGFloat(size.x), height: CGFloat(size.y), length: CGFloat(size.z), chamferRadius: 0)
+        paint(body, white: 0.7)
+        let node = SCNNode(geometry: body)
         node.name = "body"
-        node.geometry?.firstMaterial?.lightingModel = .physicallyBased
-        node.geometry?.firstMaterial?.diffuse.contents = NSColor(white: 0.7, alpha: 1)
         func add(_ geometry: SCNGeometry, to parent: SCNNode, at place: SCNVector3, named name: String? = nil) {
-            geometry.firstMaterial?.lightingModel = .physicallyBased
-            geometry.firstMaterial?.diffuse.contents = NSColor(white: 0.03, alpha: 1)
+            paint(geometry, white: 0.03)
             let child = SCNNode(geometry: geometry)
             // Cylinders stand upright. Here they point to the viewer.
             if !(geometry is SCNBox) { child.eulerAngles.x = .pi / 2 }
@@ -122,6 +121,14 @@ enum TestRemote {
             )
         }
         return node
+    }
+
+    /// Every surface of the shape gets its own entry. Older versions of SceneKit crash when they save a shape with fewer.
+    private static func paint(_ geometry: SCNGeometry, white: CGFloat) {
+        let material = SCNMaterial()
+        material.lightingModel = .physicallyBased
+        material.diffuse.contents = NSColor(white: white, alpha: 1)
+        geometry.materials = Array(repeating: material, count: max(1, geometry.elementCount))
     }
 
     /// A white dot in the middle of a clear picture.
