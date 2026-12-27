@@ -329,6 +329,30 @@ struct RemoteModelFileTests {
         #expect(Set(remote.signs.keys) == [.home])
     }
 
+    /// macOS 13 labels the linear colors of a model file as sRGB. Newer systems label them right.
+    @Test func wronglyLabeledColorsAreCorrected() throws {
+        let wrong = SCNMaterial(), right = SCNMaterial(), picture = SCNMaterial()
+        wrong.diffuse.contents = NSColor(srgbRed: 0.5, green: 0.6, blue: 0.7, alpha: 1)
+        let linear = try #require(CGColorSpace(name: CGColorSpace.linearDisplayP3))
+        right.diffuse.contents = CGColor(colorSpace: linear, components: [0.5, 0.6, 0.7, 1])
+        picture.diffuse.contents = NSImage(size: CGSize(width: 1, height: 1))
+        let node = SCNNode(geometry: SCNSphere(radius: 1)), child = SCNNode(geometry: SCNSphere(radius: 1))
+        node.geometry?.materials = [picture]
+        child.geometry?.materials = [wrong, right]
+        node.addChildNode(child)
+
+        RemoteModelAsset.correctColors(of: node)
+
+        for material in [wrong, right] {
+            let color = try #require(material.diffuse.contents as? NSColor)
+            var components = [CGFloat](repeating: 0, count: color.numberOfComponents)
+            color.getComponents(&components)
+            #expect(color.colorSpace.cgColorSpace?.name == CGColorSpace.linearDisplayP3)
+            #expect(zip(components, [0.5, 0.6, 0.7, 1]).allSatisfy { abs($0 - $1) < 0.001 }, "\(components)")
+        }
+        #expect(picture.diffuse.contents is NSImage)
+    }
+
     /// An app that was built from the source code has no remotes. It is not a mistake, so nothing is logged.
     @Test func withoutAFolderThereIsNoRemote() throws {
         let lines = Lines()

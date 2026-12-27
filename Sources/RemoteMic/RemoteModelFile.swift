@@ -112,6 +112,7 @@ final class RemoteModelAsset {
             node.removeAllAnimations()
         }
         try Self.check(template, against: description)
+        Self.correctColors(of: template)
 
         var signs: [RemoteModelKey: CGImage] = [:]
         for key in keys {
@@ -190,6 +191,22 @@ final class RemoteModelAsset {
             guard part.keys.allSatisfy({ description.keys[$0]?.glow != nil }) else { throw RemoteModelProblem.keys }
         }
         return RemoteModelKey.allCases.filter { used.contains($0.rawValue) }
+    }
+
+    /// A model file stores linear colors. The SceneKit of macOS 13 calls them sRGB, which makes the remote dark and blue.
+    /// An app that is built for macOS 13, such as the one for Intel Macs, gets this on newer systems too.
+    static func correctColors(of template: SCNNode) {
+        guard let linear = CGColorSpace(name: CGColorSpace.linearDisplayP3) else { return }
+        template.enumerateHierarchy { node, _ in
+            for material in node.geometry?.materials ?? [] {
+                guard let color = material.diffuse.contents as? NSColor, color.type == .componentBased,
+                      let name = color.colorSpace.cgColorSpace?.name,
+                      name == CGColorSpace.extendedSRGB || name == CGColorSpace.sRGB else { continue }
+                var components = [CGFloat](repeating: 0, count: color.numberOfComponents)
+                color.getComponents(&components)
+                material.diffuse.contents = CGColor(colorSpace: linear, components: components)
+            }
+        }
     }
 
     private static func check(_ template: SCNNode, against description: RemoteModelDescription) throws {
