@@ -135,7 +135,7 @@ enum StatusMenuBatterySection {
             let power = powerStates[profile.id]
             let value: String
             if let level {
-                value = "\(level)%"
+                value = localization.percent(level)
             } else if power == .charging {
                 value = localization.text("remote.device.power.charging")
             } else if power == .externalPower {
@@ -151,6 +151,8 @@ enum StatusMenuBatterySection {
             )
             return LocalizedMessage("menu.named_remote_battery", arguments: [name, value]).text(using: localization)
         }
+        // A menu turns no-break spaces into normal ones. With them, the comparison below would never match.
+        .map { $0.replacingOccurrences(of: "[\u{A0}\u{202F}]", with: " ", options: .regularExpression) }
 
         let items = menu.items.filter { $0.identifier == itemIdentifier }
         guard items.map(\.title) != titles else { return }

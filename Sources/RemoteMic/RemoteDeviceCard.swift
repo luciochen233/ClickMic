@@ -278,9 +278,22 @@ struct RemoteDeviceCard: View {
     }
 
     private var batteryLabel: some View {
+        RemoteBatteryLabel(level: batteryLevel, powerState: powerState, onSelect: onSelect)
+    }
+}
+
+/// The battery of a remote, with a bolt while it charges.
+struct RemoteBatteryLabel: View {
+    @EnvironmentObject private var localization: LocalizationStore
+
+    let level: Int?
+    let powerState: RemotePowerState?
+    var onSelect: () -> Void = {}
+
+    var body: some View {
         HStack(spacing: 4) {
             ZStack(alignment: .bottomTrailing) {
-                Image(systemName: batterySymbol).font(.system(size: 13, weight: .medium))
+                Image(systemName: symbol).font(.system(size: 13, weight: .medium))
                     .contentShape(Rectangle())
                     .onTapGesture(perform: onSelect)
                 if powerState == .charging || powerState == .externalPower {
@@ -292,16 +305,16 @@ struct RemoteDeviceCard: View {
                         .offset(x: 3, y: 3)
                 }
             }.frame(width: 20)
-            Text(batteryLevel.map { "\($0)%" } ?? "—")
+            Text(verbatim: level.map(localization.percent) ?? "—")
                 .contentShape(Rectangle())
                 .onTapGesture(perform: onSelect)
         }
-        .foregroundStyle(batteryLevel.map { $0 <= 10 ? Color.red : $0 <= 25 ? .orange : .secondary } ?? Color.secondary)
+        .foregroundStyle(level.map { $0 <= 10 ? Color.red : $0 <= 25 ? .orange : .secondary } ?? Color.secondary)
     }
 
-    private var batterySymbol: String {
-        guard let batteryLevel else { return "battery.0percent" }
-        switch batteryLevel {
+    private var symbol: String {
+        guard let level else { return "battery.0percent" }
+        switch level {
         case 76...: return "battery.100percent"
         case 51...: return "battery.75percent"
         case 26...: return "battery.50percent"
@@ -317,6 +330,36 @@ private struct RemoteDeviceCardStatusReadout: View {
     let settlesTransientStatus: Bool
     let onSelect: () -> Void
 
+    var body: some View {
+        SettledRemoteStatus(
+            observed: observed, displayOverride: displayOverride, settlesTransientStatus: settlesTransientStatus
+        ) { display in
+            HStack(spacing: 4) {
+                if display.isVerifying {
+                    Circle().fill(Color.secondary).frame(width: 4, height: 4)
+                } else if display.status.isProgressing {
+                    ProgressView().controlSize(.mini).scaleEffect(0.75).frame(width: 10, height: 12)
+                } else {
+                    Circle().fill(display.status.color).frame(width: 4, height: 4)
+                }
+                Text(LocalizedStringKey((display.isVerifying ? .connected : display.status).message.key))
+                    .foregroundStyle(display.isVerifying ? .secondary : display.status.color)
+                    .contentShape(Rectangle())
+                    .onTapGesture(perform: onSelect)
+            }
+            .contentShape(Rectangle())
+            .onTapGesture(perform: onSelect)
+        }
+    }
+}
+
+/// Shows a remote's status without flashing the short checks on the way to it.
+struct SettledRemoteStatus<Content: View>: View {
+    let observed: RemoteDeviceCardStatus
+    let displayOverride: RemoteDeviceCardStatusDisplay?
+    let settlesTransientStatus: Bool
+    @ViewBuilder let content: (RemoteDeviceCardStatusDisplay) -> Content
+
     @State private var display: RemoteDeviceCardStatusDisplay
     @State private var policy: RemoteCardStatusSettlingPolicy
 
@@ -324,12 +367,12 @@ private struct RemoteDeviceCardStatusReadout: View {
         observed: RemoteDeviceCardStatus,
         displayOverride: RemoteDeviceCardStatusDisplay?,
         settlesTransientStatus: Bool,
-        onSelect: @escaping () -> Void
+        @ViewBuilder content: @escaping (RemoteDeviceCardStatusDisplay) -> Content
     ) {
         self.observed = observed
         self.displayOverride = displayOverride
         self.settlesTransientStatus = settlesTransientStatus
-        self.onSelect = onSelect
+        self.content = content
         var policy = RemoteCardStatusSettlingPolicy()
         let initial: RemoteDeviceCardStatusDisplay
         if let displayOverride {
@@ -344,35 +387,13 @@ private struct RemoteDeviceCardStatusReadout: View {
     }
 
     var body: some View {
-        HStack(spacing: 4) {
-            if display.isVerifying {
-                Circle().fill(Color.secondary).frame(width: 4, height: 4)
-            } else if display.status.isProgressing {
-                ProgressView().controlSize(.mini).scaleEffect(0.75).frame(width: 10, height: 12)
-            } else {
-                Circle().fill(display.status.color).frame(width: 4, height: 4)
+        content(display)
+            .task(id: observed) {
+                while let delay = apply(observed) {
+                    try? await Task.sleep(nanoseconds: UInt64(max(0.001, delay) * 1_000_000_000))
+                    guard !Task.isCancelled else { return }
+                }
             }
-            Text(LocalizedStringKey(presentedStatus.message.key))
-                .foregroundStyle(presentationColor)
-                .contentShape(Rectangle())
-                .onTapGesture(perform: onSelect)
-        }
-        .contentShape(Rectangle())
-        .onTapGesture(perform: onSelect)
-        .task(id: observed) {
-            while let delay = apply(observed) {
-                try? await Task.sleep(nanoseconds: UInt64(max(0.001, delay) * 1_000_000_000))
-                guard !Task.isCancelled else { return }
-            }
-        }
-    }
-
-    private var presentedStatus: RemoteDeviceCardStatus {
-        display.isVerifying ? .connected : display.status
-    }
-
-    private var presentationColor: Color {
-        display.isVerifying ? .secondary : display.status.color
     }
 
     /// Updates the presented state and returns how long the caller must wait

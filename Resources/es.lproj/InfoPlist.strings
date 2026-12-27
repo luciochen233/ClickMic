@@ -1,0 +1,14 @@
+/* ClickMic */
+"CFBundleDisplayName" = "ClickMic";
+
+/* ClickMic */
+"CFBundleName" = "ClickMic";
+
+/* ClickMic needs this to switch between light and dark mode. */
+"NSAppleEventsUsageDescription" = "ClickMic lo necesita para cambiar entre el modo claro y el oscuro.";
+
+/* ClickMic connects to your remote to receive its button presses and your voice. */
+"NSBluetoothAlwaysUsageDescription" = "ClickMic se conecta a tu control remoto para recibir las pulsaciones de sus botones y tu voz.";
+
+/* ClickMic uses the microphone you choose only when the backup microphone is on, so that you can speak without the remote. */
+"NSMicrophoneUsageDescription" = "Solo cuando el micrófono de reserva está activado, ClickMic usa el micrófono que eliges, para que puedas hablar sin el control remoto.";

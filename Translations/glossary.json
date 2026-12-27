@@ -1,0 +1,3972 @@
+[
+  {
+    "id": "remote",
+    "meaning": "The Xiaomi Bluetooth TV remote that you hold in your hand and that ClickMic uses as a microphone and as a set of buttons.",
+    "note": "Never call the remote a “device” (设备); that word is only for audio devices.",
+    "avoid": {
+      "en": [
+        "remote control",
+        "remote controller",
+        "remote device"
+      ],
+      "zh-Hans": [
+        "遥控设备"
+      ],
+      "ja": [
+        "リモートコントローラ"
+      ],
+      "ko": [
+        "리모트"
+      ],
+      "de": [
+        "Fernsteuerung"
+      ],
+      "es": [
+        "mando",
+        "mando a distancia",
+        "dispositivo remoto"
+      ],
+      "pt-BR": [
+        "comando",
+        "telecomando"
+      ]
+    },
+    "terms": {
+      "en": "remote",
+      "zh-Hans": "遥控器",
+      "zh-Hant": "遙控器",
+      "ja": "リモコン",
+      "ko": "리모컨",
+      "de": "Fernbedienung",
+      "es": "control remoto",
+      "fr": "télécommande",
+      "pt-BR": "controle remoto"
+    }
+  },
+  {
+    "id": "button",
+    "meaning": "One of the physical buttons on the remote.",
+    "note": "English uses “button” for the remote and “key” for the keyboard. Names: Power 电源键, Up 上键, Down 下键, Left 左键, Right 右键, OK 确定键, Back 返回键, Home 主页键, Menu 菜单键, TV TV 键. Always with the word: “the Home button”. A button on the Mac's screen is 按钮, see on_screen_button.",
+    "avoid": {
+      "zh-Hans": [
+        "开关机键"
+      ],
+      "ko": [
+        "단추"
+      ]
+    },
+    "terms": {
+      "en": "button",
+      "zh-Hans": "按键",
+      "zh-Hant": "按鍵",
+      "ja": "ボタン",
+      "ko": "버튼",
+      "de": "Taste",
+      "es": "botón",
+      "fr": "bouton",
+      "pt-BR": "botão"
+    }
+  },
+  {
+    "id": "voice_button",
+    "meaning": "The button on the remote with the microphone picture; you hold it while you speak.",
+    "note": "Only the button on the remote. The key on the Mac's keyboard is the voice key.",
+    "avoid": {
+      "en": [
+        "microphone button",
+        "mic button",
+        "voice input button"
+      ],
+      "zh-Hans": [
+        "麦克风键",
+        "语音按键"
+      ],
+      "ja": [
+        "マイクボタン",
+        "音声入力ボタン"
+      ],
+      "de": [
+        "Mikrofontaste",
+        "Sprachtaste"
+      ],
+      "fr": [
+        "bouton vocal"
+      ],
+      "pt-BR": [
+        "botão do microfone"
+      ]
+    },
+    "terms": {
+      "en": "voice button",
+      "zh-Hans": "语音键",
+      "zh-Hant": "語音鍵",
+      "ja": "音声ボタン",
+      "ko": "음성 버튼",
+      "de": "Sprechtaste",
+      "es": "botón de voz",
+      "fr": "bouton Micro",
+      "pt-BR": "botão de voz"
+    }
+  },
+  {
+    "id": "voice_key",
+    "meaning": "The key on the Mac's keyboard (Fn, Command or Option) that starts voice typing; the voice button presses it for you, and the voice typing app must be set to the same key.",
+    "note": "Use the same word for the setting inside the voice typing app. Speaking with the remote: “hold the voice button”; speaking with this Mac’s microphone: “press the voice key”. In Chinese 语音键 is only the button on the remote; until now it was used for both.",
+    "avoid": {
+      "en": [
+        "voice shortcut",
+        "voice shortcuts",
+        "voice trigger key",
+        "voice trigger",
+        "voice key mode"
+      ],
+      "zh-Hans": [
+        "语音触发键",
+        "语音键映射"
+      ],
+      "ja": [
+        "音声ショートカット"
+      ],
+      "fr": [
+        "clé vocale",
+        "touche de dictée"
+      ]
+    },
+    "terms": {
+      "en": "voice key",
+      "zh-Hans": "语音快捷键",
+      "zh-Hant": "語音快速鍵",
+      "ja": "音声キー",
+      "ko": "음성 키",
+      "de": "Diktiertaste",
+      "es": "tecla de voz",
+      "fr": "touche vocale",
+      "pt-BR": "tecla de voz"
+    }
+  },
+  {
+    "id": "regular_button",
+    "meaning": "Any button on the remote except the voice button.",
+    "note": "In instructions it is often clearer to write “any button except the voice button”.",
+    "avoid": {
+      "en": [
+        "ordinary button",
+        "ordinary buttons",
+        "control button",
+        "control buttons"
+      ],
+      "zh-Hans": [
+        "控制键",
+        "控制按键",
+        "普通键"
+      ]
+    },
+    "terms": {
+      "en": "regular button",
+      "zh-Hans": "普通按键",
+      "zh-Hant": "一般按鍵",
+      "ja": "音声ボタン以外のボタン",
+      "ko": "일반 버튼",
+      "de": "andere Taste",
+      "es": "botón normal",
+      "fr": "bouton ordinaire",
+      "pt-BR": "botão comum"
+    }
+  },
+  {
+    "id": "model",
+    "meaning": "Which kind of Xiaomi remote it is (Remote 2 or Remote 2 Pro).",
+    "note": "Used for the remote only. If ClickMic does not know the model: “unknown remote” (未知遥控器).",
+    "avoid": {
+      "en": [
+        "unrecognized remote",
+        "unidentified remote"
+      ],
+      "zh-Hans": [
+        "未识别的遥控器"
+      ]
+    },
+    "terms": {
+      "en": "model",
+      "zh-Hans": "型号",
+      "zh-Hant": "型號",
+      "ja": "機種",
+      "ko": "모델",
+      "de": "Modell",
+      "es": "modelo",
+      "fr": "modèle",
+      "pt-BR": "modelo"
+    }
+  },
+  {
+    "id": "bluetooth",
+    "meaning": "The wireless connection between the remote and the Mac; also the name of a macOS permission.",
+    "kind": "macos",
+    "avoid": {
+      "en": [
+        "Bluetooth Low Energy",
+        "BLE"
+      ],
+      "zh-Hans": [
+        "低功耗蓝牙"
+      ],
+      "ko": [
+        "블루투스"
+      ]
+    },
+    "terms": {
+      "en": "Bluetooth",
+      "zh-Hans": "蓝牙",
+      "zh-Hant": "藍牙",
+      "ja": "Bluetooth",
+      "ko": "Bluetooth",
+      "de": "Bluetooth",
+      "es": "Bluetooth",
+      "fr": "Bluetooth",
+      "pt-BR": "Bluetooth"
+    }
+  },
+  {
+    "id": "connected",
+    "meaning": "The remote is joined to the Mac and can be used.",
+    "note": "The button is “Connect” (连接); while it happens: “Connecting…” (正在连接…).",
+    "terms": {
+      "en": "connected",
+      "zh-Hans": "已连接",
+      "zh-Hant": "已連線",
+      "ja": "接続済み",
+      "ko": "연결됨",
+      "de": "verbunden",
+      "es": "conectado",
+      "fr": "connectée",
+      "pt-BR": "conectado"
+    }
+  },
+  {
+    "id": "not_connected",
+    "meaning": "The remote is not joined to the Mac at the moment.",
+    "note": "For the moment it happens: “Connection lost” 连接已断开.",
+    "avoid": {
+      "en": [
+        "disconnected",
+        "no device connected",
+        "no devices connected"
+      ],
+      "zh-Hans": [
+        "未连接设备",
+        "设备未连接",
+        "尚未连接"
+      ]
+    },
+    "terms": {
+      "en": "not connected",
+      "zh-Hans": "未连接",
+      "zh-Hant": "未連線",
+      "ja": "未接続",
+      "ko": "연결 안 됨",
+      "de": "nicht verbunden",
+      "es": "no conectado",
+      "fr": "non connectée",
+      "pt-BR": "não conectado"
+    }
+  },
+  {
+    "id": "reconnect",
+    "meaning": "Connecting a remote again that was connected before.",
+    "avoid": {
+      "en": [
+        "recovering"
+      ],
+      "zh-Hans": [
+        "重连"
+      ]
+    },
+    "terms": {
+      "en": "reconnect",
+      "zh-Hans": "重新连接",
+      "zh-Hant": "重新連線",
+      "ja": "再接続",
+      "ko": "다시 연결",
+      "de": "neu verbinden",
+      "es": "reconectar",
+      "fr": "reconnecter",
+      "pt-BR": "reconectar"
+    }
+  },
+  {
+    "id": "pair",
+    "meaning": "Making the Mac and the remote know each other for the first time.",
+    "note": "Only for the first time; afterwards it is “connect”.",
+    "avoid": {
+      "es": [
+        "empareja",
+        "vincula"
+      ],
+      "fr": [
+        "appairer",
+        "appairage"
+      ],
+      "pt-BR": [
+        "parear"
+      ]
+    },
+    "terms": {
+      "en": "pair",
+      "zh-Hans": "配对",
+      "zh-Hant": "配對",
+      "ja": "ペアリング",
+      "ko": "페어링",
+      "de": "koppeln",
+      "es": "enlazar",
+      "fr": "jumeler",
+      "pt-BR": "emparelhar"
+    }
+  },
+  {
+    "id": "wake",
+    "meaning": "Pressing a button so that a sleeping remote becomes active again.",
+    "avoid": {
+      "en": [
+        "wake up"
+      ]
+    },
+    "terms": {
+      "en": "wake",
+      "zh-Hans": "唤醒",
+      "zh-Hant": "喚醒",
+      "ja": "スリープを解除",
+      "ko": "깨우기",
+      "de": "aufwecken",
+      "es": "despertar",
+      "fr": "réactiver",
+      "pt-BR": "acordar"
+    }
+  },
+  {
+    "id": "looking_for",
+    "meaning": "ClickMic is trying to find something, usually the remote.",
+    "avoid": {
+      "en": [
+        "searching",
+        "searching for",
+        "scanning"
+      ],
+      "zh-Hans": [
+        "正在搜索",
+        "搜索中"
+      ]
+    },
+    "terms": {
+      "en": "looking for",
+      "zh-Hans": "正在查找",
+      "zh-Hant": "正在尋找",
+      "ja": "検索中",
+      "ko": "찾는 중",
+      "de": "suchen",
+      "es": "buscando",
+      "fr": "recherche",
+      "pt-BR": "buscando"
+    }
+  },
+  {
+    "id": "not_found",
+    "meaning": "ClickMic looked for something and it is not there.",
+    "note": "In a sentence: “could not find …”.",
+    "avoid": {
+      "en": [
+        "not detected"
+      ],
+      "zh-Hans": [
+        "未找到",
+        "没有找到",
+        "未检测到",
+        "没有检测到"
+      ]
+    },
+    "terms": {
+      "en": "not found",
+      "zh-Hans": "找不到",
+      "zh-Hant": "找不到",
+      "ja": "見つかりません",
+      "ko": "찾을 수 없음",
+      "de": "nicht gefunden",
+      "es": "no encontrado",
+      "fr": "introuvable",
+      "pt-BR": "não encontrado"
+    }
+  },
+  {
+    "id": "voice_typing",
+    "meaning": "Speaking instead of typing: the voice typing app turns what you say into text.",
+    "note": "It cannot be counted: write “the next time you speak”, not “the next voice input”. Another app's label with this name is quoted in its own language only. “Dictation” is only Apple's own feature, see dictation.",
+    "avoid": {
+      "en": [
+        "voice input",
+        "voice inputs",
+        "dictate",
+        "dictated",
+        "dictating",
+        "speech input",
+        "speech recognition"
+      ],
+      "zh-Hans": [
+        "语音打字",
+        "口述",
+        "说话输入"
+      ],
+      "zh-Hant": [
+        "語音打字"
+      ],
+      "ko": [
+        "음성 타이핑",
+        "음성 인식"
+      ],
+      "de": [
+        "Spracheingabe"
+      ],
+      "es": [
+        "escritura por voz",
+        "dictado por voz",
+        "entrada de voz"
+      ],
+      "fr": [
+        "saisie vocale",
+        "frappe vocale"
+      ],
+      "pt-BR": [
+        "entrada de voz",
+        "ditado por voz"
+      ]
+    },
+    "terms": {
+      "en": "voice typing",
+      "zh-Hans": "语音输入",
+      "zh-Hant": "語音輸入",
+      "ja": "音声入力",
+      "ko": "음성 입력",
+      "de": "Diktieren",
+      "es": "voz a texto",
+      "fr": "dictée vocale",
+      "pt-BR": "digitação por voz"
+    }
+  },
+  {
+    "id": "voice_typing_app",
+    "meaning": "The separate app that turns speech into text, for example Vokie or Typeless; ClickMic only gives it the sound.",
+    "note": "On second mention in the same text “the app” (这个工具) is enough.",
+    "avoid": {
+      "en": [
+        "voice tool",
+        "voice tools",
+        "voice app",
+        "voice apps",
+        "voice input tool",
+        "voice input app",
+        "voice typing tool",
+        "dictation app",
+        "speech app"
+      ],
+      "zh-Hans": [
+        "语音工具",
+        "语音应用",
+        "语音软件",
+        "语音 App"
+      ]
+    },
+    "terms": {
+      "en": "voice typing app",
+      "zh-Hans": "语音输入工具",
+      "zh-Hant": "語音輸入 App",
+      "ja": "音声入力アプリ",
+      "ko": "음성 입력 앱",
+      "de": "Diktier-App",
+      "es": "app de voz a texto",
+      "fr": "app de dictée vocale",
+      "pt-BR": "app de digitação por voz"
+    }
+  },
+  {
+    "id": "other_app_choice",
+    "meaning": "The name of a choice next to “Vokie” and “Typeless”: any other voice typing app.",
+    "note": "Only as a choice. Inside a sentence it is “your voice typing app”.",
+    "terms": {
+      "en": "Other app",
+      "zh-Hans": "其他工具",
+      "zh-Hant": "其他 App",
+      "ja": "その他のアプリ",
+      "ko": "다른 앱",
+      "de": "Andere App",
+      "es": "Otra app",
+      "fr": "Autre app",
+      "pt-BR": "Outro app"
+    }
+  },
+  {
+    "id": "dictation",
+    "meaning": "Apple's own voice typing feature that is built into macOS.",
+    "note": "Only for Apple's feature, never for voice typing in general.",
+    "kind": "macos",
+    "terms": {
+      "en": "Dictation",
+      "zh-Hans": "听写",
+      "zh-Hant": "聽寫",
+      "ja": "音声入力",
+      "ko": "받아쓰기",
+      "de": "Diktierfunktion",
+      "es": "Dictado",
+      "fr": "Dictée",
+      "pt-BR": "Ditado"
+    }
+  },
+  {
+    "id": "speak",
+    "meaning": "What the person does while the microphone is listening.",
+    "note": "Do not use “talk”, except in the fixed name “hold to talk”.",
+    "terms": {
+      "en": "speak",
+      "zh-Hans": "说话",
+      "zh-Hant": "說話",
+      "ja": "話す",
+      "ko": "말하기",
+      "de": "sprechen",
+      "es": "hablar",
+      "fr": "parler",
+      "pt-BR": "falar"
+    }
+  },
+  {
+    "id": "hold_to_talk",
+    "meaning": "The way of working where the microphone is on only while the button or key is held.",
+    "note": "Always without hyphens. Another app may call it “Long Press Mode” (长按模式); that label may be quoted.",
+    "avoid": {
+      "en": [
+        "push to talk",
+        "push-to-talk",
+        "hold-to-talk",
+        "hold to speak",
+        "hold to dictate"
+      ],
+      "zh-Hans": [
+        "长按说话",
+        "按键说话"
+      ],
+      "de": [
+        "Push-to-Talk"
+      ]
+    },
+    "terms": {
+      "en": "hold to talk",
+      "zh-Hans": "按住说话",
+      "zh-Hant": "按住說話",
+      "ja": "押しながら話す",
+      "ko": "누르고 말하기",
+      "de": "Halten zum Sprechen",
+      "es": "mantener pulsado para hablar",
+      "fr": "maintenir pour parler",
+      "pt-BR": "segurar para falar"
+    }
+  },
+  {
+    "id": "press_to_start",
+    "meaning": "The other way of working: one press turns the microphone on, a second press turns it off.",
+    "note": "“Start” and “stop” (开始, 结束) are the pair for speaking; do not use “finish” or “end”.",
+    "avoid": {
+      "en": [
+        "press once to start",
+        "toggle mode",
+        "press again to finish"
+      ],
+      "zh-Hans": [
+        "切换模式"
+      ]
+    },
+    "terms": {
+      "en": "press to start, press again to stop",
+      "zh-Hans": "按一下开始，再按一下结束",
+      "zh-Hant": "按一下開始，再按一下停止",
+      "ja": "押して開始、もう一度押して停止",
+      "ko": "눌러서 시작, 다시 눌러서 중단",
+      "de": "Drücken zum Starten, erneut drücken zum Stoppen",
+      "es": "pulsar para empezar, pulsar otra vez para terminar",
+      "fr": "appuyer pour commencer, appuyer à nouveau pour arrêter",
+      "pt-BR": "pressionar para começar e de novo para parar"
+    }
+  },
+  {
+    "id": "your_voice",
+    "meaning": "The sound that the microphone picks up and ClickMic passes on.",
+    "note": "“Sound” (声音) is the general word. “Audio” (音频) only in “audio device”.",
+    "avoid": {
+      "en": [
+        "voice audio",
+        "microphone audio",
+        "voice data",
+        "voice stream",
+        "audio stream"
+      ],
+      "zh-Hans": [
+        "语音音频",
+        "语音声音",
+        "声音链路",
+        "音频流"
+      ]
+    },
+    "terms": {
+      "en": "your voice",
+      "zh-Hans": "你的声音",
+      "zh-Hant": "你的聲音",
+      "ja": "声",
+      "ko": "음성",
+      "de": "deine Stimme",
+      "es": "tu voz",
+      "fr": "votre voix",
+      "pt-BR": "sua voz"
+    }
+  },
+  {
+    "id": "listening",
+    "meaning": "A microphone is on and ClickMic, or an app, is taking in the sound.",
+    "note": "The verb is “listen” (收音), also for apps: “when an app listens”, “App 收音时”. Not “recording”: that is only sound that is saved in History. Opposite: “not listening”, “未收音”.",
+    "avoid": {
+      "en": [
+        "voice active",
+        "voice capture",
+        "voice session",
+        "microphone in use"
+      ],
+      "zh-Hans": [
+        "语音中",
+        "正在听",
+        "正在传输语音",
+        "正在接收声音",
+        "正在传输遥控器语音"
+      ]
+    },
+    "terms": {
+      "en": "listening",
+      "zh-Hans": "正在收音",
+      "zh-Hant": "正在收音",
+      "ja": "聞き取り中",
+      "ko": "듣는 중",
+      "de": "zuhören",
+      "es": "escuchando",
+      "fr": "écoute en cours",
+      "pt-BR": "ouvindo"
+    }
+  },
+  {
+    "id": "speaking_time",
+    "meaning": "How long you spoke, shown in Statistics.",
+    "avoid": {
+      "en": [
+        "voice duration",
+        "voice time"
+      ],
+      "zh-Hans": [
+        "语音时长"
+      ]
+    },
+    "terms": {
+      "en": "speaking time",
+      "zh-Hans": "说话时长",
+      "zh-Hant": "說話時間",
+      "ja": "話した時間",
+      "ko": "말한 시간",
+      "de": "Sprechdauer",
+      "es": "tiempo de voz",
+      "fr": "temps de parole",
+      "pt-BR": "tempo de fala"
+    }
+  },
+  {
+    "id": "spoken_text",
+    "meaning": "The text that came out of voice typing.",
+    "note": "In lists and options simply “text” (文字).",
+    "avoid": {
+      "en": [
+        "dictated text",
+        "spoken text"
+      ],
+      "zh-Hans": [
+        "口述的文字",
+        "语音文字"
+      ]
+    },
+    "terms": {
+      "en": "what you said",
+      "zh-Hans": "你说的话",
+      "zh-Hant": "你說的話",
+      "ja": "話した内容",
+      "ko": "말한 내용",
+      "de": "was du sagst",
+      "es": "lo que dices",
+      "fr": "ce que vous avez dit",
+      "pt-BR": "o que você falou"
+    }
+  },
+  {
+    "id": "volume",
+    "meaning": "How loud your voice reaches the voice typing app; also the Mac's loudness in the volume actions.",
+    "note": "If it is not clear which of the two is meant, describe it: “how loud your voice is for the app”.",
+    "avoid": {
+      "en": [
+        "output volume"
+      ],
+      "zh-Hans": [
+        "输出音量"
+      ],
+      "ko": [
+        "볼륨"
+      ]
+    },
+    "terms": {
+      "en": "volume",
+      "zh-Hans": "音量",
+      "zh-Hant": "音量",
+      "ja": "音量",
+      "ko": "음량",
+      "de": "Lautstärke",
+      "es": "volumen",
+      "fr": "volume",
+      "pt-BR": "volume"
+    }
+  },
+  {
+    "id": "microphone",
+    "meaning": "A device that picks up sound; also the name of a macOS permission.",
+    "kind": "macos",
+    "avoid": {
+      "en": [
+        "mic"
+      ],
+      "zh-Hans": [
+        "话筒"
+      ],
+      "ja": [
+        "マイクロフォン"
+      ],
+      "fr": [
+        "microphone"
+      ]
+    },
+    "terms": {
+      "en": "microphone",
+      "zh-Hans": "麦克风",
+      "zh-Hant": "麥克風",
+      "ja": "マイク",
+      "ko": "마이크",
+      "de": "Mikrofon",
+      "es": "Micrófono",
+      "fr": "Micro",
+      "pt-BR": "Microfone"
+    }
+  },
+  {
+    "id": "remote_microphone",
+    "meaning": "The microphone inside the remote.",
+    "note": "Also use it for problems with the sound from the remote: “the remote’s microphone is not working”. In a short label: “Remote microphone”, 遥控器麦克风.",
+    "avoid": {
+      "en": [
+        "voice service",
+        "voice channel",
+        "voice function",
+        "voice functions",
+        "voice capability"
+      ],
+      "zh-Hans": [
+        "语音服务",
+        "语音通道",
+        "语音功能",
+        "语音能力"
+      ]
+    },
+    "terms": {
+      "en": "the remote’s microphone",
+      "zh-Hans": "遥控器的麦克风",
+      "zh-Hant": "遙控器的麥克風",
+      "ja": "リモコンのマイク",
+      "ko": "리모컨의 마이크",
+      "de": "Mikrofon der Fernbedienung",
+      "es": "micrófono del control remoto",
+      "fr": "micro de la télécommande",
+      "pt-BR": "microfone do controle remoto"
+    }
+  },
+  {
+    "id": "mac_microphone",
+    "meaning": "A microphone that is built into the Mac or plugged into it, not the one in the remote.",
+    "avoid": {
+      "en": [
+        "physical microphone",
+        "Mac microphone",
+        "system microphone"
+      ],
+      "zh-Hans": [
+        "物理麦克风",
+        "本机麦克风"
+      ]
+    },
+    "terms": {
+      "en": "this Mac’s microphone",
+      "zh-Hans": "这台 Mac 的麦克风",
+      "zh-Hant": "這台 Mac 的麥克風",
+      "ja": "このMacのマイク",
+      "ko": "이 Mac의 마이크",
+      "de": "Mac-Mikrofon",
+      "es": "micrófono de tu Mac",
+      "fr": "micro de ce Mac",
+      "pt-BR": "microfone do Mac"
+    }
+  },
+  {
+    "id": "backup_microphone",
+    "meaning": "This Mac's microphone when ClickMic uses it because the remote is not in use.",
+    "note": "The setting “backup mode” (备用模式) says when it is on: “Manual” 手动, “When an app listens” App 收音时, “Always on” 始终开启.",
+    "avoid": {
+      "en": [
+        "backup mic",
+        "fallback microphone"
+      ],
+      "zh-Hans": [
+        "后备麦克风"
+      ],
+      "ja": [
+        "バックアップマイク"
+      ],
+      "ko": [
+        "백업 마이크"
+      ],
+      "de": [
+        "Backup-Mikrofon"
+      ],
+      "fr": [
+        "micro de sauvegarde"
+      ],
+      "pt-BR": [
+        "microfone de backup"
+      ]
+    },
+    "terms": {
+      "en": "backup microphone",
+      "zh-Hans": "备用麦克风",
+      "zh-Hant": "備用麥克風",
+      "ja": "予備マイク",
+      "ko": "예비 마이크",
+      "de": "Ersatzmikrofon",
+      "es": "micrófono de reserva",
+      "fr": "micro de secours",
+      "pt-BR": "microfone reserva"
+    }
+  },
+  {
+    "id": "default_microphone",
+    "meaning": "The microphone that macOS gives to every app that does not choose one itself.",
+    "avoid": {
+      "en": [
+        "default input",
+        "input device",
+        "system input"
+      ],
+      "zh-Hans": [
+        "默认输入",
+        "系统默认输入",
+        "输入设备"
+      ],
+      "es": [
+        "por omisión",
+        "por defecto"
+      ]
+    },
+    "terms": {
+      "en": "default microphone",
+      "zh-Hans": "默认麦克风",
+      "zh-Hant": "預設麥克風",
+      "ja": "デフォルトのマイク",
+      "ko": "기본 마이크",
+      "de": "Standardmikrofon",
+      "es": "micrófono predeterminado",
+      "fr": "micro par défaut",
+      "pt-BR": "microfone padrão"
+    }
+  },
+  {
+    "id": "virtual_microphone",
+    "meaning": "A microphone that exists only as software (BlackHole 2ch or ClickMic): ClickMic sends your voice into it, and the voice typing app listens to it.",
+    "note": "It is also the name of the setting where you choose it (until now “Output device”). Explain it once per page if needed: “the microphone your voice typing app listens to”.",
+    "avoid": {
+      "en": [
+        "output device",
+        "audio output",
+        "audio output device",
+        "virtual audio device",
+        "virtual device",
+        "virtual mic",
+        "voice output"
+      ],
+      "zh-Hans": [
+        "输出设备",
+        "音频输出",
+        "语音输出",
+        "语音输出设备",
+        "虚拟音频设备",
+        "虚拟设备"
+      ]
+    },
+    "terms": {
+      "en": "virtual microphone",
+      "zh-Hans": "虚拟麦克风",
+      "zh-Hant": "虛擬麥克風",
+      "ja": "仮想マイク",
+      "ko": "가상 마이크",
+      "de": "virtuelles Mikrofon",
+      "es": "micrófono virtual",
+      "fr": "micro virtuel",
+      "pt-BR": "microfone virtual"
+    }
+  },
+  {
+    "id": "audio_device",
+    "meaning": "Any microphone, speaker or virtual microphone that the Mac knows.",
+    "note": "Only when several kinds are meant, for example in a list of devices.",
+    "avoid": {
+      "en": [
+        "sound device"
+      ],
+      "zh-Hans": [
+        "声音设备"
+      ],
+      "zh-Hant": [
+        "音頻"
+      ]
+    },
+    "terms": {
+      "en": "audio device",
+      "zh-Hans": "音频设备",
+      "zh-Hant": "音訊裝置",
+      "ja": "オーディオデバイス",
+      "ko": "오디오 기기",
+      "de": "Audiogerät",
+      "es": "dispositivo de audio",
+      "fr": "appareil audio",
+      "pt-BR": "dispositivo de áudio"
+    }
+  },
+  {
+    "id": "press",
+    "meaning": "Pushing a button on the remote or a key on the keyboard and letting it go.",
+    "note": "On the Mac's screen you “click” (点击) instead. “Once” is 按一下.",
+    "avoid": {
+      "en": [
+        "tap",
+        "taps",
+        "tapping"
+      ],
+      "zh-Hans": [
+        "短按",
+        "点按",
+        "敲击"
+      ],
+      "es": [
+        "presiona",
+        "oprime"
+      ],
+      "pt-BR": [
+        "aperte",
+        "apertar",
+        "pressionamento"
+      ]
+    },
+    "terms": {
+      "en": "press",
+      "zh-Hans": "按",
+      "zh-Hant": "按",
+      "ja": "押す",
+      "ko": "누르기",
+      "de": "drücken",
+      "es": "pulsar",
+      "fr": "appuyer",
+      "pt-BR": "pressionar"
+    }
+  },
+  {
+    "id": "click",
+    "meaning": "Using the mouse or trackpad on something on the Mac's screen.",
+    "note": "Never for the remote's buttons. “Select” only in Apple's “Select All”; choosing from a list is “choose”.",
+    "avoid": {
+      "zh-Hans": [
+        "点选",
+        "轻点"
+      ],
+      "zh-Hant": [
+        "點擊",
+        "點選"
+      ],
+      "es": [
+        "pincha"
+      ]
+    },
+    "terms": {
+      "en": "click",
+      "zh-Hans": "点击",
+      "zh-Hant": "按一下",
+      "ja": "クリック",
+      "ko": "클릭",
+      "de": "klicken",
+      "es": "hacer clic",
+      "fr": "cliquer",
+      "pt-BR": "clicar"
+    }
+  },
+  {
+    "id": "hold",
+    "meaning": "Keeping a button or key pressed.",
+    "note": "In instructions always use this, with the time if needed: “Hold the TV button for about 2 seconds”.",
+    "avoid": {
+      "en": [
+        "press and hold",
+        "hold down",
+        "holds down"
+      ],
+      "zh-Hans": [
+        "按着",
+        "按住不放"
+      ]
+    },
+    "terms": {
+      "en": "hold",
+      "zh-Hans": "按住",
+      "zh-Hant": "按住",
+      "ja": "押し続ける",
+      "ko": "누르고 있기",
+      "de": "gedrückt halten",
+      "es": "mantener pulsado",
+      "fr": "maintenir",
+      "pt-BR": "segurar"
+    }
+  },
+  {
+    "id": "release",
+    "meaning": "Taking the finger off a button or key.",
+    "avoid": {
+      "en": [
+        "let go"
+      ],
+      "zh-Hans": [
+        "松手",
+        "释放",
+        "放开"
+      ]
+    },
+    "terms": {
+      "en": "release",
+      "zh-Hans": "松开",
+      "zh-Hant": "放開",
+      "ja": "放す",
+      "ko": "손을 떼기",
+      "de": "loslassen",
+      "es": "soltar",
+      "fr": "relâcher",
+      "pt-BR": "soltar"
+    }
+  },
+  {
+    "id": "single_press",
+    "meaning": "Pressing a remote button once; it can have its own action.",
+    "note": "Only for the remote's buttons. A click with the mouse is 点击, never 单击.",
+    "avoid": {
+      "en": [
+        "single click",
+        "single-click",
+        "single-press"
+      ],
+      "zh-Hans": [
+        "单按"
+      ],
+      "ja": [
+        "シングルクリック"
+      ],
+      "ko": [
+        "짧게 누르기"
+      ]
+    },
+    "terms": {
+      "en": "single press",
+      "zh-Hans": "单击",
+      "zh-Hant": "短按",
+      "ja": "1回押し",
+      "ko": "한 번 누르기",
+      "de": "einmal drücken",
+      "es": "pulsación simple",
+      "fr": "appui simple",
+      "pt-BR": "toque simples"
+    }
+  },
+  {
+    "id": "double_press",
+    "meaning": "Pressing a remote button twice quickly; it can have its own action.",
+    "note": "Only for the remote's buttons.",
+    "avoid": {
+      "en": [
+        "double click",
+        "double-click",
+        "double-press",
+        "double tap"
+      ],
+      "zh-Hans": [
+        "连按两下",
+        "双按"
+      ],
+      "zh-Hant": [
+        "雙擊"
+      ],
+      "ja": [
+        "ダブルクリック"
+      ],
+      "ko": [
+        "더블 클릭",
+        "두 번 클릭"
+      ],
+      "fr": [
+        "double-clic"
+      ]
+    },
+    "terms": {
+      "en": "double press",
+      "zh-Hans": "双击",
+      "zh-Hant": "連按兩下",
+      "ja": "2回押し",
+      "ko": "두 번 누르기",
+      "de": "zweimal drücken",
+      "es": "pulsación doble",
+      "fr": "double appui",
+      "pt-BR": "toque duplo"
+    }
+  },
+  {
+    "id": "long_press",
+    "meaning": "Holding a remote button for a moment; it can have its own action that runs once.",
+    "note": "Only the name of the third kind of press. In instructions write “hold … for 2 seconds” (按住…2 秒).",
+    "avoid": {
+      "en": [
+        "long-press",
+        "long hold"
+      ],
+      "ko": [
+        "롱프레스",
+        "길게 클릭"
+      ],
+      "fr": [
+        "pression longue"
+      ]
+    },
+    "terms": {
+      "en": "long press",
+      "zh-Hans": "长按",
+      "zh-Hant": "長按",
+      "ja": "長押し",
+      "ko": "길게 누르기",
+      "de": "lange drücken",
+      "es": "pulsación larga",
+      "fr": "appui long",
+      "pt-BR": "toque longo"
+    }
+  },
+  {
+    "id": "while_held",
+    "meaning": "The fourth setting of a button: what happens as long as it stays pressed.",
+    "note": "Its choices are “Repeat” (重复) and “Hold the key” (按住键盘上的键).",
+    "avoid": {
+      "en": [
+        "hold-to-repeat",
+        "hold to repeat",
+        "hold behavior",
+        "hold setting",
+        "hold mode"
+      ],
+      "zh-Hans": [
+        "按住重复",
+        "连发",
+        "按住设置"
+      ]
+    },
+    "terms": {
+      "en": "while held",
+      "zh-Hans": "按住时",
+      "zh-Hant": "按住時",
+      "ja": "押している間",
+      "ko": "누르고 있는 동안",
+      "de": "beim Halten",
+      "es": "mantener pulsado",
+      "fr": "bouton maintenu",
+      "pt-BR": "ao segurar"
+    }
+  },
+  {
+    "id": "kind_of_press",
+    "meaning": "The common word for single press, double press, long press and while held.",
+    "avoid": {
+      "en": [
+        "trigger",
+        "triggers",
+        "gesture",
+        "gestures"
+      ],
+      "zh-Hans": [
+        "触发",
+        "手势"
+      ]
+    },
+    "terms": {
+      "en": "kind of press",
+      "zh-Hans": "按法",
+      "zh-Hant": "按法",
+      "ja": "押し方",
+      "ko": "누르는 방식",
+      "de": "Art zu drücken",
+      "es": "tipo de pulsación",
+      "fr": "type d’appui",
+      "pt-BR": "tipo de toque"
+    }
+  },
+  {
+    "id": "button_speed",
+    "meaning": "The settings that say how quickly a double press must follow and how long a long press takes.",
+    "note": "The two values are “Double press time” (双击时间) and “Long press time” (长按时间).",
+    "avoid": {
+      "en": [
+        "recognition time",
+        "recognition times",
+        "interaction timing",
+        "timing",
+        "threshold",
+        "double-click window"
+      ],
+      "zh-Hans": [
+        "识别时间",
+        "判定时间"
+      ]
+    },
+    "terms": {
+      "en": "button speed",
+      "zh-Hans": "按键速度",
+      "zh-Hant": "按鍵速度",
+      "ja": "ボタンを押す速さ",
+      "ko": "버튼 누르기 속도",
+      "de": "Tastentempo",
+      "es": "velocidad de pulsación",
+      "fr": "vitesse d’appui",
+      "pt-BR": "velocidade dos botões"
+    }
+  },
+  {
+    "id": "action",
+    "meaning": "What the Mac does when you press a button on the remote, for example Copy or Open Safari.",
+    "note": "To give a button an action is “choose an action” (选择动作). 操作 is not used for this.",
+    "avoid": {
+      "en": [
+        "mapping",
+        "mappings",
+        "binding",
+        "bindings",
+        "bind",
+        "unbind",
+        "mapped"
+      ],
+      "zh-Hans": [
+        "映射",
+        "绑定"
+      ]
+    },
+    "terms": {
+      "en": "action",
+      "zh-Hans": "动作",
+      "zh-Hant": "動作",
+      "ja": "アクション",
+      "ko": "동작",
+      "de": "Aktion",
+      "es": "acción",
+      "fr": "action",
+      "pt-BR": "ação"
+    }
+  },
+  {
+    "id": "run_action",
+    "meaning": "An action is carried out.",
+    "note": "“Run” is also used for the setup guide (运行设置向导).",
+    "avoid": {
+      "en": [
+        "execute",
+        "executed"
+      ],
+      "zh-Hans": [
+        "运行动作",
+        "触发动作"
+      ]
+    },
+    "terms": {
+      "en": "run",
+      "zh-Hans": "执行",
+      "zh-Hant": "執行",
+      "ja": "実行",
+      "ko": "실행",
+      "de": "ausführen",
+      "es": "ejecutar",
+      "fr": "effectuer",
+      "pt-BR": "executar"
+    }
+  },
+  {
+    "id": "custom_buttons",
+    "meaning": "The switch that lets the remote's buttons run the actions you chose; when it is off they do nothing special in ClickMic.",
+    "avoid": {
+      "en": [
+        "button controls",
+        "button control",
+        "custom button controls",
+        "button features"
+      ],
+      "zh-Hans": [
+        "按键功能",
+        "按键控制"
+      ]
+    },
+    "terms": {
+      "en": "custom buttons",
+      "zh-Hans": "自定义按键",
+      "zh-Hant": "自訂按鍵",
+      "ja": "ボタンのカスタマイズ",
+      "ko": "사용자 설정 버튼",
+      "de": "eigene Tastenbelegung",
+      "es": "botones personalizados",
+      "fr": "boutons personnalisés",
+      "pt-BR": "botões personalizados"
+    }
+  },
+  {
+    "id": "not_set",
+    "meaning": "Nobody has chosen anything here yet.",
+    "avoid": {
+      "en": [
+        "not configured",
+        "unconfigured",
+        "unset"
+      ],
+      "zh-Hans": [
+        "未配置",
+        "尚未设置",
+        "去配置"
+      ]
+    },
+    "terms": {
+      "en": "not set",
+      "zh-Hans": "未设置",
+      "zh-Hant": "未設定",
+      "ja": "未設定",
+      "ko": "설정 안 됨",
+      "de": "nicht belegt",
+      "es": "sin definir",
+      "fr": "non défini",
+      "pt-BR": "não definido"
+    }
+  },
+  {
+    "id": "do_nothing",
+    "meaning": "An action you choose on purpose so that the button has no effect.",
+    "note": "An action in the list, different from “not set”, where nobody has chosen yet. macOS's own option “Do Nothing” for the Fn key is 不执行任何操作.",
+    "avoid": {
+      "zh-Hans": [
+        "不执行动作"
+      ]
+    },
+    "terms": {
+      "en": "do nothing",
+      "zh-Hans": "无动作",
+      "zh-Hant": "無動作",
+      "ja": "何もしない",
+      "ko": "동작 없음",
+      "de": "keine Aktion",
+      "es": "no hace nada",
+      "fr": "aucun effet",
+      "pt-BR": "não faz nada"
+    }
+  },
+  {
+    "id": "key",
+    "meaning": "A key on the Mac's keyboard.",
+    "note": "In Chinese with the name in front: “Fn 键”. Alone, where it could be mistaken for the remote: 键盘上的键. The arrow keys, on the keyboard and on the remote, are 方向键.",
+    "terms": {
+      "en": "key",
+      "zh-Hans": "键",
+      "zh-Hant": "鍵",
+      "ja": "キー",
+      "ko": "키",
+      "de": "Taste",
+      "es": "tecla",
+      "fr": "touche",
+      "pt-BR": "tecla"
+    }
+  },
+  {
+    "id": "shortcut",
+    "meaning": "One key, or several keys pressed together, that makes an app do something.",
+    "note": "“Key combination” (组合键) only when the difference to a single key matters.",
+    "avoid": {
+      "en": [
+        "hotkey",
+        "hotkeys",
+        "hot key",
+        "key binding"
+      ],
+      "zh-Hans": [
+        "热键",
+        "快捷方式"
+      ],
+      "zh-Hant": [
+        "快捷鍵"
+      ],
+      "ko": [
+        "단축어"
+      ],
+      "de": [
+        "Tastenkürzel",
+        "Tastenkombination",
+        "Shortcut"
+      ]
+    },
+    "terms": {
+      "en": "shortcut",
+      "zh-Hans": "快捷键",
+      "zh-Hant": "快速鍵",
+      "ja": "ショートカット",
+      "ko": "단축키",
+      "de": "Kurzbefehl",
+      "es": "atajo",
+      "fr": "raccourci",
+      "pt-BR": "atalho"
+    }
+  },
+  {
+    "id": "modifier_key",
+    "meaning": "Command, Option, Control, Shift and Fn: keys that change what other keys do.",
+    "note": "Better name the keys: “Command, Option, Control, Shift or Fn”. In Chinese the key names stay in English: 左 Command. Other languages use Apple's names for the keys.",
+    "kind": "macos",
+    "avoid": {
+      "en": [
+        "modifiers",
+        "standalone modifier",
+        "standalone modifiers"
+      ],
+      "zh-Hans": [
+        "控制修饰键"
+      ]
+    },
+    "terms": {
+      "en": "modifier key",
+      "zh-Hans": "修饰键",
+      "zh-Hant": "變更鍵",
+      "ja": "修飾キー",
+      "ko": "보조 키",
+      "de": "Sondertaste",
+      "es": "tecla de modificación",
+      "fr": "touche de modification",
+      "pt-BR": "tecla modificadora"
+    }
+  },
+  {
+    "id": "fn_key",
+    "meaning": "The key at the lower left of a Mac keyboard, also marked with a globe; the usual voice key.",
+    "note": "Write Fn, not “fn” or “FN”. The keyboard setting in macOS is called “Press 🌐 key to” (按下🌐键时) or “Press fn key to” (按下fn键时), depending on the Mac.",
+    "kind": "macos",
+    "avoid": {
+      "en": [
+        "function key Fn"
+      ],
+      "zh-Hans": [
+        "地球键",
+        "地球仪键"
+      ]
+    },
+    "terms": {
+      "en": "Fn key",
+      "zh-Hans": "Fn 键",
+      "zh-Hant": "Fn 鍵",
+      "ja": "Fnキー",
+      "ko": "Fn 키",
+      "de": "Fn-Taste",
+      "es": "tecla Fn",
+      "fr": "touche Fn",
+      "pt-BR": "tecla Fn"
+    }
+  },
+  {
+    "id": "record_shortcut",
+    "meaning": "Setting a shortcut by pressing it on the keyboard.",
+    "note": "Only for shortcuts. For voice and History see listening and recording.",
+    "avoid": {
+      "zh-Hans": [
+        "录制快捷键"
+      ]
+    },
+    "terms": {
+      "en": "record",
+      "zh-Hans": "录入",
+      "zh-Hant": "錄製",
+      "ja": "登録",
+      "ko": "단축키 입력",
+      "de": "aufzeichnen",
+      "es": "grabar",
+      "fr": "saisir",
+      "pt-BR": "gravar"
+    }
+  },
+  {
+    "id": "arrow_key",
+    "meaning": "The up, down, left and right keys on the keyboard.",
+    "note": "The remote has “arrow buttons”; in Chinese say 遥控器的方向键 when both are in the text. Apple writes 箭头键 in Chinese; 方向键 is the everyday word and is used here.",
+    "avoid": {
+      "en": [
+        "direction key"
+      ]
+    },
+    "terms": {
+      "en": "arrow key",
+      "zh-Hans": "方向键",
+      "zh-Hant": "方向鍵",
+      "ja": "矢印キー",
+      "ko": "화살표 키",
+      "de": "Pfeiltasten",
+      "es": "teclas de flecha",
+      "fr": "touche fléchée",
+      "pt-BR": "teclas de seta"
+    }
+  },
+  {
+    "id": "app",
+    "meaning": "A program on the Mac.",
+    "note": "Chinese writes App (not APP, not 应用). “Application” only in Apple's “Application Windows” (应用程序窗口). The voice typing app is 语音输入工具.",
+    "avoid": {
+      "en": [
+        "applications"
+      ],
+      "zh-Hans": [
+        "APP",
+        "目标应用",
+        "当前应用",
+        "其他应用",
+        "部分应用",
+        "未知应用",
+        "全部应用",
+        "所有应用",
+        "应用图标",
+        "应用语言",
+        "应用动作",
+        "应用收音"
+      ],
+      "zh-Hant": [
+        "APP"
+      ],
+      "ko": [
+        "어플"
+      ],
+      "de": [
+        "Anwendung",
+        "Applikation"
+      ],
+      "es": [
+        "aplicación"
+      ],
+      "fr": [
+        "application",
+        "applications"
+      ],
+      "pt-BR": [
+        "aplicação"
+      ]
+    },
+    "terms": {
+      "en": "app",
+      "zh-Hans": "App",
+      "zh-Hant": "App",
+      "ja": "アプリ",
+      "ko": "앱",
+      "de": "App",
+      "es": "app",
+      "fr": "app",
+      "pt-BR": "app"
+    }
+  },
+  {
+    "id": "current_app",
+    "meaning": "The app you are using at this moment.",
+    "note": "For an app that a button opens, simply say “the app” or use its name.",
+    "avoid": {
+      "en": [
+        "frontmost",
+        "frontmost app",
+        "foreground app",
+        "current app",
+        "active app",
+        "target app"
+      ],
+      "zh-Hans": [
+        "前台",
+        "目标 App",
+        "前台 App"
+      ]
+    },
+    "terms": {
+      "en": "the app in front",
+      "zh-Hans": "当前 App",
+      "zh-Hant": "目前的 App",
+      "ja": "使用中のアプリ",
+      "ko": "현재 앱",
+      "de": "aktive App",
+      "es": "la app que estás usando",
+      "fr": "l’app au premier plan",
+      "pt-BR": "app em uso"
+    }
+  },
+  {
+    "id": "text_field",
+    "meaning": "The place in an app where you can type.",
+    "avoid": {
+      "en": [
+        "input field",
+        "input fields",
+        "input box",
+        "text box",
+        "text area",
+        "input target",
+        "input location"
+      ],
+      "zh-Hans": [
+        "文本框",
+        "输入栏",
+        "目标输入位置",
+        "输入位置",
+        "输入目标",
+        "目标输入框",
+        "文本输入区域",
+        "文字输入框"
+      ],
+      "zh-Hant": [
+        "文本框",
+        "輸入框",
+        "文字方塊"
+      ],
+      "ja": [
+        "テキストフィールド",
+        "入力フィールド"
+      ],
+      "fr": [
+        "zone de texte"
+      ]
+    },
+    "terms": {
+      "en": "text field",
+      "zh-Hans": "输入框",
+      "zh-Hant": "文字欄位",
+      "ja": "入力欄",
+      "ko": "텍스트 필드",
+      "de": "Textfeld",
+      "es": "campo de texto",
+      "fr": "champ de texte",
+      "pt-BR": "campo de texto"
+    }
+  },
+  {
+    "id": "go_to_text_field",
+    "meaning": "Putting the cursor into an app's text field so that you can type or speak right away.",
+    "note": "Do not use “focus” or 聚焦: Focus is a macOS feature, and 聚焦 is the Chinese name of Spotlight.",
+    "avoid": {
+      "en": [
+        "focus",
+        "focusing",
+        "input focus"
+      ],
+      "zh-Hans": [
+        "聚焦",
+        "焦点"
+      ]
+    },
+    "terms": {
+      "en": "go to the text field",
+      "zh-Hans": "跳到输入框",
+      "zh-Hant": "跳到文字欄位",
+      "ja": "入力欄に移動",
+      "ko": "텍스트 필드로 이동",
+      "de": "zum Textfeld gehen",
+      "es": "ir al campo de texto",
+      "fr": "aller au champ de texte",
+      "pt-BR": "ir ao campo de texto"
+    }
+  },
+  {
+    "id": "cursor",
+    "meaning": "The blinking line that shows where typed text will appear.",
+    "note": "Never the arrow you move with the mouse; that is the pointer.",
+    "avoid": {
+      "en": [
+        "insertion point",
+        "caret"
+      ],
+      "zh-Hans": [
+        "插入点"
+      ],
+      "zh-Hant": [
+        "光標"
+      ],
+      "de": [
+        "Einfügemarke"
+      ]
+    },
+    "terms": {
+      "en": "cursor",
+      "zh-Hans": "光标",
+      "zh-Hant": "游標",
+      "ja": "カーソル",
+      "ko": "커서",
+      "de": "Cursor",
+      "es": "cursor",
+      "fr": "curseur",
+      "pt-BR": "cursor"
+    }
+  },
+  {
+    "id": "pointer",
+    "meaning": "The arrow on the screen that you move with the mouse, or with the remote.",
+    "note": "Names of actions may shorten it to “Mouse” (鼠标). The ring that ClickMic draws around it is the “pointer ring” (指针圆圈).",
+    "kind": "macos",
+    "avoid": {
+      "en": [
+        "mouse cursor",
+        "mouse pointer"
+      ],
+      "zh-Hans": [
+        "鼠标光标",
+        "移动光标"
+      ],
+      "ja": [
+        "マウスカーソル",
+        "ポインター"
+      ],
+      "es": [
+        "mouse"
+      ]
+    },
+    "terms": {
+      "en": "pointer",
+      "zh-Hans": "鼠标指针",
+      "zh-Hant": "滑鼠指標",
+      "ja": "ポインタ",
+      "ko": "포인터",
+      "de": "Mauszeiger",
+      "es": "puntero",
+      "fr": "pointeur",
+      "pt-BR": "ponteiro"
+    }
+  },
+  {
+    "id": "scroll",
+    "meaning": "Moving the content of a window up or down.",
+    "note": "Page Up and Page Down (向上翻页, 向下翻页) scroll by one screen; only these two keep 翻页.",
+    "avoid": {
+      "en": [
+        "paging"
+      ],
+      "zh-Hans": [
+        "翻动"
+      ],
+      "zh-Hant": [
+        "滾動"
+      ]
+    },
+    "terms": {
+      "en": "scroll",
+      "zh-Hans": "滚动",
+      "zh-Hant": "捲動",
+      "ja": "スクロール",
+      "ko": "스크롤",
+      "de": "scrollen",
+      "es": "desplazar",
+      "fr": "défiler",
+      "pt-BR": "rolar"
+    }
+  },
+  {
+    "id": "scroll_area",
+    "meaning": "The part of an app's window that the remote scrolls.",
+    "avoid": {
+      "en": [
+        "scroll region",
+        "scrolling area",
+        "scrolling region",
+        "region",
+        "content area"
+      ],
+      "zh-Hans": [
+        "翻页区域",
+        "内容区"
+      ]
+    },
+    "terms": {
+      "en": "scroll area",
+      "zh-Hans": "滚动区域",
+      "zh-Hant": "捲動區域",
+      "ja": "スクロール領域",
+      "ko": "스크롤 영역",
+      "de": "Scrollbereich",
+      "es": "área de desplazamiento",
+      "fr": "zone de défilement",
+      "pt-BR": "área de rolagem"
+    }
+  },
+  {
+    "id": "learn",
+    "meaning": "ClickMic remembers something you show it: a text field, a scroll area, or how fast you press.",
+    "note": "Status words: “Learned” 已学习, “Not learned yet” 还没学习.",
+    "avoid": {
+      "en": [
+        "calibrate",
+        "calibration",
+        "relearn",
+        "recorded input field"
+      ],
+      "zh-Hans": [
+        "校准",
+        "需学习",
+        "学习结果"
+      ]
+    },
+    "terms": {
+      "en": "learn",
+      "zh-Hans": "学习",
+      "zh-Hant": "學習",
+      "ja": "学習",
+      "ko": "학습",
+      "de": "anlernen",
+      "es": "aprender",
+      "fr": "mémoriser",
+      "pt-BR": "aprender"
+    }
+  },
+  {
+    "id": "built_in",
+    "meaning": "Something ClickMic already knows, so you do not have to set it.",
+    "avoid": {
+      "en": [
+        "preset",
+        "presets"
+      ],
+      "zh-Hans": [
+        "预置",
+        "预设"
+      ]
+    },
+    "terms": {
+      "en": "built-in",
+      "zh-Hans": "内置",
+      "zh-Hant": "內建",
+      "ja": "標準",
+      "ko": "기본 제공",
+      "de": "integriert",
+      "es": "integrado",
+      "fr": "intégré",
+      "pt-BR": "predefinida"
+    }
+  },
+  {
+    "id": "input_source",
+    "meaning": "The keyboard layout or typing method that is active on the Mac, chosen from the menu bar.",
+    "kind": "macos",
+    "avoid": {
+      "en": [
+        "input method",
+        "input methods",
+        "IME"
+      ],
+      "zh-Hans": [
+        "输入源"
+      ],
+      "zh-Hant": [
+        "輸入法"
+      ],
+      "fr": [
+        "source d’entrée"
+      ],
+      "pt-BR": [
+        "fonte de entrada"
+      ]
+    },
+    "terms": {
+      "en": "input source",
+      "zh-Hans": "输入法",
+      "zh-Hant": "輸入方式",
+      "ja": "入力ソース",
+      "ko": "입력 소스",
+      "de": "Eingabequelle",
+      "es": "fuente de entrada",
+      "fr": "méthode de saisie",
+      "pt-BR": "layout de teclado"
+    }
+  },
+  {
+    "id": "keyboard_mouse_tool",
+    "meaning": "Another app that changes what keys and buttons do and can block the remote, for example Karabiner-Elements.",
+    "avoid": {
+      "en": [
+        "input tool",
+        "device remapping tool",
+        "device remapping tools",
+        "device-remapping tool",
+        "remapping tool"
+      ],
+      "zh-Hans": [
+        "输入工具占用",
+        "映射工具",
+        "设备映射工具"
+      ]
+    },
+    "terms": {
+      "en": "keyboard or mouse tool",
+      "zh-Hans": "键盘或鼠标工具",
+      "zh-Hant": "鍵盤或滑鼠工具",
+      "ja": "キーボードやマウス用のツール",
+      "ko": "키보드 또는 마우스 도구",
+      "de": "Tastatur- oder Maus-Tool",
+      "es": "app para el teclado o el ratón",
+      "fr": "utilitaire de clavier ou de souris",
+      "pt-BR": "ferramenta de teclado ou mouse"
+    }
+  },
+  {
+    "id": "history",
+    "meaning": "The page and feature that can keep the text and sound of what you said, only for apps you add.",
+    "note": "A page name: capital H in English (“History is off”). The page about how often buttons are used is Statistics.",
+    "avoid": {
+      "en": [
+        "Reflections",
+        "voice history",
+        "transcript",
+        "transcripts",
+        "transcription history"
+      ],
+      "zh-Hans": [
+        "回眸",
+        "语音记录",
+        "转写记录",
+        "语音历史"
+      ],
+      "ko": [
+        "히스토리"
+      ],
+      "de": [
+        "Historie"
+      ]
+    },
+    "terms": {
+      "en": "History",
+      "zh-Hans": "历史记录",
+      "zh-Hant": "歷史記錄",
+      "ja": "履歴",
+      "ko": "기록",
+      "de": "Verlauf",
+      "es": "Historial",
+      "fr": "Historique",
+      "pt-BR": "Histórico"
+    }
+  },
+  {
+    "id": "entry",
+    "meaning": "One saved item in History: the text and, if you chose so, the sound.",
+    "note": "In Chinese counted with 条: 3 条记录. As a verb use 保存, not 记录.",
+    "avoid": {
+      "en": [
+        "voice entry",
+        "voice record",
+        "text entry",
+        "history entry"
+      ],
+      "zh-Hans": [
+        "文字记录",
+        "条目"
+      ]
+    },
+    "terms": {
+      "en": "entry",
+      "zh-Hans": "记录",
+      "zh-Hant": "記錄",
+      "ja": "項目",
+      "ko": "항목",
+      "de": "Eintrag",
+      "es": "entrada",
+      "fr": "entrée",
+      "pt-BR": "item"
+    }
+  },
+  {
+    "id": "recording",
+    "meaning": "The saved sound of an entry in History.",
+    "note": "Only for saved sound. While a microphone is on, the word is “listening”.",
+    "avoid": {
+      "en": [
+        "original audio",
+        "original recording",
+        "audio recording"
+      ],
+      "zh-Hans": [
+        "原始录音",
+        "原始音频"
+      ],
+      "de": [
+        "Aufzeichnung"
+      ]
+    },
+    "terms": {
+      "en": "recording",
+      "zh-Hans": "录音",
+      "zh-Hant": "錄音",
+      "ja": "録音",
+      "ko": "녹음",
+      "de": "Aufnahme",
+      "es": "grabación",
+      "fr": "enregistrement",
+      "pt-BR": "gravação"
+    }
+  },
+  {
+    "id": "apps_you_added",
+    "meaning": "The apps for which History may keep text.",
+    "avoid": {
+      "en": [
+        "allowed app",
+        "allowed apps",
+        "apps allowed"
+      ],
+      "zh-Hans": [
+        "允许的 App",
+        "允许保存历史"
+      ]
+    },
+    "terms": {
+      "en": "apps you added",
+      "zh-Hans": "已添加的 App",
+      "zh-Hant": "已加入的 App",
+      "ja": "追加したアプリ",
+      "ko": "추가한 앱",
+      "de": "hinzugefügte Apps",
+      "es": "apps añadidas",
+      "fr": "apps ajoutées",
+      "pt-BR": "apps adicionados"
+    }
+  },
+  {
+    "id": "statistics",
+    "meaning": "The page that counts your button presses and speaking time on this Mac.",
+    "note": "It counts “button presses” (按键次数) and “speaking time” (说话时长).",
+    "avoid": {
+      "en": [
+        "usage statistics"
+      ],
+      "zh-Hans": [
+        "数据统计"
+      ]
+    },
+    "terms": {
+      "en": "Statistics",
+      "zh-Hans": "使用统计",
+      "zh-Hant": "使用統計",
+      "ja": "統計",
+      "ko": "통계",
+      "de": "Statistik",
+      "es": "Estadísticas",
+      "fr": "Statistiques",
+      "pt-BR": "Estatísticas"
+    }
+  },
+  {
+    "id": "permission",
+    "meaning": "macOS's consent that lets ClickMic do something, such as read the remote's buttons.",
+    "avoid": {
+      "en": [
+        "authorization",
+        "privilege",
+        "privileges"
+      ],
+      "zh-Hans": [
+        "授权",
+        "授予"
+      ],
+      "ja": [
+        "アクセス権"
+      ],
+      "de": [
+        "Zugriffsrecht"
+      ],
+      "fr": [
+        "permission",
+        "permissions"
+      ]
+    },
+    "terms": {
+      "en": "permission",
+      "zh-Hans": "权限",
+      "zh-Hant": "權限",
+      "ja": "権限",
+      "ko": "권한",
+      "de": "Berechtigung",
+      "es": "permiso",
+      "fr": "autorisation",
+      "pt-BR": "permissão"
+    }
+  },
+  {
+    "id": "allow",
+    "meaning": "What you do in System Settings to give a permission.",
+    "note": "Status words: “Allowed” 已允许 (as in macOS), “Not allowed” 未允许, “Not needed” 不需要.",
+    "avoid": {
+      "en": [
+        "grant",
+        "granted",
+        "grants",
+        "authorize",
+        "authorized",
+        "approve"
+      ],
+      "zh-Hans": [
+        "批准"
+      ]
+    },
+    "terms": {
+      "en": "allow",
+      "zh-Hans": "允许",
+      "zh-Hant": "允許",
+      "ja": "許可",
+      "ko": "허용",
+      "de": "Erlauben",
+      "es": "Permitir",
+      "fr": "Autoriser",
+      "pt-BR": "Permitir"
+    }
+  },
+  {
+    "id": "turn_on",
+    "meaning": "Making a feature, switch or permission active.",
+    "note": "State: “on” 已开启. 打开 is only for opening an app, page, window or file.",
+    "avoid": {
+      "en": [
+        "enable",
+        "enabled",
+        "enables",
+        "activate",
+        "activated"
+      ],
+      "zh-Hans": [
+        "启用",
+        "激活"
+      ],
+      "pt-BR": [
+        "habilitar"
+      ]
+    },
+    "terms": {
+      "en": "turn on",
+      "zh-Hans": "开启",
+      "zh-Hant": "開啟",
+      "ja": "オンにする",
+      "ko": "켜기",
+      "de": "aktivieren",
+      "es": "activar",
+      "fr": "activer",
+      "pt-BR": "ativar"
+    }
+  },
+  {
+    "id": "turn_off",
+    "meaning": "Making a feature or switch inactive.",
+    "note": "State: “off” 已关闭.",
+    "avoid": {
+      "en": [
+        "disable",
+        "disabled",
+        "disables",
+        "deactivate"
+      ],
+      "zh-Hans": [
+        "禁用",
+        "停用"
+      ],
+      "pt-BR": [
+        "desabilitar"
+      ]
+    },
+    "terms": {
+      "en": "turn off",
+      "zh-Hans": "关闭",
+      "zh-Hant": "關閉",
+      "ja": "オフにする",
+      "ko": "끄기",
+      "de": "deaktivieren",
+      "es": "desactivar",
+      "fr": "désactiver",
+      "pt-BR": "desativar"
+    }
+  },
+  {
+    "id": "settings",
+    "meaning": "The choices you made in ClickMic; with a capital S also the name of a page.",
+    "note": "For another app: “Vokie’s settings”. “Set up” (设置) is the verb for doing it the first time.",
+    "avoid": {
+      "en": [
+        "configuration",
+        "configurations",
+        "configure",
+        "configured",
+        "config",
+        "preferences"
+      ],
+      "zh-Hans": [
+        "配置",
+        "偏好设置",
+        "用户设置",
+        "个性化"
+      ],
+      "zh-Hant": [
+        "設置",
+        "配置"
+      ],
+      "ja": [
+        "環境設定"
+      ],
+      "ko": [
+        "환경설정"
+      ],
+      "de": [
+        "Voreinstellungen"
+      ],
+      "fr": [
+        "paramètres",
+        "préférences"
+      ],
+      "pt-BR": [
+        "configurações",
+        "preferências"
+      ]
+    },
+    "terms": {
+      "en": "settings",
+      "zh-Hans": "设置",
+      "zh-Hant": "設定",
+      "ja": "設定",
+      "ko": "설정",
+      "de": "Einstellungen",
+      "es": "ajustes",
+      "fr": "réglages",
+      "pt-BR": "ajustes"
+    }
+  },
+  {
+    "id": "settings_file",
+    "meaning": "The .clickmic file with your settings, made by Export and read by Import.",
+    "note": "The two commands are “Export” (导出) and “Import” (导入).",
+    "avoid": {
+      "en": [
+        "configuration file",
+        "configuration files",
+        "backup file"
+      ],
+      "zh-Hans": [
+        "配置文件",
+        "备份文件"
+      ],
+      "ja": [
+        "エクスポート",
+        "インポート"
+      ]
+    },
+    "terms": {
+      "en": "settings file",
+      "zh-Hans": "设置文件",
+      "zh-Hant": "設定檔",
+      "ja": "設定ファイル",
+      "ko": "설정 파일",
+      "de": "Einstellungsdatei",
+      "es": "archivo de ajustes",
+      "fr": "fichier de réglages",
+      "pt-BR": "arquivo de ajustes"
+    }
+  },
+  {
+    "id": "setup_guide",
+    "meaning": "The step-by-step pages shown at the first start.",
+    "avoid": {
+      "en": [
+        "onboarding",
+        "setup wizard",
+        "setup assistant",
+        "wizard"
+      ],
+      "zh-Hans": [
+        "引导流程",
+        "新手引导",
+        "安装向导"
+      ],
+      "ja": [
+        "設定アシスタント"
+      ]
+    },
+    "terms": {
+      "en": "setup guide",
+      "zh-Hans": "设置向导",
+      "zh-Hant": "設定指南",
+      "ja": "設定ガイド",
+      "ko": "설정 안내",
+      "de": "Einrichtung",
+      "es": "guía de configuración",
+      "fr": "guide de configuration",
+      "pt-BR": "assistente de configuração"
+    }
+  },
+  {
+    "id": "restore_defaults",
+    "meaning": "Setting everything on a page back to how it was when ClickMic was new.",
+    "avoid": {
+      "en": [
+        "reset"
+      ],
+      "zh-Hans": [
+        "重置"
+      ]
+    },
+    "terms": {
+      "en": "restore defaults",
+      "zh-Hans": "恢复默认",
+      "zh-Hant": "回復預設值",
+      "ja": "デフォルトに戻す",
+      "ko": "기본 설정으로 복원",
+      "de": "Standard wiederherstellen",
+      "es": "restaurar valores predeterminados",
+      "fr": "rétablir les réglages par défaut",
+      "pt-BR": "restaurar padrões"
+    }
+  },
+  {
+    "id": "clear",
+    "meaning": "Emptying one setting or a text field; nothing is moved to the Trash.",
+    "note": "Deleting saved things is “delete” (删除).",
+    "avoid": {
+      "zh-Hans": [
+        "清空"
+      ]
+    },
+    "terms": {
+      "en": "clear",
+      "zh-Hans": "清除",
+      "zh-Hant": "清除",
+      "ja": "消去",
+      "ko": "지우기",
+      "de": "entfernen",
+      "es": "borrar",
+      "fr": "effacer",
+      "pt-BR": "limpar"
+    }
+  },
+  {
+    "id": "delete",
+    "meaning": "Removing something saved, such as an entry or an app's settings.",
+    "note": "Always say when it goes to the Trash.",
+    "avoid": {
+      "en": [
+        "erase"
+      ],
+      "zh-Hans": [
+        "移除",
+        "抹掉"
+      ],
+      "pt-BR": [
+        "excluir",
+        "deletar"
+      ]
+    },
+    "terms": {
+      "en": "delete",
+      "zh-Hans": "删除",
+      "zh-Hant": "刪除",
+      "ja": "削除",
+      "ko": "삭제",
+      "de": "löschen",
+      "es": "eliminar",
+      "fr": "supprimer",
+      "pt-BR": "apagar"
+    }
+  },
+  {
+    "id": "main_window",
+    "meaning": "ClickMic's own window with the pages.",
+    "avoid": {
+      "en": [
+        "main interface",
+        "main panel"
+      ],
+      "zh-Hans": [
+        "主界面",
+        "主面板"
+      ],
+      "ja": [
+        "ウィンドウ"
+      ],
+      "ko": [
+        "메인 창"
+      ]
+    },
+    "terms": {
+      "en": "main window",
+      "zh-Hans": "主窗口",
+      "zh-Hant": "主視窗",
+      "ja": "メインウインドウ",
+      "ko": "메인 윈도우",
+      "de": "Hauptfenster",
+      "es": "ventana principal",
+      "fr": "fenêtre principale",
+      "pt-BR": "janela principal"
+    }
+  },
+  {
+    "id": "page",
+    "meaning": "One part of the main window, chosen in the sidebar.",
+    "note": "Always name it: “the Connection page”, “连接”页. A page on the web is a “web page” (网页).",
+    "terms": {
+      "en": "page",
+      "zh-Hans": "页",
+      "zh-Hant": "頁面",
+      "ja": "ページ",
+      "ko": "페이지",
+      "de": "Seite",
+      "es": "página",
+      "fr": "page",
+      "pt-BR": "página"
+    }
+  },
+  {
+    "id": "on_screen_button",
+    "meaning": "A button on the Mac's screen that you click.",
+    "note": "Only needed when the name is not written. Usually write: click “Allow”, 点击“允许”. The remote's buttons are 按键 in Chinese.",
+    "terms": {
+      "en": "button",
+      "zh-Hans": "按钮",
+      "zh-Hant": "按鈕",
+      "ja": "ボタン",
+      "ko": "버튼",
+      "de": "Taste",
+      "es": "botón",
+      "fr": "bouton",
+      "pt-BR": "botão"
+    }
+  },
+  {
+    "id": "logs",
+    "meaning": "Plain text files in which ClickMic writes what it did.",
+    "avoid": {
+      "en": [
+        "log files"
+      ],
+      "zh-Hans": [
+        "记录文件"
+      ],
+      "zh-Hant": [
+        "日誌"
+      ],
+      "de": [
+        "Logs",
+        "Logdateien"
+      ]
+    },
+    "terms": {
+      "en": "logs",
+      "zh-Hans": "日志",
+      "zh-Hant": "記錄檔",
+      "ja": "ログ",
+      "ko": "로그",
+      "de": "Protokolle",
+      "es": "registros",
+      "fr": "journaux",
+      "pt-BR": "registros"
+    }
+  },
+  {
+    "id": "problem_report",
+    "meaning": "A short text about the state of ClickMic, without personal details, that you can copy and send when you ask for help.",
+    "avoid": {
+      "en": [
+        "diagnostics",
+        "diagnostic",
+        "diagnostic summary",
+        "diagnostic info"
+      ],
+      "zh-Hans": [
+        "诊断"
+      ],
+      "ko": [
+        "문제 보고서"
+      ],
+      "es": [
+        "reporte"
+      ]
+    },
+    "terms": {
+      "en": "problem report",
+      "zh-Hans": "问题报告",
+      "zh-Hant": "問題報告",
+      "ja": "問題レポート",
+      "ko": "문제 리포트",
+      "de": "Problembericht",
+      "es": "informe de problemas",
+      "fr": "rapport de problème",
+      "pt-BR": "relatório de erro"
+    }
+  },
+  {
+    "id": "page_connection",
+    "meaning": "Page: the remote, the microphones and the virtual microphone.",
+    "note": "Page name; the same in the sidebar and as the page's title.",
+    "avoid": {
+      "en": [
+        "Connection & Voice"
+      ],
+      "zh-Hans": [
+        "连接与语音"
+      ]
+    },
+    "terms": {
+      "en": "Connection",
+      "zh-Hans": "连接",
+      "zh-Hant": "連線",
+      "ja": "接続",
+      "ko": "연결",
+      "de": "Verbindung",
+      "es": "Conexión",
+      "fr": "Connexion",
+      "pt-BR": "Conexão"
+    }
+  },
+  {
+    "id": "page_buttons",
+    "meaning": "Page: which action each button of the remote runs.",
+    "note": "Page name. Older texts say “Button Mapping” (按键映射).",
+    "terms": {
+      "en": "Buttons",
+      "zh-Hans": "按键",
+      "zh-Hant": "按鍵",
+      "ja": "ボタン",
+      "ko": "버튼",
+      "de": "Tasten",
+      "es": "Botones",
+      "fr": "Boutons",
+      "pt-BR": "Botões"
+    }
+  },
+  {
+    "id": "page_voice_typing",
+    "meaning": "Page: the voice key and the voice typing app.",
+    "note": "Page name, until now “Voice Input”.",
+    "terms": {
+      "en": "Voice Typing",
+      "zh-Hans": "语音输入",
+      "zh-Hant": "語音輸入",
+      "ja": "音声入力",
+      "ko": "음성 입력",
+      "de": "Diktieren",
+      "es": "Voz a texto",
+      "fr": "Dictée vocale",
+      "pt-BR": "Voz"
+    }
+  },
+  {
+    "id": "page_apps",
+    "meaning": "Page: for each app, where its text field and its scroll area are.",
+    "note": "Page name, until now “Focus & Scrolling”. Like “Apps” in the iPhone's Settings.",
+    "avoid": {
+      "en": [
+        "Focus & Scrolling",
+        "Focus/Scroll"
+      ],
+      "zh-Hans": [
+        "聚焦与翻页"
+      ]
+    },
+    "terms": {
+      "en": "Apps",
+      "zh-Hans": "App",
+      "zh-Hant": "App",
+      "ja": "アプリ",
+      "ko": "앱",
+      "de": "Apps",
+      "es": "Apps",
+      "fr": "Apps",
+      "pt-BR": "Apps"
+    }
+  },
+  {
+    "id": "ready",
+    "meaning": "Everything works and you can start.",
+    "note": "As a status: “Ready” 已准备好, “Not ready yet” 还没准备好.",
+    "avoid": {
+      "en": [
+        "initialized"
+      ],
+      "zh-Hans": [
+        "就绪"
+      ]
+    },
+    "terms": {
+      "en": "ready",
+      "zh-Hans": "准备好",
+      "zh-Hant": "準備就緒",
+      "ja": "準備完了",
+      "ko": "준비됨",
+      "de": "bereit",
+      "es": "listo",
+      "fr": "prêt",
+      "pt-BR": "pronto"
+    }
+  },
+  {
+    "id": "starting",
+    "meaning": "Something needs a moment before it can be used.",
+    "avoid": {
+      "en": [
+        "initializing",
+        "initialization",
+        "preparing"
+      ],
+      "zh-Hans": [
+        "初始化",
+        "准备中"
+      ]
+    },
+    "terms": {
+      "en": "starting",
+      "zh-Hans": "正在启动",
+      "zh-Hant": "正在啟動",
+      "ja": "準備中",
+      "ko": "시작 중",
+      "de": "wird gestartet",
+      "es": "iniciando",
+      "fr": "démarrage",
+      "pt-BR": "iniciando"
+    }
+  },
+  {
+    "id": "checking",
+    "meaning": "ClickMic is finding out whether something works.",
+    "avoid": {
+      "en": [
+        "verifying",
+        "validating",
+        "detecting",
+        "confirming status"
+      ],
+      "zh-Hans": [
+        "检查中",
+        "正在检测",
+        "状态确认中"
+      ]
+    },
+    "terms": {
+      "en": "checking",
+      "zh-Hans": "正在检查",
+      "zh-Hant": "正在檢查",
+      "ja": "確認中",
+      "ko": "확인 중",
+      "de": "wird geprüft",
+      "es": "comprobando",
+      "fr": "vérification",
+      "pt-BR": "verificando"
+    }
+  },
+  {
+    "id": "check_again",
+    "meaning": "Asking ClickMic to look once more whether something works.",
+    "avoid": {
+      "en": [
+        "recheck",
+        "re-check",
+        "retest"
+      ],
+      "zh-Hans": [
+        "重新检测",
+        "重测"
+      ]
+    },
+    "terms": {
+      "en": "check again",
+      "zh-Hans": "重新检查",
+      "zh-Hant": "重新檢查",
+      "ja": "もう一度確認",
+      "ko": "다시 확인",
+      "de": "erneut prüfen",
+      "es": "volver a comprobar",
+      "fr": "vérifier à nouveau",
+      "pt-BR": "verificar novamente"
+    }
+  },
+  {
+    "id": "try_again",
+    "meaning": "Doing the same thing once more after it did not work.",
+    "avoid": {
+      "en": [
+        "retry",
+        "retrying"
+      ],
+      "zh-Hans": [
+        "再试一次",
+        "重新尝试"
+      ],
+      "zh-Hant": [
+        "重試"
+      ],
+      "de": [
+        "Nochmals versuchen"
+      ]
+    },
+    "terms": {
+      "en": "try again",
+      "zh-Hans": "重试",
+      "zh-Hant": "再試一次",
+      "ja": "やり直す",
+      "ko": "다시 시도",
+      "de": "erneut versuchen",
+      "es": "reintentar",
+      "fr": "réessayer",
+      "pt-BR": "tentar novamente"
+    }
+  },
+  {
+    "id": "could_not",
+    "meaning": "ClickMic tried something once and it did not work.",
+    "note": "Always followed by what to do next.",
+    "avoid": {
+      "en": [
+        "unable to",
+        "failed",
+        "fails"
+      ],
+      "zh-Hans": [
+        "未能",
+        "失败"
+      ],
+      "ja": [
+        "失敗しました"
+      ]
+    },
+    "terms": {
+      "en": "could not",
+      "zh-Hans": "无法",
+      "zh-Hant": "無法",
+      "ja": "できませんでした",
+      "ko": "할 수 없음",
+      "de": "konnte nicht",
+      "es": "no se pudo",
+      "fr": "impossible de",
+      "pt-BR": "não foi possível"
+    }
+  },
+  {
+    "id": "not_working",
+    "meaning": "Something is there but does not do its job at the moment.",
+    "note": "Opposite: “works”, 可以使用.",
+    "avoid": {
+      "en": [
+        "issue",
+        "issues",
+        "malfunction",
+        "abnormal"
+      ],
+      "zh-Hans": [
+        "异常",
+        "出现问题",
+        "不正常",
+        "暂时无法使用"
+      ]
+    },
+    "terms": {
+      "en": "not working",
+      "zh-Hans": "不能用",
+      "zh-Hant": "無法運作",
+      "ja": "動作していません",
+      "ko": "작동하지 않음",
+      "de": "funktioniert nicht",
+      "es": "no funciona",
+      "fr": "ne fonctionne pas",
+      "pt-BR": "não está funcionando"
+    }
+  },
+  {
+    "id": "not_available",
+    "meaning": "Something cannot be chosen or used because it is missing or this Mac does not have it.",
+    "avoid": {
+      "en": [
+        "unavailable"
+      ]
+    },
+    "terms": {
+      "en": "not available",
+      "zh-Hans": "不可用",
+      "zh-Hant": "無法使用",
+      "ja": "使用できません",
+      "ko": "사용할 수 없음",
+      "de": "nicht verfügbar",
+      "es": "no disponible",
+      "fr": "non disponible",
+      "pt-BR": "não está disponível"
+    }
+  },
+  {
+    "id": "took_too_long",
+    "meaning": "ClickMic waited for an answer that did not come in time.",
+    "avoid": {
+      "en": [
+        "timed out",
+        "timeout",
+        "time out"
+      ],
+      "zh-Hans": [
+        "超时"
+      ]
+    },
+    "note": "In Chinese 用时太长 for actions and 启动太慢 for a microphone that starts too slowly.",
+    "terms": {
+      "en": "took too long",
+      "zh-Hans": "用时太长",
+      "zh-Hant": "花了太久時間",
+      "ja": "時間がかかりすぎました",
+      "ko": "시간이 너무 오래 걸림",
+      "de": "hat zu lange gedauert",
+      "es": "tardó demasiado",
+      "fr": "trop de temps",
+      "pt-BR": "demorou demais"
+    }
+  },
+  {
+    "id": "app_running",
+    "meaning": "An app is open.",
+    "note": "“Not running”: 没有打开.",
+    "avoid": {
+      "zh-Hans": [
+        "正在运行",
+        "运行中",
+        "尚未运行",
+        "未运行"
+      ]
+    },
+    "terms": {
+      "en": "running",
+      "zh-Hans": "已打开",
+      "zh-Hant": "已打開",
+      "ja": "起動しています",
+      "ko": "실행 중",
+      "de": "geöffnet",
+      "es": "abierta",
+      "fr": "ouverte",
+      "pt-BR": "aberto"
+    }
+  },
+  {
+    "id": "open",
+    "meaning": "Starting an app or showing a page, window or file.",
+    "note": "“Reopen” (重新打开) means quit (退出) and open again. “Restart” (重新启动) only for the whole Mac.",
+    "avoid": {
+      "en": [
+        "launch",
+        "launches",
+        "relaunch"
+      ],
+      "zh-Hans": [
+        "重启 App",
+        "启动 App"
+      ]
+    },
+    "terms": {
+      "en": "open",
+      "zh-Hans": "打开",
+      "zh-Hant": "打開",
+      "ja": "開く",
+      "ko": "열기",
+      "de": "öffnen",
+      "es": "abrir",
+      "fr": "ouvrir",
+      "pt-BR": "abrir"
+    }
+  },
+  {
+    "id": "this_mac",
+    "meaning": "The computer ClickMic runs on.",
+    "note": "“Your Mac” (你的 Mac) is also fine.",
+    "avoid": {
+      "en": [
+        "this computer",
+        "your computer",
+        "this machine"
+      ],
+      "zh-Hans": [
+        "此 Mac",
+        "本机",
+        "电脑"
+      ],
+      "es": [
+        "ordenador",
+        "computadora"
+      ]
+    },
+    "terms": {
+      "en": "this Mac",
+      "zh-Hans": "这台 Mac",
+      "zh-Hant": "這台 Mac",
+      "ja": "このMac",
+      "ko": "이 Mac",
+      "de": "dieser Mac",
+      "es": "tu Mac",
+      "fr": "ce Mac",
+      "pt-BR": "este Mac"
+    }
+  },
+  {
+    "id": "copy",
+    "meaning": "Putting text or a link on the clipboard; also the name of an action.",
+    "note": "Apple's Chinese menus say 拷贝; 复制 is the everyday word and is used everywhere in ClickMic.",
+    "avoid": {
+      "zh-Hans": [
+        "拷贝"
+      ]
+    },
+    "terms": {
+      "en": "copy",
+      "zh-Hans": "复制",
+      "zh-Hant": "拷貝",
+      "ja": "コピー",
+      "ko": "복사하기",
+      "de": "Kopieren",
+      "es": "Copiar",
+      "fr": "Copier",
+      "pt-BR": "Copiar"
+    }
+  },
+  {
+    "id": "system_settings",
+    "meaning": "The macOS app for all settings of the Mac.",
+    "kind": "macos",
+    "avoid": {
+      "en": [
+        "System Preferences"
+      ],
+      "zh-Hans": [
+        "系统偏好设置"
+      ],
+      "es": [
+        "Configuración del Sistema",
+        "Preferencias del Sistema"
+      ]
+    },
+    "terms": {
+      "en": "System Settings",
+      "zh-Hans": "系统设置",
+      "zh-Hant": "系統設定",
+      "ja": "システム設定",
+      "ko": "시스템 설정",
+      "de": "Systemeinstellungen",
+      "es": "Ajustes del Sistema",
+      "fr": "Réglages Système",
+      "pt-BR": "Ajustes do Sistema"
+    }
+  },
+  {
+    "id": "privacy_security",
+    "meaning": "The page in System Settings where permissions are given.",
+    "note": "macOS 27.3 calls it 隐私与安全 in Chinese; 隐私与安全性 is right for the versions before. English is the same everywhere.",
+    "kind": "macos",
+    "avoid": {
+      "en": [
+        "Security & Privacy"
+      ],
+      "zh-Hans": [
+        "安全性与隐私"
+      ]
+    },
+    "terms": {
+      "en": "Privacy & Security",
+      "zh-Hans": "隐私与安全性",
+      "zh-Hant": "隱私權與安全性",
+      "ja": "プライバシーとセキュリティ",
+      "ko": "개인정보 보호 및 보안",
+      "de": "Datenschutz & Sicherheit",
+      "es": "Privacidad y seguridad",
+      "fr": "Confidentialité et sécurité",
+      "pt-BR": "Privacidade e Segurança"
+    }
+  },
+  {
+    "id": "input_monitoring",
+    "meaning": "macOS permission: lets ClickMic notice presses on the remote and on the keyboard.",
+    "kind": "macos",
+    "avoid": {
+      "en": [
+        "input monitor"
+      ],
+      "zh-Hans": [
+        "输入监视",
+        "输入监听"
+      ]
+    },
+    "terms": {
+      "en": "Input Monitoring",
+      "zh-Hans": "输入监控",
+      "zh-Hant": "輸入監控",
+      "ja": "入力監視",
+      "ko": "입력 모니터링",
+      "de": "Eingabeüberwachung",
+      "es": "Monitorización de los dispositivos de entrada",
+      "fr": "Surveillance de l’entrée",
+      "pt-BR": "Monitoração de Entrada"
+    }
+  },
+  {
+    "id": "accessibility",
+    "meaning": "macOS permission: lets ClickMic press keys in other apps, find their text fields and scroll areas, and read the text for History.",
+    "note": "Never write the name yourself: use %{accessibility} or %{accessibility_name}. (Only the keys permission.accessibility.name.* and .renamed hold the names.) The app fills in Apple's name for the macOS version: Accessibility (辅助功能) up to macOS 26, Device Control and Data Access (设备控制和数据访问) in 27.0 to 27.2, System & App Protection Override (系统与 App 保护覆盖) from 27.3.",
+    "kind": "macos",
+    "avoid": {
+      "zh-Hans": [
+        "无障碍"
+      ],
+      "ko": [
+        "접근성"
+      ]
+    },
+    "terms": {
+      "en": "%{accessibility}",
+      "zh-Hans": "%{accessibility}",
+      "zh-Hant": "%{accessibility}",
+      "ja": "%{accessibility}",
+      "ko": "%{accessibility}",
+      "de": "%{accessibility}",
+      "es": "%{accessibility}",
+      "fr": "%{accessibility}",
+      "pt-BR": "%{accessibility}"
+    }
+  },
+  {
+    "id": "automation",
+    "meaning": "macOS permission: lets ClickMic switch between light and dark mode.",
+    "note": "In the explanation, the part of macOS it is about is called “System Events” (系统事件).",
+    "kind": "macos",
+    "terms": {
+      "en": "Automation",
+      "zh-Hans": "自动化",
+      "zh-Hant": "自動化",
+      "ja": "オートメーション",
+      "ko": "자동화",
+      "de": "Automation",
+      "es": "Automatización",
+      "fr": "Automatisation",
+      "pt-BR": "Automação"
+    }
+  },
+  {
+    "id": "dock",
+    "meaning": "The bar with app icons at the edge of the Mac's screen.",
+    "kind": "macos",
+    "avoid": {
+      "zh-Hans": [
+        "程序坞 Dock"
+      ]
+    },
+    "terms": {
+      "en": "Dock",
+      "zh-Hans": "程序坞",
+      "zh-Hant": "Dock",
+      "ja": "Dock",
+      "ko": "Dock",
+      "de": "Dock",
+      "es": "Dock",
+      "fr": "Dock",
+      "pt-BR": "Dock"
+    }
+  },
+  {
+    "id": "menu_bar",
+    "meaning": "The bar at the top of the Mac's screen.",
+    "kind": "macos",
+    "avoid": {
+      "en": [
+        "status bar",
+        "top bar"
+      ],
+      "zh-Hans": [
+        "状态栏",
+        "顶部菜单栏"
+      ],
+      "zh-Hant": [
+        "菜單",
+        "功能表"
+      ],
+      "pt-BR": [
+        "barra de menu"
+      ]
+    },
+    "terms": {
+      "en": "menu bar",
+      "zh-Hans": "菜单栏",
+      "zh-Hant": "選單列",
+      "ja": "メニューバー",
+      "ko": "메뉴 막대",
+      "de": "Menüleiste",
+      "es": "barra de menús",
+      "fr": "barre des menus",
+      "pt-BR": "barra de menus"
+    }
+  },
+  {
+    "id": "finder",
+    "meaning": "The macOS app that shows files.",
+    "note": "Chinese macOS calls it 访达.",
+    "kind": "macos",
+    "avoid": {
+      "zh-Hans": [
+        "Finder"
+      ]
+    },
+    "terms": {
+      "en": "Finder",
+      "zh-Hans": "访达",
+      "zh-Hant": "Finder",
+      "ja": "Finder",
+      "ko": "Finder",
+      "de": "Finder",
+      "es": "Finder",
+      "fr": "Finder",
+      "pt-BR": "Finder"
+    }
+  },
+  {
+    "id": "trash",
+    "meaning": "The macOS place for deleted files; they can be taken back from there.",
+    "kind": "macos",
+    "avoid": {
+      "en": [
+        "recycle bin",
+        "bin"
+      ],
+      "zh-Hans": [
+        "回收站",
+        "垃圾桶"
+      ],
+      "zh-Hant": [
+        "資源回收筒"
+      ],
+      "ja": [
+        "ごみ箱"
+      ],
+      "ko": [
+        "쓰레기통"
+      ],
+      "fr": [
+        "poubelle"
+      ],
+      "pt-BR": [
+        "Lixeira"
+      ]
+    },
+    "terms": {
+      "en": "Trash",
+      "zh-Hans": "废纸篓",
+      "zh-Hant": "垃圾桶",
+      "ja": "ゴミ箱",
+      "ko": "휴지통",
+      "de": "Papierkorb",
+      "es": "Papelera",
+      "fr": "Corbeille",
+      "pt-BR": "Lixo"
+    }
+  },
+  {
+    "id": "open_at_login",
+    "meaning": "ClickMic opens by itself when you log in to the Mac.",
+    "note": "The page in System Settings is Login Items (登录项).",
+    "kind": "macos",
+    "avoid": {
+      "en": [
+        "launch at login",
+        "start at login"
+      ],
+      "zh-Hans": [
+        "登录时自动启动",
+        "开机启动",
+        "自启动"
+      ]
+    },
+    "terms": {
+      "en": "open at login",
+      "zh-Hans": "登录时打开",
+      "zh-Hant": "登入時打開",
+      "ja": "ログイン時に開く",
+      "ko": "로그인 시 열기",
+      "de": "bei der Anmeldung öffnen",
+      "es": "abrir al iniciar sesión",
+      "fr": "ouvrir avec la session",
+      "pt-BR": "abrir no início da sessão"
+    }
+  },
+  {
+    "id": "dark_mode",
+    "meaning": "The macOS look with dark windows.",
+    "note": "Opposite: Light Mode (浅色模式).",
+    "kind": "macos",
+    "avoid": {
+      "en": [
+        "dark appearance",
+        "night mode"
+      ],
+      "zh-Hans": [
+        "暗色模式",
+        "深色外观",
+        "夜间模式"
+      ]
+    },
+    "terms": {
+      "en": "Dark Mode",
+      "zh-Hans": "深色模式",
+      "zh-Hant": "深色模式",
+      "ja": "ダークモード",
+      "ko": "다크 모드",
+      "de": "Dunkelmodus",
+      "es": "Modo oscuro",
+      "fr": "Mode sombre",
+      "pt-BR": "Modo Escuro"
+    }
+  },
+  {
+    "id": "space",
+    "meaning": "One of several desktops in macOS that you can switch between.",
+    "note": "Only in the two actions “Move Left a Space” (向左移动一个空间) and “Move Right a Space” (向右移动一个空间).",
+    "kind": "macos",
+    "avoid": {
+      "en": [
+        "virtual desktop"
+      ],
+      "zh-Hans": [
+        "切换桌面",
+        "虚拟桌面"
+      ]
+    },
+    "terms": {
+      "en": "Space",
+      "zh-Hans": "空间",
+      "zh-Hant": "空間",
+      "ja": "操作スペース",
+      "ko": "Space",
+      "de": "Space",
+      "es": "Space",
+      "fr": "Space",
+      "pt-BR": "Space"
+    }
+  },
+  {
+    "id": "clickmic",
+    "meaning": "The name of this app.",
+    "note": "Chinese uses 巧麦 for the app and ClickMic for the virtual microphone and its driver (ClickMic 驱动). All other languages use ClickMic. Never translate it.",
+    "kind": "brand",
+    "avoid": {
+      "en": [
+        "Click Mic"
+      ]
+    },
+    "terms": {
+      "en": "ClickMic",
+      "zh-Hans": "巧麦",
+      "zh-Hant": "ClickMic",
+      "ja": "ClickMic",
+      "ko": "ClickMic",
+      "de": "ClickMic",
+      "es": "ClickMic",
+      "fr": "ClickMic",
+      "pt-BR": "ClickMic"
+    }
+  },
+  {
+    "id": "blackhole",
+    "meaning": "A free virtual microphone made by others.",
+    "note": "Always with “2ch”.",
+    "kind": "brand",
+    "terms": {
+      "en": "BlackHole 2ch",
+      "zh-Hans": "BlackHole 2ch",
+      "zh-Hant": "BlackHole 2ch",
+      "ja": "BlackHole 2ch",
+      "ko": "BlackHole 2ch",
+      "de": "BlackHole 2ch",
+      "es": "BlackHole 2ch",
+      "fr": "BlackHole 2ch",
+      "pt-BR": "BlackHole 2ch"
+    }
+  },
+  {
+    "id": "vokie",
+    "meaning": "A voice typing app.",
+    "kind": "brand",
+    "terms": {
+      "en": "Vokie",
+      "zh-Hans": "Vokie",
+      "zh-Hant": "Vokie",
+      "ja": "Vokie",
+      "ko": "Vokie",
+      "de": "Vokie",
+      "es": "Vokie",
+      "fr": "Vokie",
+      "pt-BR": "Vokie"
+    }
+  },
+  {
+    "id": "typeless",
+    "meaning": "A voice typing app that can also translate and answer questions.",
+    "note": "Its feature Ask Anything is 问任何问题 in Chinese; its feature Translate is 翻译.",
+    "kind": "brand",
+    "terms": {
+      "en": "Typeless",
+      "zh-Hans": "Typeless",
+      "zh-Hant": "Typeless",
+      "ja": "Typeless",
+      "ko": "Typeless",
+      "de": "Typeless",
+      "es": "Typeless",
+      "fr": "Typeless",
+      "pt-BR": "Typeless"
+    }
+  },
+  {
+    "id": "xiaomi",
+    "meaning": "The maker of the remotes.",
+    "kind": "brand",
+    "avoid": {
+      "en": [
+        "Mi remote"
+      ]
+    },
+    "terms": {
+      "en": "Xiaomi",
+      "zh-Hans": "小米",
+      "zh-Hant": "小米",
+      "ja": "Xiaomi",
+      "ko": "Xiaomi",
+      "de": "Xiaomi",
+      "es": "Xiaomi",
+      "fr": "Xiaomi",
+      "pt-BR": "Xiaomi"
+    }
+  },
+  {
+    "id": "remote_models",
+    "meaning": "The two remotes that work with ClickMic.",
+    "note": "Short forms: “Remote 2” and “Remote 2 Pro” (遥控器 2, 遥控器 2 Pro). The remote's own Bluetooth name, shown for example in Karabiner-Elements, is “Xiaomi Bluetooth Voice Remote” (小米蓝牙语音遥控器).",
+    "kind": "brand",
+    "avoid": {
+      "en": [
+        "RC001",
+        "RC003"
+      ],
+      "zh-Hans": [
+        "RC001",
+        "RC003"
+      ]
+    },
+    "terms": {
+      "en": "Xiaomi Bluetooth Remote 2 / 2 Pro",
+      "zh-Hans": "小米蓝牙遥控器 2 / 2 Pro",
+      "zh-Hant": "小米藍牙遙控器 2 / 2 Pro",
+      "ja": "Xiaomi Bluetoothリモコン 2 / 2 Pro",
+      "ko": "Xiaomi Bluetooth 리모컨 2 / 2 Pro",
+      "de": "Xiaomi Bluetooth Remote 2 / 2 Pro",
+      "es": "Control remoto Bluetooth 2 / 2 Pro de Xiaomi",
+      "fr": "Xiaomi Bluetooth Remote 2 / 2 Pro",
+      "pt-BR": "Xiaomi Bluetooth Remote 2 / 2 Pro"
+    }
+  },
+  {
+    "id": "karabiner",
+    "meaning": "A keyboard tool that can block the remote.",
+    "note": "Quote its labels “Devices”, “Modify events” and “Ignore” in English, because the app itself shows them in English. The other tools named are BetterTouchTool, USB Overdrive and SteerMouse.",
+    "kind": "brand",
+    "terms": {
+      "en": "Karabiner-Elements",
+      "zh-Hans": "Karabiner-Elements",
+      "zh-Hant": "Karabiner-Elements",
+      "ja": "Karabiner-Elements",
+      "ko": "Karabiner-Elements",
+      "de": "Karabiner-Elements",
+      "es": "Karabiner-Elements",
+      "fr": "Karabiner-Elements",
+      "pt-BR": "Karabiner-Elements"
+    }
+  },
+  {
+    "id": "wechat",
+    "meaning": "A chat app; it can use the Fn key itself.",
+    "note": "Related names: WeCom (企业微信), Feishu (飞书).",
+    "kind": "brand",
+    "terms": {
+      "en": "WeChat",
+      "zh-Hans": "微信",
+      "zh-Hant": "微信",
+      "ja": "WeChat",
+      "ko": "WeChat",
+      "de": "WeChat",
+      "es": "WeChat",
+      "fr": "WeChat",
+      "pt-BR": "WeChat"
+    }
+  },
+  {
+    "id": "sayall",
+    "meaning": "The open-source app that ClickMic is based on.",
+    "note": "Only in the credit line “Based on SayAll by HD838A”.",
+    "kind": "brand",
+    "terms": {
+      "en": "SayAll",
+      "zh-Hans": "SayAll",
+      "zh-Hant": "SayAll",
+      "ja": "SayAll",
+      "ko": "SayAll",
+      "de": "SayAll",
+      "es": "SayAll",
+      "fr": "SayAll",
+      "pt-BR": "SayAll"
+    }
+  },
+  {
+    "id": "macos_open_system_settings",
+    "meaning": "Apple's name. Button in permission/security alerts (the same words are in the Accessibility permission alert, universalAccessAuthWarn.app/SecurityWarning.loctable # 933.title",
+    "kind": "macos",
+    "terms": {
+      "en": "Open System Settings",
+      "zh-Hans": "打开系统设置",
+      "zh-Hant": "打開「系統設定」",
+      "ja": "システム設定を開く",
+      "ko": "시스템 설정 열기",
+      "de": "Systemeinstellungen öffnen",
+      "es": "Abrir Ajustes del Sistema",
+      "fr": "Ouvrir Réglages Système",
+      "pt-BR": "Abrir Ajustes do Sistema"
+    }
+  },
+  {
+    "id": "macos_allow_system_app_protection_override",
+    "meaning": "Apple's name. Label for allowing an app in that list (macOS 27.3)",
+    "kind": "macos",
+    "terms": {
+      "en": "Allow System & App Protection Override",
+      "zh-Hans": "允许系统与 App 保护覆盖",
+      "zh-Hant": "允許覆蓋系統與 App 防護",
+      "ja": "システムとアプリの保護の上書きを許可",
+      "ko": "‘시스템 및 앱 보호 기능 오버라이드’ 허용",
+      "de": "Umgehen der Schutzfunktionen für System und Apps erlauben",
+      "es": "Permitir anular las protecciones del sistema y las apps",
+      "fr": "Permettre d’ignorer les protections du système et des apps",
+      "pt-BR": "Permitir Anulação da Proteção do Sistema e dos Apps"
+    }
+  },
+  {
+    "id": "macos_login_items",
+    "meaning": "Apple's name. Short name of the pane (General > Login Items & Extensions) and of the login items notice",
+    "kind": "macos",
+    "terms": {
+      "en": "Login Items",
+      "zh-Hans": "登录项",
+      "zh-Hant": "登入項目",
+      "ja": "ログイン項目",
+      "ko": "로그인 항목",
+      "de": "Anmeldeobjekte",
+      "es": "Ítems de inicio",
+      "fr": "Ouverture",
+      "pt-BR": "Itens de Início"
+    }
+  },
+  {
+    "id": "macos_mission_control",
+    "meaning": "Apple's name. Mission Control",
+    "kind": "macos",
+    "terms": {
+      "en": "Mission Control",
+      "zh-Hans": "调度中心",
+      "zh-Hant": "指揮中心",
+      "ja": "Mission Control",
+      "ko": "Mission Control",
+      "de": "Mission Control",
+      "es": "Mission Control",
+      "fr": "Mission Control",
+      "pt-BR": "Mission Control"
+    }
+  },
+  {
+    "id": "macos_application_windows",
+    "meaning": "Apple's name. Same feature as App Exposé, its name as a keyboard shortcut (Keyboard Shortcuts > Mission Control)",
+    "kind": "macos",
+    "terms": {
+      "en": "Application windows",
+      "zh-Hans": "应用程序窗口",
+      "zh-Hant": "應用程式視窗",
+      "ja": "アプリケーションウインドウ",
+      "ko": "응용 프로그램 윈도우",
+      "de": "Programmfenster",
+      "es": "Ventanas de la aplicación",
+      "fr": "Fenêtres de l’application",
+      "pt-BR": "Janelas do aplicativo"
+    }
+  },
+  {
+    "id": "macos_show_desktop",
+    "meaning": "Apple's name. Show Desktop, keyboard shortcut",
+    "kind": "macos",
+    "terms": {
+      "en": "Show Desktop",
+      "zh-Hans": "显示桌面",
+      "zh-Hant": "顯示桌面",
+      "ja": "デスクトップを表示",
+      "ko": "데스크탑 보기",
+      "de": "Schreibtisch anzeigen",
+      "es": "Mostrar el escritorio",
+      "fr": "Afficher le bureau",
+      "pt-BR": "Mostrar Mesa"
+    }
+  },
+  {
+    "id": "macos_screenshot",
+    "meaning": "Apple's name. Screenshot, Control Strip button",
+    "kind": "macos",
+    "terms": {
+      "en": "Screenshot",
+      "zh-Hans": "截屏",
+      "zh-Hant": "截圖",
+      "ja": "スクリーンショット",
+      "ko": "스크린샷",
+      "de": "Bildschirmfoto",
+      "es": "Captura de pantalla",
+      "fr": "Capture d’écran",
+      "pt-BR": "Captura de Tela"
+    }
+  },
+  {
+    "id": "macos_lock_screen_command",
+    "meaning": "Apple's name. Lock Screen command in the Apple menu",
+    "kind": "macos",
+    "terms": {
+      "en": "Lock Screen",
+      "zh-Hans": "锁屏",
+      "zh-Hant": "鎖定螢幕",
+      "ja": "画面をロック",
+      "ko": "화면 잠금",
+      "de": "Bildschirm sperren",
+      "es": "Bloquear pantalla",
+      "fr": "Verrouiller l’écran",
+      "pt-BR": "Bloquear Tela"
+    }
+  },
+  {
+    "id": "macos_quit",
+    "meaning": "Apple's name. Quit, button/menu command without app name",
+    "kind": "macos",
+    "terms": {
+      "en": "Quit",
+      "zh-Hans": "退出",
+      "zh-Hant": "結束",
+      "ja": "終了",
+      "ko": "종료",
+      "de": "Beenden",
+      "es": "Salir",
+      "fr": "Quitter",
+      "pt-BR": "Encerrar"
+    }
+  },
+  {
+    "id": "macos_undo",
+    "meaning": "Apple's name. Edit menu",
+    "kind": "macos",
+    "terms": {
+      "en": "Undo",
+      "zh-Hans": "撤销",
+      "zh-Hant": "還原",
+      "ja": "取り消す",
+      "ko": "실행 취소",
+      "de": "Widerrufen",
+      "es": "Deshacer",
+      "fr": "Annuler",
+      "pt-BR": "Desfazer"
+    }
+  },
+  {
+    "id": "macos_redo",
+    "meaning": "Apple's name. Edit menu",
+    "kind": "macos",
+    "terms": {
+      "en": "Redo",
+      "zh-Hans": "重做",
+      "zh-Hant": "重做",
+      "ja": "やり直す",
+      "ko": "실행 복귀",
+      "de": "Wiederholen",
+      "es": "Rehacer",
+      "fr": "Rétablir",
+      "pt-BR": "Refazer"
+    }
+  },
+  {
+    "id": "macos_cut",
+    "meaning": "Apple's name. Edit menu",
+    "kind": "macos",
+    "terms": {
+      "en": "Cut",
+      "zh-Hans": "剪切",
+      "zh-Hant": "剪下",
+      "ja": "カット",
+      "ko": "오려두기",
+      "de": "Ausschneiden",
+      "es": "Cortar",
+      "fr": "Couper",
+      "pt-BR": "Cortar"
+    }
+  },
+  {
+    "id": "macos_paste",
+    "meaning": "Apple's name. Edit menu",
+    "kind": "macos",
+    "terms": {
+      "en": "Paste",
+      "zh-Hans": "粘贴",
+      "zh-Hant": "貼上",
+      "ja": "ペースト",
+      "ko": "붙여넣기",
+      "de": "Einsetzen",
+      "es": "Pegar",
+      "fr": "Coller",
+      "pt-BR": "Colar"
+    }
+  },
+  {
+    "id": "macos_select_all",
+    "meaning": "Apple's name. Edit menu",
+    "kind": "macos",
+    "terms": {
+      "en": "Select All",
+      "zh-Hans": "全选",
+      "zh-Hant": "全選",
+      "ja": "すべてを選択",
+      "ko": "전체 선택",
+      "de": "Alles auswählen",
+      "es": "Seleccionar todo",
+      "fr": "Tout sélectionner",
+      "pt-BR": "Selecionar Tudo"
+    }
+  },
+  {
+    "id": "macos_save",
+    "meaning": "Apple's name. File menu and save panel",
+    "kind": "macos",
+    "terms": {
+      "en": "Save",
+      "zh-Hans": "保存",
+      "zh-Hant": "儲存",
+      "ja": "保存",
+      "ko": "저장",
+      "de": "Sichern",
+      "es": "Guardar",
+      "fr": "Enregistrer",
+      "pt-BR": "Salvar"
+    }
+  },
+  {
+    "id": "macos_cancel",
+    "meaning": "Apple's name. Button",
+    "kind": "macos",
+    "terms": {
+      "en": "Cancel",
+      "zh-Hans": "取消",
+      "zh-Hant": "取消",
+      "ja": "キャンセル",
+      "ko": "취소",
+      "de": "Abbrechen",
+      "es": "Cancelar",
+      "fr": "Annuler",
+      "pt-BR": "Cancelar"
+    }
+  },
+  {
+    "id": "macos_volume_up",
+    "meaning": "Apple's name. Volume Up, as an action for a button",
+    "kind": "macos",
+    "terms": {
+      "en": "Volume Up",
+      "zh-Hans": "调高音量",
+      "zh-Hant": "調高音量",
+      "ja": "音量を上げる",
+      "ko": "음량 높이기",
+      "de": "Lauter",
+      "es": "Subir volumen",
+      "fr": "Monter le volume",
+      "pt-BR": "Aumentar Volume"
+    }
+  },
+  {
+    "id": "macos_volume_down",
+    "meaning": "Apple's name. Volume Down, as an action for a button",
+    "kind": "macos",
+    "terms": {
+      "en": "Volume Down",
+      "zh-Hans": "调低音量",
+      "zh-Hant": "調低音量",
+      "ja": "音量を下げる",
+      "ko": "음량 낮추기",
+      "de": "Leiser",
+      "es": "Bajar volumen",
+      "fr": "Baisser le volume",
+      "pt-BR": "Diminuir Volume"
+    }
+  },
+  {
+    "id": "macos_mute",
+    "meaning": "Apple's name. Mute, Control Strip button",
+    "kind": "macos",
+    "terms": {
+      "en": "Mute",
+      "zh-Hans": "静音",
+      "zh-Hant": "靜音",
+      "ja": "消音",
+      "ko": "소리 끔",
+      "de": "Ton aus",
+      "es": "Silenciar",
+      "fr": "Silence",
+      "pt-BR": "Silenciar"
+    }
+  },
+  {
+    "id": "macos_play_pause",
+    "meaning": "Apple's name. Play/Pause, as an action for a button",
+    "kind": "macos",
+    "terms": {
+      "en": "Play/Pause",
+      "zh-Hans": "播放/暂停",
+      "zh-Hant": "播放/暫停",
+      "ja": "再生/一時停止",
+      "ko": "재생/일시 정지",
+      "de": "Start/Pause",
+      "es": "Reproducir/pausar",
+      "fr": "Lecture/Pause",
+      "pt-BR": "Reproduzir/Pausar"
+    }
+  },
+  {
+    "id": "macos_next_track",
+    "meaning": "Apple's name. Next Track, as an action for a button",
+    "kind": "macos",
+    "terms": {
+      "en": "Next Track",
+      "zh-Hans": "下一首",
+      "zh-Hant": "下一首",
+      "ja": "次のトラック",
+      "ko": "다음 트랙",
+      "de": "Nächster Titel",
+      "es": "Pista siguiente",
+      "fr": "Piste suivante",
+      "pt-BR": "Faixa Seguinte"
+    }
+  },
+  {
+    "id": "macos_previous_track",
+    "meaning": "Apple's name. Previous Track, as an action for a button",
+    "kind": "macos",
+    "terms": {
+      "en": "Previous Track",
+      "zh-Hans": "上一首",
+      "zh-Hant": "上一首",
+      "ja": "前のトラック",
+      "ko": "이전 트랙",
+      "de": "Vorheriger Titel",
+      "es": "Pista anterior",
+      "fr": "Piste précédente",
+      "pt-BR": "Faixa Anterior"
+    }
+  },
+  {
+    "id": "macos_key_command",
+    "meaning": "Apple's name. Key name as in Keyboard settings > Modifier Keys (symbol before the name removed)",
+    "kind": "macos",
+    "terms": {
+      "en": "Command",
+      "zh-Hans": "Command",
+      "zh-Hant": "Command",
+      "ja": "Command",
+      "ko": "Command",
+      "de": "Command-Taste",
+      "es": "Comando",
+      "fr": "Commande",
+      "pt-BR": "Command"
+    }
+  },
+  {
+    "id": "macos_key_option",
+    "meaning": "Apple's name. Key name as in Keyboard settings > Modifier Keys (symbol before the name removed)",
+    "kind": "macos",
+    "terms": {
+      "en": "Option",
+      "zh-Hans": "Option",
+      "zh-Hant": "Option",
+      "ja": "Option",
+      "ko": "Option",
+      "de": "Option-Taste",
+      "es": "Opción",
+      "fr": "Option",
+      "pt-BR": "Option"
+    }
+  },
+  {
+    "id": "macos_key_control",
+    "meaning": "Apple's name. Key name as in Keyboard settings > Modifier Keys (symbol before the name removed)",
+    "kind": "macos",
+    "terms": {
+      "en": "Control",
+      "zh-Hans": "Control",
+      "zh-Hant": "Control",
+      "ja": "Control",
+      "ko": "Control",
+      "de": "Control-Taste",
+      "es": "Control",
+      "fr": "Contrôle",
+      "pt-BR": "Control"
+    }
+  },
+  {
+    "id": "macos_key_shift",
+    "meaning": "Apple's name. Key name (VoiceOver; not in the Modifier Keys sheet)",
+    "kind": "macos",
+    "terms": {
+      "en": "Shift",
+      "zh-Hans": "Shift",
+      "zh-Hant": "Shift",
+      "ja": "Shift",
+      "ko": "Shift",
+      "de": "Umschalttaste",
+      "es": "Mayúsculas",
+      "fr": "Maj",
+      "pt-BR": "Shift"
+    }
+  },
+  {
+    "id": "macos_key_escape",
+    "meaning": "Apple's name. Key name as in Keyboard settings > Modifier Keys (symbol before the name removed)",
+    "kind": "macos",
+    "terms": {
+      "en": "Escape",
+      "zh-Hans": "Escape",
+      "zh-Hant": "Escape",
+      "ja": "Esc",
+      "ko": "Escape",
+      "de": "esc-Taste",
+      "es": "Esc",
+      "fr": "Échap",
+      "pt-BR": "Esc"
+    }
+  },
+  {
+    "id": "macos_key_return",
+    "meaning": "Apple's name. Key name in shortcut fields",
+    "kind": "macos",
+    "terms": {
+      "en": "Return",
+      "zh-Hans": "Return",
+      "zh-Hant": "Return",
+      "ja": "Return",
+      "ko": "Return",
+      "de": "Zeilenschalter",
+      "es": "Retorno",
+      "fr": "Retour",
+      "pt-BR": "Return"
+    }
+  },
+  {
+    "id": "macos_key_tab",
+    "meaning": "Apple's name. Key name in shortcut fields",
+    "kind": "macos",
+    "terms": {
+      "en": "Tab",
+      "zh-Hans": "Tab",
+      "zh-Hant": "Tab",
+      "ja": "Tab",
+      "ko": "Tab",
+      "de": "Tabulatortaste",
+      "es": "Tabulador",
+      "fr": "Tabulation",
+      "pt-BR": "Tab"
+    }
+  },
+  {
+    "id": "macos_key_page_up",
+    "meaning": "Apple's name. Key name in Keyboard Shortcuts",
+    "kind": "macos",
+    "terms": {
+      "en": "Page Up",
+      "zh-Hans": "Page Up",
+      "zh-Hant": "Page Up",
+      "ja": "page up",
+      "ko": "Page Up",
+      "de": "Seite nach oben",
+      "es": "Pág. arriba",
+      "fr": "Page précédente",
+      "pt-BR": "Retroceder Página"
+    }
+  },
+  {
+    "id": "macos_key_page_down",
+    "meaning": "Apple's name. Key name in Keyboard Shortcuts",
+    "kind": "macos",
+    "terms": {
+      "en": "Page Down",
+      "zh-Hans": "Page Down",
+      "zh-Hant": "Page Down",
+      "ja": "page down",
+      "ko": "Page Down",
+      "de": "Seite nach unten",
+      "es": "Pág. abajo",
+      "fr": "Page suivante",
+      "pt-BR": "Avançar Página"
+    }
+  },
+  {
+    "id": "macos_key_home",
+    "meaning": "Apple's name. Key name in Keyboard Shortcuts",
+    "kind": "macos",
+    "terms": {
+      "en": "Home",
+      "zh-Hans": "Home",
+      "zh-Hant": "Home",
+      "ja": "home",
+      "ko": "Home",
+      "de": "Anfang",
+      "es": "Inicio",
+      "fr": "Début",
+      "pt-BR": "Home"
+    }
+  },
+  {
+    "id": "macos_key_end",
+    "meaning": "Apple's name. Key name in Keyboard Shortcuts",
+    "kind": "macos",
+    "terms": {
+      "en": "End",
+      "zh-Hans": "End",
+      "zh-Hant": "End",
+      "ja": "end",
+      "ko": "End",
+      "de": "Ende",
+      "es": "Fin",
+      "fr": "Fin",
+      "pt-BR": "Fim"
+    }
+  }
+]

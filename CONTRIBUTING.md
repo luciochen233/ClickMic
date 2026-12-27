@@ -6,7 +6,7 @@ ClickMic is a Swift package with no outside dependencies. To build it you need a
 | --- | --- |
 | Build | `swift build --disable-keychain` |
 | Test | `swift test --disable-keychain` |
-| Check translations | `./scripts/verify-localizations.sh` |
+| Check all texts and translations | `./scripts/verify-localizations.sh` |
 | Build `dist/ClickMic.app` | `./scripts/build-app.sh` |
 | Build `dist/ClickMic.app` for Intel Macs | `RELEASE_VARIANT=intel ./scripts/build-app.sh` |
 | Build and install | `./scripts/install-app.sh` |
@@ -18,7 +18,7 @@ The app runs on macOS 14 or later, and the Intel version on macOS 13 or later. D
 
 ## Guidelines
 
-- Add every on-screen text to both `Resources/en.lproj` and `Resources/zh-Hans.lproj`. The app is called ClickMic in English and 巧麦 in Chinese.
+- Never write on-screen text in the code. Add it to `Resources/en.lproj` with a comment that says where it is used, take the words from `Translations/glossary.json`, and update the other languages with the help of AI. [Translations/README.md](Translations/README.md) shows how. The app is called ClickMic, and 巧麦 in Simplified Chinese.
 - Keep the app offline: no accounts, tracking or network requests.
 - Never write dictated text, typed text, device addresses or serial numbers to the log.
 - Never read another app's private files.

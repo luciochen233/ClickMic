@@ -1,5 +1,14 @@
+/* macOS (Finder, Dock, System Settings, permission questions), name of the app. Never translate it. */
 "CFBundleDisplayName" = "ClickMic";
+
+/* macOS (bold name next to the Apple menu), name of the app. Never translate it. */
 "CFBundleName" = "ClickMic";
-"NSBluetoothAlwaysUsageDescription" = "Connect to supported remotes to receive button presses and microphone audio.";
-"NSAppleEventsUsageDescription" = "Allow ClickMic to switch the system appearance between Light and Dark.";
-"NSMicrophoneUsageDescription" = "ClickMic uses the microphone you choose only when the backup microphone is on, so you can dictate without the remote.";
+
+/* macOS question that asks whether ClickMic may control “System Events”, hint. Says what it is needed for. Privacy text: must stay exact. */
+"NSAppleEventsUsageDescription" = "ClickMic needs this to switch between light and dark mode.";
+
+/* macOS question that asks whether ClickMic may use Bluetooth, hint. Says what it is needed for. Privacy text: must stay exact. */
+"NSBluetoothAlwaysUsageDescription" = "ClickMic connects to your remote to receive its button presses and your voice.";
+
+/* macOS question that asks whether ClickMic may use the microphone, hint. Says when it is used and what for. Privacy text: keep “only”. */
+"NSMicrophoneUsageDescription" = "ClickMic uses the microphone you choose only when the backup microphone is on, so that you can speak without the remote.";

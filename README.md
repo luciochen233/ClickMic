@@ -4,16 +4,16 @@
 
 ClickMic turns a Xiaomi Bluetooth remote into a wireless microphone and shortcut pad for your Mac. Hold the voice button, speak, and your voice typing app turns it into text.
 
-It is free and open source, has no account and no paid features, and contains no network code: ClickMic itself sends your voice, text and settings nowhere. Your voice typing app may work online, so check its own privacy policy.
+It is free and open source, and works without an account. Your voice, text and settings stay on your Mac. Your voice typing app may work online, so check its own privacy policy.
 
 ## What it does
 
 - **Voice from the remote.** The remote's microphone is sent to a virtual microphone that any voice typing app can use if it lets you choose the microphone.
 - **Backup microphone.** Use a Mac microphone when the remote isn't at hand: switched on by hand, only while an app is listening (needs a recent macOS), or always on. In the last two modes, pressing the remote's voice button switches to the remote.
-- **Button mapping.** Give every button except the voice button an action for a single press, a double press and a long press: keys, shortcuts, opening apps, scrolling, moving the mouse.
-- **Per-app focus and scrolling.** Jump to an app's input field or scroll its content area from the remote.
-- **Reflections.** Optionally keep your dictated text and recordings, only for the apps you choose.
-- **English and Simplified Chinese.**
+- **Custom buttons.** Give every button except the voice button an action for a single press, a double press and a long press: keys, shortcuts, opening apps, scrolling, moving the pointer. All buttons are in one table. Click an action to change it.
+- **Apps.** Go straight to an app's text field or scroll its page from the remote.
+- **History.** Optionally keep the text and recordings of what you said, only for the apps you add.
+- **9 languages.** English, German, Spanish, French, Brazilian Portuguese, Japanese, Korean, Simplified and Traditional Chinese. [Add yours](Translations/README.md) with the help of AI, without writing code.
 
 ## What you need
 
@@ -71,7 +71,7 @@ macOS asks for these permissions. Without a remote you only need Input Monitorin
 | --- | --- |
 | Bluetooth | connecting to the remote and receiving its sound |
 | Input Monitoring | reading the remote's buttons, and noticing your voice key when you use a Mac microphone |
-| Accessibility | sending keys and shortcuts to other apps, finding their input fields and scroll areas, and reading dictated text for Reflections |
+| Accessibility | sending keys and shortcuts to other apps, finding their text fields and scroll areas, and reading what you said for History |
 | Microphone | only for using a Mac microphone |
 | Automation (System Events) | only for the button action that switches between light and dark mode |
 
@@ -83,7 +83,7 @@ The scripts sign the app without a certificate ("ad hoc") and with a fixed app I
 
 ## Virtual microphone
 
-ClickMic plays the remote's voice into a virtual audio device, and your voice typing app records from that same device. Install one of these:
+ClickMic sends the remote's voice to a virtual microphone, and your voice typing app listens to it. Install one of these:
 
 - **[BlackHole 2ch](https://github.com/ExistentialAudio/BlackHole)**, a free audio driver with its own installer. This is the easiest choice.
 - **The ClickMic driver**, built from BlackHole's source. It appears as a USB device named ClickMic, which helps with apps that ignore virtual devices.
@@ -102,14 +102,14 @@ For an Intel Mac, put `RELEASE_VARIANT=intel` in front of the first command, cop
 
 The sound on your Mac stops for a moment while the driver is installed.
 
-Then select the device in two places: under **Output device** on ClickMic's Connection page, and as the microphone in your voice typing app. To remove the ClickMic driver, run `./scripts/uninstall-virtual-mic-driver.sh`.
+Then choose it in two places: under **Virtual microphone** on ClickMic's Connection page, and as the microphone in your voice typing app. To remove the ClickMic driver, run `./scripts/uninstall-virtual-mic-driver.sh`.
 
 ## Your data
 
 Everything is stored on your Mac:
 
 - Settings and statistics: macOS preferences for `com.luciochen.clickmic`. You can export and import your settings as a `.clickmic` file.
-- Reflections: `~/Library/Application Support/ClickMic`. Nothing is saved until you turn it on and add an app.
+- History: `~/Library/Application Support/ClickMic`. Saving starts once you turn it on and add an app.
 - Logs: `~/Library/Logs/ClickMic`, plain text. They contain times, the remote buttons you press and what they do, the IDs of the apps you use ClickMic with and the names of your audio devices, but not what you say or type. Old logs go to the Trash after seven days, or sooner if there are many.
 
 ## Contributing

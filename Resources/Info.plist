@@ -34,21 +34,21 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>1.1.0</string>
+	<string>1.2.0</string>
 	<key>CFBundleVersion</key>
-	<string>2</string>
+	<string>3</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>14.0</string>
 	<key>LSUIElement</key>
 	<true/>
 	<key>NSAppleEventsUsageDescription</key>
-	<string>Allow ClickMic to switch the system appearance between Light and Dark.</string>
+	<string>ClickMic needs this to switch between light and dark mode.</string>
 	<key>NSBluetoothAlwaysUsageDescription</key>
-	<string>Connect to supported remotes to receive button presses and microphone audio.</string>
+	<string>ClickMic connects to your remote to receive its button presses and your voice.</string>
 	<key>NSHumanReadableCopyright</key>
 	<string>Copyright © 2026 SayAll contributors and ClickMic contributors. Licensed under GPL-3.0-only, with no warranty.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>ClickMic uses the microphone you choose only when the backup microphone is on, so you can dictate without the remote.</string>
+	<string>ClickMic uses the microphone you choose only when the backup microphone is on, so that you can speak without the remote.</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
 	<key>UTExportedTypeDeclarations</key>

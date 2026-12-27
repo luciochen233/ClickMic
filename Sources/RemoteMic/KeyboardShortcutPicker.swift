@@ -451,7 +451,7 @@ struct KeyboardShortcutPicker: View {
                     .foregroundStyle(.secondary)
 
                 LazyVGrid(
-                    columns: [GridItem(.adaptive(minimum: 100), spacing: 7)],
+                    columns: [GridItem(.adaptive(minimum: 88), spacing: 7)],
                     alignment: .leading,
                     spacing: 7
                 ) {
@@ -539,8 +539,8 @@ struct KeyboardShortcutPicker: View {
                 .font(.system(size: 12, weight: selected ? .semibold : .regular, design: .rounded))
                 .lineLimit(1)
                 .frame(
-                    minWidth: max(34, 34 * key.widthUnits),
-                    minHeight: 34
+                    minWidth: 27 * key.widthUnits + 4 * (key.widthUnits - 1),
+                    minHeight: 32
                 )
                 .background(
                     selected ? Color.accentColor.opacity(0.16) : Color.primary.opacity(0.055),
@@ -574,14 +574,14 @@ struct KeyboardShortcutPicker: View {
                 .foregroundStyle(.secondary)
 
             LazyVGrid(
-                columns: [GridItem(.adaptive(minimum: 130), spacing: 7)],
+                columns: [GridItem(.adaptive(minimum: 160), spacing: 7)],
                 alignment: .leading,
                 spacing: 7
             ) {
                 ForEach(StandaloneKeyboardModifier.allCases) { modifier in
                     let candidate = modifier.shortcut
                     shortcutChoiceButton(
-                        title: candidate.visualDisplayName(using: localization),
+                        title: modifier.displayName(using: localization),
                         selected: shortcutMatches(candidate)
                     ) {
                         selectedModifierFlagsRawValue = 0

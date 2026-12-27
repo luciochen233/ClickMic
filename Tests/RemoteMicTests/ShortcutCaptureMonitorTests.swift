@@ -29,7 +29,9 @@ struct ShortcutCaptureMonitorTests {
         pending[0]()
         #expect(resolutionCount == 1)
         #expect(captured.map(\.keyCode) == [43])
-        #expect(captured.map(\.keyLabel) == [","])
+        // With a Chinese input source this key types “，”.
+        let typed = try #require(NSEvent(cgEvent: comma))
+        #expect(captured.map(\.keyLabel) == [CustomKeyboardShortcut(event: typed).keyLabel])
     }
 
     @Test func eventTapListensForMainKeysAndModifierChanges() {

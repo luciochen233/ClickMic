@@ -26,28 +26,17 @@ enum AccessibilityPermissionEra: Equatable, CaseIterable {
         resolve(operatingSystemVersion: processInfo.operatingSystemVersion)
     }
 
-    func systemName(isEnglish: Bool) -> String {
+    /// The text key of the name this macOS version gives the permission.
+    var nameKey: String {
         switch self {
-        case .accessibility:
-            return isEnglish ? "Accessibility" : "辅助功能"
-        case .deviceControlAndDataAccess:
-            return isEnglish ? "Device Control and Data Access" : "设备控制和数据访问"
-        case .systemAndAppProtectionOverride:
-            return isEnglish ? "System & App Protection Override" : "系统与 App 保护覆盖"
+        case .accessibility: "permission.accessibility.name.accessibility"
+        case .deviceControlAndDataAccess: "permission.accessibility.name.device_control"
+        case .systemAndAppProtectionOverride: "permission.accessibility.name.protection_override"
         }
     }
 
-    /// 应用内用于权限行和提示的完整名称；旧版系统只显示“辅助功能”，
-    /// 改名后的系统保留“辅助功能”以便老用户对应，同时给出该系统版本的当前名称。
-    func displayTitle(isEnglish: Bool) -> String {
-        let name = systemName(isEnglish: isEnglish)
-        switch self {
-        case .accessibility:
-            return name
-        case .deviceControlAndDataAccess, .systemAndAppProtectionOverride:
-            return isEnglish ? "Accessibility (new name: \(name))" : "辅助功能（新名称：\(name)）"
-        }
-    }
+    /// People know the permission as “Accessibility”, so newer systems show both names.
+    var isRenamed: Bool { self != .accessibility }
 
     var usesProtectionOverrideGuide: Bool {
         self == .systemAndAppProtectionOverride

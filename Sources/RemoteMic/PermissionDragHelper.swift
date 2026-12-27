@@ -158,7 +158,7 @@ struct PermissionDragHelperWindowSnapshot {
 }
 
 enum PermissionDragHelperWindowLocator {
-    private static let ownerNames: Set<String> = ["System Settings", "系统设置"]
+    private static let settingsBundleIdentifier = "com.apple.systempreferences"
 
     /// A sheet such as the authorization prompt is a second System Settings window
     /// on the same level. The drag card must hide while it is visible so it never covers
@@ -172,9 +172,14 @@ enum PermissionDragHelperWindowLocator {
             return PermissionDragHelperWindowSnapshot(target: nil, hasModalWindow: false)
         }
 
+        // The app's name depends on the language of the Mac; its process does not.
+        let settingsProcesses = Set(
+            NSRunningApplication.runningApplications(withBundleIdentifier: settingsBundleIdentifier)
+                .map(\.processIdentifier)
+        )
         let candidates: [CGRect] = windows.compactMap { window in
-            let owner = window[kCGWindowOwnerName as String] as? String ?? ""
-            guard ownerNames.contains(owner) else { return nil }
+            guard let owner = (window[kCGWindowOwnerPID as String] as? NSNumber)?.int32Value,
+                  settingsProcesses.contains(owner) else { return nil }
             guard (window[kCGWindowLayer as String] as? NSNumber)?.intValue == 0 else {
                 return nil
             }

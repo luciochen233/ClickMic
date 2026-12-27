@@ -6,22 +6,28 @@ import Testing
 
 @Suite("Settings page regression")
 struct SettingsPageRegressionTests {
-    @MainActor @Test func sidebarWidthLeavesEqualInsetsAroundTheWidestRow() {
-        let inset = SettingsPageBehavior.sidebarRowInset
-        let label = SettingsPageBehavior.sidebarTextWidth(
-            "Permissions",
-            size: SettingsPageBehavior.sidebarRowFontSize
-        )
-        let width = SettingsPageBehavior.sidebarWidth(
-            headerTitleWidth: 0,
-            headerVersionWidth: 0,
-            rowLabelWidths: [label]
-        )
-        let expected = (label + inset * 2
+    @MainActor @Test func sidebarWidthLeavesEqualInsetsAroundTheWidestRow() throws {
+        let bounds = SettingsPageBehavior.sidebarWidthBounds
+        let space = SettingsPageBehavior.sidebarRowInset * 2
             + SettingsPageBehavior.sidebarRowIconWidth
-            + SettingsPageBehavior.sidebarRowIconSpacing).rounded(.up)
-        #expect(width == expected)
-        #expect(width <= SettingsPageBehavior.sidebarWidthBounds.upperBound)
+            + SettingsPageBehavior.sidebarRowIconSpacing
+        for (language, texts) in try allTexts() {
+            var labels: [CGFloat] = []
+            for section in SettingsPageBehavior.sidebarSections() {
+                let key = section == .applications ? "settings.section.applications.sidebar" : section.titleKey
+                let title = try #require(texts[key], "\(language) \(key)")
+                let label = SettingsPageBehavior.sidebarTextWidth(title, size: SettingsPageBehavior.sidebarRowFontSize)
+                #expect((label + space).rounded(.up) <= bounds.upperBound, "\(language) \(key): “\(title)” is too wide")
+                labels.append(label)
+            }
+            let width = SettingsPageBehavior.sidebarWidth(
+                headerTitleWidth: 0,
+                headerVersionWidth: 0,
+                rowLabelWidths: labels
+            )
+            let widest = try #require(labels.max())
+            #expect(width == max((widest + space).rounded(.up), bounds.lowerBound), "\(language)")
+        }
     }
 
     @MainActor @Test func sidebarWidthStaysInsideBoundsForShortLabels() {
@@ -78,7 +84,7 @@ struct SettingsPageRegressionTests {
         // explain themselves instead of leaving the editor blank.
         #expect(source.contains("Text(holdBlockerText(blocker))"))
         #expect(source.contains("button_mapping.hold.blocker.long_configured"))
-        #expect(source.contains("button_mapping.hold.repeat_prefix"))
+        #expect(source.contains("button_mapping.hold.summary.repeat"))
         #expect(source.contains("button_mapping.hold.clear_long_to_enable"))
         // Both hold targets share one card height, so the pair cannot look ragged.
         #expect(source.contains("minHeight: 108, maxHeight: .infinity"))
@@ -94,7 +100,7 @@ struct SettingsPageRegressionTests {
         #expect(!holdPanel.contains(".orange"))
         #expect(!holdPanel.contains(".buttonStyle(.link)"))
         // Clicking the same hold entry again must still bring the editor into view.
-        #expect(source.contains("mappingHoldEditingButton = button\n                    requestMappingEditorScroll()"))
+        #expect(source.contains("mappingHoldEditingButton = button\n        requestMappingEditorScroll()"))
         #expect(source.contains(".onChange(of: mappingEditorScrollRequest)"))
         #expect(source.contains(".id(\"mapping-hold-editor\")"))
         // Learning must state the three steps instead of leaving the count implicit.
@@ -118,61 +124,13 @@ struct SettingsPageRegressionTests {
         )
 
         #expect(source.contains("model.selectDefaultMappingRemoteIfAvailable()"))
-        let hardwarePageStart = try #require(source.range(of: "private func hardwareMappingPage"))
+        let hardwarePageStart = try #require(source.range(of: "private var mappingPage: some View"))
         let hardwarePageEnd = try #require(source.range(
             of: "private var configurationImportBanner",
             range: hardwarePageStart.upperBound..<source.endIndex
         ))
         let hardwarePage = source[hardwarePageStart.lowerBound..<hardwarePageEnd.lowerBound]
         #expect(!hardwarePage.contains("selectDefaultMappingRemoteIfAvailable"))
-    }
-
-    @Test func remoteSelectorKeepsTheSelectedCardInView() throws {
-        let root = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-        let source = try String(
-            contentsOf: root.appendingPathComponent("Sources/RemoteMic/SettingsView.swift"),
-            encoding: .utf8
-        )
-        let selectorStart = try #require(source.range(of: "private func remoteDeviceSelector"))
-        let selectorEnd = try #require(source.range(
-            of: "private func remoteDeviceCard",
-            range: selectorStart.upperBound..<source.endIndex
-        ))
-        let selectorSource = source[selectorStart.lowerBound..<selectorEnd.lowerBound]
-
-        // 多只遥控器同时在线时卡片行放不下；选中的可能排在最后，
-        // 不主动滚动就完全看不见，用户会以为画布和顶部高亮对不上。
-        #expect(selectorSource.contains("ScrollViewReader { proxy in"))
-        #expect(selectorSource.contains(".id(profile.id)"))
-        #expect(selectorSource.contains("revealSelectedRemoteCard(using: proxy"))
-        #expect(selectorSource.contains(".onChange(of: settings.selectedRemoteProfileID)"))
-        #expect(source.contains("proxy.scrollTo(selectedProfileID, anchor: .center)"))
-    }
-
-    @Test func holdChipUsesTheSharedCanvasChrome() throws {
-        let root = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-        let canvasSource = try String(
-            contentsOf: root.appendingPathComponent("Sources/RemoteMic/RemoteMappingCanvas.swift"),
-            encoding: .utf8
-        )
-
-        // 「按住」胶囊必须使用共享规格，不能在画布里再写一遍数值。
-        #expect(canvasSource.contains("enum RemoteMappingCardChrome"))
-        #expect(canvasSource.contains("static let background = AnyShapeStyle(.quaternary)"))
-        let chipStart = try #require(canvasSource.range(of: "Text(holdSummary(button))"))
-        let remainder = canvasSource[chipStart.lowerBound...]
-        let chipEnd = try #require(remainder.range(of: ".background("))
-        let chip = remainder[..<chipEnd.upperBound]
-        #expect(chip.contains("RemoteMappingCardChrome.HoldChip"))
-        #expect(!chip.contains("size: 12"))
-        #expect(!chip.contains("padding(.horizontal, 6)"))
-        #expect(!chip.contains("cornerRadius: 5"))
     }
 
     @Test func settingsSidebarAndPageUseTheSameBackgroundColor() throws {
@@ -225,8 +183,13 @@ struct SettingsPageRegressionTests {
         #expect(settingsSource.contains("model.voiceKeyCompatibilityWarning"))
         #expect(settingsSource.contains("model.refreshVoiceKeyCompatibilityWarning()"))
         #expect(settingsSource.contains("model.recheckRemoteInput()"))
-        #expect(settingsSource.contains("warning.messageKey"))
-        #expect(settingsSource.contains("connection.voice_key_compatibility.title"))
+        let summarySource = try String(
+            contentsOf: root.appendingPathComponent("Sources/RemoteMic/ConnectionSummary.swift"),
+            encoding: .utf8
+        )
+        #expect(settingsSource.contains("voiceKeyWarning: model.voiceKeyCompatibilityWarning"))
+        #expect(summarySource.contains("voiceKeyWarning.messageKey"))
+        #expect(summarySource.contains("connection.voice_key_compatibility.title"))
     }
 
     @Test func permissionRecoveryRequestsMissingPermissionsAndOpensExactSystemSettings() {
@@ -271,6 +234,60 @@ struct SettingsPageRegressionTests {
             for: .inputMonitoring,
             isGranted: true
         ).titleKey == "permission.action.open_settings")
+    }
+
+    @Test func permissionOverviewOnlyAsksForWhatThisMacNeeds() {
+        let ready = SettingsPermissionOverview(
+            bluetooth: .notNeeded, inputMonitoring: .granted, accessibility: .notNeeded, automation: .notNeeded
+        )
+        #expect(ready.isReady)
+        #expect(ready.missing.isEmpty)
+        #expect(ready.others == SettingsPermissionKind.allCases)
+        #expect(!ready.mayNeedToBeGrantedAgain)
+
+        let incomplete = SettingsPermissionOverview(
+            bluetooth: .granted, inputMonitoring: .pending, accessibility: .granted, automation: .pending
+        )
+        #expect(!incomplete.isReady)
+        #expect(incomplete.missing == [.inputMonitoring, .automation])
+        #expect(incomplete.others == [.bluetooth, .accessibility])
+        #expect(incomplete.mayNeedToBeGrantedAgain)
+
+        // Every permission is always in exactly one of the two lists.
+        let states: [PermissionVisualState] = [.granted, .pending, .notNeeded]
+        for bluetooth in states { for input in states { for access in states { for automation in states {
+            let overview = SettingsPermissionOverview(
+                bluetooth: bluetooth, inputMonitoring: input, accessibility: access, automation: automation
+            )
+            #expect(Set(overview.missing).isDisjoint(with: overview.others))
+            #expect(overview.missing.count + overview.others.count == SettingsPermissionKind.allCases.count)
+            #expect(overview.isReady == ![bluetooth, input, access, automation].contains(.pending))
+        } } } }
+    }
+
+    @Test func automationIsNeededOnlyWhileAButtonSwitchesTheAppearance() throws {
+        let suite = "RemoteMicTests.Automation.\(UUID().uuidString)"
+        let defaults = try #require(TestUserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let settings = AppSettings(defaults: defaults)
+        settings.customMappingEnabled = true
+        #expect(!settings.needsAutomation)
+
+        settings.setAction(.toggleDarkMode, for: .menu, trigger: .doubleClick)
+        #expect(settings.needsAutomation)
+        settings.customMappingEnabled = false
+        #expect(!settings.needsAutomation)
+        settings.customMappingEnabled = true
+
+        // It also counts on a remote that is not the selected one.
+        let first = settings.registerHIDRemote(fingerprint: "automation-first")
+        settings.selectRemoteProfile(first)
+        settings.setAction(.toggleDarkMode, for: .menu, trigger: .doubleClick)
+        let second = settings.registerHIDRemote(fingerprint: "automation-second")
+        settings.selectRemoteProfile(second)
+        settings.setAction(.disabled, for: .menu, trigger: .doubleClick)
+        #expect(settings.configuredAction(for: .menu, trigger: .doubleClick).action == .disabled)
+        #expect(settings.needsAutomation)
     }
 
     @Test func automationAuthorizationOutcomesRouteToGrantDeniedRecoveryOrRefresh() {
@@ -380,10 +397,13 @@ struct SettingsPageRegressionTests {
 
         #expect(source.contains("case .about: return \"settings.section.settings\""))
         #expect(source.contains("switch SettingsPageBehavior.visibleSection(for: selectedSection)"))
-        #expect(source.contains("performPermissionAction(inputMonitoringAction)"))
+        #expect(source.contains("performPermissionAction(action) { requestPermission(permission) }"))
+        #expect(source.contains("case .inputMonitoring: model.requestInputMonitoringPermission()"))
+        #expect(source.contains("case .accessibility: model.requestAccessibilityPermission()"))
+        #expect(source.contains("case .automation: requestAutomationPermission()"))
         #expect(source.contains("SettingsPageBehavior.copyDiagnosticSummary("))
-        #expect(source.contains("Text(\"settings.permissions.title\")"))
-        #expect(source.contains("Text(\"settings.general.title\")"))
+        #expect(source.contains("overview.isReady ? \"settings.permissions.ready\" : \"settings.permissions.missing\""))
+        #expect(source.contains("CardHeading(title: localization.text(\"settings.general.title\"))"))
         #expect(source.contains("Button(\"about.configuration.export\", action: exportConfiguration)"))
         #expect(source.contains("Button(\"about.configuration.import\", action: importConfiguration)"))
         #expect(source.contains("about.preferences.show_status_bar_icon"))
@@ -434,51 +454,146 @@ struct SettingsPageRegressionTests {
         #expect(!rendererSource.contains("        .permissions,"))
     }
 
-    @Test func mappingHeaderUsesCompactLayoutAtMinimumWindowWidth() throws {
+    /// The Buttons page is only about the buttons. Its switch is in the settings, and the remotes are in the sidebar.
+    @Test func mappingPageShowsTheRemoteNextToItsButtons() throws {
         let root = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-        let settingsSource = try String(
-            contentsOf: root.appendingPathComponent("Sources/RemoteMic/SettingsView.swift"),
-            encoding: .utf8
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let source = try String(
+            contentsOf: root.appendingPathComponent("Sources/RemoteMic/SettingsView.swift"), encoding: .utf8
         )
+        func part(from start: String, to end: String) throws -> Substring {
+            let lower = try #require(source.range(of: start))
+            let upper = try #require(source.range(of: end, range: lower.upperBound..<source.endIndex))
+            return source[lower.lowerBound..<upper.lowerBound]
+        }
+        let page = try part(from: "private var mappingPage: some View", to: "private var configurationImportBanner")
+        #expect(page.contains("PageHeader(title: localization.text(\"button_mapping.page.title\"))"))
+        #expect(!page.contains("Picker("))
+        #expect(!page.contains("Toggle("))
+        // The remote stays. Next to it is one layer, for one button or for all of them.
+        let body = try part(from: "private var mappingRemoteAndSettings", to: "private var pressedMappingKeys")
+        let remote = try #require(body.range(of: "RemoteModelView("))
+        let choice = try #require(body.range(of: "if let selected {"))
+        #expect(remote.lowerBound < choice.lowerBound)
+        #expect(body.contains("mappingKeyPanel(selected)"))
+        #expect(body.contains("mappingOverview"))
+        // A click on the chosen button goes back to all buttons.
+        #expect(try part(from: "private func selectMappingKey", to: "private func editMappingSlot")
+            .contains("if key == selectedMappingKey {\n            showAllMappingButtons()"))
+        // Both views share the header, and with it the way to close them. Neither draws glass or a card of its own.
+        #expect(body.components(separatedBy: "mappingLayerHeader(selected, canClose: canClose)").count - 1 == 1)
+        #expect(body.components(separatedBy: "action: closeMappingLayer").count - 1 == 1)
+        #expect(body.components(separatedBy: ".floatingGlass()").count - 1 == 1)
+        let close = try part(from: "private func closeMappingLayer", to: "private var mappingPage: some View")
+        #expect(close.contains("closeMappingEditor()"))
+        #expect(close.contains("settings.showsAllButtonSettings = false"))
+        // Without a 3D remote there is nothing behind the layer, so it has the whole page and stays open.
+        let alone = try part(from: "private var mappingWithoutRemote", to: "private func mappingNextTo")
+        #expect(alone.contains("mappingLayer(selected, canClose: false)"))
+        #expect(!alone.contains("closeMappingLayer"))
+        #expect(!alone.contains("RemoteModelView("))
+        #expect(!page.contains("remoteDeviceSelector"))
+        #expect(!page.contains("button_mapping.toggle.enabled"))
+        // Without the switch on the page, it must still say why nothing happens, and lead to the switch.
+        // It does so in both places: below the 3D remote, and at the top of a page without one.
+        #expect(page.components(separatedBy: "isMappingOffNoticeNeeded").count - 1 == 2)
+        #expect(try part(from: "private var mappingOffNotice", to: "private var selectedMappingKey").contains("selectSidebarSection(.about)"))
+        let settings = try part(from: "private var generalSettingsPanel", to: "private var loginItemProblem")
+        #expect(settings.contains("\"button_mapping.toggle.enabled\""))
+        #expect(settings.contains("set: setCustomMappingEnabled"))
+    }
 
-        let mappingPage = try #require(settingsSource.range(of: "private var mappingPage: some View"))
-        let sharedPage = try #require(settingsSource.range(
-            of: "private func hardwareMappingPage<HardwareCanvas: View>",
-            range: mappingPage.upperBound..<settingsSource.endIndex
-        ))
-        let editorPanel = try #require(settingsSource.range(
-            of: "private func mappingEditorPanel",
-            range: sharedPage.upperBound..<settingsSource.endIndex
-        ))
-        let mappingSource = settingsSource[sharedPage.lowerBound..<editorPanel.lowerBound]
+    /// Glass casts a shadow, and everything that scrolls cuts it off. So glass has one home, and cards are flat.
+    @Test func onlyFloatingLayersAreGlass() throws {
+        let sources = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Sources/RemoteMic")
+        let files = try FileManager.default.contentsOfDirectory(at: sources, includingPropertiesForKeys: nil)
+            .filter { $0.pathExtension == "swift" }
+        #expect(files.count > 50)
+        for file in files where file.lastPathComponent != "LiquidGlass.swift" {
+            #expect(try !String(contentsOf: file, encoding: .utf8).contains(".glassEffect("), "\(file.lastPathComponent)")
+        }
+        let glass = try String(contentsOf: sources.appendingPathComponent("LiquidGlass.swift"), encoding: .utf8)
+        let start = try #require(glass.range(of: "struct ContentCard"))
+        let end = try #require(glass.range(of: "struct LayerButton", range: start.upperBound..<glass.endIndex))
+        let card = glass[start.lowerBound..<end.lowerBound]
+        #expect(!card.contains("glassEffect"))
+        #expect(!card.contains(".shadow("))
+        #expect(!card.contains("Material"))
+    }
 
-        let headerStart = try #require(settingsSource.range(of: "private var mappingPageHeader"))
-        let headerSource = settingsSource[headerStart.lowerBound..<mappingPage.lowerBound]
-        let title = try #require(headerSource.range(of: "PageHeader(title:"))
-        let subtitle = try #require(headerSource.range(of: "Text(localization.text(\"button_mapping.page.subtitle\"))"))
-        let toggle = try #require(headerSource.range(of: "mappingHeaderToggle"))
-        #expect(title.lowerBound < subtitle.lowerBound)
-        #expect(subtitle.lowerBound < toggle.lowerBound)
-        #expect(headerSource.contains("VStack(alignment: .leading, spacing: 6)"))
-        #expect(!headerSource.contains("HStack(spacing: 16)"))
-        // 卡片按底边对齐页头：底边固定后，页头到工具行的间距不再随控制器卡片高度变化。
-        #expect(mappingSource.contains("HStack(alignment: .bottom, spacing: 14)"))
-        #expect(!mappingSource.contains("HStack(alignment: .top, spacing: 14)"))
-        // 页头间距：上 8 / 下 8。
-        #expect(mappingSource.contains(".padding(.top, 8)"))
-        #expect(mappingSource.contains(".padding(.bottom, 8)"))
+    @MainActor @Test func theSettingsOfAllButtonsStayClosedOnceClosed() throws {
+        let name = "ClickMic.showsAllButtonSettings.\(UUID().uuidString)"
+        let defaults = try #require(InMemoryUserDefaults(suiteName: name))
+        #expect(AppSettings(defaults: defaults).showsAllButtonSettings)
+        AppSettings(defaults: defaults).showsAllButtonSettings = false
+        #expect(!AppSettings(defaults: defaults).showsAllButtonSettings)
+    }
 
-        #expect(!mappingSource.contains("ViewThatFits(in: .horizontal)"))
-        #expect(mappingSource.contains("private var mappingHeaderToggle"))
-        #expect(!mappingSource.contains(".frame(width: 400)"))
-        #expect(!mappingSource.contains(".frame(width: 320)"))
-        #expect(mappingSource.contains(".frame(maxWidth: .infinity, alignment: .trailing)"))
-        #expect(mappingSource.contains(".fixedSize(horizontal: true, vertical: false)"))
+    /// The window can only be as small as its content allows, so both must agree.
+    @Test func smallestWindowFitsItsContentAndTitleBar() {
+        #expect(LiquidGlass.minimumContentSize.height + LiquidGlass.titleBarHeight == 760)
+    }
 
-        #expect(settingsSource.contains("hardwareMappingPage {"))
+    /// The columns fill the table exactly, also in the smallest window. Titles, names and the row of the voice
+    /// button have to fit, because nothing shows the rest of them. A long action is cut off and has a tooltip,
+    /// so only what stands in most cells has to fit: the names of keys and “Not set”.
+    @Test(arguments: [496.0, 526, 548, 700, 1200] as [CGFloat])
+    func tableColumnsFillTheTableAndFitTheirTexts(total: CGFloat) throws {
+        typealias Font = (size: CGFloat, weight: NSFont.Weight)
+        let title: Font = (12, .regular)
+        let plain: Font = (13, .regular)
+        let strong: Font = (13, .medium)
+        for language in AppLanguage.translations {
+            let localization = localizationStore(language)
+            let widths = MappingRowLayout(titles: MappingSlot.all.map { $0.title(using: localization) }).widths(in: total)
+            #expect(widths.count == MappingSlot.all.count + 1)
+            #expect(abs(widths.reduce(0, +) + MappingRowLayout.spacing * CGFloat(widths.count - 1) - total) < 0.01)
+            guard total >= 532 else { continue }
+            // Four points of space on either side of each text. A name stands next to a symbol instead.
+            let name = widths[0] - 26, press = widths[1] - 8, double = widths[2] - 8, long = widths[3] - 8
+            let hold = widths[4] - 8
+            var cells: [(key: String, font: Font, room: CGFloat)] = [
+                ("button_mapping.list.button", title, widths[0]),
+                ("trigger.single_click", title, press),
+                ("trigger.double_click", title, double),
+                ("trigger.long_press", title, long),
+                ("button_mapping.hold.entry", title, hold),
+                ("button_mapping.voice_button.title", strong, name),
+                ("button_mapping.voice_button.summary", plain, press + double + long + 16 + MappingRowLayout.spacing * 2),
+                ("button_mapping.voice_button.open", strong, hold),
+                ("button_mapping.action.not_set", plain, min(press, double, long, hold)),
+                ("button_mapping.hold.summary.repeat", strong, hold),
+                ("button_mapping.hold.summary.hold", strong, hold),
+            ]
+            cells += RemoteButton.xiaomiCases.map { ("remote.button.full.\($0.rawValue)", strong, name) }
+            cells += ["escape", "return_key", "delete_backspace", "arrow_up", "arrow_down", "arrow_left", "arrow_right"]
+                .map { ("action.\($0)", strong, press) }
+            for (key, font, room) in cells {
+                let text = localization.text(key).replacingOccurrences(of: "%1$@", with: "↓")
+                let width = SettingsPageBehavior.sidebarTextWidth(text, size: font.size, weight: font.weight)
+                #expect(width <= room, "\(language.rawValue) \(key): “\(text)” does not fit")
+            }
+        }
+    }
+
+    /// Learning takes over the remote's buttons and a recorder takes over the keyboard.
+    /// Neither may go on after the place where it was started is gone.
+    @Test func learningAndRecordingEndWithTheirPlaceOnThePage() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let source = try String(
+            contentsOf: root.appendingPathComponent("Sources/RemoteMic/SettingsView.swift"), encoding: .utf8
+        )
+        #expect(source.contains(".onDisappear { model.cancelButtonGestureLearning(reason: \"section_closed\") }"))
+        for function in ["editMapping(", "editMappingHold(", "closeMappingEditor("] {
+            let start = try #require(source.range(of: "private func \(function)"))
+            let end = try #require(source.range(of: "\n    }\n", range: start.upperBound..<source.endIndex))
+            #expect(source[start.lowerBound..<end.lowerBound].contains("stopShortcutCapture()"), "\(function)")
+        }
+        let section = try #require(source.range(of: ".onChange(of: selectedSection) { section in"))
+        #expect(source[section.upperBound...].prefix(60).contains("stopShortcutCapture()"))
     }
 
     @Test func mappingSaveFailureCanRecoverCommittedValue() {
@@ -506,7 +621,10 @@ struct SettingsPageRegressionTests {
             range: connectionPanel.upperBound..<source.endIndex
         ))
         let connectionSource = source[connectionPanel.lowerBound..<mappingPage.lowerBound]
-        #expect(connectionSource.contains("private var connectionRemotePhoto"))
+        // The picture follows the model, and a model that is not in the catalog gets none.
+        #expect(connectionSource.contains("if isRecognized, let remote = RemoteModelLibrary.shared.remote(for: profile?.model) {"))
+        #expect(connectionSource.contains("} else if connected, !isRecognized {\n            UnrecognizedRemotePhoto()"))
+        #expect(connectionSource.contains("UnrecognizedRemotePhoto()"))
 
         let mappingEnd = try #require(source.range(
             of: "private func mappingEditorPanel",
@@ -530,7 +648,7 @@ struct SettingsPageRegressionTests {
         )
         let connectionPage = try #require(settingsSource.range(of: "private var connectionPage"))
         let connectionPageEnd = try #require(settingsSource.range(
-            of: "private func voiceKeyCompatibilityWarningPanel(",
+            of: "private var connectionDevicePanel",
             range: connectionPage.upperBound..<settingsSource.endIndex
         ))
         let connectionSource = settingsSource[
@@ -581,32 +699,29 @@ struct SettingsPageRegressionTests {
         #expect(!voiceSource.contains("customModeAccessory"))
         #expect(!voiceSource.contains("customTriggerCard"))
         #expect(!voiceSource.contains("voice_input.custom.record"))
-        #expect(voiceSource.contains("showsWebsiteLink(for:"))
-        #expect(voiceSource.contains("Link(destination: website)"))
-        #expect(voiceSource.contains("if selected, tool.isApplication"))
+        #expect(voiceSource.contains("Link(\"voice_input.website\", destination: website)"))
         #expect(voiceSource.contains("settings.voiceInputTool == tool"))
         #expect(!voiceSource.contains("voice_input.tool.status.manual"))
         #expect(!voiceSource.contains("website.host"))
-        #expect(voiceSource.contains("automaticInputSourceCard"))
+        #expect(voiceSource.contains("automaticInputSourceOptions"))
         #expect(voiceSource.contains("voice_input.auto_switch.title"))
         #expect(voiceSource.contains("toggleAutomaticInputSourceSwitch()"))
         #expect(voiceSource.contains("applyAutomaticInputSourceSwitchDefaultIfNeeded"))
         #expect(voiceSource.contains("currentInputSourceID: currentInputSourceID"))
-        #expect(voiceSource.contains("voiceTestCard"))
+        #expect(voiceSource.contains("voiceTestField"))
         #expect(voiceSource.contains("@State private var voiceTestText"))
         #expect(voiceSource.contains("voice_input.test.placeholder"))
-        #expect(voiceSource.contains("Color(nsColor: .controlAccentColor)"))
+        #expect(voiceSource.contains("Color.accentColor"))
         #expect(!voiceSource.contains("Color(red: 10 / 255, green: 132 / 255, blue: 255 / 255)"))
         #expect(voiceSource.contains("isVoiceTestFieldFocused = true"))
         #expect(voiceSource.contains("model.automaticInputSourceSwitchFailed"))
         #expect(voiceSource.contains("voice_input.auto_switch.failed_hint"))
         #expect(voiceSource.contains("VoiceInputToolActionService.isRunning"))
         #expect(voiceSource.contains("runningTools"))
-        #expect(voiceSource.contains("isWarning: needsOpen"))
+        #expect(voiceSource.contains("isToolRunning: tool.isApplication ? runningTools.contains(tool) : nil"))
         #expect(voiceSource.contains("voice_input.tool.status.opened"))
         #expect(voiceSource.contains("voice_input.tool.status.not_opened"))
         #expect(voiceSource.contains("runningTools.contains(tool)"))
-        #expect(voiceSource.contains("case danger"))
         #expect(voiceSource.contains("NSWorkspace.didLaunchApplicationNotification"))
         #expect(voiceSource.contains("NSWorkspace.didTerminateApplicationNotification"))
         #expect(!voiceSource.contains("voice_input.auto_switch.detail"))
@@ -624,60 +739,50 @@ struct SettingsPageRegressionTests {
         #expect(!voiceSource.contains("handoffCard"))
         #expect(!voiceSource.contains("VoiceToolHandoff"))
 
-        let triggerStart = try #require(voiceSource.range(of: "private var triggerColumn"))
-        let triggerEnd = try #require(voiceSource.range(
-            of: "private var automaticInputSourceTargetName",
-            range: triggerStart.upperBound..<voiceSource.endIndex
+        // What is wrong and what fixes it is at the top of the page, not inside the closed options.
+        let readinessStart = try #require(voiceSource.range(of: "private func readinessAction"))
+        let readinessEnd = try #require(voiceSource.range(
+            of: "private func readinessButton",
+            range: readinessStart.upperBound..<voiceSource.endIndex
         ))
-        #expect(!voiceSource[triggerStart.lowerBound..<triggerEnd.lowerBound].contains(
-            "toolAvailabilityCard"
+        let readinessSource = voiceSource[readinessStart.lowerBound..<readinessEnd.lowerBound]
+        for action in [
+            "voice_input.tool.install",
+            "model.setVoiceKeyMode(.function)",
+            "model.requestAccessibilityPermission(source: .settings)",
+            "action: onOpenConnection",
+            "isInputSourceListExpanded = true",
+            "openToolButton(settings.voiceInputTool)",
+        ] {
+            #expect(readinessSource.contains(action), "\(action)")
+        }
+        let optionsStart = try #require(voiceSource.range(of: "private var optionsCard"))
+        let optionsEnd = try #require(voiceSource.range(
+            of: "private var setupInstructions",
+            range: optionsStart.upperBound..<voiceSource.endIndex
         ))
-        let toolButtonStart = try #require(voiceSource.range(of: "private func toolButton"))
-        let toolButtonEnd = try #require(voiceSource.range(
-            of: "private func showsWebsiteLink",
-            range: toolButtonStart.upperBound..<voiceSource.endIndex
-        ))
-        let toolButtonSource = voiceSource[toolButtonStart.lowerBound..<toolButtonEnd.lowerBound]
-        #expect(toolButtonSource.contains(".frame(width: 14, height: 14)"))
-        #expect(toolButtonSource.contains("lineWidth: selected ? 4 : 1.5"))
-        let instructionsStart = try #require(voiceSource.range(of: "private var instructionsColumn"))
-        let instructionsEnd = try #require(voiceSource.range(
-            of: "private func blockedStateCard",
-            range: instructionsStart.upperBound..<voiceSource.endIndex
-        ))
-        let instructionsSource = voiceSource[instructionsStart.lowerBound..<instructionsEnd.lowerBound]
-        #expect(instructionsSource.contains(
-            "if installationState(for: settings.voiceInputTool) != .manual"
-        ))
-        #expect(instructionsSource.contains("toolAvailabilityCard"))
-        let cardStart = try #require(voiceSource.range(of: "private var toolAvailabilityCard"))
-        let cardEnd = try #require(voiceSource.range(
-            of: "private func toolPrimaryButton",
-            range: cardStart.upperBound..<voiceSource.endIndex
-        ))
-        let cardSource = voiceSource[cardStart.lowerBound..<cardEnd.lowerBound]
-        #expect(!cardSource.contains("voice_input.settings.open_app_settings"))
-        #expect(!cardSource.contains("voice_input.tool.action.open_app"))
-        #expect(cardSource.contains("voice_input.settings.open_app"))
-        #expect(cardSource.contains("voice_input.tool.status.opened"))
-        #expect(cardSource.contains("voice_input.tool.status.installed"))
-        #expect(!cardSource.contains("toolStateTitle"))
-        #expect(!cardSource.contains("voice_input.tool.activate.opened"))
-        #expect(!cardSource.contains("openToolSettings"))
-        #expect(!cardSource.contains("secondaryActionButton"))
+        let optionsSource = voiceSource[optionsStart.lowerBound..<optionsEnd.lowerBound]
+        #expect(optionsSource.components(separatedBy: "MoreOptions(").count - 1 == 2)
+        #expect(optionsSource.contains("isOpen: inputSourceOptionsOpenings > 0"))
+        #expect(optionsSource.contains("isOpen: newlyPickedTool == settings.voiceInputTool"))
+        #expect(voiceSource.contains("guard automaticInputSourceNeedsAttention else { return }"))
+        #expect(!voiceSource.contains("voice_input.settings.open_app_settings"))
+        #expect(!voiceSource.contains("voice_input.tool.action.open_app"))
+        #expect(!voiceSource.contains("voice_input.tool.activate.opened"))
 
         let selectStart = try #require(voiceSource.range(of: "private func selectTool"))
         let selectEnd = try #require(voiceSource.range(
-            of: "private var pageHeader",
+            of: "private var readinessCard",
             range: selectStart.upperBound..<voiceSource.endIndex
         ))
         let selectSource = voiceSource[selectStart.lowerBound..<selectEnd.lowerBound]
         #expect(selectSource.contains("model.setVoiceInputTool(tool)"))
         #expect(!selectSource.contains("VoiceInputToolActionService.activate"))
         // 模式在 Fn 点按关闭时禁用；Typeless 在 Fn 语音键下自动启用 Fn 点按，不显示重复开关。
-        #expect(voiceSource.contains("let enabled = fnTapReadyForVoiceInput && !model.isVoiceTriggerShortcutEditingBlocked"))
-        #expect(voiceSource.contains("disabled(!enabled)"))
-        #expect(voiceSource.contains("disabled(blocked)"))
+        // Tools, keys and modes share one button, which is off while a voice session is running.
+        #expect(voiceSource.contains("choiceButton(selected: selected, enabled: fnTapReadyForVoiceInput)"))
+        #expect(voiceSource.contains("let isEnabled = enabled && !model.isVoiceTriggerShortcutEditingBlocked"))
+        #expect(voiceSource.contains(".disabled(!isEnabled)"))
         #expect(!voiceSource.contains("copySummary"))
         #expect(!voiceSource.contains("resetButton"))
 
@@ -741,8 +846,8 @@ struct SettingsPageRegressionTests {
         )
         #expect(!voiceSource.contains("fnTapControl"))
         #expect(!voiceSource.contains("voice_input.fn_tap.title"))
-        #expect(voiceSource.contains("else if settings.voiceInputTool == .typeless"))
-        #expect(voiceSource.contains("typelessModeCards"))
+        #expect(voiceSource.contains("if settings.voiceInputTool == .typeless, selectedToolInstalled {"))
+        #expect(voiceSource.contains("typelessModeButtons"))
         #expect(bridgeSource.contains("settings.voiceFnTapModeEnabled = true"))
         #expect(bridgeSource.contains("if settings.voiceInputTool.requiresFunctionTap {"))
         #expect(bridgeSource.contains("onSessionIdle:"))
@@ -792,9 +897,9 @@ struct SettingsPageRegressionTests {
         #expect(settingsSource.contains("selectedSection = .voiceInput"))
         #expect(!settingsSource.contains("private func mappingVoiceSettingsPanel"))
         #expect(!settingsSource.contains("isMappingVoiceSettingsPresented"))
-        #expect(voiceSource.contains("guidePanel"))
+        #expect(voiceSource.contains("toolAndKeyCard"))
         #expect(voiceSource.contains("toolButton"))
-        #expect(voiceSource.contains("typelessModeCards"))
+        #expect(voiceSource.contains("typelessModeButtons"))
     }
 
     @Test func voiceSessionStopDoesNotTriggerInputFocus() throws {
@@ -967,18 +1072,6 @@ struct SettingsPageRegressionTests {
             contentsOf: root.appendingPathComponent("Sources/RemoteMic/SettingsView.swift"),
             encoding: .utf8
         )
-        let chinese = try String(
-            contentsOf: root.appendingPathComponent(
-                "Resources/zh-Hans.lproj/Localizable.strings"
-            ),
-            encoding: .utf8
-        )
-        let english = try String(
-            contentsOf: root.appendingPathComponent(
-                "Resources/en.lproj/Localizable.strings"
-            ),
-            encoding: .utf8
-        )
         let remoteButtonsSource = try String(
             contentsOf: root.appendingPathComponent("Sources/RemoteMic/RemoteButtons.swift"),
             encoding: .utf8
@@ -988,15 +1081,18 @@ struct SettingsPageRegressionTests {
         // 不再有 Vol+ / Vol- 短标签，音量、方向与内置按键动作统一读语义名表。
         #expect(!settingsSource.contains("action.system_volume_up_short"))
         #expect(!settingsSource.contains("action.system_volume_down_short"))
-        #expect(chinese.contains(#""action.system_volume_up" = "增大音量""#))
-        #expect(chinese.contains(#""action.system_volume_down" = "减小音量""#))
-        #expect(chinese.contains(#""action.previous_command_left" = "上一首""#))
-        #expect(chinese.contains(#""action.next_command_right" = "下一首""#))
-        #expect(chinese.contains(#""action.show_desktop" = "显示桌面""#))
-        #expect(chinese.contains(#""action.arrow_up" = "↑""#))
-        #expect(english.contains(#""action.previous_command_left" = "Previous Track""#))
-        #expect(english.contains(#""action.next_command_right" = "Next Track""#))
-        #expect(english.contains(#""action.show_desktop" = "Show Desktop""#))
+        for (language, texts) in try allTexts() {
+            for (arrow, symbol) in ["up": "↑", "down": "↓", "left": "←", "right": "→"] {
+                #expect(texts["action.arrow_\(arrow)"] == symbol, "\(language)")
+            }
+        }
+        // Two actions with one name could not be told apart in the list.
+        for language in AppLanguage.translations {
+            let localization = localizationStore(language)
+            let names = ButtonAction.allCases.map { $0.displayName(using: localization) }
+            let repeated = Dictionary(grouping: names) { $0 }.filter { $0.value.count > 1 }.keys.sorted()
+            #expect(repeated == [], "\(language.rawValue)")
+        }
         #expect(remoteButtonsSource.contains(#"case .appSwitcher: return localization.text("action.app_switcher")"#))
         #expect(remoteButtonsSource.contains("if self == .showDesktop"))
     }
@@ -1020,16 +1116,8 @@ struct SettingsPageRegressionTests {
         #expect(!settingsSource.contains(".onReceive(model.$activeRemoteButtons)"))
         #expect(!settingsSource.contains("button_mapping.selection_lock"))
         // 按键仍要在画布上显示按下态，锁定只影响选中项。
-        #expect(settingsSource.contains("activeButtons: model.activeRemoteButtons"))
-        for language in ["zh-Hans", "en"] {
-            let strings = try String(
-                contentsOf: root.appendingPathComponent(
-                    "Resources/\(language).lproj/Localizable.strings"
-                ),
-                encoding: .utf8
-            )
-            #expect(!strings.contains("button_mapping.selection_lock"))
-        }
+        #expect(settingsSource.contains("Set(model.activeRemoteButtons.map(RemoteModelKey.init))"))
+        #expect(try !englishTexts().keys.contains { $0.hasPrefix("button_mapping.selection_lock") })
     }
 
     /// 已配置动作的文字跟随系统主题色；未配置动作仍保持次要文字色。
@@ -1039,7 +1127,7 @@ struct SettingsPageRegressionTests {
             .deletingLastPathComponent()
             .deletingLastPathComponent()
         let canvas = try String(
-            contentsOf: root.appendingPathComponent("Sources/RemoteMic/RemoteMappingCanvas.swift"),
+            contentsOf: root.appendingPathComponent("Sources/RemoteMic/ButtonMappingViews.swift"),
             encoding: .utf8
         )
         let settings = try String(
@@ -1047,10 +1135,11 @@ struct SettingsPageRegressionTests {
             encoding: .utf8
         )
 
-        #expect(canvas.contains("var actionConfigured: ((RemoteButton, ButtonTrigger) -> Bool)?"))
-        #expect(canvas.contains("actionConfigured?(button, trigger) == true"))
-        #expect(canvas.contains("? Color.accentColor"))
-        #expect(settings.contains("actionConfigured: { button, trigger in"))
+        // Both the tiles next to the remote and the table use it.
+        #expect(canvas.components(
+            separatedBy: "summary.isConfigured ? Color.accentColor : Color.secondary"
+        ).count - 1 == 2)
+        #expect(settings.contains("isConfigured: mappingActionIsConfigured(for: button, trigger: trigger)"))
         #expect(settings.contains(
             "mappingConfiguration(for: button, trigger: trigger).action != .disabled"
         ))
@@ -1079,91 +1168,6 @@ struct SettingsPageRegressionTests {
         ))
     }
 
-    @Test func remoteMappingLayoutCoversEveryRealButtonWithExactConnectorAnchors() throws {
-        let placements = RemoteMappingLayout.buttonPlacements
-        #expect(placements.count == RemoteButton.xiaomiCases.count)
-        #expect(Set(placements.map(\.button)) == Set(RemoteButton.xiaomiCases))
-
-        let expectedAnchors: [RemoteButton: UnitPoint] = [
-            .power: UnitPoint(x: 0.386, y: 0.099),
-            .up: UnitPoint(x: 0.502, y: 0.179),
-            .left: UnitPoint(x: 0.362, y: 0.246),
-            .ok: UnitPoint(x: 0.502, y: 0.246),
-            .right: UnitPoint(x: 0.638, y: 0.246),
-            .down: UnitPoint(x: 0.502, y: 0.317),
-            .back: UnitPoint(x: 0.406, y: 0.389),
-            .volumeUp: UnitPoint(x: 0.604, y: 0.390),
-            .home: UnitPoint(x: 0.406, y: 0.479),
-            .volumeDown: UnitPoint(x: 0.604, y: 0.480),
-            .menu: UnitPoint(x: 0.406, y: 0.569),
-            .tv: UnitPoint(x: 0.604, y: 0.569),
-        ]
-        for placement in placements {
-            let expected = expectedAnchors[placement.button]
-            #expect(placement.anchor.x == expected?.x)
-            #expect(placement.anchor.y == expected?.y)
-            #expect((0...1).contains(placement.targetY))
-        }
-
-        let canvasWidth: CGFloat = 866
-        let cardWidth: CGFloat = 250
-        let leftEnd = RemoteMappingLayout.cardEdgePoint(
-            side: .left,
-            targetY: 0.5,
-            canvasWidth: canvasWidth,
-            cardWidth: cardWidth
-        )
-        let rightEnd = RemoteMappingLayout.cardEdgePoint(
-            side: .right,
-            targetY: 0.5,
-            canvasWidth: canvasWidth,
-            cardWidth: cardWidth
-        )
-        #expect(leftEnd == CGPoint(x: cardWidth, y: RemoteMappingLayout.canvasHeight / 2))
-        #expect(rightEnd == CGPoint(x: canvasWidth - cardWidth, y: RemoteMappingLayout.canvasHeight / 2))
-        #expect(RemoteMappingLayout.voiceAnchor == UnitPoint(x: 0.630, y: 0.099))
-        #expect(RemoteMappingLayout.cardWidth(for: canvasWidth) == 300)
-
-        let menuPlacement = try #require(placements.first { $0.button == .menu })
-        let tvPlacement = try #require(placements.first { $0.button == .tv })
-        let homePlacement = try #require(placements.first { $0.button == .home })
-        let volumeDownPlacement = try #require(placements.first { $0.button == .volumeDown })
-        #expect(menuPlacement.side == .left)
-        #expect(tvPlacement.side == .right)
-        #expect(homePlacement.side == .left)
-        #expect(volumeDownPlacement.side == .right)
-
-        for side in [RemoteMappingSide.left, .right] {
-            let orderedAnchors = placements
-                .filter { $0.side == side }
-                .sorted { $0.targetY < $1.targetY }
-                .map(\.anchor.y)
-            #expect(zip(orderedAnchors, orderedAnchors.dropFirst()).allSatisfy { $0 <= $1 })
-        }
-
-        let start = CGPoint(x: canvasWidth / 2, y: 100)
-        let leftEndPoint = CGPoint(x: 285, y: 160)
-        let leftControls = RemoteMappingLayout.connectionControlPoints(
-            start: start,
-            end: leftEndPoint,
-            side: .left
-        )
-        #expect(leftControls.start.x < start.x)
-        #expect(leftControls.end.x > leftEndPoint.x)
-
-        let rightEndPoint = CGPoint(x: canvasWidth - 285, y: 160)
-        let rightControls = RemoteMappingLayout.connectionControlPoints(
-            start: start,
-            end: rightEndPoint,
-            side: .right
-        )
-        #expect(rightControls.start.x > start.x)
-        #expect(rightControls.end.x < rightEndPoint.x)
-
-        #expect(RemoteMappingLayout.arrowTip(cardEdge: leftEndPoint, side: .left).x == leftEndPoint.x + 7)
-        #expect(RemoteMappingLayout.arrowTip(cardEdge: rightEndPoint, side: .right).x == rightEndPoint.x - 7)
-    }
-
     @Test func redesignedPagesKeepEveryExistingUserAction() throws {
         let root = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()
@@ -1174,7 +1178,7 @@ struct SettingsPageRegressionTests {
             encoding: .utf8
         )
         let mappingCanvasSource = try String(
-            contentsOf: root.appendingPathComponent("Sources/RemoteMic/RemoteMappingCanvas.swift"),
+            contentsOf: root.appendingPathComponent("Sources/RemoteMic/ButtonMappingViews.swift"),
             encoding: .utf8
         )
         let shortcutPickerSource = try String(
@@ -1185,7 +1189,11 @@ struct SettingsPageRegressionTests {
             contentsOf: root.appendingPathComponent("Sources/RemoteMic/VoiceInputSettingsView.swift"),
             encoding: .utf8
         )
-        let source = settingsSource + mappingCanvasSource + shortcutPickerSource + voiceInputSource
+        let permissionSource = try String(
+            contentsOf: root.appendingPathComponent("Sources/RemoteMic/SettingsPermissionOverview.swift"),
+            encoding: .utf8
+        )
+        let source = settingsSource + mappingCanvasSource + shortcutPickerSource + voiceInputSource + permissionSource
 
         for requiredAction in [
             "model.reconnect()",
@@ -1221,24 +1229,23 @@ struct SettingsPageRegressionTests {
         ))
         let sidebarSource = source[sidebarStart.lowerBound..<visibleSectionsStart.lowerBound]
         #expect(!sidebarSource.contains(".ignoresSafeArea(.container, edges: .top)"))
-        #expect(source.contains("showsAnchor: activeButtons.contains(placement.button)"))
+        #expect(source.contains("pressed: pressedMappingKeys"))
+        #expect(source.contains("pressed: model.activeRemoteButtons"))
         #expect(source.contains(".toggleStyle(.switch)"))
         #expect(source.contains("button_mapping.permission_prompt.open"))
         #expect(source.contains("Text(\"button_mapping.rapid_press\")"))
         #expect(source.contains("set: { settings.setAllowsRapidPress($0, for: button) }"))
         #expect(source.contains("button_mapping.hold.rapid_press_description"))
         #expect(source.contains("button_mapping.rapid_press_help"))
-        #expect(source.contains("hardwareMappingPage {"))
         #expect(source.contains("openVoiceInputSettings"))
         #expect(source.contains("ScrollView(.horizontal, showsIndicators: false)"))
-        #expect(RemoteMappingLayout.remoteSize.height == 510)
         #expect(source.contains("!snapshot.single.action.allowsRepeat"))
         #expect(source.contains("ButtonActionCategory.allCases"))
         #expect(source.contains("MappingActionFilter.visibleCases"))
-        // 自定义按键紧接基础按键；之后是打开 App → 鼠标 → 按住 → 按键速度。
+        // 自定义按键紧接基础按键；之后是打开 App → 鼠标。
         #expect(MappingActionFilter.visibleCases() == [
             .all, .basicKeys, .customShortcuts, .systemAndMedia, .custom,
-            .applications, .mouse, .hold, .buttonSpeed,
+            .applications, .mouse,
         ])
         #expect(source.contains("MouseMoveDistanceEditor"))
         #expect(source.contains("button_mapping.mouse_distance.label"))
@@ -1251,17 +1258,17 @@ struct SettingsPageRegressionTests {
         #expect(source.contains("source=basic_keys_header"))
         #expect(source.contains("result=editor_presented"))
         #expect(source.contains("configured: configured\n                    )\n                }\n            }"))
-        #expect(source.contains("case .hold, .buttonSpeed:"))
         // 点按键只打开动作编辑器，不能顺带把「按住」面板带出来。
         #expect(source.contains(
-            "mappingHoldEditingButton = nil\n                    mappingEditingTarget = ShortcutEditingTarget("
+            "mappingHoldEditingButton = nil\n        mappingEditingTarget = ShortcutEditingTarget("
         ))
         // 点按键时落在它已配置动作所属的胶囊；未配置或禁用时回落到「全部」。
         #expect(source.contains("mappingFilterForConfiguredAction("))
         #expect(source.contains("MappingActionFilter.configuredAction("))
         #expect(source.contains("action == .disabled ? nil : action.category"))
         // 打开编辑器滚到胶囊而不是面板顶部，否则胶囊会被顶出视口。
-        #expect(source.contains("proxy.scrollTo(\"mapping-action-filter\", anchor: .top)"))
+        #expect(source.contains("? \"mapping-hold-editor\" : \"mapping-action-filter\""))
+        #expect(source.contains("proxy.scrollTo(anchor, anchor: .top)"))
         #expect(source.contains("mappingActionFilterControl"))
         #expect(source.contains("customApplicationTargetPicker("))
         // 聚焦方式与滚动区域在独立的「聚焦与翻页」页面，按键编辑区只留只读状态与跳转。
@@ -1283,27 +1290,23 @@ struct SettingsPageRegressionTests {
         #expect(!source.contains("private func customApplicationEditor("))
         #expect(source.contains("ButtonActionCategory.allCases.filter(mappingActionFilter.includes)"))
         #expect(source.contains("category == .applications"))
-        // 「按住」「按键速度」是整块面板，只在「全部」或选中自己那颗胶囊时渲染；
-        // 选中它们时动作编辑面板整块隐藏，避免两层边框和两个标题。
-        #expect(source.contains("mappingActionFilter == .hold"))
-        #expect(source.contains("mappingActionFilter == .buttonSpeed"))
-        #expect(source.contains("mapping-hold-tab"))
-        #expect(source.contains("mapping-button-speed-tab"))
-        #expect(source.contains("mappingActionFilter != .hold"))
-        #expect(source.contains("mappingActionFilter != .buttonSpeed"))
+        // Holding a button is its own tile, next to the three presses. Only one editor shows at a time.
+        #expect(source.contains("} else if mappingHoldEditingButton == button {"))
+        // The times for double and long presses stay closed until they are asked for.
+        #expect(source.contains("mappingGestureTimingPanel()"))
+        #expect(source.contains("MoreOptions(\n                localization.text(\"button_mapping.gesture.title\")"))
         // 语音键不是胶囊：它只在画布上的语音键卡片出现。
         #expect(!source.contains("case .voiceKey"))
         // 标题图标与按键名按视觉居中成组；不同 SF Symbol 字形高度不同，
         // 用固定基线偏移会让菜单键、上下键看起来忽高忽低。
         #expect(!source.contains("alignmentGuide(.firstTextBaseline)"))
-        // 横向滚动容器内容左右各留 2pt，避免 ScrollView 裁掉首个元素的描边和圆角：
-        // 遥控器卡片和分类胶囊两处都要有。
-        #expect(settingsSource.components(separatedBy: ".padding(.horizontal, 2)").count - 1 >= 2)
+        // 横向滚动容器内容左右各留 2pt，避免 ScrollView 裁掉首个分类胶囊的描边和圆角。
+        #expect(settingsSource.contains(".padding(.horizontal, 2)"))
         // 每次点按键都发滚动请求：重复点同一颗键时不能只依赖 onChange。
         #expect(source.contains("mappingFilterScrollRequest &+= 1"))
         // 「输入框」分类只有一个动作：提示语放在它右侧，指向真正配置学习入口的页面。
         #expect(source.contains("inputFocusActionControls("))
-        #expect(source.contains("button_mapping.focus_input.app_adaptation_hint.prefix"))
+        #expect(source.contains("button_mapping.focus_input.app_adaptation_hint"))
         // 提示语里的「聚焦与翻页」页面入口是可点跳转的按钮，不是死文字。
         #expect(source.contains("focus-input-app-adaptation-link"))
         // 「目标 APP」选择器属于「打开 App」分类，切到其他胶囊后必须一起隐藏，
@@ -1317,7 +1320,7 @@ struct SettingsPageRegressionTests {
         // 动作编辑面板保留停用开关，但不提供「关闭」按钮。
         let editorPanelStart = try #require(settingsSource.range(of: "private func mappingEditorPanel"))
         let editorPanelEnd = try #require(settingsSource.range(
-            of: "private func remoteDeviceSelector",
+            of: "private var connectedRemoteProfiles",
             range: editorPanelStart.upperBound..<settingsSource.endIndex
         ))
         let editorPanelSource = settingsSource[editorPanelStart.lowerBound..<editorPanelEnd.lowerBound]
@@ -1345,10 +1348,8 @@ struct SettingsPageRegressionTests {
         #expect(!mappingCanvasSource.contains("size: 10"))
         #expect(!mappingCanvasSource.contains("size: 11"))
         #expect(!mappingCanvasSource.contains("minimumScaleFactor"))
-        #expect(source.contains("remoteModel: settings.selectedRemoteProfile?.model"))
-        let remotePhoto = try #require(source.range(of: "MappingRemotePhoto(model: remoteModel)"))
-        let connectionLines = try #require(source.range(of: "connectionLines(metrics: metrics)"))
-        #expect(remotePhoto.lowerBound < connectionLines.lowerBound)
+        #expect(source.contains("RemoteModelLibrary.shared.remote(for: settings.selectedRemoteProfile?.model)"))
+        #expect(!mappingCanvasSource.contains("RemoteModelView"))
 
         let voiceFnToggle = "Toggle(\"connection.voice_fn_tap.enabled\""
         #expect(!source.contains(voiceFnToggle))
@@ -1361,7 +1362,7 @@ struct SettingsPageRegressionTests {
             .deletingLastPathComponent()
             .deletingLastPathComponent()
         let canvas = try String(
-            contentsOf: root.appendingPathComponent("Sources/RemoteMic/RemoteMappingCanvas.swift"),
+            contentsOf: root.appendingPathComponent("Sources/RemoteMic/ButtonMappingViews.swift"),
             encoding: .utf8
         )
         let settings = try String(
@@ -1372,15 +1373,9 @@ struct SettingsPageRegressionTests {
             contentsOf: root.appendingPathComponent("Sources/RemoteMic/SettingsScreenshotRenderer.swift"),
             encoding: .utf8
         )
-        let chinese = try String(
-            contentsOf: root.appendingPathComponent("Resources/zh-Hans.lproj/Localizable.strings"),
-            encoding: .utf8
-        )
 
-        #expect(canvas.contains("ForEach(ButtonTrigger.allCases)"))
-        #expect(canvas.contains("Text(holdSummary(button))"))
-        #expect(canvas.contains("onEditHold(button)"))
-        #expect(canvas.contains("let cardHeight: CGFloat = 72"))
+        #expect(MappingSlot.all == [.press(.singleClick), .press(.doubleClick), .press(.longPress), .hold])
+        #expect(canvas.components(separatedBy: "ForEach(MappingSlot.all)").count - 1 == 3)
         #expect(settings.contains("mappingHoldEditorPanel(button)"))
         #expect(settings.contains("RemoteButtonHoldMode.selectableCases"))
         #expect(settings.contains(".disabled(!blockers.isEmpty)"))
@@ -1392,13 +1387,7 @@ struct SettingsPageRegressionTests {
         #expect(renderer.contains("REMOTE_MIC_SETTINGS_SCREENSHOT_OPEN_HOLD_EDITOR"))
         #expect(renderer.contains("REMOTE_MIC_SETTINGS_SCREENSHOT_HOLD_MODE"))
         #expect(renderer.contains("REMOTE_MIC_SETTINGS_SCREENSHOT_REMOTE_MODEL"))
-        #expect(chinese.contains("\"button_mapping.hold.repeat_prefix\" = \"按住时 重复单击动作 \""))
-        #expect(chinese.contains("相当于按住键盘上的 %@，直到松手。"))
-        #expect(chinese.contains("重复执行单击动作"))
-        #expect(chinese.contains("重复执行长按动作"))
         #expect(settings.contains("blockers.map(holdBlockerText)"))
-        #expect(chinese.contains("长按已设置为「%@」。要启用“重复执行单击动作”"))
-        #expect(chinese.contains("或改选“重复执行长按动作”"))
         #expect(settings.contains("snapshot.allowsKeyHold = button.allowsKeyHold"))
         let panelStart = try #require(settings.range(of: "private func mappingHoldEditorPanel("))
         let modesStart = try #require(settings.range(of: "private func availableHoldModes("))
@@ -1429,19 +1418,9 @@ struct SettingsPageRegressionTests {
             contentsOf: root.appendingPathComponent("Sources/RemoteMic/RemoteMicApp.swift"),
             encoding: .utf8
         )
-        let chinese = try String(
-            contentsOf: root.appendingPathComponent("Resources/zh-Hans.lproj/Localizable.strings"),
-            encoding: .utf8
-        )
-        let english = try String(
-            contentsOf: root.appendingPathComponent("Resources/en.lproj/Localizable.strings"),
-            encoding: .utf8
-        )
-
-        #expect(chinese.contains(#""remote.device.model.rc001" = "小米蓝牙遥控器 2";"#))
-        #expect(chinese.contains(#""remote.device.model.rc003" = "小米蓝牙遥控器 2 Pro";"#))
-        #expect(english.contains(#""remote.device.model.rc001" = "Xiaomi Bluetooth Remote 2";"#))
-        #expect(english.contains(#""remote.device.model.rc003" = "Xiaomi Bluetooth Remote 2 Pro";"#))
+        for (language, texts) in try allTexts() {
+            #expect(texts["remote.device.model.rc001"] != texts["remote.device.model.rc003"], "\(language)")
+        }
 
         let shared = try String(contentsOf: root.appendingPathComponent("Sources/RemoteMic/RemoteDeviceCard.swift"), encoding: .utf8)
         #expect(settingsSource.contains("return RemoteDeviceCard("))
@@ -1487,70 +1466,37 @@ struct SettingsPageRegressionTests {
         #expect(source.components(separatedBy: "if showsBattery { batteryLabel }").count - 1 == 1)
     }
 
-    @Test func remoteSelectorsKeepConnectedCardsAndDiscoveryFallback() throws {
+    /// The remotes are at the foot of the sidebar, in their own box above the statistics, on every page.
+    @Test func sidebarShowsTheConnectedRemotesOrTheWayToConnectOne() throws {
         let root = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
         let source = try String(
-            contentsOf: root.appendingPathComponent("Sources/RemoteMic/SettingsView.swift"),
-            encoding: .utf8
+            contentsOf: root.appendingPathComponent("Sources/RemoteMic/SettingsView.swift"), encoding: .utf8
         )
+        func part(from start: String, to end: String) throws -> Substring {
+            let lower = try #require(source.range(of: start))
+            let upper = try #require(source.range(of: end, range: lower.upperBound..<source.endIndex))
+            return source[lower.lowerBound..<upper.lowerBound]
+        }
+        let sidebar = try part(from: "private var sidebar: some View", to: "private var visibleSections")
+        let sections = try #require(sidebar.range(of: "ForEach(visibleSections.filter"))
+        let box = try #require(sidebar.range(of: "sidebarRemoteBox"))
+        let statistics = try #require(sidebar.range(of: "sidebarButton(.statistics)"))
+        #expect(sections.lowerBound < box.lowerBound && box.lowerBound < statistics.lowerBound)
 
-        let selectorStart = try #require(source.range(of: "private func remoteDeviceSelector"))
-        let selectorEnd = try #require(source.range(
-            of: "private func remoteDeviceCard",
-            range: selectorStart.upperBound..<source.endIndex
-        ))
-        let selectorSource = source[selectorStart.lowerBound..<selectorEnd.lowerBound]
-
-        #expect(selectorSource.contains("model.isRemoteConnected(profile.id)"))
-        #expect(selectorSource.contains("RemoteDeviceNamePolicy.sortedForCards("))
-        #expect(selectorSource.contains("modelName: remoteModelName"))
-        #expect(selectorSource.contains("systemName: { model.systemDeviceName(for: $0) }"))
-        #expect(selectorSource.contains("ForEach(visibleProfiles)"))
-        #expect(selectorSource.contains("if visibleProfiles.isEmpty {\n            remoteDeviceEmptyState\n"))
-        #expect(!selectorSource.contains("fillsWidth: visibleProfiles.count == 2"))
-        #expect(selectorSource.contains("ViewThatFits(in: .horizontal)"))
-        #expect(selectorSource.contains("cards.fixedSize(horizontal: true, vertical: false)"))
-        #expect(selectorSource.contains(".frame(maxWidth: .infinity, alignment: .trailing)"))
-        #expect(selectorSource.contains("ScrollView(.horizontal, showsIndicators: false)"))
-        #expect(!selectorSource.contains("ScrollView(.horizontal, showsIndicators: true)"))
-        #expect(!selectorSource.contains("ForEach(settings.remoteDeviceProfiles)"))
-        #expect(source.contains("Button(\"connection.action.reconnect\")"))
+        let profiles = try part(from: "private var connectedRemoteProfiles", to: "private var remoteDeviceSelector")
+        #expect(profiles.contains("model.isRemoteConnected(profile.id)"))
+        #expect(profiles.contains("RemoteDeviceNamePolicy.cardsWithoutRepeatedSerial("))
+        #expect(profiles.contains("RemoteDeviceNamePolicy.sortedForCards("))
+        let content = try part(from: "private var sidebarRemoteBox", to: "private func remoteShortName")
+        #expect(content.contains("let profiles = connectedRemoteProfiles"))
+        #expect(content.contains("model.selectRemoteProfile(id)"))
+        #expect(content.contains("model.recoverRemoteVoiceAudio()"))
+        #expect(content.contains("restartSetupForNewRemote(source: \"sidebar\")"))
+        #expect(content.contains("model.reconnect()"))
         #expect(source.contains("remote.device.system_name_unknown"))
-    }
-
-    /// 按键页空状态与已连接设备卡共用页头 HStack 的底边。
-    /// 空状态一旦比设备卡高或宽，遥控器连上的瞬间就会把分隔线和整页内容顶上去。
-    @Test func mappingEmptyRemoteStateMatchesRemoteCardSize() throws {
         #expect(SettingsPageBehavior.mappingRemoteCardWidth == 232)
         #expect(SettingsPageBehavior.mappingRemoteCardHeight == 72)
-
-        let root = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-        let source = try String(
-            contentsOf: root.appendingPathComponent("Sources/RemoteMic/SettingsView.swift"),
-            encoding: .utf8
-        )
-
-        let emptyStart = try #require(source.range(of: "private var remoteDeviceEmptyState"))
-        let emptyEnd = try #require(source.range(
-            of: "private func remoteDeviceCard",
-            range: emptyStart.upperBound..<source.endIndex
-        ))
-        let emptySource = source[emptyStart.lowerBound..<emptyEnd.lowerBound]
-
-        #expect(emptySource.contains("VStack(alignment: .leading, spacing: 4)"))
-        #expect(emptySource.contains("width: SettingsPageBehavior.mappingRemoteCardWidth"))
-        #expect(emptySource.contains("height: SettingsPageBehavior.mappingRemoteCardHeight"))
-        #expect(emptySource.contains(".lineLimit(2)"))
-        #expect(emptySource.contains(".fixedSize(horizontal: false, vertical: true)"))
-        #expect(emptySource.contains(".layoutPriority(1)"))
-        #expect(emptySource.contains("Button(\"connection.action.reconnect\")"))
-        #expect(source.contains("return RemoteDeviceCard("))
     }
 
     @Test func settingsPageKeepsVersionFeaturesTogetherAndLanguagesVisible() throws {
@@ -1564,36 +1510,24 @@ struct SettingsPageRegressionTests {
         )
 
         let settingsPage = try #require(source.components(separatedBy: "private var aboutPage").last)
-        #expect(settingsPage.contains("settingsPage(contentPadding: 28)"))
         #expect(!settingsPage.contains("settings.application_updates.title"))
         #expect(!settingsPage.contains("about.version.recheck"))
         #expect(!settingsPage.contains("about.version.history"))
         #expect(settingsPage.contains("ForEach(AppLanguage.allCases)"))
         #expect(settingsPage.contains(".pickerStyle(.segmented)"))
-        let languageSectionStart = try #require(
-            settingsPage.range(of: "Text(\"about.preferences.language\")")
-        )
-        let languageSectionEnd = try #require(
-            settingsPage.range(
-                of: "Text(\"about.preferences.restart_onboarding\")",
-                range: languageSectionStart.upperBound..<settingsPage.endIndex
-            )
-        )
-        let languageSection = settingsPage[languageSectionStart.lowerBound..<languageSectionEnd.lowerBound]
-        #expect(languageSection.contains(".frame(width: 300)"))
-        #expect(languageSection.contains(".frame(maxWidth: .infinity, alignment: .leading)"))
-        let languageRowIcon = settingsPage[..<languageSectionStart.lowerBound].suffix(200)
-        #expect(languageRowIcon.contains("SettingsRowHeader(systemName: \"globe\""))
-        #expect(!languageRowIcon.contains(".foregroundStyle(.green)"))
-        let rowIconSource = try String(
-            contentsOf: root.appendingPathComponent("Sources/RemoteMic/SettingsRowIcon.swift"),
-            encoding: .utf8
-        )
-        #expect(rowIconSource.contains(".resizable()"))
-        #expect(rowIconSource.contains(".frame(width: 18, height: 18)"))
-        #expect(rowIconSource.contains(".frame(width: 34, height: 18)"))
-        #expect(rowIconSource.contains("HStack(alignment: .center"))
-        #expect(rowIconSource.contains("VStack(alignment: .leading, spacing: detailSpacing)"))
+        // The language is an everyday setting, so it must not move into the closed part of the page.
+        let general = try #require(settingsPage.range(of: "private var generalSettingsPanel"))
+        let more = try #require(settingsPage.range(of: "private var moreSettingsPanel"))
+        let language = try #require(settingsPage.range(of: "Picker(\"about.preferences.language\""))
+        #expect(general.lowerBound < language.lowerBound)
+        #expect(language.lowerBound < more.lowerBound)
+        // Setup, export and import, and logs stay reachable there.
+        let morePanel = settingsPage[more.lowerBound...].prefix(4_000)
+        #expect(morePanel.contains("MoreOptions("))
+        #expect(morePanel.contains("settings.restartOnboarding(returnDestination: .settings)"))
+        #expect(morePanel.contains("action: exportConfiguration"))
+        #expect(morePanel.contains("action: importConfiguration"))
+        #expect(morePanel.contains("model.openLogFolder()"))
         #expect(!settingsPage.contains("help.glossary.open"))
         #expect(!settingsPage.contains("openGlossary"))
     }
@@ -1610,7 +1544,7 @@ struct SettingsPageRegressionTests {
         let panelStart = try #require(source.range(of: "private var statisticsVoiceSessionRankingPanel"))
         let panelEnd = try #require(
             source.range(
-                of: "private var transcriptHistoryPage",
+                of: "private var sharePanel",
                 range: panelStart.upperBound..<source.endIndex
             )
         )
@@ -1688,17 +1622,8 @@ struct SettingsPageRegressionTests {
             contentsOf: root.appendingPathComponent("Sources/RemoteMic/SettingsView.swift"),
             encoding: .utf8
         )
-        let englishLocalization = try String(
-            contentsOf: root.appendingPathComponent("Resources/en.lproj/Localizable.strings"),
-            encoding: .utf8
-        )
-        let chineseLocalization = try String(
-            contentsOf: root.appendingPathComponent("Resources/zh-Hans.lproj/Localizable.strings"),
-            encoding: .utf8
-        )
-
         let sidebar = try #require(
-            settingsSource.components(separatedBy: "private var sidebar").last?
+            settingsSource.components(separatedBy: "private var sidebar: some View").last?
                 .components(separatedBy: "private var aboutPage").first
         )
         let aboutPage = try #require(settingsSource.components(separatedBy: "private var aboutPage").last)
@@ -1708,12 +1633,10 @@ struct SettingsPageRegressionTests {
         #expect(settingsSource.contains("private var currentVersionWithBuild: String"))
         #expect(aboutPage.contains("about.version.current_with_build"))
         #expect(settingsSource.contains("CFBundleVersion"))
-        #expect(englishLocalization.contains(
-            "about.version.current_with_build\" = \"Version %1$@ (Build %2$@)\""
-        ))
-        #expect(chineseLocalization.contains(
-            "about.version.current_with_build\" = \"版本 %1$@（Build %2$@）\""
-        ))
+        for language in AppLanguage.translations {
+            let version = text("about.version.current_with_build", "1.2.0", "3", in: language)
+            #expect(version.contains("1.2.0") && version.contains("3"), "\(language.rawValue)")
+        }
     }
 
     @Test func sidebarKeepsTheProductPriorityOrder() {
@@ -1839,49 +1762,51 @@ struct SettingsPageRegressionTests {
         #expect(settingsSource.contains("static let transcripts = SettingsSection"))
         #expect(settingsSource.contains("case .transcripts: return \"settings.section.transcripts\""))
         #expect(transcriptPage.contains("TranscriptHistorySection(model: model, settings: settings)"))
-        #expect(transcriptPage.contains(
-            "PageHeader(title: localization.text(\"statistics.transcripts.title\"))\n"
-                + "                    .fixedSize(horizontal: true, vertical: false)\n"
-                + "                    .layoutPriority(2)"
-        ))
+        // While it is on, the header says what is saved and where deleted history goes, in full.
         let titlePosition = try #require(transcriptPage.range(
-            of: "PageHeader(title: localization.text(\"statistics.transcripts.title\"))"
+            of: "title: localization.text(\"statistics.transcripts.title\")"
         ))
-        let privacyPosition = try #require(transcriptPage.range(
-            of: "Text(localization.text(\"statistics.transcripts.privacy\"))"
-        ))
-        let spacerPosition = try #require(transcriptPage.range(of: "Spacer(minLength: 16)"))
+        let privacyPosition = try #require(transcriptPage.range(of: "\"statistics.transcripts.privacy\""))
         let togglePosition = try #require(transcriptPage.range(
-            of: "Toggle(\n                    \"statistics.transcripts.enable\""
+            of: "isOn: $settings.localTranscriptHistoryEnabled"
         ))
         #expect(titlePosition.lowerBound < privacyPosition.lowerBound)
-        #expect(privacyPosition.lowerBound < spacerPosition.lowerBound)
-        #expect(spacerPosition.lowerBound < togglePosition.lowerBound)
-        #expect(transcriptPage.contains("$settings.localTranscriptHistoryEnabled"))
-        #expect(transcriptPage.contains(".disabled(!settings.localTranscriptHistoryEnabled)"))
+        #expect(privacyPosition.lowerBound < togglePosition.lowerBound)
+        #expect(!transcriptPage.contains(".lineLimit("))
+        // While it is off, the card has the same facts and the one button that turns it on.
+        let offStart = try #require(historySource.range(of: "private var offState"))
+        let offEnd = try #require(historySource.range(
+            of: "private func privacyFact",
+            range: offStart.upperBound..<historySource.endIndex
+        ))
+        let offSource = historySource[offStart.lowerBound..<offEnd.lowerBound]
+        for fact in ["fact.apps", "fact.local", "fact.trash", "disabled_detail"] {
+            #expect(offSource.contains("statistics.transcripts.\(fact)"), "\(fact)")
+        }
+        #expect(offSource.contains("settings.localTranscriptHistoryEnabled = true"))
+        // Saving audio can only be chosen while Reflections is on.
+        let audioToggle = try #require(historySource.range(
+            of: "isOn: $settings.localOriginalAudioRecordingEnabled"
+        ))
+        #expect(audioToggle.lowerBound > offEnd.lowerBound)
+        #expect(!settingsSource.contains("$settings.localOriginalAudioRecordingEnabled"))
         #expect(settingsSource.contains("let policy = settings.transcriptAccessPolicy"))
         #expect(settingsSource.contains("policy.isAllowed(bundleIdentifier: $0.bundleIdentifier)"))
-        #expect(transcriptPage.contains(".lineLimit(2)"))
-        #expect(transcriptPage.contains(".fixedSize(horizontal: false, vertical: true)"))
         #expect(historySource.contains("allowedBundleIdentifiers.map { bundleIdentifier in"))
-        #expect(historySource.contains("private var applicationManagementPanel"))
-        #expect(historySource.contains("private var applicationSwitcherContent"))
+        #expect(historySource.contains("private var savingOptionsPanel"))
+        #expect(historySource.contains("private var applicationFilter"))
         #expect(!historySource.contains("private var allowedApplicationsSection"))
-        #expect(historySource.contains("xmark.circle.fill"))
         #expect(historySource.contains("Dictionary(grouping: entries"))
-        #expect(historySource.contains("allApplicationsButton"))
+        #expect(historySource.contains("Text(\"statistics.transcripts.all_applications\").tag(String?.none)"))
         #expect(historySource.contains("selectedApplicationKey = nil"))
         #expect(historySource.contains("applicationKey: activeApplicationKey"))
         #expect(historySource.contains("applicationKey: nil"))
         #expect(historySource.contains(".sorted { $0.id > $1.id }"))
         #expect(historySource.contains("latestEndedAt: max("))
-        #expect(historySource.contains("private var isApplicationSwitcherExpanded = false"))
-        #expect(historySource.contains("ScrollViewReader { proxy in"))
         #expect(historySource.contains("LazyVGrid("))
         #expect(historySource.contains("private var expandedDayKeys: Set<String> = []"))
         #expect(!historySource.contains("ForEach(recordingDayGroups)"))
         #expect(historySource.contains("recordingAssetsBySessionID"))
-        #expect(historySource.contains("statistics.transcripts.expand_applications"))
         #expect(!historySource.contains("statistics.transcripts.view_more_by_application"))
         #expect(!historySource.contains("hasEarlierEntries"))
         #expect(historySource.contains("static let recentWindow: TimeInterval"))
@@ -1972,7 +1897,7 @@ struct SettingsPageRegressionTests {
         #expect(!captureSource.contains("API"))
     }
 
-    @Test func profileOwnsSharingAboveStatisticsWithoutASidebarEntry() throws {
+    @Test func statisticsPageShowsTheNumbersFirstAndSharingLast() throws {
         let root = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()
             .deletingLastPathComponent()
@@ -1982,7 +1907,6 @@ struct SettingsPageRegressionTests {
             encoding: .utf8
         )
 
-        #expect(!source.contains("sharePanel(for: .about)"))
         #expect(!source.contains("Text(\"share.action\")"))
         #expect(!source.contains("share.sidebar.accessibility_label"))
         #expect(source.contains("if visibleSections.contains(.statistics)"))
@@ -1990,12 +1914,25 @@ struct SettingsPageRegressionTests {
         #expect(source.contains("ShareCard(url: shareURL)"))
         #expect(!source.contains(".popover"))
 
-        let profileStart = try #require(source.range(of: "private var statisticsPage"))
-        let summaryStart = try #require(source.range(of: "private var statisticsSummaryGrid"))
-        let profileSource = source[profileStart.lowerBound..<summaryStart.lowerBound]
-        let sharePosition = try #require(profileSource.range(of: "sharePanel(for: .statistics)"))
-        let metricsPosition = try #require(profileSource.range(of: "statisticsSummaryGrid"))
-        #expect(sharePosition.lowerBound < metricsPosition.lowerBound)
+        let pageStart = try #require(source.range(of: "private var statisticsPage"))
+        let pageEnd = try #require(source.range(of: "private var statisticsSummaryGrid"))
+        let page = source[pageStart.lowerBound..<pageEnd.lowerBound]
+        let order = try ["statisticsSummaryGrid", "statisticsCalendarPanel", "statisticsRankingPanel", "sharePanel"]
+            .map { try #require(page.range(of: $0)).lowerBound }
+        #expect(order == order.sorted())
+    }
+
+    /// Presses are saved under the day it is on this Mac, so the calendar must not show them in another time zone.
+    @MainActor
+    @Test(arguments: [0, 8, 16, 23])
+    func calendarShowsPressesOnTheDayOfThisMac(hour: Int) throws {
+        #expect(StatisticsCalendarDay.calendar.timeZone == .current)
+        let today = try #require(Calendar.current.date(bySettingHour: hour, minute: 30, second: 0, of: Date()))
+        let settings = AppSettings(defaults: try #require(TestUserDefaults(suiteName: "RemoteMicTests.Day.\(UUID().uuidString)")))
+        settings.recordButtonPress(control: .voice, at: today)
+        let days = StatisticsCalendarDay.recentDays(settings: settings, endingAt: today, calendar: StatisticsCalendarDay.calendar)
+        #expect(days.last?.buttonPressCount == 1)
+        #expect(days.last.map { Calendar.current.isDate($0.date, inSameDayAs: today) } == true)
     }
 
     @MainActor
@@ -2080,7 +2017,7 @@ struct SettingsPageRegressionTests {
         #expect(after.reduce(0) { $0 + $1.reflectionCount } == 2)
     }
 
-    @Test func profileMetricsKeepApprovedWideSingleRowLayout() throws {
+    @Test func statisticsNumbersShareOneRowAndTheCalendarFillsItsCard() throws {
         let root = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()
             .deletingLastPathComponent()
@@ -2095,11 +2032,9 @@ struct SettingsPageRegressionTests {
             range: summary.upperBound..<source.endIndex
         ))
         let summarySource = source[summary.lowerBound..<metrics.lowerBound]
-
-        #expect(summarySource.contains("ViewThatFits(in: .horizontal)"))
-        #expect(summarySource.contains(".frame(minWidth: 170, maxWidth: .infinity)"))
-        #expect(summarySource.contains("GridItem(.flexible()), GridItem(.flexible())"))
-        #expect(source.contains("approved layout as one row at the default width"))
+        #expect(summarySource.contains("HStack("))
+        #expect(!summarySource.contains("Grid("))
+        #expect(!summarySource.contains("ViewThatFits"))
 
         let heatmap = try #require(source.range(of: "private struct StatisticsHeatmap: View"))
         let heatmapEnd = try #require(source.range(of: "private enum ConfigurationFilePanel", range: heatmap.upperBound..<source.endIndex))
@@ -2116,13 +2051,10 @@ struct SettingsPageRegressionTests {
         #expect(!heatmapSource.contains("Array(symbols.dropFirst()) + [symbols[0]]"))
         #expect(source.contains("dailyUsageStatistics(endingAt: date, days: 26 * 7, calendar: calendar)"))
         #expect(!source.contains("Array(repeating: StatisticsCalendarDay.empty"))
-        #expect(source.contains("let rankingWidth = max(360, availableWidth * 0.42)"))
-        #expect(source.contains("ProposedViewSize(width: rankingWidth, height: nil)"))
         #expect(source.contains("statisticsVoiceSessionRankingPanel"))
-        #expect(source.contains("statisticsCalendarPanel\n                        statisticsVoiceSessionRankingPanel"))
-        #expect(source.contains("entries.prefix(10)"))
-        #expect(source.contains("settings.voiceSessionRanking.prefix(10)"))
-        #expect(source.contains(".frame(maxWidth: .infinity, alignment: .top)"))
+        #expect(source.contains("entries.prefix(visibleRankingCount)"))
+        #expect(source.contains("settings.voiceSessionRanking.prefix(visibleRankingCount)"))
+        #expect(source.contains("static let full = 10"))
         #expect(!heatmapSource.contains(".frame(height: 250"))
         #expect(source.contains("ForEach(0..<7, id: \\.self)"))
     }
@@ -2136,9 +2068,6 @@ struct SettingsPageRegressionTests {
             contentsOf: root.appendingPathComponent("Sources/RemoteMic/SettingsView.swift"),
             encoding: .utf8
         )
-        let layoutStart = try #require(source.range(of: "private struct StatisticsColumnsLayout"))
-        let settingsStart = try #require(source.range(of: "struct SettingsView"))
-        let layoutSource = source[layoutStart.lowerBound..<settingsStart.lowerBound]
         let statisticsStart = try #require(source.range(of: "private var statisticsPage"))
         let summaryStart = try #require(source.range(
             of: "private var statisticsSummaryGrid",
@@ -2146,9 +2075,6 @@ struct SettingsPageRegressionTests {
         ))
         let statisticsSource = source[statisticsStart.lowerBound..<summaryStart.lowerBound]
 
-        #expect(layoutSource.contains("max(leftSize.height, rightSize.height)"))
-        #expect(layoutSource.contains("ProposedViewSize(width: rankingWidth, height: nil)"))
-        #expect(statisticsSource.contains("StatisticsColumnsLayout"))
         #expect(!statisticsSource.contains("GeometryReader"))
         #expect(!statisticsSource.contains(".frame(minHeight: 648)"))
         #expect(source.contains("statistics.ranking.view_all"))
@@ -2186,8 +2112,9 @@ struct SettingsPageRegressionTests {
         #expect(source.contains("mappingPageStateDeviceID = settings.selectedRemoteProfileID"))
         #expect(source.contains("mappingEditingTarget = nil"))
         #expect(source.contains("mappingActionFilter = .all"))
-        #expect(source.contains("selectedRemoteButton = .ok"))
-        #expect(source.contains("if mappingInteractionBelongsToSelectedRemote,"))
+        #expect(source.contains("isMappingVoiceKeySelected = false"))
+        #expect(source.contains("guard mappingInteractionBelongsToSelectedRemote else { return nil }"))
+        #expect(source.contains("if mappingInteractionBelongsToSelectedRemote {"))
         #expect(!source.contains("proxy.scrollTo(\"mapping-page-top\", anchor: .top)"))
     }
 

@@ -198,7 +198,7 @@ private final class RemoteMicAppDelegate: NSObject, NSApplicationDelegate, NSMen
     /// 默认值和最小值都绑这一个常量，
     /// 避免两处各写一遍后再次漂移。
     ///
-    /// 760 必须等于 `SettingsView.minimumContentSize` 的高度 732 加标题栏 28：内容下限比
+    /// 760 必须等于 `LiquidGlass.minimumContentSize` 的高度 708 加标题栏 52：内容下限比
     /// 整窗下限高时，SwiftUI 会在首次布局后把窗口压回内容下限，常量就只剩记录作用。
     private static let settingsWindowFrameSize = NSSize(width: 1067, height: 760)
 
@@ -238,6 +238,7 @@ private final class RemoteMicAppDelegate: NSObject, NSApplicationDelegate, NSMen
     private let reconnectItem = NSMenuItem()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        RemoteModelLibrary.shared.preload()
         AppLogger.shared.write(
             "APP BUILD diagnostic_schema=3 phase=completed result=metadata_observed " +
                 FirstUseDiagnosticSnapshot.buildIdentityFields(Bundle.main.infoDictionary ?? [:])
@@ -747,13 +748,8 @@ private final class RemoteMicAppDelegate: NSObject, NSApplicationDelegate, NSMen
         let item = NSMenuItem(title: localization.text("menu.language"), action: nil, keyEquivalent: "")
         let submenu = NSMenu()
         for language in AppLanguage.allCases {
-            let title: String
-            switch language {
-            case .system:
-                title = localization.text("language.system")
-            case .simplifiedChinese, .english:
-                title = language.nativeDisplayName
-            }
+            let title = language == .system
+                ? localization.text("language.system") : language.nativeDisplayName
             let languageItem = NSMenuItem(title: title, action: #selector(selectLanguage(_:)), keyEquivalent: "")
             languageItem.target = self
             languageItem.representedObject = language.rawValue
@@ -1074,9 +1070,7 @@ private final class RemoteMicAppDelegate: NSObject, NSApplicationDelegate, NSMen
             defer: false
         )
         window.title = localization.text("app.name")
-        window.titleVisibility = .hidden
-        window.titlebarAppearsTransparent = true
-        window.titlebarSeparatorStyle = .none
+        window.useFloatingLayers()
         window.isMovableByWindowBackground = false
         // A settings window must remain visible when the user switches to another app.
         // Closing it remains an explicit red-button or Command-W action.

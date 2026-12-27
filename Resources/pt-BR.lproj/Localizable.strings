@@ -1,0 +1,2314 @@
+/* Version %1$@\nUse a Xiaomi Bluetooth remote as a wireless microphone and controller for your Mac. */
+"about.alert.description_with_version" = "Versão %1$@\nUse um controle remoto Bluetooth da Xiaomi como microfone sem fio e para controlar o seu Mac.";
+/* Save your settings to a file. To use a saved file, click “Import” or drop it on this window. */
+"about.configuration.description" = "Salve seus ajustes em um arquivo. Para usar um arquivo salvo, clique em “Importar” ou arraste-o para esta janela.";
+/* Export… */
+"about.configuration.export" = "Exportar…";
+/* Import… */
+"about.configuration.import" = "Importar…";
+/* Settings file */
+"about.configuration.title" = "Arquivo de ajustes";
+/* App icon */
+"about.preferences.app_icon" = "Ícone do app";
+/* Dark icon */
+"about.preferences.app_icon_dark" = "Ícone escuro";
+/* Light icon */
+"about.preferences.app_icon_standard" = "Ícone claro";
+/* If you hide both icons, open ClickMic again to get back to this window. */
+"about.preferences.icons_hidden_help" = "Se você ocultar os dois ícones, abra o ClickMic novamente para voltar a esta janela.";
+/* App language */
+"about.preferences.language" = "Idioma do app";
+/* Open ClickMic at login */
+"about.preferences.launch_at_login" = "Abrir o ClickMic no início da sessão";
+/* Open Login Items */
+"about.preferences.launch_at_login_open_system_settings" = "Abrir Itens de Início";
+/* Allow ClickMic in Login Items, so that it can open at login. */
+"about.preferences.launch_at_login_requires_approval" = "Permita o ClickMic em Itens de Início para que ele abra no início da sessão.";
+/* Could not change “Open ClickMic at login”. Try again. */
+"about.preferences.launch_at_login_update_failed" = "Não foi possível mudar “Abrir o ClickMic no início da sessão”. Tente novamente.";
+/* Show the main window when ClickMic opens */
+"about.preferences.open_main_window_at_launch" = "Mostrar a janela principal ao abrir o ClickMic";
+/* Setup guide */
+"about.preferences.restart_onboarding" = "Assistente de configuração";
+/* Run Again */
+"about.preferences.restart_onboarding_action" = "Executar Novamente";
+/* Checks permissions, the remote, the virtual microphone and voice typing again. Your settings stay as they are. */
+"about.preferences.restart_onboarding_help" = "Verifica novamente as permissões, o controle remoto, o microfone virtual e a digitação por voz. Seus ajustes não mudam.";
+/* Show the icon in the Dock */
+"about.preferences.show_dock_icon" = "Mostrar o ícone no Dock";
+/* Show the icon in the menu bar */
+"about.preferences.show_status_bar_icon" = "Mostrar o ícone na barra de menus";
+/* Based on SayAll */
+"about.support.credit" = "Baseado no SayAll";
+/* ClickMic is based on SayAll by HD838A and is released under the GPL-3.0 license. */
+"about.support.credit_description" = "O ClickMic é baseado no SayAll, de HD838A, e é distribuído sob a licença GPL-3.0.";
+/* Open GitHub Page */
+"about.support.github" = "Abrir Página no GitHub";
+/* Version %1$@ (Build %2$@) */
+"about.version.current_with_build" = "Versão %1$@ (Compilação %2$@)";
+/* To update ClickMic, get the latest source code from GitHub and build the app again. */
+"about.version.manual_updates" = "Para atualizar o ClickMic, obtenha o código-fonte mais recente no GitHub e compile o app novamente.";
+
+/* Switch App */
+"action.app_switcher" = "Trocar de App";
+/* Application Windows */
+"action.application_windows" = "Janelas do Aplicativo";
+/* ↓ */
+"action.arrow_down" = "↓";
+/* Down Arrow */
+"action.arrow_down_detail" = "Seta para Baixo";
+/* ← */
+"action.arrow_left" = "←";
+/* Left Arrow */
+"action.arrow_left_detail" = "Seta para a Esquerda";
+/* → */
+"action.arrow_right" = "→";
+/* Right Arrow */
+"action.arrow_right_detail" = "Seta para a Direita";
+/* ↑ */
+"action.arrow_up" = "↑";
+/* Up Arrow */
+"action.arrow_up_detail" = "Seta para Cima";
+/* Close Window */
+"action.command_close" = "Fechar Janela";
+/* Copy */
+"action.command_copy" = "Copiar";
+/* Cut */
+"action.command_cut" = "Cortar";
+/* Delete to Line Start */
+"action.command_delete" = "Apagar Linha à Esquerda";
+/* Find */
+"action.command_find" = "Buscar";
+/* Hide App */
+"action.command_hide" = "Ocultar App";
+/* Minimize Window */
+"action.command_minimize" = "Minimizar Janela";
+/* New Window */
+"action.command_new" = "Nova Janela";
+/* New Tab */
+"action.command_new_tab" = "Nova Aba";
+/* Next Tab */
+"action.command_next_tab" = "Aba Seguinte";
+/* Next Window */
+"action.command_next_window" = "Janela Seguinte";
+/* Paste */
+"action.command_paste" = "Colar";
+/* Previous Tab */
+"action.command_previous_tab" = "Aba Anterior";
+/* Quit App */
+"action.command_quit" = "Encerrar App";
+/* Redo */
+"action.command_redo" = "Refazer";
+/* ⌘ Return */
+"action.command_return" = "⌘ Return";
+/* Save */
+"action.command_save" = "Salvar";
+/* Select All */
+"action.command_select_all" = "Selecionar Tudo";
+/* Undo */
+"action.command_undo" = "Desfazer";
+/* Context Menu */
+"action.context_menu" = "Menu Contextual";
+/* Custom Shortcut */
+"action.custom_shortcut" = "Outro Atalho";
+/* Delete */
+"action.delete_backspace" = "Delete";
+/* Do Nothing */
+"action.disabled" = "Não Faz Nada";
+/* Escape */
+"action.escape" = "Esc";
+/* Go to Text Field */
+"action.focus_input" = "Ir ao Campo de Texto";
+/* Lock Screen */
+"action.lock_screen" = "Bloquear Tela";
+/* Mission Control */
+"action.mission_control" = "Mission Control";
+/* ↓ Mouse Down */
+"action.mouse_move_down" = "↓ Mouse para Baixo";
+/* ← Mouse Left */
+"action.mouse_move_left" = "← Mouse à Esquerda";
+/* → Mouse Right */
+"action.mouse_move_right" = "→ Mouse à Direita";
+/* ↑ Mouse Up */
+"action.mouse_move_up" = "↑ Mouse para Cima";
+/* Next Track */
+"action.next_command_right" = "Faixa Seguinte";
+/* Open Chrome */
+"action.open_chrome" = "Abrir Chrome";
+/* Open Claude */
+"action.open_claude" = "Abrir Claude";
+/* Open cmux */
+"action.open_cmux" = "Abrir cmux";
+/* Open Codex */
+"action.open_codex" = "Abrir Codex";
+/* Open Cursor */
+"action.open_cursor" = "Abrir Cursor";
+/* Open Another App */
+"action.open_custom_application" = "Abrir Outro App";
+/* Open DimAgent */
+"action.open_dim_agent" = "Abrir DimAgent";
+/* Open NetEase Cloud Music */
+"action.open_netease_music" = "Abrir NetEase Cloud Music";
+/* Open ClickMic */
+"action.open_remote_mic" = "Abrir ClickMic";
+/* Open Safari */
+"action.open_safari" = "Abrir Safari";
+/* Open Slack */
+"action.open_slack" = "Abrir Slack";
+/* Open WeChat */
+"action.open_wechat" = "Abrir WeChat";
+/* Open WeCom */
+"action.open_wecom" = "Abrir WeCom";
+/* Open WorkBuddy */
+"action.open_workbuddy" = "Abrir WorkBuddy";
+/* Open Xcode */
+"action.open_xcode" = "Abrir Xcode";
+/* Open Zed */
+"action.open_zed" = "Abrir Zed";
+/* Page Down */
+"action.page_down" = "Descer Uma Página";
+/* Half Page Down */
+"action.page_down_half" = "Descer Meia Página";
+/* Page Up */
+"action.page_up" = "Subir Uma Página";
+/* Half Page Up */
+"action.page_up_half" = "Subir Meia Página";
+/* Play/Pause */
+"action.play_pause" = "Reproduzir/Pausar";
+/* Previous Track */
+"action.previous_command_left" = "Faixa Anterior";
+/* Return */
+"action.return_key" = "Return";
+/* Take Screenshot */
+"action.screenshot" = "Capturar Tela";
+/* Scroll Down */
+"action.scroll_down" = "Rolar para Baixo";
+/* Scroll to Bottom */
+"action.scroll_to_bottom" = "Rolar até o Final";
+/* Scroll to Top */
+"action.scroll_to_top" = "Rolar até o Topo";
+/* Scroll Up */
+"action.scroll_up" = "Rolar para Cima";
+/* ⇧ Return */
+"action.shift_return" = "⇧ Return";
+/* Show Desktop */
+"action.show_desktop" = "Mostrar Mesa";
+/* Move Left a Space */
+"action.space_left" = "Ir ao Space à Esquerda";
+/* Move Right a Space */
+"action.space_right" = "Ir ao Space à Direita";
+/* Mute */
+"action.system_mute" = "Silenciar";
+/* Volume Down */
+"action.system_volume_down" = "Diminuir Volume";
+/* Volume Up */
+"action.system_volume_up" = "Aumentar Volume";
+/* Toggle Dark Mode */
+"action.toggle_dark_mode" = "Alternar Modo Escuro";
+/* Toggle Full Screen */
+"action.toggle_full_screen" = "Alternar Tela Cheia";
+
+/* Copied */
+"action_feedback.action.copied" = "Copiado";
+/* Copy Problem Report */
+"action_feedback.action.copy_diagnostics" = "Copiar Relatório de Erro";
+/* Open App */
+"action_feedback.action.open_application" = "Abrir App";
+/* Choose Action */
+"action_feedback.action.reselect" = "Escolher Ação";
+/* Your shortcuts and what you typed or said are left out of this report. */
+"action_feedback.diagnostics.note" = "Seus atalhos e o que você digitou ou falou ficam fora deste relatório.";
+/* Automation permission is missing */
+"action_feedback.failure.automation_permission_denied.context" = "Falta a permissão Automação";
+/* ClickMic needs it to switch between light and dark mode. In System Settings, turn on “System Events” for ClickMic, then press the button again. */
+"action_feedback.failure.automation_permission_denied.detail" = "O ClickMic precisa dela para alternar entre os modos claro e escuro. Nos Ajustes do Sistema, ative “Eventos do Sistema” para o ClickMic e pressione o botão novamente.";
+/* No app chosen */
+"action_feedback.failure.configuration_unavailable.context" = "Nenhum app escolhido";
+/* Choose which app this button opens. */
+"action_feedback.failure.configuration_unavailable.detail" = "Escolha qual app este botão abre.";
+/* The action did not finish */
+"action_feedback.failure.execution_failed.context" = "A ação não foi concluída";
+/* Try again. If it still does not work, check whether the app in front is stuck. */
+"action_feedback.failure.execution_failed.detail" = "Tente novamente. Se ainda não funcionar, verifique se o app em uso travou.";
+/* %{accessibility} permission is missing */
+"action_feedback.failure.permission_denied.context" = "Falta a permissão %{accessibility}";
+/* ClickMic needs it to press keys in other apps. Allow it in System Settings, then press the button again. */
+"action_feedback.failure.permission_denied.detail" = "O ClickMic precisa dela para pressionar teclas em outros apps. Ative-a nos Ajustes do Sistema e pressione o botão novamente.";
+/* macOS did not respond */
+"action_feedback.failure.shortcut_not_delivered.context" = "O macOS não respondeu";
+/* Try again. If it still does not work, check whether another app uses the same shortcut. */
+"action_feedback.failure.shortcut_not_delivered.detail" = "Tente novamente. Se ainda não funcionar, verifique se outro app usa o mesmo atalho.";
+/* App not found */
+"action_feedback.failure.target_missing.context" = "App não encontrado";
+/* It may have been moved or deleted. Choose a new action for this button. */
+"action_feedback.failure.target_missing.detail" = "Talvez ele tenha sido movido ou apagado. Escolha uma nova ação para este botão.";
+/* The app did not open */
+"action_feedback.failure.target_unavailable.context" = "O app não abriu";
+/* Open the app first, then press the button again. */
+"action_feedback.failure.target_unavailable.detail" = "Abra o app e pressione o botão novamente.";
+/* “%1$@” did not run */
+"action_feedback.failure.title" = "Ação “%1$@” não executada";
+/* Open %1$@ */
+"action_feedback.open_application_name" = "Abrir %1$@";
+/* Ran %1$@ actions */
+"action_feedback.success.multiple" = "%1$@ ações executadas";
+/* Ran “%1$@” ×%2$@ */
+"action_feedback.success.repeat" = "Ação “%1$@” executada ×%2$@";
+/* Ran “%1$@” */
+"action_feedback.success.title" = "Ação “%1$@” executada";
+/* No answer within 10 seconds */
+"action_feedback.timeout.context" = "Nenhuma resposta em 10 segundos";
+/* Press the button again. If it still does not work, check whether the app in front is stuck. */
+"action_feedback.timeout.detail" = "Pressione o botão novamente. Se ainda não funcionar, verifique se o app em uso travou.";
+/* “%1$@” took too long */
+"action_feedback.timeout.title" = "Ação “%1$@” demorou demais";
+
+/* ClickMic */
+"app.name" = "ClickMic";
+/* Version %1$@ */
+"app.version" = "Versão %1$@";
+/* Version %1$@ (Build %2$@) */
+"app.version_with_build" = "Versão %1$@ (Compilação %2$@)";
+
+/* NetEase Cloud Music */
+"application.netease_music" = "NetEase Cloud Music";
+/* WeChat */
+"application.wechat" = "WeChat";
+/* WeCom */
+"application.wecom" = "WeCom";
+
+/* Refresh Devices */
+"audio.action.refresh_devices" = "Atualizar Dispositivos";
+/* The backup microphone is always on, and apps hear it through the virtual microphone. When you hold the remote’s voice button, they hear the remote instead. */
+"audio.backup_microphone.help.always_on" = "O microfone reserva fica sempre ativo, e os apps o ouvem pelo microfone virtual. Quando você segura o botão de voz do controle remoto, eles passam a ouvir o controle.";
+/* The backup microphone turns on only while an app listens to the virtual microphone. When you hold the remote’s voice button, the app hears the remote instead. */
+"audio.backup_microphone.help.on_demand" = "O microfone reserva só fica ativo enquanto um app ouve o microfone virtual. Quando você segura o botão de voz do controle remoto, o app passa a ouvir o controle.";
+/* Backup mode */
+"audio.backup_microphone.mode" = "Modo reserva";
+/* Always on */
+"audio.backup_microphone.mode.always_on" = "Sempre ativo";
+/* Manual */
+"audio.backup_microphone.mode.manual" = "Manual";
+/* When an app listens */
+"audio.backup_microphone.mode.on_demand" = "Quando um app ouvir";
+/* Listening… */
+"audio.backup_microphone.status.live" = "Ouvindo…";
+/* Off */
+"audio.backup_microphone.status.off" = "Desativado";
+/* Paused: the remote is in use */
+"audio.backup_microphone.status.remote" = "Em pausa: controle em uso";
+/* Starting… */
+"audio.backup_microphone.status.starting" = "Iniciando…";
+/* Needs a newer macOS version */
+"audio.backup_microphone.status.unsupported" = "Requer uma versão mais recente do macOS";
+/* Waiting for an app to listen… */
+"audio.backup_microphone.status.waiting" = "Aguardando um app ouvir…";
+/* No virtual microphone found. Without it, your voice typing app cannot hear you. */
+"audio.compatibility.missing_notice" = "Nenhum microfone virtual encontrado. Sem ele, seu app de digitação por voz não consegue ouvir você.";
+/* Waiting for the voice key… */
+"audio.mac_microphone.armed" = "Aguardando a tecla de voz…";
+/* Backup: %1$@ */
+"audio.mac_microphone.backup" = "Reserva: %1$@";
+/* Remote microphone */
+"audio.mac_microphone.current.remote" = "Microfone do controle";
+/* ClickMic cannot use the voice key. Allow %{accessibility} in System Settings. */
+"audio.mac_microphone.error.accessibility" = "O ClickMic não consegue usar a tecla de voz. Ative a permissão %{accessibility} nos Ajustes do Sistema.";
+/* You are still speaking with the remote. Release the voice button, then try again. */
+"audio.mac_microphone.error.busy" = "Você ainda está falando pelo controle remoto. Solte o botão de voz e tente novamente.";
+/* The microphone is not working. Try again, or choose another one. */
+"audio.mac_microphone.error.capture" = "O microfone não está funcionando. Tente novamente ou escolha outro.";
+/* ClickMic cannot notice the voice key. Allow Input Monitoring in System Settings. */
+"audio.mac_microphone.error.input_monitoring" = "O ClickMic não consegue detectar a tecla de voz. Ative a permissão Monitoração de Entrada nos Ajustes do Sistema.";
+/* The microphone is not available. Connect it, or choose another one. */
+"audio.mac_microphone.error.input_unavailable" = "O microfone não está disponível. Conecte-o ou escolha outro.";
+/* The microphone was interrupted. Try again. */
+"audio.mac_microphone.error.interrupted" = "O microfone foi interrompido. Tente novamente.";
+/* No sound comes from the microphone. Check that it is connected, or choose another one. */
+"audio.mac_microphone.error.no_audio" = "O microfone não está enviando som. Verifique se ele está conectado ou escolha outro.";
+/* The virtual microphone is not available. Choose BlackHole 2ch or ClickMic. */
+"audio.mac_microphone.error.output_unavailable" = "O microfone virtual não está disponível. Escolha BlackHole 2ch ou ClickMic.";
+/* ClickMic is not allowed to use the microphone. Allow it in System Settings. */
+"audio.mac_microphone.error.permission" = "O ClickMic não tem permissão para usar o microfone. Permita o acesso nos Ajustes do Sistema.";
+/* The cursor left the text field. Click the text field, then try again. */
+"audio.mac_microphone.error.target_unavailable" = "O cursor saiu do campo de texto. Clique no campo e tente novamente.";
+/* The microphone took too long to start. Try again. */
+"audio.mac_microphone.error.timed_out" = "O microfone demorou demais para iniciar. Tente novamente.";
+/* Backup microphone */
+"audio.mac_microphone.fallback" = "Microfone reserva";
+/* You turn the backup microphone on and off yourself, here or in the menu bar. */
+"audio.mac_microphone.fallback_help" = "Você ativa e desativa o microfone reserva manualmente, aqui ou na barra de menus.";
+/* Speak with this microphone when you are not using the remote. */
+"audio.mac_microphone.help" = "Fale por este microfone quando não estiver usando o controle remoto.";
+/* Not listening */
+"audio.mac_microphone.idle" = "Não está ouvindo";
+/* Microphone */
+"audio.mac_microphone.input" = "Microfone";
+/* The microphone you choose also becomes the Mac’s default microphone. */
+"audio.mac_microphone.input.detail" = "O microfone que você escolher também passa a ser o microfone padrão do Mac.";
+/* No microphone found */
+"audio.mac_microphone.none" = "Microfone não encontrado";
+/* Starting… */
+"audio.mac_microphone.preparing" = "Iniciando…";
+/* Listening… */
+"audio.mac_microphone.recording" = "Ouvindo…";
+/* Turn On %1$@ */
+"audio.mac_microphone.start" = "Ativar %1$@";
+/* Turn Off %1$@ */
+"audio.mac_microphone.stop" = "Desativar %1$@";
+/* Turn Off */
+"audio.mac_microphone.stop.short" = "Desativar";
+/* Stopping… */
+"audio.mac_microphone.stopping" = "Parando…";
+/* Hold to talk, release to stop */
+"audio.mac_microphone.voice_hold" = "Segure para falar, solte para parar";
+/* Voice key */
+"audio.mac_microphone.voice_key" = "Tecla de voz";
+/* Press to start, press again to stop */
+"audio.mac_microphone.voice_toggle" = "Pressione para começar e de novo para parar";
+/* Could not use the virtual microphone. Choose it again. */
+"audio.output.core_audio_open_failed" = "Não foi possível usar o microfone virtual. Escolha-o novamente.";
+/* Your voice goes to %1$@ */
+"audio.output.current_format" = "Sua voz vai para %1$@";
+/* Choose BlackHole 2ch or ClickMic here, and the same microphone in your voice typing app. */
+"audio.output.detail" = "Escolha BlackHole 2ch ou ClickMic aqui e o mesmo microfone no seu app de digitação por voz.";
+/* None */
+"audio.output.disabled" = "Nenhum";
+/* No virtual microphone chosen */
+"audio.output.none_selected" = "Nenhum microfone virtual escolhido";
+/* ClickMic sends your voice to the virtual microphone you chose. If that is also the Mac’s default microphone, ClickMic changes the default to another microphone when the last remote disconnects. It changes it back when a remote connects again, unless you chose another default microphone yourself. */
+"audio.output.privacy_help" = "O ClickMic envia sua voz para o microfone virtual que você escolheu. Se ele também for o microfone padrão do Mac, o ClickMic muda o padrão para outro microfone quando o último controle remoto se desconecta. Quando um controle se conecta novamente, o ClickMic restaura o padrão anterior, a menos que você tenha escolhido outro microfone padrão.";
+/* Could not use the virtual microphone. Choose it again. Error: %1$@ */
+"audio.output.select_failed" = "Não foi possível usar o microfone virtual. Escolha-o novamente. Erro: %1$@";
+/* The virtual microphone is not available. Choose another one. */
+"audio.output.selected_unavailable" = "O microfone virtual não está disponível. Escolha outro.";
+/* Could not use the virtual microphone. Choose it again. Error: %1$@ */
+"audio.output.start_failed" = "Não foi possível usar o microfone virtual. Escolha-o novamente. Erro: %1$@";
+/* Virtual microphone */
+"audio.output.title" = "Microfone virtual";
+/* Virtual microphone status */
+"audio.status.title" = "Estado do microfone virtual";
+/* Open Install Instructions */
+"audio.virtual_mic.guide.download" = "Abrir Instruções de Instalação";
+/* 1. Install a virtual microphone: BlackHole 2ch (free), or the ClickMic driver, which you build from ClickMic’s source code. */
+"audio.virtual_mic.guide.install" = "1. Instale um microfone virtual: o BlackHole 2ch (gratuito) ou o driver do ClickMic, que você compila a partir do código-fonte do ClickMic.";
+/* 2. Click “Refresh Devices”, then choose BlackHole 2ch or ClickMic under “Virtual microphone”. */
+"audio.virtual_mic.guide.refresh" = "2. Clique em “Atualizar Dispositivos” e escolha BlackHole 2ch ou ClickMic em “Microfone virtual”.";
+/* 3. In your voice typing app, choose the same microphone. */
+"audio.virtual_mic.guide.select" = "3. No seu app de digitação por voz, escolha o mesmo microfone.";
+/* Set Up a Virtual Microphone */
+"audio.virtual_mic.guide.title" = "Configurar um Microfone Virtual";
+/* How loud your voice typing app hears you. 100% is the original volume. A higher volume also makes background noise louder, so try 200–400% first. */
+"audio.volume.help" = "O volume com que seu app de digitação por voz ouve você. 100% é o volume original. Um volume maior também aumenta o ruído de fundo; por isso, comece com 200–400%.";
+/* Volume */
+"audio.volume.title" = "Volume";
+
+/* Starting Bluetooth… */
+"bluetooth.status.initializing" = "Iniciando o Bluetooth…";
+/* Bluetooth is off */
+"bluetooth.status.off" = "Bluetooth desativado";
+/* Bluetooth is not allowed */
+"bluetooth.status.permission_denied" = "Bluetooth não permitido";
+/* Restarting Bluetooth… */
+"bluetooth.status.resetting" = "Reiniciando o Bluetooth…";
+/* Bluetooth is not available */
+"bluetooth.status.unavailable" = "Bluetooth não disponível";
+/* This Mac’s Bluetooth is not supported */
+"bluetooth.status.unsupported" = "O Bluetooth deste Mac não é compatível";
+
+/* Do nothing */
+"button_mapping.action.disable_switch" = "Não faz nada";
+/* Do Nothing */
+"button_mapping.action.no_action" = "Não Faz Nada";
+/* Not set */
+"button_mapping.action.not_set" = "Não definido";
+/* Press the button again. The other buttons still work. */
+"button_mapping.action_failed.detail" = "Pressione o botão novamente. Os outros botões continuam funcionando.";
+/* The action did not run */
+"button_mapping.action_failed.title" = "A ação não foi executada";
+/* All */
+"button_mapping.action_filter.all" = "Todas";
+/* Open App */
+"button_mapping.action_filter.applications" = "Abrir App";
+/* Keyboard */
+"button_mapping.action_filter.basic_keys" = "Teclado";
+/* Text Field */
+"button_mapping.action_filter.custom" = "Campo de Texto";
+/* Custom Shortcut */
+"button_mapping.action_filter.custom_shortcuts" = "Outro Atalho";
+/* Mouse */
+"button_mapping.action_filter.mouse" = "Mouse";
+/* System & Media */
+"button_mapping.action_filter.system_and_media" = "Sistema e Mídia";
+/* Open App */
+"button_mapping.action_group.applications" = "Abrir App";
+/* Keyboard */
+"button_mapping.action_group.basic_keys" = "Teclado";
+/* Text Field */
+"button_mapping.action_group.custom" = "Campo de Texto";
+/* Mouse */
+"button_mapping.action_group.mouse" = "Mouse";
+/* System & Media */
+"button_mapping.action_group.system_and_media" = "Sistema e Mídia";
+/* Back to All Buttons */
+"button_mapping.all.back" = "Voltar para Todos os Botões";
+/* All Buttons */
+"button_mapping.all.title" = "Todos os Botões";
+/* The single press now runs a moment later, because ClickMic first waits for a second press. */
+"button_mapping.double_click.effect" = "Agora a ação do toque simples é executada um instante depois, porque o ClickMic espera para ver se há um segundo toque.";
+/* The remote’s buttons are not working. Reconnect the remote. */
+"button_mapping.error.device_open_failed" = "Os botões do controle remoto não estão funcionando. Reconecte o controle.";
+/* The remote’s buttons are not working (error %1$@). Reconnect the remote. */
+"button_mapping.error.device_read_failed" = "Os botões do controle remoto não estão funcionando (erro %1$@). Reconecte o controle.";
+/* Another keyboard or mouse tool is blocking the remote. Quit or pause it (for example BetterTouchTool, USB Overdrive or SteerMouse), then check again on the Connection page. */
+"button_mapping.error.exclusive_access" = "Outra ferramenta de teclado ou mouse está bloqueando o controle remoto. Encerre ou pause essa ferramenta (por exemplo, BetterTouchTool, USB Overdrive ou SteerMouse) e verifique novamente na página Conexão.";
+/* Karabiner-Elements or another keyboard or mouse tool is blocking the remote. In Karabiner-Elements, open “Devices”, find your remote, for example “小米蓝牙语音遥控器”, and turn off “Modify events” or set it to “Ignore”. Then check again on the Connection page. */
+"button_mapping.error.exclusive_access.karabiner" = "O Karabiner-Elements ou outra ferramenta de teclado ou mouse está bloqueando o controle remoto. No Karabiner-Elements, abra “Devices”, encontre seu controle remoto, por exemplo “小米蓝牙语音遥控器”, e desative “Modify events” ou defina como “Ignore”. Depois, verifique novamente na página Conexão.";
+/* ClickMic could not take over the remote’s buttons. Reconnect the remote. */
+"button_mapping.error.native_mapping_failed" = "O ClickMic não conseguiu assumir os botões do controle remoto. Reconecte o controle.";
+/* The remote’s buttons are not working, because ClickMic could not take over the Power button. Reconnect the remote. */
+"button_mapping.error.power_suppression_failed" = "Os botões do controle remoto não estão funcionando porque o ClickMic não conseguiu assumir o botão Liga/Desliga. Reconecte o controle.";
+/* The remote’s buttons are not working (error %1$@). Reopen ClickMic. */
+"button_mapping.error.remote_read_failed" = "Os botões do controle remoto não estão funcionando (erro %1$@). Reabra o ClickMic.";
+/* This works in the app in front. To open another app and go straight to its text field, set that up on the [Apps] page. */
+"button_mapping.focus_input.app_adaptation_hint" = "Funciona no app em uso. Para abrir outro app e ir direto ao campo de texto dele, configure isso na página [Apps].";
+/* These times are for all regular buttons of this remote model. */
+"button_mapping.gesture.subtitle" = "Estes tempos valem para todos os botões comuns deste modelo de controle remoto.";
+/* Double press %1$d ms · Long press %2$d ms */
+"button_mapping.gesture.summary" = "Toque duplo %1$d ms · Toque longo %2$d ms";
+/* Button Speed */
+"button_mapping.gesture.title" = "Velocidade dos Botões";
+/* “%1$@” cannot be held, only arrow keys can. Choose an arrow key as the action, or choose a repeat option. */
+"button_mapping.hold.blocker.action_not_holdable" = "Não é possível segurar “%1$@”, só teclas de seta. Escolha uma tecla de seta como ação ou uma opção de repetição.";
+/* “%1$@” cannot be repeated. Choose a different action first. */
+"button_mapping.hold.blocker.action_not_repeatable" = "Não é possível repetir “%1$@”. Escolha outra ação primeiro.";
+/* There is no action yet. Choose one for this kind of press first. */
+"button_mapping.hold.blocker.action_unset" = "Ainda não há uma ação. Primeiro, escolha uma para este tipo de toque.";
+/* The long press is set to “%1$@”. Clear the long press action, or choose “Repeat long press”. */
+"button_mapping.hold.blocker.long_configured" = "O toque longo está definido como “%1$@”. Limpe a ação do toque longo ou escolha “Repetir toque longo”.";
+/* ClickMic cannot tell when you hold the button. Set the times again under “Button Speed”. */
+"button_mapping.hold.blocker.timing_invalid" = "O ClickMic não consegue saber quando você segura o botão. Defina os tempos novamente em “Velocidade dos Botões”.";
+/* Clear */
+"button_mapping.hold.clear" = "Limpar";
+/* Holding the button then does nothing extra. The single, double and long press actions stay. */
+"button_mapping.hold.clear.help" = "Depois disso, segurar o botão não tem mais um efeito próprio. As ações de toque simples, duplo e longo continuam.";
+/* Action saved, but “While Held” was not cleared */
+"button_mapping.hold.clear_failed_by_action" = "Ação salva, mas não foi possível limpar “Ao Segurar”";
+/* Clear Long Press Action */
+"button_mapping.hold.clear_long_to_enable" = "Limpar Ação do Toque Longo";
+/* Action saved, “While Held” was cleared */
+"button_mapping.hold.cleared_by_action" = "Ação salva; a opção “Ao Segurar” foi limpa";
+/* While Held */
+"button_mapping.hold.entry" = "Ao Segurar";
+/* Uses the key set for “Long Press”. */
+"button_mapping.hold.long_action" = "Usa a tecla definida em “Toque Longo”.";
+/* After the long press time, ClickMic holds %1$@. It releases %2$@ when you release the button. */
+"button_mapping.hold.long_hold.description" = "Depois do tempo do toque longo, o ClickMic segura %1$@. Ele solta %2$@ quando você solta o botão.";
+/* When this is off, the action runs again only after you release the button for a moment. */
+"button_mapping.hold.rapid_press_description" = "Com esta opção desativada, a ação só é executada de novo depois que você solta o botão por um instante.";
+/* Repeats the long press action after the long press time, until you release the button. */
+"button_mapping.hold.repeat_long.description" = "Depois do tempo do toque longo, repete a ação dele até você soltar o botão.";
+/* Moves the pointer after the long press time, until you release the button. */
+"button_mapping.hold.repeat_long.mouse_move_description" = "Depois do tempo do toque longo, move o ponteiro até você soltar o botão.";
+/* Repeats the single press action until you release the button. */
+"button_mapping.hold.repeat_single.description" = "Repete a ação do toque simples até você soltar o botão.";
+/* Moves the pointer until you release the button. */
+"button_mapping.hold.repeat_single.mouse_move_description" = "Move o ponteiro até você soltar o botão.";
+/* Uses the key set for “Single Press”. */
+"button_mapping.hold.single_action" = "Usa a tecla definida em “Toque Simples”.";
+/* Like holding %1$@ on the keyboard until you release the button. */
+"button_mapping.hold.single_hold.description" = "Como segurar %1$@ no teclado até você soltar o botão.";
+/* Holds %1$@ */
+"button_mapping.hold.summary.hold" = "Segura %1$@";
+/* Repeats %1$@ */
+"button_mapping.hold.summary.repeat" = "Repete %1$@";
+/* Choose What Happens While Held */
+"button_mapping.hold.target" = "Escolha o Que Acontece ao Segurar";
+/* You can change the long press time under “Button Speed”. */
+"button_mapping.hold.timing_help" = "Você pode mudar o tempo do toque longo em “Velocidade dos Botões”.";
+/* Starts a moment later, because this button also has a double press action. */
+"button_mapping.hold.wait_double" = "Começa um instante depois, porque este botão também tem uma ação de toque duplo.";
+/* Only the Left button and the Right button can hold a key. Choose a repeat option or click “Clear”. */
+"button_mapping.hold_button_unavailable" = "Só os botões Esquerda e Direita podem segurar uma tecla. Escolha uma opção de repetição ou clique em “Limpar”.";
+/* “While Held” is not working. Choose an option again, or set the times again under “Button Speed”. The other actions still work. */
+"button_mapping.hold_invalid" = "“Ao Segurar” não está funcionando. Escolha uma opção novamente ou defina os tempos de novo em “Velocidade dos Botões”. As outras ações continuam funcionando.";
+/* The long press action is not an arrow key, so it cannot be held. The other actions still work. */
+"button_mapping.hold_long_hold_unavailable" = "A ação do toque longo não é uma tecla de seta, por isso não é possível segurá-la. As outras ações continuam funcionando.";
+/* Long press, then hold the key */
+"button_mapping.hold_mode.longhold" = "Toque longo e depois segurar a tecla";
+/* Not set */
+"button_mapping.hold_mode.once" = "Não definido";
+/* Repeat long press */
+"button_mapping.hold_mode.repeatlong" = "Repetir toque longo";
+/* Repeat single press */
+"button_mapping.hold_mode.repeatsingle" = "Repetir toque simples";
+/* Hold the key */
+"button_mapping.hold_mode.singlehold" = "Segurar a tecla";
+/* %1$@: %2$@ */
+"button_mapping.hold_mode.with_action" = "%1$@: %2$@";
+/* The long press action cannot be repeated. The other actions still work. */
+"button_mapping.hold_repeat_long_unavailable" = "Não é possível repetir a ação do toque longo. As outras ações continuam funcionando.";
+/* The single press action cannot be repeated. The other actions still work. */
+"button_mapping.hold_repeat_single_unavailable" = "Não é possível repetir a ação do toque simples. As outras ações continuam funcionando.";
+/* The single press action is not an arrow key, so it cannot be held. The other actions still work. */
+"button_mapping.hold_single_hold_unavailable" = "A ação do toque simples não é uma tecla de seta, por isso não é possível segurá-la. As outras ações continuam funcionando.";
+/* Learned */
+"button_mapping.learning.complete" = "Aprendida";
+/* Connect the remote to learn your speed. You can still set the times yourself. */
+"button_mapping.learning.disconnected" = "Conecte o controle remoto para que o ClickMic aprenda sua velocidade. Você ainda pode definir os tempos manualmente.";
+/* Double press */
+"button_mapping.learning.double" = "Toque duplo";
+/* Press the button twice quickly. */
+"button_mapping.learning.double_hint" = "Pressione o botão duas vezes rapidamente.";
+/* Long press */
+"button_mapping.learning.long" = "Toque longo";
+/* Hold the button for a moment, then release it. */
+"button_mapping.learning.long_hint" = "Segure o botão por um instante e solte.";
+/* %1$@ ms */
+"button_mapping.learning.milliseconds" = "%1$@ ms";
+/* Not learned yet */
+"button_mapping.learning.not_started" = "Ainda não aprendida";
+/* Learning step %1$d of %2$d… */
+"button_mapping.learning.progress" = "Aprendendo: etapa %1$d de %2$d…";
+/* Learn Again */
+"button_mapping.learning.restart" = "Aprender Novamente";
+/* Single press */
+"button_mapping.learning.single" = "Toque simples";
+/* Press the button once. */
+"button_mapping.learning.single_hint" = "Pressione o botão uma vez.";
+/* Start Learning */
+"button_mapping.learning.start" = "Começar a Aprender";
+/* Step %1$d of %2$d */
+"button_mapping.learning.step_of" = "Etapa %1$d de %2$d";
+/* On the remote, do these 3 steps with the same button, but not with the voice button. ClickMic then fills in the times above. */
+"button_mapping.learning.subtitle" = "No controle remoto, faça estas 3 etapas com o mesmo botão, mas não com o botão de voz. Depois, o ClickMic preenche os tempos acima.";
+/* Let ClickMic Learn Your Speed */
+"button_mapping.learning.title" = "Deixar o ClickMic Aprender Sua Velocidade";
+/* You can change the button speed as soon as ClickMic knows the model of your remote. */
+"button_mapping.learning.unavailable" = "Você poderá mudar a velocidade dos botões assim que o ClickMic souber o modelo do seu controle remoto.";
+/* Not learned yet */
+"button_mapping.learning.waiting" = "Ainda não aprendido";
+/* Button */
+"button_mapping.list.button" = "Botão";
+/* Holding this button can no longer repeat its single press action. */
+"button_mapping.long_press.effect" = "Segurar este botão não repete mais a ação do toque simples.";
+/* For 5 seconds after the pointer moves, the OK button clicks. */
+"button_mapping.mouse_click_on_ok.hint" = "Durante 5 segundos após o movimento do ponteiro, o botão OK clica.";
+/* Click with the OK button after moving the pointer */
+"button_mapping.mouse_click_on_ok.label" = "Clicar com o botão OK depois de mover o ponteiro";
+/* It appears while the remote moves the pointer, and fades when the pointer stops. */
+"button_mapping.mouse_cursor_indicator.hint" = "Ele aparece enquanto o controle remoto move o ponteiro e some quando o ponteiro para.";
+/* Show a ring around the pointer */
+"button_mapping.mouse_cursor_indicator.label" = "Mostrar um círculo em volta do ponteiro";
+/* The longer you hold the button, the faster the pointer moves, up to 5 times its first speed. */
+"button_mapping.mouse_distance.acceleration_hint" = "Quanto mais tempo você segura o botão, mais rápido o ponteiro se move, até 5 vezes a velocidade inicial.";
+/* Enter a whole number from 1 to 100. */
+"button_mapping.mouse_distance.error" = "Digite um número inteiro de 1 a 100.";
+/* 1–100, default 20 */
+"button_mapping.mouse_distance.hint" = "1–100, padrão: 20";
+/* Move by */
+"button_mapping.mouse_distance.label" = "Mover";
+/* points */
+"button_mapping.mouse_distance.unit" = "pontos";
+/* At the moment, each press moves the pointer only once. You can change this later under “While Held”. */
+"button_mapping.mouse_hold_guidance.detail" = "No momento, cada toque move o ponteiro só uma vez. Você pode mudar isso depois em “Ao Segurar”.";
+/* Move Once */
+"button_mapping.mouse_hold_guidance.keep" = "Mover Uma Vez";
+/* Keep Moving */
+"button_mapping.mouse_hold_guidance.set" = "Continuar Movendo";
+/* Keep the pointer moving while you hold the button? */
+"button_mapping.mouse_hold_guidance.title" = "Continuar movendo o ponteiro enquanto você segura o botão?";
+/* Buttons */
+"button_mapping.page.title" = "Botões";
+/* Close */
+"button_mapping.panel.close" = "Fechar";
+/* Allow %{accessibility} to use the remote’s buttons. */
+"button_mapping.permission.accessibility_required" = "Ative a permissão %{accessibility} para usar os botões do controle remoto.";
+/* Allow Input Monitoring to use the remote’s buttons. */
+"button_mapping.permission.input_monitoring_required" = "Ative a permissão Monitoração de Entrada para usar os botões do controle remoto.";
+/* The remote’s buttons stopped working, because a permission was turned off. Allow it again in System Settings. */
+"button_mapping.permission.system_expired" = "Os botões do controle remoto pararam de funcionar porque uma permissão foi desativada. Ative-a novamente nos Ajustes do Sistema.";
+/* Allow Input Monitoring and %{accessibility}, so that the remote’s buttons can run your actions. */
+"button_mapping.permission_prompt.message" = "Ative as permissões Monitoração de Entrada e %{accessibility} para que os botões do controle remoto possam executar suas ações.";
+/* Open Settings */
+"button_mapping.permission_prompt.open" = "Ir para Ajustes";
+/* Custom buttons need permissions */
+"button_mapping.permission_prompt.title" = "Botões personalizados precisam de permissões";
+/* Run the action on every quick press */
+"button_mapping.rapid_press" = "Executar a ação a cada toque rápido";
+/* Useful for an action that you run many times in a row. When it is on, holding the button may repeat the action. */
+"button_mapping.rapid_press_help" = "Útil para uma ação que você executa várias vezes seguidas. Com esta opção ativada, segurar o botão pode repetir a ação.";
+/* Click a button to change it. Drag the remote to turn it. */
+"button_mapping.remote.hint" = "Clique em um botão para mudá-lo. Arraste para girar.";
+/* Click the button again to go back to all buttons. */
+"button_mapping.remote.hint.back" = "Clique no botão de novo para voltar a todos os botões.";
+/* “Custom buttons” is off. Turn it on in Settings. */
+"button_mapping.remote.off" = "“Botões personalizados” está desativado. Ative em Ajustes.";
+/* Saves automatically */
+"button_mapping.save.automatic" = "Salva automaticamente";
+/* Could not save */
+"button_mapping.save.failed" = "Não foi possível salvar";
+/* Could not save */
+"button_mapping.save.hold_failed" = "Não foi possível salvar";
+/* Try Again */
+"button_mapping.save.retry" = "Tentar Novamente";
+/* Saved */
+"button_mapping.save.success" = "Salvo";
+/* Maybe not saved. Reopen ClickMic to check. */
+"button_mapping.save.unknown" = "Talvez não tenha sido salvo. Reabra o ClickMic e confira.";
+/* The single press action runs as soon as you press. If the button also has a double press or long press action, it runs a moment later. */
+"button_mapping.single_click.help" = "A ação do toque simples é executada assim que você pressiona o botão. Se ele também tiver uma ação de toque duplo ou longo, ela é executada um instante depois.";
+/* Buttons ready */
+"button_mapping.status.connected" = "Botões prontos";
+/* Buttons ready */
+"button_mapping.status.connected_fallback" = "Botões prontos";
+/* Buttons ready, but some may also do what they usually do */
+"button_mapping.status.connected_system_actions_may_remain" = "Botões prontos, mas alguns também podem manter a função original";
+/* Custom buttons are off */
+"button_mapping.status.disabled" = "Botões personalizados desativados";
+/* Buttons not connected */
+"button_mapping.status.disconnected" = "Botões não conectados";
+/* Custom buttons are off */
+"button_mapping.status.system_managed" = "Botões personalizados desativados";
+/* Waiting for the remote’s buttons… */
+"button_mapping.status.waiting_for_device" = "Aguardando os botões do controle…";
+/* Double press time */
+"button_mapping.timing_double" = "Tempo do toque duplo";
+/* Long press time */
+"button_mapping.timing_long" = "Tempo do toque longo";
+/* Click “Save” to use the new times. */
+"button_mapping.timing_save_hint" = "Clique em “Salvar” para usar os novos tempos.";
+/* Saved. The new times apply from your next press. */
+"button_mapping.timing_saved" = "Salvo. Os novos tempos valem a partir do próximo toque.";
+/* Set the Times Yourself */
+"button_mapping.timing_title" = "Definir os Tempos Manualmente";
+/* The remote’s buttons run the actions you chose on the Buttons page. */
+"button_mapping.toggle.detail" = "Os botões do controle remoto executam as ações que você escolheu na página Botões.";
+/* Custom buttons */
+"button_mapping.toggle.enabled" = "Botões personalizados";
+/* Hold it while you speak. It presses the voice key on your Mac, which you choose on the Voice Typing page. */
+"button_mapping.voice_button.detail" = "Segure-o enquanto fala. Ele pressiona no Mac a tecla de voz, que você escolhe na página Voz.";
+/* Open Voice Typing */
+"button_mapping.voice_button.open" = "Ir para Voz";
+/* Hold to talk */
+"button_mapping.voice_button.summary" = "Segurar para falar";
+/* Voice button */
+"button_mapping.voice_button.title" = "Botão de voz";
+
+/* Cancel */
+"common.action.cancel" = "Cancelar";
+/* Choose */
+"common.action.choose" = "Escolher";
+/* Clear */
+"common.action.clear" = "Limpar";
+/* Close */
+"common.action.close" = "Fechar";
+/* Copy */
+"common.action.copy" = "Copiar";
+/* Cut */
+"common.action.cut" = "Cortar";
+/* Delete */
+"common.action.delete" = "Apagar";
+/* Hide ClickMic */
+"common.action.hide" = "Ocultar ClickMic";
+/* Hide Others */
+"common.action.hide_others" = "Ocultar Outros";
+/* Minimize */
+"common.action.minimize" = "Minimizar";
+/* OK */
+"common.action.ok" = "OK";
+/* Paste */
+"common.action.paste" = "Colar";
+/* Quit ClickMic */
+"common.action.quit" = "Encerrar ClickMic";
+/* Redo */
+"common.action.redo" = "Refazer";
+/* Restore Defaults */
+"common.action.restore_defaults" = "Restaurar Padrões";
+/* Save */
+"common.action.save" = "Salvar";
+/* Select All */
+"common.action.select_all" = "Selecionar Tudo";
+/* Show All */
+"common.action.show_all" = "Mostrar Tudo";
+/* Undo */
+"common.action.undo" = "Desfazer";
+/* Collapsed */
+"common.state.collapsed" = "Contraído";
+/* Expanded */
+"common.state.expanded" = "Expandido";
+/* Connected */
+"common.status.connected" = "Conectado";
+/* Not connected */
+"common.status.stopped" = "Não conectado";
+/*  (not installed) */
+"common.suffix.not_installed" = " (não instalado)";
+/* Unknown */
+"common.value.unknown" = "Desconhecido";
+
+/* Export Settings */
+"configuration.export.panel_title" = "Exportar Ajustes";
+/* Export */
+"configuration.export.prompt" = "Exportar";
+/* Settings exported */
+"configuration.export.success" = "Ajustes exportados";
+/* Could not export. Choose another folder and try again. */
+"configuration.export.write_failed" = "Não foi possível exportar. Escolha outra pasta e tente novamente.";
+/* Cancel */
+"configuration.import.cancel" = "Cancelar";
+/* Works with .clickmic and .json files */
+"configuration.import.drop_detail" = "Funciona com arquivos .clickmic e .json";
+/* Could not import. Drop one file at a time. */
+"configuration.import.drop_multiple" = "Não foi possível importar. Solte um arquivo por vez.";
+/* Drop the file to import your settings */
+"configuration.import.drop_title" = "Solte o arquivo para importar seus ajustes";
+/* Could not import. Drop a settings file that ends in .clickmic or .json. */
+"configuration.import.drop_unsupported" = "Não foi possível importar. Solte um arquivo de ajustes que termine em .clickmic ou .json.";
+/* Could not import. Choose a file that you exported from ClickMic. */
+"configuration.import.invalid_file" = "Não foi possível importar. Escolha um arquivo que você exportou do ClickMic.";
+/* Import Settings */
+"configuration.import.panel_title" = "Importar Ajustes";
+/* Settings imported, but some need your attention. See the Buttons page. */
+"configuration.import.partial" = "Ajustes importados, mas alguns precisam da sua atenção. Veja a página Botões.";
+/* Import */
+"configuration.import.prompt" = "Importar";
+/* They replace all your current settings. Your permissions and the entries in History stay as they are.\nThe file does not contain learned text fields and scroll areas. Learn them again afterwards. */
+"configuration.import.restore_detail" = "Eles substituem todos os seus ajustes atuais. Suas permissões e os itens do Histórico não mudam.\nO arquivo não contém os campos de texto e as áreas de rolagem aprendidos. Depois, será preciso aprendê-los novamente.";
+/* Import these settings? */
+"configuration.import.restore_title" = "Importar estes ajustes?";
+/* Settings imported */
+"configuration.import.success" = "Ajustes importados";
+/* Could not import. The file is from another version of ClickMic. Update ClickMic on this Mac, then try again. */
+"configuration.import.unsupported_version" = "Não foi possível importar. O arquivo é de outra versão do ClickMic. Atualize o ClickMic neste Mac e tente novamente.";
+/* Could not import while you are speaking. Stop voice typing, then try again. */
+"configuration.import.voice_key_busy" = "Não é possível importar enquanto você está falando. Pare a digitação por voz e tente novamente.";
+
+/* Reconnect */
+"connection.action.reconnect" = "Reconectar";
+/* Opens the setup guide to pair a new remote. */
+"connection.devices.new.detail" = "Abre o assistente de configuração para emparelhar um novo controle remoto.";
+/* Add a Remote */
+"connection.devices.new.title" = "Novo Controle";
+/* The remote’s microphone is not working. Reconnect the remote. */
+"connection.error.invalid_voice_response" = "O microfone do controle remoto não está funcionando. Reconecte o controle.";
+/* ClickMic cannot use the sound from this remote. Reconnect the remote. */
+"connection.error.unsupported_16khz_codec" = "O ClickMic não consegue usar o som deste controle remoto. Reconecte o controle.";
+/* ClickMic cannot use the sound from this remote. Reconnect the remote. */
+"connection.error.unsupported_8khz_codec" = "O ClickMic não consegue usar o som deste controle remoto. Reconecte o controle.";
+/* Could not find the remote’s microphone. Reconnect the remote. Reason: %1$@ */
+"connection.error.voice_channel_discovery_failed" = "Não foi possível encontrar o microfone do controle remoto. Reconecte o controle. Motivo: %1$@";
+/* The remote’s microphone is not working. Reconnect the remote. */
+"connection.error.voice_channel_incomplete" = "O microfone do controle remoto não está funcionando. Reconecte o controle.";
+/* The remote’s microphone is not working. Reconnect the remote. Reason: %1$@ */
+"connection.error.voice_channel_subscription_failed" = "O microfone do controle remoto não está funcionando. Reconecte o controle. Motivo: %1$@";
+/* The remote’s microphone is not working. Reconnect the remote. */
+"connection.error.voice_channel_subscription_inactive" = "O microfone do controle remoto não está funcionando. Reconecte o controle.";
+/* Could not find the remote’s microphone. Reconnect the remote. Reason: %1$@ */
+"connection.error.voice_service_discovery_failed" = "Não foi possível encontrar o microfone do controle remoto. Reconecte o controle. Motivo: %1$@";
+/* Could not find the remote’s microphone. Reconnect the remote. */
+"connection.error.voice_service_missing" = "Não foi possível encontrar o microfone do controle remoto. Reconecte o controle.";
+/* The remote’s microphone took too long to start. Reconnect the remote. */
+"connection.error.voice_service_timeout" = "O microfone do controle remoto demorou demais para iniciar. Reconecte o controle.";
+/* Cancel */
+"connection.history.cancel" = "Cancelar";
+/* Connect */
+"connection.history.connect" = "Conectar";
+/* Remote not connected */
+"connection.history.empty" = "Controle não conectado";
+/* Find a Remote */
+"connection.history.find" = "Buscar Controle";
+/* Open Bluetooth Settings */
+"connection.history.open_bluetooth" = "Abrir Ajustes do Bluetooth";
+/* Connection canceled */
+"connection.history.status.cancelled" = "Conexão cancelada";
+/* Remote not found */
+"connection.history.status.not_found" = "Controle não encontrado";
+/* Stopped trying */
+"connection.history.status.paused" = "Parou de tentar";
+/* Connected */
+"connection.history.status.ready" = "Conectado";
+/* Connecting… */
+"connection.history.status.recovering" = "Conectando…";
+/* Remote not connected */
+"connection.history.status.waiting" = "Controle não conectado";
+/* Other Remotes */
+"connection.history.title" = "Outros Controles";
+/* Holding the voice button is like holding Fn */
+"connection.history.voice_key_ready" = "Segurar o botão de voz é como segurar a tecla Fn";
+/* Volume %1$@ · Backup mode: %2$@ */
+"connection.more.summary" = "Volume %1$@ · Modo reserva: %2$@";
+/* More Voice Settings */
+"connection.more.title" = "Mais Ajustes de Voz";
+/* Add a Remote */
+"connection.no_remote.add" = "Novo Controle";
+/* ClickMic uses this Mac’s microphone for now. You can add a remote at any time. */
+"connection.no_remote.detail" = "Por enquanto, o ClickMic usa o microfone do Mac. Você pode adicionar um controle remoto quando quiser.";
+/* Your remote and the microphones that ClickMic uses */
+"connection.page.subtitle" = "Seu controle remoto e os microfones que o ClickMic usa";
+/* Connection */
+"connection.page.title" = "Conexão";
+/* Remote connected */
+"connection.status.connected_to_device" = "Controle conectado";
+/* Connecting to your remote… */
+"connection.status.connecting" = "Conectando ao seu controle…";
+/* Starting the remote’s microphone… */
+"connection.status.initializing_voice" = "Iniciando o microfone do controle…";
+/* Reconnecting to your remote… */
+"connection.status.reconnecting" = "Reconectando ao seu controle…";
+/* Looking for a remote… */
+"connection.status.searching" = "Buscando um controle…";
+/* Looking for %1$@… */
+"connection.status.searching_for_device" = "Buscando %1$@…";
+/* Listening… */
+"connection.status.voice_active" = "Ouvindo…";
+/* Hold the voice button and speak. */
+"connection.status.voice_ready" = "Segure o botão de voz e fale.";
+/* Listening… */
+"connection.status.voice_streaming" = "Ouvindo…";
+/* Allow ClickMic to use Bluetooth in System Settings. */
+"connection.summary.bluetooth_denied" = "Permita que o ClickMic use o Bluetooth nos Ajustes do Sistema.";
+/* Turn on Bluetooth so that ClickMic can reach your remote. */
+"connection.summary.bluetooth_off" = "Ative o Bluetooth para que o ClickMic encontre seu controle remoto.";
+/* The remote’s buttons are not working */
+"connection.summary.buttons_failed" = "Os botões do controle não estão funcionando";
+/* Check Again */
+"connection.summary.check_again" = "Verificar Novamente";
+/* Checking the buttons and the microphone… */
+"connection.summary.checking" = "Verificando os botões e o microfone…";
+/* The remote’s buttons and microphone are not working */
+"connection.summary.device_failed" = "Os botões e o microfone do controle não estão funcionando";
+/* Could not connect to your remote */
+"connection.summary.failed" = "Não foi possível conectar ao seu controle";
+/* No remote yet */
+"connection.summary.no_remote" = "Nenhum controle ainda";
+/* Remote not found */
+"connection.summary.not_found" = "Controle não encontrado";
+/* Remote not connected */
+"connection.summary.offline" = "Controle não conectado";
+/* Choose a virtual microphone below. */
+"connection.summary.output" = "Escolha um microfone virtual abaixo.";
+/* ClickMic needs the Input Monitoring and %{accessibility} permissions. */
+"connection.summary.permissions" = "O ClickMic precisa das permissões Monitoração de Entrada e %{accessibility}.";
+/* Connected and ready */
+"connection.summary.ready" = "Conectado e pronto";
+/* Press any button on the remote, then click “Check Again”. */
+"connection.summary.recheck" = "Pressione qualquer botão do controle remoto e clique em “Verificar Novamente”.";
+/* Looking for your remote… */
+"connection.summary.searching" = "Buscando seu controle…";
+/* Open Settings */
+"connection.summary.show_permissions" = "Ir para Ajustes";
+/* Connected, but the model is unknown */
+"connection.summary.unrecognized" = "Conectado, mas o modelo é desconhecido";
+/* Its buttons and microphone may not work with ClickMic. */
+"connection.summary.unrecognized.detail" = "Os botões e o microfone dele podem não funcionar com o ClickMic.";
+/* The remote’s microphone is not working */
+"connection.summary.voice_failed" = "O microfone do controle não está funcionando";
+/* Press any button on the remote to wake it. */
+"connection.summary.wake" = "Pressione qualquer botão do controle remoto para acordá-lo.";
+/* Press any button on the remote, then click “Connect”. */
+"connection.summary.wake_and_connect" = "Pressione qualquer botão do controle remoto e clique em “Conectar”.";
+/* Voice button */
+"connection.voice_button.title" = "Botão de voz";
+/* Fn */
+"connection.voice_key.mode.fn" = "Fn";
+/* Left Command (⌘) */
+"connection.voice_key.mode.left_command" = "Command Esquerda (⌘)";
+/* Left Option (⌥) */
+"connection.voice_key.mode.left_option" = "Option Esquerda (⌥)";
+/* Right Command (⌘) */
+"connection.voice_key.mode.right_command" = "Command Direita (⌘)";
+/* Right Option (⌥) */
+"connection.voice_key.mode.right_option" = "Option Direita (⌥)";
+/* Karabiner-Elements may be using the remote. Open “Devices” there and find your remote, for example “小米蓝牙语音遥控器”. Turn off “Modify events” or set it to “Ignore”, then click “Check Voice Button Again”. */
+"connection.voice_key_compatibility.karabiner_detail" = "O Karabiner-Elements pode estar usando o controle remoto. Nele, abra “Devices” e encontre seu controle remoto, por exemplo “小米蓝牙语音遥控器”. Desative “Modify events” ou defina como “Ignore” e clique em “Verificar Botão de Voz Novamente”.";
+/* Another keyboard or mouse tool may be using the remote. Quit or pause it, then click “Check Voice Button Again”. */
+"connection.voice_key_compatibility.other_detail" = "Outra ferramenta de teclado ou mouse pode estar usando o controle remoto. Encerre ou pause essa ferramenta e clique em “Verificar Botão de Voz Novamente”.";
+/* Check Voice Button Again */
+"connection.voice_key_compatibility.recheck" = "Verificar Botão de Voz Novamente";
+/* The voice button is not working */
+"connection.voice_key_compatibility.title" = "O botão de voz não está funcionando";
+/* The voice button needs the %{accessibility} permission */
+"connection.voice_key_mode.command_permission" = "O botão de voz precisa da permissão %{accessibility}";
+/* Is your voice typing part of an input source? Switch to it before you speak, or turn on “global shortcut” or “global voice activation” in its settings. */
+"connection.voice_key_mode.input_method_hint" = "Sua digitação por voz faz parte de um layout de teclado? Mude para ele antes de falar ou ative a opção “atalho global” ou “ativação global por voz” nos ajustes dele.";
+
+/* Learn Text Field */
+"custom_application.accessibility.learn" = "Aprender Campo de Texto";
+/* Could not find the text field. Learn it again and click where you type. Also check that %{accessibility} is allowed. */
+"custom_application.accessibility.learn_failed" = "Não foi possível encontrar o campo de texto. Repita o aprendizado e clique no lugar onde você digita. Verifique também se a permissão %{accessibility} está ativada.";
+/* When you click “Learn Text Field”, the app opens. Click its text field within 3 seconds. ClickMic remembers only where it is. */
+"custom_application.accessibility.learn_help" = "Quando você clica em “Aprender Campo de Texto”, o app abre. Clique no campo de texto dele em até 3 segundos. O ClickMic memoriza só onde ele fica.";
+/* ClickMic can find the text field. */
+"custom_application.accessibility.learn_succeeded" = "O ClickMic consegue encontrar o campo de texto.";
+/* Waiting for you to click the text field… */
+"custom_application.accessibility.learning" = "Aguardando você clicar no campo de texto…";
+/* Not learned yet */
+"custom_application.accessibility.not_recorded" = "Ainda não aprendido";
+/* Learned */
+"custom_application.accessibility.recorded" = "Aprendido";
+/* Test Text Field */
+"custom_application.accessibility.test" = "Testar Campo de Texto";
+/* Add App… */
+"custom_application.add" = "Adicionar App…";
+/* No button opens this app yet. On the Buttons page, choose it under “Open App”. */
+"custom_application.bindings.empty" = "Nenhum botão abre este app ainda. Na página Botões, escolha-o em “Abrir App”.";
+/* Open Buttons */
+"custom_application.bindings.go_mapping" = "Ir para Botões";
+/* Buttons That Open This App */
+"custom_application.bindings.title" = "Botões Que Abrem Este App";
+/* Add an app and show ClickMic its text field and scroll area. Then your buttons can use them. */
+"custom_application.empty_hint" = "Adicione um app e mostre ao ClickMic o campo de texto e a área de rolagem dele. Assim, seus botões podem usá-los.";
+/* No apps added yet */
+"custom_application.empty_title" = "Nenhum app adicionado ainda";
+/* Could not find the app. Install it, or add it again. */
+"custom_application.error.not_installed" = "Não foi possível encontrar o app. Instale-o ou adicione-o novamente.";
+/* Could not open the app. Open it yourself, then try again. */
+"custom_application.error.open_failed" = "Não foi possível abrir o app. Abra-o manualmente e tente novamente.";
+/* Only open the app */
+"custom_application.focus.none" = "Só abrir o app";
+/* Go to the text field */
+"custom_application.focus.recorded" = "Ir ao campo de texto";
+/* The text field is used when a button opens this app. The scroll area is used whenever this app is in front. */
+"custom_application.focus.scope_note" = "O campo de texto é usado quando um botão abre este app. A área de rolagem é usada sempre que este app está em uso.";
+/* Not learned yet */
+"custom_application.focus.short.needs_learning" = "Ainda não aprendido";
+/* Not set */
+"custom_application.focus.short.none" = "Não definido";
+/* Learned */
+"custom_application.focus.short.recorded" = "Aprendido";
+/* Shortcut */
+"custom_application.focus.short.shortcut" = "Atalho";
+/* Go to the text field with a shortcut */
+"custom_application.focus.shortcut" = "Ir ao campo de texto com um atalho";
+/* Learn the Text Field Instead */
+"custom_application.focus.shortcut_back" = "Aprender em Vez de Usar Atalho";
+/* Some apps have their own shortcut for going to the text field. */
+"custom_application.focus.shortcut_hint" = "Alguns apps têm um atalho próprio para ir ao campo de texto.";
+/* Use a Shortcut Instead */
+"custom_application.focus.shortcut_use" = "Usar um Atalho";
+/* When a Button Opens This App */
+"custom_application.focus_strategy" = "Quando um Botão Abre Este App";
+/* Set Up */
+"custom_application.go_configure" = "Configurar";
+/* No app chosen */
+"custom_application.not_configured" = "Nenhum app escolhido";
+/* Teach ClickMic where each app’s text field and scroll area are. */
+"custom_application.page.subtitle" = "Ensine ao ClickMic onde ficam o campo de texto e a área de rolagem de cada app.";
+/* Choose an App */
+"custom_application.picker.title" = "Escolha um App";
+/* Delete This App’s Settings */
+"custom_application.remove" = "Apagar Ajustes Deste App";
+/* To delete this app’s settings, first choose another action for the buttons above (%1$d). */
+"custom_application.remove_blocked" = "Para apagar os ajustes deste app, primeiro escolha outra ação para os botões acima (%1$d).";
+/* Delete Settings */
+"custom_application.remove_confirm_action" = "Apagar Ajustes";
+/* This deletes what ClickMic saved for this app: its text field, its shortcut and its scroll area. The app itself stays on your Mac. If buttons of your other remotes open this app, they will show “No app chosen”. */
+"custom_application.remove_confirm_message" = "Isso apaga o que o ClickMic salvou para este app: o campo de texto, o atalho e a área de rolagem. O app em si continua no Mac. Se botões dos seus outros controles remotos abrirem este app, eles mostrarão “Nenhum app escolhido”.";
+/* Delete the settings for “%1$@”? */
+"custom_application.remove_confirm_title" = "Apagar os ajustes de “%1$@”?";
+/* Click “Record Shortcut”, then press the shortcut that goes to the text field in this app. ClickMic will open the app first, then press it for you. */
+"custom_application.shortcut.editor_instructions" = "Clique em “Gravar Atalho” e pressione o atalho que leva ao campo de texto neste app. O ClickMic abrirá o app e depois pressionará o atalho por você.";
+/* Text field: %1$@ · Scroll area: %2$@ */
+"custom_application.status.compact" = "Campo de texto: %1$@ · Área de rolagem: %2$@";
+/* When opened: %1$@ · Scroll area: %2$@ */
+"custom_application.status.line" = "Ao abrir: %1$@ · Área de rolagem: %2$@";
+/* App to Open */
+"custom_application.target" = "App para Abrir";
+/* Test Opening the App */
+"custom_application.test" = "Testar Abertura do App";
+
+/* Copy Problem Report */
+"diagnostics.logs.copy_summary" = "Copiar Relatório de Erro";
+/* Logs are plain text files that stay on this Mac. The problem report has no personal details. */
+"diagnostics.logs.privacy" = "Os registros ficam neste Mac como arquivos de texto simples. O relatório de erro não contém dados pessoais.";
+/* Show Logs in Finder */
+"diagnostics.logs.show_in_finder" = "Mostrar Registros no Finder";
+/* Logs and problem report */
+"diagnostics.logs.title" = "Registros e relatório de erro";
+
+/* Clear */
+"keyboard.key.clear" = "Clear";
+/* Delete */
+"keyboard.key.delete" = "Delete";
+/* Down Arrow */
+"keyboard.key.down" = "Seta para Baixo";
+/* End */
+"keyboard.key.end" = "Fim (End)";
+/* Enter */
+"keyboard.key.enter" = "Enter";
+/* Escape */
+"keyboard.key.escape" = "Esc";
+/* Help */
+"keyboard.key.help" = "Help";
+/* Home */
+"keyboard.key.home" = "Home";
+/* Left Arrow */
+"keyboard.key.left" = "Seta para a Esquerda";
+/* Page Down */
+"keyboard.key.page_down" = "Avançar Página";
+/* Page Up */
+"keyboard.key.page_up" = "Retroceder Página";
+/* Return */
+"keyboard.key.return" = "Return";
+/* Right Arrow */
+"keyboard.key.right" = "Seta para a Direita";
+/* Space */
+"keyboard.key.space" = "Espaço";
+/* Tab */
+"keyboard.key.tab" = "Tab";
+/* Up Arrow */
+"keyboard.key.up" = "Seta para Cima";
+/* Key %1$@ */
+"keyboard.key_code" = "Tecla %1$@";
+/* L */
+"keyboard.modifier.left" = "E";
+/* R */
+"keyboard.modifier.right" = "D";
+
+/* System Default */
+"language.system" = "Padrão do Sistema";
+
+/* About ClickMic */
+"menu.about" = "Sobre o ClickMic";
+/* Edit */
+"menu.edit" = "Editar";
+/* File */
+"menu.file" = "Arquivo";
+/* Go */
+"menu.go" = "Ir";
+/* Language */
+"menu.language" = "Idioma";
+/* %1$@ battery: %2$@ */
+"menu.named_remote_battery" = "Bateria (%1$@): %2$@";
+/* Show Logs in Finder */
+"menu.open_log_folder" = "Mostrar Registros no Finder";
+/* Open Main Window */
+"menu.open_settings" = "Abrir Janela Principal";
+/* Remote battery: %1$@ */
+"menu.remote_battery" = "Bateria do controle: %1$@";
+/* Show Logs in Finder */
+"menu.show_logs" = "Mostrar Registros no Finder";
+/* Window */
+"menu.window" = "Janela";
+
+/* Close Message */
+"notice.accessibility.dismiss" = "Fechar Mensagem";
+/* Error:  */
+"notice.accessibility.error_prefix" = "Erro: ";
+/* Warning:  */
+"notice.accessibility.warning_prefix" = "Aviso: ";
+/* Open System Settings */
+"notice.action.open_system_settings" = "Abrir Ajustes do Sistema";
+/* Try Again */
+"notice.action.retry" = "Tentar Novamente";
+
+/* Back */
+"onboarding.action.back" = "Voltar";
+/* Continue */
+"onboarding.action.continue" = "Continuar";
+/* Open ClickMic */
+"onboarding.action.open_app" = "Abrir ClickMic";
+/* Start Setup */
+"onboarding.action.start" = "Iniciar Configuração";
+/* ClickMic sends your voice to it. Your voice typing app listens to it. */
+"onboarding.audio.detail" = "É por ele que sua voz vai do ClickMic para o seu app de digitação por voz.";
+/* Only BlackHole 2ch and ClickMic work here. */
+"onboarding.audio.help" = "Só o BlackHole 2ch e o ClickMic funcionam aqui.";
+/* Open Install Instructions */
+"onboarding.audio.install_instructions" = "Abrir Instruções de Instalação";
+/* Choose a virtual microphone. */
+"onboarding.audio.select_required" = "Escolha um microfone virtual.";
+/* Choose a Virtual Microphone */
+"onboarding.audio.title" = "Escolha um Microfone Virtual";
+/* The remote is connected and its buttons work */
+"onboarding.complete.controls" = "O controle está conectado e os botões funcionam";
+/* Hold the voice button and speak. You can change all settings later. */
+"onboarding.complete.detail" = "Segure o botão de voz e fale. Você pode mudar todos os ajustes depois.";
+/* Could not find a microphone. Connect one, then choose it on the Connection page. */
+"onboarding.complete.no_microphone.detail" = "Não foi possível encontrar um microfone. Conecte um e escolha-o na página Conexão.";
+/* Setup is done, but there is no microphone */
+"onboarding.complete.no_microphone.title" = "A configuração terminou, mas não há microfone";
+/* When you get a remote, add it on the Connection page. */
+"onboarding.complete.no_remote.add_remote" = "Quando tiver um controle remoto, adicione-o na página Conexão.";
+/* The microphone turns on by itself. You can change this on the Connection page. */
+"onboarding.complete.no_remote.automatic" = "O microfone é ativado automaticamente. Você pode mudar isso na página Conexão.";
+/* You can now speak with this Mac’s microphone. The first time, macOS asks for permission to use it. */
+"onboarding.complete.no_remote.detail" = "Agora você pode falar pelo microfone do Mac. Na primeira vez, o macOS pede permissão para usá-lo.";
+/* Click “%1$@” in the menu bar or on the Connection page. */
+"onboarding.complete.no_remote.turn_on" = "Clique em “%1$@” na barra de menus ou na página Conexão.";
+/* In your voice typing app, choose %1$@ as the microphone. */
+"onboarding.complete.no_remote.voice_app" = "No seu app de digitação por voz, escolha %1$@ como microfone.";
+/* Hold %1$@ while you speak. Your voice typing app must use the same key. */
+"onboarding.complete.no_remote.voice_key.hold" = "Segure a tecla %1$@ enquanto fala. Seu app de digitação por voz precisa usar a mesma tecla.";
+/* Press %1$@ to start, press it again to stop. Your voice typing app must use the same key. */
+"onboarding.complete.no_remote.voice_key.toggle" = "Pressione a tecla %1$@ para começar e de novo para parar. Seu app de digitação por voz precisa usar a mesma tecla.";
+/* ClickMic is ready */
+"onboarding.complete.title" = "O ClickMic está pronto";
+/* Almost ready */
+"onboarding.complete.unfinished.title" = "Quase pronto";
+/* Voice typing works */
+"onboarding.complete.voice" = "A digitação por voz funciona";
+/* Connected to %1$@ */
+"onboarding.control_source.connected_model" = "Conectado: %1$@";
+/* ClickMic works with these 2 Xiaomi Bluetooth remotes. */
+"onboarding.control_source.detail" = "O ClickMic funciona com estes 2 controles remotos Bluetooth da Xiaomi.";
+/* Checking %1$@… */
+"onboarding.control_source.identifying_model" = "Verificando %1$@…";
+/* Press a button again, so that ClickMic can check the model. Use any button except the voice button. */
+"onboarding.control_source.identifying_model_detail" = "Pressione um botão novamente para que o ClickMic verifique o modelo. Use qualquer botão, menos o de voz.";
+/* Use this Mac’s microphone now and add a remote later. */
+"onboarding.control_source.no_remote.detail" = "Use o microfone do Mac agora e adicione um controle remoto depois.";
+/* No remote yet */
+"onboarding.control_source.no_remote.title" = "Nenhum controle ainda";
+/* Looking for %1$@… */
+"onboarding.control_source.searching_model" = "Buscando %1$@…";
+/* Choose Your Remote */
+"onboarding.control_source.title" = "Escolha Seu Controle";
+/* It has a white light at the bottom. */
+"onboarding.control_source.xiaomi_remote.with_light" = "Tem uma luz branca na parte de baixo.";
+/* It has no light at the bottom. */
+"onboarding.control_source.xiaomi_remote.without_light" = "Não tem luz na parte de baixo.";
+/* The buttons work */
+"onboarding.controls.ready" = "Os botões funcionam";
+/* Try 3 Buttons */
+"onboarding.controls.title" = "Teste 3 Botões";
+/* %1$@ more to go */
+"onboarding.controls.waiting" = "Botões que faltam: %1$@";
+/* Press any 3 different buttons on the remote, except the voice button. */
+"onboarding.controls.xiaomi.detail" = "Pressione 3 botões diferentes do controle remoto, menos o de voz.";
+/* Copy Problem Report */
+"onboarding.diagnostics.copy" = "Copiar Relatório de Erro";
+/* Having trouble? */
+"onboarding.help.title" = "Está tendo problemas?";
+/* To start voice typing for you and run the actions of your buttons */
+"onboarding.permissions.accessibility.detail" = "Para iniciar a digitação por voz e executar as ações dos seus botões";
+/* Allow */
+"onboarding.permissions.allow" = "Permitir";
+/* To find and connect your remote */
+"onboarding.permissions.bluetooth.detail" = "Para encontrar e conectar seu controle remoto";
+/* Your remote works only when all of them are allowed. */
+"onboarding.permissions.detail" = "Seu controle remoto só funciona quando todas estão ativadas.";
+/* Nothing happens? Go to System Settings > Privacy & Security, choose the permission and turn on ClickMic. Then come back here. */
+"onboarding.permissions.help" = "Nada acontece? Vá para Ajustes do Sistema > Privacidade e Segurança, escolha a permissão e ative o ClickMic. Depois, volte aqui.";
+/* To notice when you press a button on the remote */
+"onboarding.permissions.input.detail" = "Para detectar quando você pressiona um botão do controle remoto";
+/* To notice the key that starts voice typing */
+"onboarding.permissions.input.no_remote.detail" = "Para detectar a tecla que inicia a digitação por voz";
+/* macOS asks for the microphone later, when you first use it. */
+"onboarding.permissions.no_remote.detail" = "O macOS pede acesso ao microfone depois, quando você o usar pela primeira vez.";
+/* Allow One Permission */
+"onboarding.permissions.no_remote.title" = "Ative Uma Permissão";
+/* Allow 3 Permissions */
+"onboarding.permissions.title" = "Ative 3 Permissões";
+/* Prepare */
+"onboarding.phase.prepare" = "Preparar";
+/* Set Up */
+"onboarding.phase.setup" = "Configurar";
+/* Try It */
+"onboarding.phase.try_it" = "Testar";
+/* Step %1$@ of %2$@: %3$@ */
+"onboarding.progress" = "Etapa %1$@ de %2$@: %3$@";
+/* Check Again */
+"onboarding.recovery.audio.no_output_device.action" = "Verificar Novamente";
+/* Install the free BlackHole 2ch, or build the ClickMic driver from the source code. Then click “Check Again”. */
+"onboarding.recovery.audio.no_output_device.detail" = "Instale o BlackHole 2ch, que é gratuito, ou compile o driver do ClickMic a partir do código-fonte. Depois, clique em “Verificar Novamente”.";
+/* Virtual microphone not found */
+"onboarding.recovery.audio.no_output_device.title" = "Microfone virtual não encontrado";
+/* Try Again */
+"onboarding.recovery.audio.output_not_ready.action" = "Tentar Novamente";
+/* Click “Try Again”, or choose another one in the list above. */
+"onboarding.recovery.audio.output_not_ready.detail" = "Clique em “Tentar Novamente” ou escolha outro na lista acima.";
+/* The virtual microphone is not working */
+"onboarding.recovery.audio.output_not_ready.title" = "O microfone virtual não está funcionando";
+/* Check Again */
+"onboarding.recovery.audio.selected_device_missing.action" = "Verificar Novamente";
+/* Choose another one in the list above. */
+"onboarding.recovery.audio.selected_device_missing.detail" = "Escolha outro na lista acima.";
+/* The virtual microphone you chose is not available */
+"onboarding.recovery.audio.selected_device_missing.title" = "O microfone virtual que você escolheu não está disponível";
+/* Go to That Step */
+"onboarding.recovery.complete.runtime_regressed.action" = "Ir para Essa Etapa";
+/* Something has changed since you finished it. Go back and fix it before you open ClickMic. */
+"onboarding.recovery.complete.runtime_regressed.detail" = "Algo mudou desde que você a concluiu. Volte e corrija essa etapa antes de abrir o ClickMic.";
+/* One step needs to be fixed */
+"onboarding.recovery.complete.runtime_regressed.title" = "Uma etapa precisa ser corrigida";
+/* Check Again */
+"onboarding.recovery.controls.not_confirmed.action" = "Verificar Novamente";
+/* Press 3 different buttons, except the voice button. Nothing happens? Reconnect the remote and press them again. */
+"onboarding.recovery.controls.not_confirmed.detail" = "Pressione 3 botões diferentes, menos o de voz. Nada acontece? Reconecte o controle remoto e pressione os botões novamente.";
+/* Check Again */
+"onboarding.recovery.remote.button_not_ready.action" = "Verificar Novamente";
+/* Nothing happens? Reconnect the remote, then press any button except the voice button. */
+"onboarding.recovery.remote.button_not_ready.detail" = "Nada acontece? Reconecte o controle remoto e pressione qualquer botão, menos o de voz.";
+/* Try Again */
+"onboarding.recovery.voice.audio_delivery_failed.action" = "Tentar Novamente";
+/* ClickMic heard you, but could not pass everything on. Click “Try Again”, then speak again. */
+"onboarding.recovery.voice.audio_delivery_failed.detail" = "O ClickMic ouviu você, mas não conseguiu passar tudo adiante. Clique em “Tentar Novamente” e fale de novo.";
+/* Your voice did not fully reach the virtual microphone */
+"onboarding.recovery.voice.audio_delivery_failed.title" = "Sua voz não chegou inteira ao microfone virtual";
+/* Try Again */
+"onboarding.recovery.voice.external_tool_no_commit.action" = "Tentar Novamente";
+/* ClickMic heard you, but no text appeared */
+"onboarding.recovery.voice.external_tool_no_commit.title" = "O ClickMic ouviu você, mas nenhum texto apareceu";
+/* Try Again */
+"onboarding.recovery.voice.input_target_focus_lost.action" = "Tentar Novamente";
+/* Click “Try Again”, then speak again. Stay in this window until the text appears. */
+"onboarding.recovery.voice.input_target_focus_lost.detail" = "Clique em “Tentar Novamente” e fale de novo. Fique nesta janela até o texto aparecer.";
+/* The cursor left the text field */
+"onboarding.recovery.voice.input_target_focus_lost.title" = "O cursor saiu do campo de texto";
+/* Try Again */
+"onboarding.recovery.voice.input_target_not_ready.action" = "Tentar Novamente";
+/* Click “Try Again”. When the cursor is in the text field, speak again. */
+"onboarding.recovery.voice.input_target_not_ready.detail" = "Clique em “Tentar Novamente”. Quando o cursor estiver no campo de texto, fale de novo.";
+/* The text field was not ready */
+"onboarding.recovery.voice.input_target_not_ready.title" = "O campo de texto não estava pronto";
+/* Try Again */
+"onboarding.recovery.voice.manual_input.action" = "Tentar Novamente";
+/* Click “Try Again”, then use only the voice button on the remote. */
+"onboarding.recovery.voice.manual_input.detail" = "Clique em “Tentar Novamente” e use só o botão de voz do controle remoto.";
+/* The text was typed on the keyboard */
+"onboarding.recovery.voice.manual_input.title" = "O texto foi digitado no teclado";
+/* Try Again */
+"onboarding.recovery.voice.no_samples.action" = "Tentar Novamente";
+/* Click “Try Again”, then hold the voice button while you speak. */
+"onboarding.recovery.voice.no_samples.detail" = "Clique em “Tentar Novamente” e segure o botão de voz enquanto fala.";
+/* No sound came from the remote */
+"onboarding.recovery.voice.no_samples.title" = "Nenhum som veio do controle";
+/* Button press received */
+"onboarding.remote.button_received" = "Botão detectado";
+/* Waiting for a button press… */
+"onboarding.remote.button_waiting" = "Aguardando você pressionar um botão…";
+/* Press the OK button in the center or an arrow button. */
+"onboarding.remote.button_waiting_detail" = "Pressione o botão OK, no centro, ou um botão de seta.";
+/* Connected to your remote */
+"onboarding.remote.connected" = "Conectado ao seu controle";
+/* Pair it, then press one button to check that it works. */
+"onboarding.remote.detail" = "Emparelhe-o e pressione um botão para verificar se funciona.";
+/* Hold the Home and Menu buttons together to start pairing. */
+"onboarding.remote.first_pairing.pair" = "Segure os botões Início e Menu ao mesmo tempo para iniciar o emparelhamento.";
+/* First time? Pair it like this */
+"onboarding.remote.first_pairing.title" = "Primeira vez? Emparelhe assim";
+/* Hold the TV button for about 2 seconds until the white light at the bottom starts flashing. */
+"onboarding.remote.first_pairing.wake" = "Segure o botão TV por cerca de 2 segundos até que a luz branca na parte de baixo comece a piscar.";
+/* Hold the TV button for about 2 seconds. */
+"onboarding.remote.first_pairing.wake_without_light" = "Segure o botão TV por cerca de 2 segundos.";
+/* Quit or pause other keyboard or mouse tools, then click “Check Again”. */
+"onboarding.remote.hid_busy.detail" = "Encerre ou pause outras ferramentas de teclado ou mouse e clique em “Verificar Novamente”.";
+/* In Karabiner-Elements, open “Devices”. Turn off “Modify events” for this remote or set it to “Ignore”, then click “Check Again”. */
+"onboarding.remote.hid_busy.karabiner_detail" = "No Karabiner-Elements, abra “Devices”. Desative “Modify events” para este controle remoto ou defina como “Ignore” e clique em “Verificar Novamente”.";
+/* Another app is using the remote */
+"onboarding.remote.hid_busy.title" = "Outro app está usando o controle";
+/* Open Bluetooth Settings */
+"onboarding.remote.open_bluetooth" = "Abrir Ajustes do Bluetooth";
+/* Step 2: hold the 2 lit buttons, Home and Menu, together */
+"onboarding.remote.picture.pair" = "Etapa 2: segure ao mesmo tempo os 2 botões acesos, Início e Menu";
+/* Looking for your remote… */
+"onboarding.remote.searching" = "Buscando seu controle…";
+/* Keep it near your Mac. Already paired? Press any button to wake it. */
+"onboarding.remote.searching_detail" = "Deixe-o perto do Mac. Já está emparelhado? Pressione qualquer botão para acordá-lo.";
+/* Connect Your Remote */
+"onboarding.remote.title" = "Conecte Seu Controle";
+/* This step checks the other buttons. Press the OK button in the center or an arrow button. */
+"onboarding.remote.voice_button_mistake.detail" = "Esta etapa verifica os outros botões. Pressione o botão OK, no centro, ou um botão de seta.";
+/* That was the voice button */
+"onboarding.remote.voice_button_mistake.title" = "Você pressionou o botão de voz";
+/* Choose your remote on the left */
+"onboarding.remote_availability.illustration" = "Escolha seu controle à esquerda";
+/* Quit apps that are asking for a password or use “Secure Keyboard Entry”, then click “Check Again”. */
+"onboarding.secure_input.detail" = "Encerre apps que estejam pedindo uma senha ou usando “Entrada de Teclado Segura” e clique em “Verificar Novamente”.";
+/* Still not working? Lock your Mac, unlock it with your password, then click “Check Again”. */
+"onboarding.secure_input.help" = "Ainda não funciona? Bloqueie o Mac, desbloqueie-o com sua senha e clique em “Verificar Novamente”.";
+/* Check Again */
+"onboarding.secure_input.recheck" = "Verificar Novamente";
+/* macOS may be blocking the remote’s buttons */
+"onboarding.secure_input.title" = "O macOS pode estar bloqueando os botões do controle";
+/* The virtual microphone is not working */
+"onboarding.voice_test.configuration.app_audio_output" = "O microfone virtual não está funcionando";
+/* Chosen: %1$@ */
+"onboarding.voice_test.configuration.audio_output_not_ready" = "Escolhido: %1$@";
+/* Check all the boxes above to continue. */
+"onboarding.voice_test.configuration.detail" = "Marque todas as caixas acima para continuar.";
+/* Keep this setting. ClickMic presses Fn for you when you start and when you stop. */
+"onboarding.voice_test.configuration.gesture_bridged_hint" = "Mantenha este ajuste. O ClickMic pressiona Fn por você quando você começa e quando para.";
+/* Its voice key is Fn, set to “hold to talk” */
+"onboarding.voice_test.configuration.gesture_checkbox.hold" = "A tecla de voz é Fn, no modo “segurar para falar”";
+/* Its voice key is Fn, set to “press to start, press again to stop” */
+"onboarding.voice_test.configuration.gesture_checkbox.toggle" = "A tecla de voz é Fn, no modo “pressionar para começar e de novo para parar”";
+/* It is ready to use, and ClickMic switches to its input source for you */
+"onboarding.voice_test.configuration.input_method_auto_switch_checkbox" = "O app está pronto para uso, e o ClickMic muda para o layout de teclado dele por você";
+/* If it is an input source: it is active, or its “global shortcut” or “global voice activation” is on */
+"onboarding.voice_test.configuration.input_method_checkbox" = "Se for um layout de teclado: está em uso ou com a opção “atalho global” ou “ativação global por voz” ativada";
+/* %1$@: check that it is open with voice typing turned on, that its voice key is set as described above, and that its microphone is “%2$@”. */
+"onboarding.voice_test.configuration.no_commit.no_global" = "%1$@: verifique se está aberto e com a digitação por voz ativada, se a tecla de voz está definida como descrito acima e se o microfone é “%2$@”.";
+/* Its voice key is Fn, set to “Hold to Talk” or “Long Press Mode” */
+"onboarding.voice_test.configuration.other_hold_checkbox" = "A tecla de voz é Fn, em “Segurar para falar” ou “Modo de toque longo”";
+/* %1$@: check these settings first */
+"onboarding.voice_test.configuration.title" = "%1$@: verifique estes ajustes primeiro";
+/* Hold the voice button while you speak, then release it. */
+"onboarding.voice_test.gesture" = "Segure o botão de voz enquanto fala e depois solte.";
+/* This text was typed on the keyboard. Hold the voice button and speak. */
+"onboarding.voice_test.manual_input" = "Este texto foi digitado no teclado. Segure o botão de voz e fale.";
+/* Its microphone is “%1$@” */
+"onboarding.voice_test.microphone_confirmation.checkbox" = "O microfone é “%1$@”";
+/* Try saying: ClickMic is connected */
+"onboarding.voice_test.placeholder" = "Experimente dizer: o ClickMic está conectado";
+/* Listening… */
+"onboarding.voice_test.receiving" = "Ouvindo…";
+/* Voice typing works */
+"onboarding.voice_test.success" = "A digitação por voz funciona";
+/* Test Voice Typing */
+"onboarding.voice_test.title" = "Teste a Digitação por Voz";
+/* Open your voice typing app first */
+"onboarding.voice_test.tool_not_running" = "Primeiro, abra seu app de digitação por voz";
+/* If the app misses quiet speech, try 200–400%. Background noise gets louder, too. */
+"onboarding.voice_test.volume.detail" = "Se o app não captar sua voz quando você fala baixo, tente 200–400%. O ruído de fundo também aumenta.";
+/* Adjust the Volume */
+"onboarding.voice_test.volume.title" = "Ajustar o Volume";
+/* Voice received. Waiting for the text… */
+"onboarding.voice_test.waiting_text" = "Voz recebida. Aguardando o texto…";
+/* Waiting for you to speak… */
+"onboarding.voice_test.waiting_voice" = "Aguardando você falar…";
+/* You can change this later on the Voice Typing page. */
+"onboarding.voice_tool.detail" = "Você pode mudar isso depois na página Voz.";
+/* Set the Voice Key to Fn */
+"onboarding.voice_tool.guide.configure_other" = "Defina a Tecla de Voz como Fn";
+/* In the app’s shortcut settings, set “Hold to Talk” or “Long Press Mode” to Fn. */
+"onboarding.voice_tool.guide.configure_other.detail" = "Nos ajustes de atalho do app, defina “Segurar para falar” ou “Modo de toque longo” como Fn.";
+/* Set the Voice Key to Fn */
+"onboarding.voice_tool.guide.configure_typeless" = "Defina a Tecla de Voz como Fn";
+/* In Typeless, set the voice key to Fn: press to start, press again to stop. */
+"onboarding.voice_tool.guide.configure_typeless.detail" = "No Typeless, defina a tecla de voz como Fn: pressionar para começar e de novo para parar.";
+/* Choose the Virtual Microphone in Vokie */
+"onboarding.voice_tool.guide.configure_vokie" = "Escolha o Microfone Virtual no Vokie";
+/* First open every step on the right. */
+"onboarding.voice_tool.guide.continue_hint" = "Primeiro, abra todas as etapas à direita.";
+/* Click each step and follow it. */
+"onboarding.voice_tool.guide.detail" = "Clique em cada etapa e siga as instruções.";
+/* Could not show the picture. Reopen ClickMic. */
+"onboarding.voice_tool.guide.image_missing" = "Não foi possível mostrar a imagem. Reabra o ClickMic.";
+/* First choose an available input source. */
+"onboarding.voice_tool.guide.input_source_hint" = "Primeiro, escolha um layout de teclado disponível.";
+/* Open Your App and Choose Its Microphone */
+"onboarding.voice_tool.guide.open_other" = "Abra Seu App e Escolha o Microfone Dele";
+/* In the app’s audio settings, choose the virtual microphone (BlackHole 2ch or ClickMic). */
+"onboarding.voice_tool.guide.open_other.detail" = "Nos ajustes de áudio do app, escolha o microfone virtual (BlackHole 2ch ou ClickMic).";
+/* Open Typeless and Choose Its Microphone */
+"onboarding.voice_tool.guide.open_typeless" = "Abra o Typeless e Escolha o Microfone Dele";
+/* In Typeless’s settings, choose the virtual microphone (BlackHole 2ch or ClickMic). Keep Typeless running in the background. */
+"onboarding.voice_tool.guide.open_typeless.detail" = "Nos ajustes do Typeless, escolha o microfone virtual (BlackHole 2ch ou ClickMic). Deixe o Typeless aberto em segundo plano.";
+/* Open Vokie and Set Its Voice Key to Fn */
+"onboarding.voice_tool.guide.open_vokie" = "Abra o Vokie e Defina a Tecla de Voz como Fn";
+/* Opened */
+"onboarding.voice_tool.guide.opened" = "Aberta";
+/* Stop macOS From Using the Fn Key */
+"onboarding.voice_tool.guide.release_system_fn" = "Impeça o macOS de Usar a Tecla Fn";
+/* Clear the Fn Shortcuts in WeChat and Feishu */
+"onboarding.voice_tool.guide.release_wechat_feishu_fn" = "Limpe os Atalhos com Fn no WeChat e no Feishu";
+/* Feishu */
+"onboarding.voice_tool.guide.screenshot.feishu_app" = "Feishu";
+/* In Feishu’s shortcut settings (“快捷键设置”), click “语音输入” and clear its Fn shortcut. */
+"onboarding.voice_tool.guide.screenshot.feishu_settings_remove_shortcuts" = "Nos ajustes de atalho do Feishu (“快捷键设置”), clique em “语音输入” e limpe o atalho com Fn.";
+/* In System Settings > Keyboard (“键盘”), set “Press 🌐 key to” (“按下🌐键时”) to “Do Nothing” (“不执行任何操作”). */
+"onboarding.voice_tool.guide.screenshot.system_fn" = "Em Ajustes do Sistema > Teclado (“键盘”), defina “Pressionar a tecla 🌐 para” (“按下🌐键时”) como “Não Fazer Nada” (“不执行任何操作”).";
+/* On Vokie’s home page (“首页”), set the voice key (“普通输入”) to Fn. */
+"onboarding.voice_tool.guide.screenshot.vokie_step_1" = "Na página inicial do Vokie (“首页”), defina a tecla de voz (“普通输入”) como Fn.";
+/* In Vokie’s General settings (“通用”), choose the microphone (“麦克风”) that you chose in ClickMic. The name in the picture is only an example. */
+"onboarding.voice_tool.guide.screenshot.vokie_step_2" = "Nos ajustes gerais do Vokie (“通用”), escolha o microfone (“麦克风”) que você escolheu no ClickMic. O nome na imagem é só um exemplo.";
+/* WeChat */
+"onboarding.voice_tool.guide.screenshot.wechat_app" = "WeChat";
+/* In WeChat’s settings, open Shortcuts (“快捷键”). If Fn is in one of the 2 fields next to “语音输入文字”, clear it. */
+"onboarding.voice_tool.guide.screenshot.wechat_app_shortcuts" = "Nos ajustes do WeChat, abra os atalhos (“快捷键”). Se Fn estiver em um dos 2 campos ao lado de “语音输入文字”, limpe esse campo.";
+/* Set Up Your Voice Typing App */
+"onboarding.voice_tool.guide.title" = "Configure Seu App de Digitação por Voz";
+/* Click to enlarge */
+"onboarding.voice_tool.guide.zoom" = "Clique para ampliar";
+/* Current input source */
+"onboarding.voice_tool.input_source.current" = "Layout de teclado atual";
+/* Unknown */
+"onboarding.voice_tool.input_source.unknown" = "Desconhecido";
+/* Your app is not listed? Choose “Other app”. */
+"onboarding.voice_tool.none_detected" = "Seu app não está na lista? Escolha “Outro app”.";
+/* Any app or input source that is not listed below */
+"onboarding.voice_tool.other.detail" = "Qualquer app ou layout de teclado que não está na lista abaixo";
+/* Other app */
+"onboarding.voice_tool.other.title" = "Outro app";
+/* %1$@ is not running. Click “Open App”, then test again. */
+"onboarding.voice_tool.runtime.not_running" = "%1$@ não está aberto. Clique em “Abrir App” e teste novamente.";
+/* Open App */
+"onboarding.voice_tool.runtime.reopen" = "Abrir App";
+/* %1$@ may not be running. Click “Open App”, then test again. */
+"onboarding.voice_tool.runtime.unknown" = "%1$@ pode não estar aberto. Clique em “Abrir App” e teste novamente.";
+/* Not installed */
+"onboarding.voice_tool.status.not_installed" = "Não instalado";
+/* macOS still uses the Fn key */
+"onboarding.voice_tool.system_fn.conflict" = "O macOS ainda usa a tecla Fn";
+/* In System Settings > Keyboard, set “Press 🌐 key to” or “Press fn key to” to “Do Nothing”. */
+"onboarding.voice_tool.system_fn.detail" = "Em Ajustes do Sistema > Teclado, defina “Pressionar a tecla 🌐 para” ou “Pressione a tecla fn para” como “Não Fazer Nada”.";
+/* Open Keyboard Settings */
+"onboarding.voice_tool.system_fn.open_settings" = "Abrir Ajustes de Teclado";
+/* macOS does not use the Fn key */
+"onboarding.voice_tool.system_fn.ready" = "O macOS não usa a tecla Fn";
+/* Which app do you use for voice typing? */
+"onboarding.voice_tool.title" = "Qual app você usa para digitar por voz?";
+/* Also translates and answers questions */
+"onboarding.voice_tool.typeless.detail" = "Também traduz e responde a perguntas";
+/* Typeless */
+"onboarding.voice_tool.typeless.title" = "Typeless";
+/* Shows the text as you speak and tidies it up */
+"onboarding.voice_tool.vokie.detail" = "Mostra o texto enquanto você fala e depois o organiza";
+/* Vokie */
+"onboarding.voice_tool.vokie.title" = "Vokie";
+/* vokie.com */
+"onboarding.voice_tool.vokie.website" = "vokie.com";
+/* Only a few steps, and each one is checked right away. */
+"onboarding.welcome.detail" = "São poucas etapas, e cada uma é verificada na hora.";
+/* Change the volume, scroll and open apps with the remote. */
+"onboarding.welcome.feature.controls" = "Mude o volume, role e abra apps com o controle remoto.";
+/* No remote yet? This Mac’s microphone works too. */
+"onboarding.welcome.feature.no_remote" = "Ainda não tem um controle? O microfone do Mac também funciona.";
+/* Speak instead of typing, in the apps you already use. */
+"onboarding.welcome.feature.voice" = "Fale em vez de digitar, nos apps que você já usa.";
+/* Turn Your Remote Into a Microphone */
+"onboarding.welcome.title" = "Transforme Seu Controle em Microfone";
+
+/* Lets ClickMic press keys in the app in front, find its text fields and scroll areas, and read what you said for History. */
+"permission.accessibility.description" = "Permite que o ClickMic pressione teclas no app em uso, encontre os campos de texto e as áreas de rolagem dele e leia o que você falou para o Histórico.";
+/* Accessibility */
+"permission.accessibility.name.accessibility" = "Acessibilidade";
+/* Device Control and Data Access */
+"permission.accessibility.name.device_control" = "Controle do Dispositivo e Acesso a Dados";
+/* System & App Protection Override */
+"permission.accessibility.name.protection_override" = "Ignorar Proteção do Sistema e dos Apps";
+/* Accessibility (new name: %1$@) */
+"permission.accessibility.renamed" = "Acessibilidade (novo nome: %1$@)";
+/* %{accessibility} */
+"permission.accessibility.title" = "%{accessibility}";
+/* Open System Settings */
+"permission.action.open_settings" = "Abrir Ajustes do Sistema";
+/* Allow */
+"permission.action.request" = "Permitir";
+/* In System Settings, under Automation, turn on “System Events” for ClickMic. Then you can switch between light and dark mode. */
+"permission.automation.denied_notice" = "Nos Ajustes do Sistema, em Automação, ative “Eventos do Sistema” para o ClickMic. Depois, você poderá alternar entre os modos claro e escuro.";
+/* Lets ClickMic switch between light and dark mode. macOS calls this controlling “System Events”. */
+"permission.automation.description" = "Permite que o ClickMic alterne entre os modos claro e escuro. O macOS chama isso de controlar “Eventos do Sistema”.";
+/* Automation */
+"permission.automation.title" = "Automação";
+/* Lets ClickMic connect to your remote and receive its button presses and your voice. */
+"permission.bluetooth.description" = "Permite que o ClickMic se conecte ao seu controle remoto e receba os toques nos botões e a sua voz.";
+/* Open Bluetooth Settings */
+"permission.bluetooth.open_connection" = "Abrir Ajustes do Bluetooth";
+/* Open Bluetooth Permission */
+"permission.bluetooth.open_privacy" = "Abrir Permissão do Bluetooth";
+/* Bluetooth */
+"permission.bluetooth.title" = "Bluetooth";
+/* Steps to allow ClickMic to override system protections in System Settings */
+"permission.guide.accessibility_label" = "Etapas para permitir que o ClickMic ignore as proteções do sistema nos Ajustes do Sistema";
+/* When you use the remote or a shortcut you set, ClickMic runs the action in the app in front and finds its text fields and scroll areas. With History on, it also reads the text field you speak into, in the apps you add.\nmacOS shows these warnings for every app that can control the whole Mac. */
+"permission.guide.scope.body" = "Quando você usa o controle remoto ou um atalho que definiu, o ClickMic executa a ação no app em uso e encontra os campos de texto e as áreas de rolagem dele. Com o Histórico ativado, ele também lê o campo de texto em que você fala, nos apps que você adicionar.\nO macOS mostra esses avisos para todo app que pode controlar o Mac inteiro.";
+/* How ClickMic Uses This Permission */
+"permission.guide.scope.title" = "Como o ClickMic Usa Esta Permissão";
+/* Allowed */
+"permission.guide.status.added" = "Permitido";
+/* ClickMic checks when you are done */
+"permission.guide.status.idle" = "O ClickMic verifica quando você terminar";
+/* Click “+” below the list of apps. */
+"permission.guide.step.add" = "Clique em “+” abaixo da lista de apps.";
+/* Confirm with Touch ID or your password. */
+"permission.guide.step.authenticate" = "Confirme com o Touch ID ou com sua senha.";
+/* Choose “ClickMic” under “Recently Requested”. */
+"permission.guide.step.choose_app" = "Escolha “ClickMic” em “Solicitações recentes”.";
+/* Click “OK” for each warning, then click “Allow System & App Protection Override”. */
+"permission.guide.step.confirm" = "Clique em “OK” em cada aviso e depois em “Permitir Anulação da Proteção do Sistema e dos Apps”.";
+/* Click “Override System Protections”. */
+"permission.guide.step.override" = "Clique em “Ignorar Proteções do Sistema”.";
+/* %{accessibility_name} */
+"permission.guide.title" = "%{accessibility_name}";
+/* Drag ClickMic to the permission list */
+"permission.helper.accessibility_label" = "Arraste o ClickMic para a lista de permissões";
+/* Allowed */
+"permission.helper.added" = "Permitido";
+/* Added. Checking… */
+"permission.helper.checking" = "Adicionado. Verificando…";
+/* Drag this */
+"permission.helper.drag" = "Arraste isto";
+/* Could not add it. Click “+”. */
+"permission.helper.drag_failed" = "Não foi adicionado. Clique em “+”.";
+/* Drag to the list or click “+” */
+"permission.helper.hint" = "Arraste até a lista ou clique em “+”";
+/* ClickMic checks after you drop it */
+"permission.helper.idle" = "O ClickMic verifica quando você soltar";
+/* ClickMic */
+"permission.helper.product" = "ClickMic";
+/* Open System Settings */
+"permission.helper.reopen" = "Abrir Ajustes do Sistema";
+/* Waiting for permission… */
+"permission.helper.waiting" = "Aguardando permissão…";
+/* Lets ClickMic notice when you press the remote’s buttons or your voice key. */
+"permission.input_monitoring.description" = "Permite que o ClickMic detecte quando você pressiona os botões do controle remoto ou sua tecla de voz.";
+/* Input Monitoring */
+"permission.input_monitoring.title" = "Monitoração de Entrada";
+/* Allowed */
+"permission.status.enabled" = "Permitido";
+/* Not needed */
+"permission.status.not_needed" = "Não necessário";
+/* Not allowed */
+"permission.status.pending" = "Não permitido";
+
+/* Already allowed in System Settings? Remove ClickMic from the list there, then allow it again. */
+"permissions.upgrade_identity_help" = "Já permitiu nos Ajustes do Sistema? Remova o ClickMic da lista e permita novamente.";
+
+/* Back button */
+"remote.button.full.back" = "Voltar";
+/* Down button */
+"remote.button.full.down" = "Abaixo";
+/* Home button */
+"remote.button.full.home" = "Início";
+/* Left button */
+"remote.button.full.left" = "Esquerda";
+/* Menu button */
+"remote.button.full.menu" = "Menu";
+/* OK button */
+"remote.button.full.ok" = "OK";
+/* Power button */
+"remote.button.full.power" = "Liga/Desliga";
+/* Right button */
+"remote.button.full.right" = "Direita";
+/* TV button */
+"remote.button.full.tv" = "TV";
+/* Up button */
+"remote.button.full.up" = "Acima";
+/* Volume − */
+"remote.button.full.volume_down" = "Volume −";
+/* Volume + */
+"remote.button.full.volume_up" = "Volume +";
+/* Connected, but the buttons are not working. */
+"remote.card.detail.buttons_failed" = "Conectado, mas os botões não estão funcionando.";
+/* Canceled. Click “Connect” to try again. */
+"remote.card.detail.cancelled" = "Cancelado. Clique em “Conectar” para tentar novamente.";
+/* Connected. Checking the buttons and the microphone… */
+"remote.card.detail.checking" = "Conectado. Verificando os botões e o microfone…";
+/* Connected. Checking the buttons and the microphone… */
+"remote.card.detail.confirming" = "Conectado. Verificando os botões e o microfone…";
+/* Connected and ready. */
+"remote.card.detail.connected" = "Conectado e pronto.";
+/* Connecting… Click “Cancel” to stop. */
+"remote.card.detail.connecting" = "Conectando… Clique em “Cancelar” para parar.";
+/* Connected, but the buttons and the microphone are not working. */
+"remote.card.detail.device_failed" = "Conectado, mas os botões e o microfone não estão funcionando.";
+/* Not connected. */
+"remote.card.detail.disconnected" = "Não conectado.";
+/* Not found. Press any button on the remote, then click “Connect”. */
+"remote.card.detail.not_found" = "Não encontrado. Pressione qualquer botão do controle remoto e clique em “Conectar”.";
+/* Stopped trying to connect. Press any button on the remote, then click “Connect”. */
+"remote.card.detail.paused" = "Parou de tentar conectar. Pressione qualquer botão do controle remoto e clique em “Conectar”.";
+/* Connected, but the microphone is not working. */
+"remote.card.detail.voice_failed" = "Conectado, mas o microfone não está funcionando.";
+/* Fix */
+"remote.card.recover_voice" = "Corrigir";
+/* Fix Microphone */
+"remote.card.recover_voice.help" = "Corrigir Microfone";
+/* Buttons not working */
+"remote.card.status.buttons_failed" = "Botões não funcionam";
+/* Canceled */
+"remote.card.status.cancelled" = "Cancelado";
+/* Checking… */
+"remote.card.status.checking" = "Verificando…";
+/* Checking… */
+"remote.card.status.confirming" = "Verificando…";
+/* Connected */
+"remote.card.status.connected" = "Conectado";
+/* Connecting… */
+"remote.card.status.connecting" = "Conectando…";
+/* Not working */
+"remote.card.status.device_failed" = "Não funciona";
+/* Not connected */
+"remote.card.status.disconnected" = "Não conectado";
+/* Not found */
+"remote.card.status.not_found" = "Não encontrado";
+/* Stopped trying */
+"remote.card.status.paused" = "Parou de tentar";
+/* Microphone not working */
+"remote.card.status.voice_failed" = "Microfone não funciona";
+/* Xiaomi Bluetooth Remote 2 */
+"remote.device.model.rc001" = "Xiaomi Bluetooth Remote 2";
+/* Xiaomi Bluetooth Remote 2 Pro */
+"remote.device.model.rc003" = "Xiaomi Bluetooth Remote 2 Pro";
+/* Unknown remote */
+"remote.device.model.unknown" = "Controle desconhecido";
+/* Unknown remote */
+"remote.device.model.unrecognized" = "Controle desconhecido";
+/* Charging */
+"remote.device.power.charging" = "Carregando";
+/* Plugged in */
+"remote.device.power.external" = "Na tomada";
+/* Remote 2 */
+"remote.device.short.rc001" = "Remote 2";
+/* Remote 2 Pro */
+"remote.device.short.rc003" = "Remote 2 Pro";
+/* Remote */
+"remote.device.short.unknown" = "Controle";
+/* Unknown name */
+"remote.device.system_name_unknown" = "Nome desconhecido";
+
+/* Clear Scroll Area */
+"scroll_region.clear" = "Limpar Área de Rolagem";
+/* Click the part that should scroll (%1$d) */
+"scroll_region.countdown" = "Clique na parte que deve rolar (%1$d)";
+/* Test Scroll to Bottom */
+"scroll_region.edge_bottom" = "Testar Rolar até o Final";
+/* Scrolled to the bottom. */
+"scroll_region.edge_bottom_done" = "Rolou até o final.";
+/* Could not scroll. Open a window in the app, then try again. */
+"scroll_region.edge_failed" = "Não foi possível rolar. Abra uma janela no app e tente novamente.";
+/* Test Scroll to Top */
+"scroll_region.edge_top" = "Testar Rolar até o Topo";
+/* Scrolled to the top. */
+"scroll_region.edge_top_done" = "Rolou até o topo.";
+/* “Page Up” and “Page Down” scroll this part of the app. */
+"scroll_region.help" = "“Subir Uma Página” e “Descer Uma Página” rolam esta parte do app.";
+/* Learn Scroll Area */
+"scroll_region.learn" = "Aprender Área de Rolagem";
+/* Could not find a scroll area. Try again and click the content: messages, a document or a terminal. */
+"scroll_region.learn_failed" = "Não foi possível encontrar uma área de rolagem. Tente novamente e clique no conteúdo: mensagens, um documento ou um terminal.";
+/* Scroll area learned. Test it with the buttons above. */
+"scroll_region.learn_succeeded" = "Área de rolagem aprendida. Teste-a com os botões acima.";
+/* Use Built-in Scroll Area */
+"scroll_region.reset" = "Usar Área de Rolagem Predefinida";
+/* Learned */
+"scroll_region.status_learned" = "Aprendida";
+/* Not learned yet */
+"scroll_region.status_needs_calibration" = "Ainda não aprendida";
+/* Built-in */
+"scroll_region.status_preset" = "Predefinida";
+/* Test Page Down */
+"scroll_region.test_down" = "Testar Descer Uma Página";
+/* Could not scroll. Open a window in the app, and check that %{accessibility} is allowed. */
+"scroll_region.test_failed" = "Não foi possível rolar. Abra uma janela no app e verifique se a permissão %{accessibility} está ativada.";
+/* It works. The content moved. */
+"scroll_region.test_moved" = "Funciona. O conteúdo se moveu.";
+/* ClickMic does not know this app’s scroll area yet. Click “Learn Scroll Area” first. */
+"scroll_region.test_needs_calibration" = "O ClickMic ainda não conhece a área de rolagem deste app. Primeiro, clique em “Aprender Área de Rolagem”.";
+/* ClickMic scrolled. Check whether the content moved. */
+"scroll_region.test_sent" = "O ClickMic rolou. Verifique se o conteúdo se moveu.";
+/* The content did not move. It may already be at the top or bottom. If not, learn the scroll area again. */
+"scroll_region.test_unconfirmed" = "O conteúdo não se moveu. Talvez já esteja no topo ou no final. Se não estiver, repita o aprendizado da área de rolagem.";
+/* Test Page Up */
+"scroll_region.test_up" = "Testar Subir Uma Página";
+/* Scroll Area */
+"scroll_region.title" = "Área de Rolagem";
+
+/* Always */
+"settings.general.action_feedback.all" = "Sempre";
+/* Only errors */
+"settings.general.action_feedback.failures" = "Só erros";
+/* A small message appears when you press a button on the remote. */
+"settings.general.action_feedback.help" = "Uma pequena mensagem aparece quando você pressiona um botão do controle remoto.";
+/* Never */
+"settings.general.action_feedback.off" = "Nunca";
+/* Show if an action worked */
+"settings.general.action_feedback.title" = "Mostrar se uma ação funcionou";
+/* General */
+"settings.general.title" = "Geral";
+/* virtual microphone */
+"settings.import_notice.item.audio_device" = "microfone virtual";
+/* button actions */
+"settings.import_notice.item.button_mapping" = "ações dos botões";
+/* app settings */
+"settings.import_notice.item.custom_application" = "ajustes de apps";
+/* other settings */
+"settings.import_notice.item.other" = "outros ajustes";
+/* Not installed on this Mac: %1$@. Buttons that open these apps will work once you install them. */
+"settings.import_notice.missing_app" = "Falta instalar neste Mac: %1$@. Os botões que abrem esses apps funcionarão depois da instalação.";
+/* This message disappears when you quit ClickMic. */
+"settings.import_notice.next_step" = "Esta mensagem desaparece quando você encerra o ClickMic.";
+/* Not imported: %1$@. Set these up again. */
+"settings.import_notice.rejected" = "Não foi possível importar: %1$@. Configure isso novamente.";
+/* ,  */
+"settings.import_notice.separator" = ", ";
+/* Some settings need your attention */
+"settings.import_notice.title" = "Alguns ajustes precisam da sua atenção";
+/* Action results, export and import, setup guide, logs */
+"settings.more.summary" = "Resultados das ações, exportação e importação, assistente, registros";
+/* More Settings */
+"settings.more.title" = "Mais Ajustes";
+/* Permissions, language, icons and startup */
+"settings.page.subtitle" = "Permissões, idioma, ícones e inicialização";
+/* Settings */
+"settings.page.title" = "Ajustes";
+/* All Permissions */
+"settings.permissions.all" = "Todas as Permissões";
+/* ClickMic still needs these permissions */
+"settings.permissions.missing" = "O ClickMic ainda precisa destas permissões";
+/* Other Permissions */
+"settings.permissions.others" = "Outras Permissões";
+/* ClickMic has all the permissions it needs */
+"settings.permissions.ready" = "O ClickMic tem todas as permissões necessárias";
+/* Apps */
+"settings.section.applications" = "Apps";
+/* Apps */
+"settings.section.applications.sidebar" = "Apps";
+/* Buttons */
+"settings.section.buttons" = "Botões";
+/* Connection */
+"settings.section.connection" = "Conexão";
+/* Permissions */
+"settings.section.permissions" = "Permissões";
+/* Settings */
+"settings.section.settings" = "Ajustes";
+/* Statistics */
+"settings.section.statistics" = "Estatísticas";
+/* History */
+"settings.section.transcripts" = "Histórico";
+/* Voice Typing */
+"settings.section.voice_input" = "Voz";
+
+/* Let a friend scan this code, or send them the link. Both open ClickMic’s GitHub page. */
+"share.card.title" = "Peça a um amigo para escanear este código ou envie o link. Os dois abrem a página do ClickMic no GitHub.";
+/* Copies the link that is also in the QR code. */
+"share.copy.accessibility_hint" = "Copia o link que também está no QR code.";
+/* Copy Link */
+"share.copy_action" = "Copiar Link";
+/* Could not copy the link. Try again. */
+"share.copy_failed" = "Não foi possível copiar o link. Tente novamente.";
+/* Link copied */
+"share.copy_succeeded" = "Link copiado";
+/* Invite friends to try voice typing with a remote. */
+"share.description" = "Convide amigos para experimentar a digitação por voz com um controle remoto.";
+/* Scan it with a phone to open the page. */
+"share.qr.accessibility_hint" = "Escaneie com um celular para abrir a página.";
+/* QR code for ClickMic’s GitHub page */
+"share.qr.accessibility_label" = "QR code da página do ClickMic no GitHub";
+/* Share ClickMic */
+"share.title" = "Compartilhar o ClickMic";
+
+/* Record Shortcut */
+"shortcut.action.record" = "Gravar Atalho";
+/* Record Again */
+"shortcut.action.record_again" = "Gravar Novamente";
+/* Could not record the shortcut. Check that %{accessibility} and Input Monitoring are allowed, then try again. If that does not help, reopen ClickMic. */
+"shortcut.editor.capture_unavailable" = "Não foi possível gravar o atalho. Verifique se as permissões %{accessibility} e Monitoração de Entrada estão ativadas e tente novamente. Se isso não ajudar, reabra o ClickMic.";
+/* Choose a shortcut below, or record one by pressing it on your keyboard. */
+"shortcut.editor.click_first_help" = "Escolha um atalho abaixo ou grave um pressionando-o no teclado.";
+/* Not set */
+"shortcut.editor.not_recorded" = "Não definido";
+/* To record a shortcut, ClickMic needs the %{accessibility} permission. Allow it in System Settings, then try again. */
+"shortcut.editor.permission_required" = "Para gravar um atalho, o ClickMic precisa da permissão %{accessibility}. Ative-a nos Ajustes do Sistema e tente novamente.";
+/* Now press the shortcut: one key or several together. */
+"shortcut.editor.recording_prompt" = "Agora pressione o atalho: uma tecla ou várias juntas.";
+/* Shortcut recorded */
+"shortcut.editor.success" = "Atalho gravado";
+/* Command */
+"shortcut.modifier.command" = "Command";
+/* Control */
+"shortcut.modifier.control" = "Control";
+/* Fn */
+"shortcut.modifier.function" = "Fn";
+/* Option */
+"shortcut.modifier.option" = "Option";
+/* Shift */
+"shortcut.modifier.shift" = "Shift";
+/* F13–F20 Keys */
+"shortcut.picker.keyboard.extended_functions" = "Teclas F13–F20";
+/* Choose shortcut %1$@ */
+"shortcut.picker.keyboard.key_accessibility" = "Escolher atalho %1$@";
+/* Main Keyboard */
+"shortcut.picker.keyboard.main" = "Teclado Principal";
+/* Arrow and Page Keys */
+"shortcut.picker.keyboard.navigation" = "Teclas de Seta e de Página";
+/* Number Pad */
+"shortcut.picker.keyboard.number_pad" = "Teclado Numérico";
+/* On-Screen Keyboard */
+"shortcut.picker.mode.keyboard" = "Teclado na Tela";
+/* Common Shortcuts */
+"shortcut.picker.mode.presets" = "Atalhos Comuns";
+/* In order: Control, Option, Shift, Command and Fn. Click the ones your shortcut includes, then click one key below. */
+"shortcut.picker.modifiers.help" = "Na ordem: Control, Option, Shift, Command e Fn. Clique nas que fazem parte do seu atalho e depois em uma tecla abaixo.";
+/* Modifier Keys */
+"shortcut.picker.modifiers.title" = "Teclas Modificadoras";
+/* Click a shortcut to save it for this button. */
+"shortcut.picker.presets.help" = "Clique em um atalho para salvá-lo neste botão.";
+/* How to choose the shortcut */
+"shortcut.picker.selection_method" = "Como escolher o atalho";
+/* For a shortcut that is just one of these keys. */
+"shortcut.picker.standalone_modifiers.help" = "Para um atalho que é só uma destas teclas.";
+/* One Modifier Key Alone */
+"shortcut.picker.standalone_modifiers.title" = "Só Uma Tecla Modificadora";
+/* Fn */
+"shortcut.standalone_modifier.function" = "Fn";
+/* Left Command */
+"shortcut.standalone_modifier.left_command" = "Command Esquerda";
+/* Left Control */
+"shortcut.standalone_modifier.left_control" = "Control Esquerda";
+/* Left Option */
+"shortcut.standalone_modifier.left_option" = "Option Esquerda";
+/* Left Shift */
+"shortcut.standalone_modifier.left_shift" = "Shift Esquerda";
+/* Right Command */
+"shortcut.standalone_modifier.right_command" = "Command Direita";
+/* Right Control */
+"shortcut.standalone_modifier.right_control" = "Control Direita";
+/* Right Option */
+"shortcut.standalone_modifier.right_option" = "Option Direita";
+/* Right Shift */
+"shortcut.standalone_modifier.right_shift" = "Shift Direita";
+
+/* Click a day to see its numbers. */
+"statistics.calendar.hint" = "Clique em um dia para ver os números dele.";
+/* Open History */
+"statistics.calendar.open_reflections" = "Ir para Histórico";
+/* %1$@\nHistory entries: %2$@\nButton presses: %3$@\nSpeaking time: %4$@ */
+"statistics.calendar.summary" = "%1$@\nItens no Histórico: %2$@\nToques nos botões: %3$@\nTempo de fala: %4$@";
+/* Usage Calendar */
+"statistics.calendar.title" = "Calendário de Uso";
+/*  */
+"statistics.metric.count_unit" = "";
+/* Longest speaking time */
+"statistics.metric.longest_voice" = "Maior tempo de fala";
+/* Total button presses */
+"statistics.metric.total_button_count" = "Total de toques";
+/* Total speaking time */
+"statistics.metric.total_voice_duration" = "Tempo total de fala";
+/* Button presses this week */
+"statistics.metric.week_button_count" = "Toques nesta semana";
+/* Button presses and speaking time, saved only on this Mac */
+"statistics.page.subtitle" = "Toques nos botões e tempo de fala, salvos só neste Mac";
+/* Statistics */
+"statistics.page.title" = "Estatísticas";
+/* Most-Used Actions */
+"statistics.ranking.actions" = "Ações Mais Usadas";
+/* Most-Used Buttons */
+"statistics.ranking.buttons" = "Botões Mais Usados";
+/* No data yet. Press a button on the remote and it will appear here. */
+"statistics.ranking.empty" = "Ainda não há dados. Pressione um botão do controle remoto e ele aparecerá aqui.";
+/* Show All */
+"statistics.ranking.show_all" = "Mostrar Tudo";
+/* Show Less */
+"statistics.ranking.show_less" = "Mostrar Menos";
+/* Rankings */
+"statistics.ranking.title" = "Rankings";
+/* Unknown app */
+"statistics.ranking.unknown_app" = "App desconhecido";
+/* Open History */
+"statistics.ranking.view_all" = "Ir para Histórico";
+/* Longest Speaking Times */
+"statistics.ranking.voice_sessions" = "Maiores Tempos de Fala";
+/* Recording-%1$@.m4a */
+"statistics.recordings.export_filename" = "Gravação-%1$@.m4a";
+/* All apps */
+"statistics.transcripts.all_applications" = "Todos os apps";
+/* Last 7 Days */
+"statistics.transcripts.all_records" = "Últimos 7 Dias";
+/* Add App… */
+"statistics.transcripts.allowed_apps.add" = "Adicionar App…";
+/* Choose App… */
+"statistics.transcripts.allowed_apps.add_confirm.confirm" = "Escolher App…";
+/* ClickMic can only save text from ordinary text fields. Websites, some chat apps and some editors may not work. WeChat, QQ and other Tencent apps cannot be added. */
+"statistics.transcripts.allowed_apps.add_confirm.message" = "O ClickMic só consegue salvar texto de campos de texto comuns. Sites, alguns apps de mensagens e alguns editores podem não funcionar. Não é possível adicionar o WeChat, o QQ e outros apps da Tencent.";
+/* Some apps do not work with History */
+"statistics.transcripts.allowed_apps.add_confirm.title" = "Alguns apps não funcionam com o Histórico";
+/* Add the apps where you use voice typing. History saves what you say there. */
+"statistics.transcripts.allowed_apps.empty_detail" = "Adicione os apps em que você usa a digitação por voz. O Histórico salva o que você fala neles.";
+/* No apps added yet */
+"statistics.transcripts.allowed_apps.empty_title" = "Nenhum app adicionado ainda";
+/* Only what you say in these apps is saved. */
+"statistics.transcripts.allowed_apps.note" = "Só é salvo o que você fala nestes apps.";
+/* Add */
+"statistics.transcripts.allowed_apps.picker_prompt" = "Adicionar";
+/* Add Apps to History */
+"statistics.transcripts.allowed_apps.picker_title" = "Adicionar Apps ao Histórico";
+/* Delete from History */
+"statistics.transcripts.allowed_apps.remove" = "Apagar do Histórico";
+/* Delete %1$@ from History */
+"statistics.transcripts.allowed_apps.remove_app" = "Apagar %1$@ do Histórico";
+/* All text and recordings from this app go to the Trash. Nothing new is saved. The app itself stays on your Mac. */
+"statistics.transcripts.allowed_apps.remove_confirm.message" = "Todos os textos e gravações deste app vão para o Lixo. Nada novo será salvo. O app em si continua no Mac.";
+/* Delete %1$@ from History? */
+"statistics.transcripts.allowed_apps.remove_confirm.title" = "Apagar %1$@ do Histórico?";
+/* Apps you added */
+"statistics.transcripts.allowed_apps.title" = "Apps adicionados";
+/* Show entries from */
+"statistics.transcripts.application_filter" = "Mostrar itens de";
+/* Copy text */
+"statistics.transcripts.copy" = "Copiar texto";
+/* Delete All */
+"statistics.transcripts.delete_all" = "Apagar Tudo";
+/* All entries and recordings from all apps go to the Trash, including those not shown now. */
+"statistics.transcripts.delete_all_confirm.message" = "Todos os itens e gravações de todos os apps vão para o Lixo, incluindo os que não aparecem agora.";
+/* Delete all entries and recordings? */
+"statistics.transcripts.delete_all_confirm.title" = "Apagar todos os itens e gravações?";
+/* Delete entry and recording */
+"statistics.transcripts.delete_entry" = "Apagar item e gravação";
+/* Both go to the Trash. The text in the app stays as it is. */
+"statistics.transcripts.delete_entry_confirm.message" = "Os dois vão para o Lixo. O texto no app não muda.";
+/* Delete this entry and its recording? */
+"statistics.transcripts.delete_entry_confirm.title" = "Apagar este item e a gravação dele?";
+/* Delete entry */
+"statistics.transcripts.delete_record" = "Apagar item";
+/* It goes to the Trash. The text in the app stays as it is. */
+"statistics.transcripts.delete_record_confirm.message" = "Ele vai para o Lixo. O texto no app não muda.";
+/* Delete this entry? */
+"statistics.transcripts.delete_record_confirm.title" = "Apagar este item?";
+/* Text and recordings stay on this Mac. */
+"statistics.transcripts.description" = "Os textos e as gravações ficam neste Mac.";
+/* Turn it on, then add apps. */
+"statistics.transcripts.disabled_detail" = "Ative o Histórico e adicione apps.";
+/* Entries you saved before are still on this Mac. Turn on History to see or delete them. */
+"statistics.transcripts.disabled_kept" = "Os itens que você salvou antes ainda estão neste Mac. Ative o Histórico para vê-los ou apagá-los.";
+/* History is off */
+"statistics.transcripts.disabled_title" = "O Histórico está desativado";
+/* The next time you speak in an app you added, the text will appear here. */
+"statistics.transcripts.empty" = "Na próxima vez que você falar em um app adicionado, o texto aparecerá aqui.";
+/* No entries yet */
+"statistics.transcripts.empty_title" = "Nenhum item ainda";
+/* Save to History */
+"statistics.transcripts.enable" = "Salvar no Histórico";
+/* %1$@ entries */
+"statistics.transcripts.entry_count" = "%1$@ itens";
+/* %1$@ entry */
+"statistics.transcripts.entry_count_one" = "%1$@ item";
+/* Only what you say in apps you added is saved. */
+"statistics.transcripts.fact.apps" = "Só é salvo o que você fala nos apps que adicionou.";
+/* Text and recordings stay on this Mac. */
+"statistics.transcripts.fact.local" = "Os textos e as gravações ficam neste Mac.";
+/* Deleted entries go to the Trash, and you can restore them from there. */
+"statistics.transcripts.fact.trash" = "Os itens apagados vão para o Lixo, e você pode restaurá-los de lá.";
+/* No entries in the last 7 days. Choose an app above to see older ones. */
+"statistics.transcripts.no_recent_records" = "Nenhum item nos últimos 7 dias. Escolha um app acima para ver os mais antigos.";
+/* ,  */
+"statistics.transcripts.options.app_separator" = ", ";
+/* No apps added yet */
+"statistics.transcripts.options.no_apps" = "Nenhum app adicionado ainda";
+/* Text and recordings */
+"statistics.transcripts.options.text_and_audio" = "Texto e gravações";
+/* Text only */
+"statistics.transcripts.options.text_only" = "Só texto";
+/* What Is Saved */
+"statistics.transcripts.options.title" = "O Que É Salvo";
+/* History cannot save text without this permission. */
+"statistics.transcripts.permission_detail" = "O Histórico não consegue salvar texto sem esta permissão.";
+/* Only what you say in apps you added is saved. Deleted entries go to the Trash. */
+"statistics.transcripts.privacy" = "Só é salvo o que você fala nos apps que adicionou. Os itens apagados vão para o Lixo.";
+/* Delete recording */
+"statistics.transcripts.recording_delete" = "Apagar gravação";
+/* It goes to the Trash. The text in the app stays as it is. */
+"statistics.transcripts.recording_delete_confirm.message" = "Ela vai para o Lixo. O texto no app não muda.";
+/* Delete this recording? */
+"statistics.transcripts.recording_delete_confirm.title" = "Apagar esta gravação?";
+/* %1$d sec */
+"statistics.transcripts.recording_duration" = "%1$d s";
+/* Save recordings */
+"statistics.transcripts.recording_enable" = "Salvar gravações";
+/* Keeps your voice with the text, so you can listen to it again. */
+"statistics.transcripts.recording_enable.detail" = "Guarda sua voz junto com o texto para você poder ouvi-la novamente.";
+/* Export recording */
+"statistics.transcripts.recording_export" = "Exportar gravação";
+/* Pause playback */
+"statistics.transcripts.recording_pause" = "Pausar reprodução";
+/* Play recording */
+"statistics.transcripts.recording_play" = "Reproduzir gravação";
+/* Could not play this recording. The file may be damaged. You can delete it. */
+"statistics.transcripts.recording_playback_error.invalid" = "Não foi possível reproduzir esta gravação. O arquivo pode estar danificado. Você pode apagá-la.";
+/* Could not play this recording. The file may have been moved or deleted. Look in the Trash. */
+"statistics.transcripts.recording_playback_error.missing" = "Não foi possível reproduzir esta gravação. O arquivo pode ter sido movido ou apagado. Procure no Lixo.";
+/* Could not play this recording. Try again later. */
+"statistics.transcripts.recording_playback_error.unavailable" = "Não foi possível reproduzir esta gravação. Tente novamente mais tarde.";
+/* Resume playback */
+"statistics.transcripts.recording_resume" = "Retomar reprodução";
+/* Stop playback */
+"statistics.transcripts.recording_stop" = "Parar reprodução";
+/* Look back at what you said with voice typing */
+"statistics.transcripts.subtitle" = "Reveja o que você falou com a digitação por voz";
+/* History */
+"statistics.transcripts.title" = "Histórico";
+/* Turn On History */
+"statistics.transcripts.turn_on" = "Ativar Histórico";
+/* Unknown app */
+"statistics.transcripts.unknown_application" = "Desconhecido";
+/* No data yet. Use voice typing once and it will appear here. */
+"statistics.voice_ranking.empty" = "Ainda não há dados. Use a digitação por voz uma vez e o tempo de fala aparecerá aqui.";
+
+/* %1$@: remote connected */
+"status_item.state.connected" = "%1$@: controle conectado";
+/* %1$@: remote not connected */
+"status_item.state.disconnected" = "%1$@: controle não conectado";
+/* %1$@: listening… */
+"status_item.state.streaming" = "%1$@: ouvindo…";
+
+/* Double Press */
+"trigger.double_click" = "Toque Duplo";
+/* Long Press */
+"trigger.long_press" = "Toque Longo";
+/* Single Press */
+"trigger.single_click" = "Toque Simples";
+
+/* %1$@ h %2$@ min */
+"usage.duration.compact_hours_minutes" = "%1$@ h %2$@ min";
+/* %1$@ min %2$@ sec */
+"usage.duration.compact_minutes_seconds" = "%1$@ min %2$@ s";
+/* %1$@ sec */
+"usage.duration.seconds" = "%1$@ s";
+
+/* Holding the voice button is like holding Fn */
+"voice_button.status.fn_enabled" = "Segurar o botão de voz é como segurar a tecla Fn";
+/* Fn is held. Release the voice button to stop. */
+"voice_button.status.fn_pressed" = "A tecla Fn está pressionada. Solte o botão de voz para parar.";
+/* Fn released */
+"voice_button.status.fn_released" = "A tecla Fn foi solta";
+/* The text field is ready */
+"voice_button.status.input_ready" = "O campo de texto está pronto";
+/* Voice typing did not start because the text field was not ready. Click in the field, then speak again. */
+"voice_button.status.input_unavailable" = "A digitação por voz não começou porque o campo de texto não estava pronto. Clique no campo e fale de novo.";
+/* Holding the voice button is like holding Left Command */
+"voice_button.status.left_command_enabled" = "Segurar o botão de voz é como segurar a tecla Command Esquerda";
+/* Left Command is held. Release the voice button to stop. */
+"voice_button.status.left_command_pressed" = "A tecla Command Esquerda está pressionada. Solte o botão de voz para parar.";
+/* Left Command released */
+"voice_button.status.left_command_released" = "A tecla Command Esquerda foi solta";
+/* Holding the voice button is like holding Left Option */
+"voice_button.status.left_option_enabled" = "Segurar o botão de voz é como segurar a tecla Option Esquerda";
+/* Left Option is held. Release the voice button to stop. */
+"voice_button.status.left_option_pressed" = "A tecla Option Esquerda está pressionada. Solte o botão de voz para parar.";
+/* Left Option released */
+"voice_button.status.left_option_released" = "A tecla Option Esquerda foi solta";
+/* Setting up the voice button… */
+"voice_button.status.preparing" = "Configurando o botão de voz…";
+/* Holding the voice button is like holding Right Command */
+"voice_button.status.right_command_enabled" = "Segurar o botão de voz é como segurar a tecla Command Direita";
+/* Right Command is held. Release the voice button to stop. */
+"voice_button.status.right_command_pressed" = "A tecla Command Direita está pressionada. Solte o botão de voz para parar.";
+/* Right Command released */
+"voice_button.status.right_command_released" = "A tecla Command Direita foi solta";
+/* Holding the voice button is like holding Right Option */
+"voice_button.status.right_option_enabled" = "Segurar o botão de voz é como segurar a tecla Option Direita";
+/* Right Option is held. Release the voice button to stop. */
+"voice_button.status.right_option_pressed" = "A tecla Option Direita está pressionada. Solte o botão de voz para parar.";
+/* Right Option released */
+"voice_button.status.right_option_released" = "A tecla Option Direita foi solta";
+/* The voice button is not ready yet */
+"voice_button.status.waiting" = "O botão de voz ainda não está pronto";
+/* Waiting for the text field… */
+"voice_button.status.waiting_for_input" = "Aguardando o campo de texto…";
+
+/* Current input source */
+"voice_input.auto_switch.current" = "Layout de teclado atual";
+/* Unknown */
+"voice_input.auto_switch.current_unknown" = "Desconhecido";
+/* No input sources to choose from */
+"voice_input.auto_switch.empty" = "Não há layouts de teclado para escolher";
+/* Switch the input source when you speak */
+"voice_input.auto_switch.enable" = "Trocar o layout de teclado ao falar";
+/* Could not switch the input source. Try speaking again. */
+"voice_input.auto_switch.failed_hint_target_label" = "Não foi possível trocar o layout de teclado. Tente falar novamente.";
+/* No input source chosen yet */
+"voice_input.auto_switch.no_target" = "Nenhum layout de teclado escolhido ainda";
+/* ClickMic does not switch the input source. */
+"voice_input.auto_switch.off_hint" = "O ClickMic não troca o layout de teclado.";
+/* Choose Input Source */
+"voice_input.auto_switch.placeholder" = "Escolher Layout de Teclado";
+/* ClickMic switches the input source when you start to speak. */
+"voice_input.auto_switch.ready" = "O ClickMic troca o layout de teclado quando você começa a falar.";
+/* Switch back when you stop speaking */
+"voice_input.auto_switch.restore" = "Voltar ao layout anterior ao parar de falar";
+/* **%1$@** must use **%2$@** for “hold to talk”, and no other app may use **%3$@**. */
+"voice_input.auto_switch.shortcut_hint" = "**%1$@** precisa usar **%2$@** para “segurar para falar”, e nenhum outro app pode usar **%3$@**.";
+/* The chosen input source */
+"voice_input.auto_switch.shortcut_hint_unavailable_target" = "O layout de teclado escolhido";
+/* Off */
+"voice_input.auto_switch.summary_off" = "Desativado";
+/* Input source for voice typing */
+"voice_input.auto_switch.target_label" = "Layout de teclado para digitação por voz";
+/* Switch Input Source Automatically */
+"voice_input.auto_switch.title" = "Trocar Layout de Teclado Automaticamente";
+/* Not available */
+"voice_input.auto_switch.unavailable" = "Não disponível";
+/* The chosen input source is not available */
+"voice_input.auto_switch.unavailable_hint" = "O layout de teclado escolhido não está disponível";
+/* Not available */
+"voice_input.auto_switch.unavailable_short" = "Não disponível";
+/* Turn it on in the menu bar or on the Connection page, then press the voice key to speak. */
+"voice_input.capability.mac_microphone.detail" = "Ative-o na barra de menus ou na página Conexão e pressione a tecla de voz para falar.";
+/* This Mac’s microphone is off */
+"voice_input.capability.mac_microphone.title" = "O microfone do Mac está desativado";
+/* Connect it, or turn on this Mac’s microphone. */
+"voice_input.capability.no_remote.detail" = "Conecte-o ou ative o microfone do Mac.";
+/* Remote not connected */
+"voice_input.capability.no_remote.title" = "Controle não conectado";
+/* %1$@ + Space */
+"voice_input.mode.ask.subtitle_key" = "%1$@ + Espaço";
+/* Ask Anything */
+"voice_input.mode.ask.title" = "Pergunte qualquer coisa";
+/* The same shortcut starts and stops */
+"voice_input.mode.custom.subtitle" = "O mesmo atalho inicia e para";
+/* Custom */
+"voice_input.mode.custom.title" = "Personalizado";
+/* %1$@ key */
+"voice_input.mode.dictation.subtitle_key" = "Tecla %1$@";
+/* Voice typing */
+"voice_input.mode.dictation.title" = "Digitação por voz";
+/* Typeless mode */
+"voice_input.mode.title" = "Modo do Typeless";
+/* %1$@ + Left Shift */
+"voice_input.mode.translate.subtitle_key" = "%1$@ + Shift Esquerda";
+/* Translate */
+"voice_input.mode.translate.title" = "Traduzir";
+/* Open System Settings */
+"voice_input.permission.action" = "Abrir Ajustes do Sistema";
+/* ClickMic needs it to press Command or Option for you. Some apps do not tell the left key from the right key. */
+"voice_input.permission.detail" = "O ClickMic precisa dela para pressionar Command ou Option por você. Alguns apps não diferenciam a tecla esquerda da direita.";
+/* ClickMic needs it to press Fn for you. Typeless works as soon as you allow it. */
+"voice_input.permission.fn_tap_detail" = "O ClickMic precisa dela para pressionar Fn por você. O Typeless funciona assim que você ativar a permissão.";
+/* ClickMic needs the %{accessibility_name} permission */
+"voice_input.permission.title" = "O ClickMic precisa da permissão %{accessibility_name}";
+/* Listening… */
+"voice_input.readiness.listening" = "Ouvindo…";
+/* This Mac’s microphone is not working */
+"voice_input.readiness.mac_microphone_failed.title" = "O microfone do Mac não está funcionando";
+/* Open Connection */
+"voice_input.readiness.open_connection" = "Ir para Conexão";
+/* Choose one on the Connection page so that your voice typing app can hear you. */
+"voice_input.readiness.output_missing.detail" = "Escolha um na página Conexão para que seu app de digitação por voz possa ouvir você.";
+/* The virtual microphone is not available */
+"voice_input.readiness.output_missing.title" = "O microfone virtual não está disponível";
+/* Hold the voice button on the remote, speak, then release it. */
+"voice_input.readiness.ready.detail" = "Segure o botão de voz do controle remoto, fale e depois solte.";
+/* Using this Mac’s microphone. Press the voice key to speak. */
+"voice_input.readiness.ready.mac_microphone" = "O microfone do Mac está em uso. Pressione a tecla de voz para falar.";
+/* ClickMic is ready */
+"voice_input.readiness.ready.title" = "O ClickMic está pronto";
+/* The Connection page shows what to do. */
+"voice_input.readiness.remote_voice.detail" = "A página Conexão mostra o que fazer.";
+/* The remote’s microphone is not working */
+"voice_input.readiness.remote_voice.title" = "O microfone do controle não está funcionando";
+/* Open it before you speak. */
+"voice_input.readiness.tool_closed.detail" = "Abra-o antes de falar.";
+/* %1$@ is not running */
+"voice_input.readiness.tool_closed.title" = "%1$@ não está aberto";
+/* Open %1$@’s settings from the menu bar. */
+"voice_input.settings.app_only_hint" = "Abra os ajustes do app %1$@ pela barra de menus.";
+/* Open %1$@ */
+"voice_input.settings.open_app" = "Abrir %1$@";
+/* If no text appears, check these steps */
+"voice_input.setup.summary" = "Se nenhum texto aparecer, confira estas etapas";
+/* Setup Steps */
+"voice_input.setup.title" = "Etapas de Configuração";
+/* Set the **same shortcut** in **%1$@**. */
+"voice_input.steps.custom_shortcut" = "Defina o **mesmo atalho** no app **%1$@**.";
+/* Set its voice key to **%1$@**, the same key as in ClickMic. */
+"voice_input.steps.hold_align_key" = "Defina a tecla de voz como **%1$@**, a mesma do ClickMic.";
+/* **%1$@**: choose “hold to talk”. */
+"voice_input.steps.hold_shortcut" = "**%1$@**: escolha “segurar para falar”.";
+/* In **%1$@**, choose the **virtual microphone** (BlackHole 2ch or ClickMic) as the microphone. */
+"voice_input.steps.microphone" = "No app **%1$@**, escolha o **microfone virtual** (BlackHole 2ch ou ClickMic) como microfone.";
+/* In your voice typing app, choose the **virtual microphone** (BlackHole 2ch or ClickMic) as the microphone. */
+"voice_input.steps.microphone.other" = "No seu app de digitação por voz, escolha o **microfone virtual** (BlackHole 2ch ou ClickMic) como microfone.";
+/* In **Typeless**, set the shortcut for “Ask Anything” to **%1$@ + Space**. */
+"voice_input.steps.typeless_ask_shortcut_key" = "No **Typeless**, defina o atalho de “Pergunte qualquer coisa” como **%1$@ + Espaço**.";
+/* In **Typeless**, set the voice key to **%1$@**. */
+"voice_input.steps.typeless_keep_key" = "No **Typeless**, defina a tecla de voz como **%1$@**.";
+/* In **Typeless**, set the shortcut for “Translate” to **%1$@ + Left Shift**. */
+"voice_input.steps.typeless_translate_shortcut_key" = "No **Typeless**, defina o atalho de “Traduzir” como **%1$@ + Shift Esquerda**.";
+/* Speak instead of typing. The text appears where your cursor is. */
+"voice_input.subtitle" = "Fale em vez de digitar. O texto aparece onde está o cursor.";
+/* Close Message */
+"voice_input.switch_hint.close" = "Fechar Mensagem";
+/* Hide Steps */
+"voice_input.switch_hint.hide_steps" = "Ocultar Etapas";
+/* Open the voice typing app that you used before. */
+"voice_input.switch_hint.other.step1" = "Abra o app de digitação por voz que você usava antes.";
+/* If the voice key there is %1$@, choose another key or turn it off. */
+"voice_input.switch_hint.other.step2" = "Se a tecla de voz nele for %1$@, escolha outra tecla ou desative-a.";
+/* If your previous app also uses %1$@, both apps may listen at the same time. Choose another key in that app, or turn its voice key off. */
+"voice_input.switch_hint.other.text" = "Se o app anterior também usar %1$@, os dois apps podem ouvir ao mesmo tempo. Escolha outra tecla nesse app ou desative a tecla de voz dele.";
+/* Check the voice key in your previous app */
+"voice_input.switch_hint.other.title" = "Verifique a tecla de voz no app anterior";
+/* Show Steps */
+"voice_input.switch_hint.show_steps" = "Mostrar Etapas";
+/* the previous input source */
+"voice_input.switch_hint.target.fallback_name" = "O layout de teclado anterior";
+/* Open the settings of %1$@. */
+"voice_input.switch_hint.target.step1" = "%1$@: abra os ajustes dele.";
+/* If the voice key there is %1$@, choose another key or turn it off. */
+"voice_input.switch_hint.target.step2" = "Se a tecla de voz nele for %1$@, escolha outra tecla ou desative-a.";
+/* If %1$@ also uses %2$@, both input sources may listen at the same time. Choose another key in its settings, or turn its voice key off. */
+"voice_input.switch_hint.target.text" = "%1$@ também usa %2$@? Então os dois layouts de teclado podem ouvir ao mesmo tempo. Escolha outra tecla nos ajustes dele ou desative a tecla de voz dele.";
+/* Check the voice key in %1$@ */
+"voice_input.switch_hint.target.title" = "%1$@: verifique a tecla de voz";
+/* Open Typeless, then open its shortcut settings. */
+"voice_input.switch_hint.typeless.step1" = "Abra o Typeless e depois os ajustes de atalho dele.";
+/* If the voice key there is %1$@, choose another key or turn it off. */
+"voice_input.switch_hint.typeless.step2" = "Se a tecla de voz nele for %1$@, escolha outra tecla ou desative-a.";
+/* Do the same for the shortcuts of “Translate” and “Ask Anything”. */
+"voice_input.switch_hint.typeless.step3" = "Faça o mesmo com os atalhos de “Traduzir” e “Pergunte qualquer coisa”.";
+/* If Typeless also uses %1$@, both apps may listen at the same time. Choose another key in Typeless, or turn its voice key off. Check “Translate” and “Ask Anything” too. */
+"voice_input.switch_hint.typeless.text" = "Se o Typeless também usar %1$@, os dois apps podem ouvir ao mesmo tempo. Escolha outra tecla no Typeless ou desative a tecla de voz dele. Verifique também “Traduzir” e “Pergunte qualquer coisa”.";
+/* Check the voice key in Typeless */
+"voice_input.switch_hint.typeless.title" = "Verifique a tecla de voz no Typeless";
+/* Open Vokie, then open its settings from the menu bar. */
+"voice_input.switch_hint.vokie.step1" = "Abra o Vokie e depois os ajustes dele pela barra de menus.";
+/* If the voice key there is %1$@, choose another key or turn it off. */
+"voice_input.switch_hint.vokie.step2" = "Se a tecla de voz nele for %1$@, escolha outra tecla ou desative-a.";
+/* If Vokie also uses %1$@, both apps may listen at the same time. Choose another key in Vokie, or turn its voice key off. */
+"voice_input.switch_hint.vokie.text" = "Se o Vokie também usar %1$@, os dois apps podem ouvir ao mesmo tempo. Escolha outra tecla no Vokie ou desative a tecla de voz dele.";
+/* Check the voice key in Vokie */
+"voice_input.switch_hint.vokie.title" = "Verifique a tecla de voz no Vokie";
+/* Clear */
+"voice_input.test.clear" = "Limpar";
+/* Text field to try voice typing */
+"voice_input.test.field_label" = "Campo de texto para testar a digitação por voz";
+/* Try it here: say something and see if the text appears */
+"voice_input.test.placeholder" = "Teste aqui: fale algo e veja se o texto aparece";
+/* Voice Typing */
+"voice_input.title" = "Voz";
+/* Could not open %1$@. Try again. */
+"voice_input.tool.activate.failed" = "Não foi possível abrir o app %1$@. Tente novamente.";
+/* Could not find %1$@. Install it again. */
+"voice_input.tool.activate.unavailable" = "Não foi possível encontrar o app %1$@. Instale-o novamente.";
+/* Download */
+"voice_input.tool.install" = "Baixar";
+/* Any app with hold to talk */
+"voice_input.tool.other.detail" = "Qualquer app com “segurar para falar”";
+/* Your voice typing app */
+"voice_input.tool.other.in_text" = "Seu app de digitação por voz";
+/* Other app */
+"voice_input.tool.other.title" = "Outro app";
+/* Not installed */
+"voice_input.tool.status.not_installed" = "Não instalado";
+/* Not running */
+"voice_input.tool.status.not_opened" = "Não está aberto";
+/* Running */
+"voice_input.tool.status.opened" = "Aberto";
+/* Your voice typing app */
+"voice_input.tool.title" = "Seu app de digitação por voz";
+/* Also translates and answers questions */
+"voice_input.tool.typeless.detail" = "Também traduz e responde a perguntas";
+/* Typeless */
+"voice_input.tool.typeless.title" = "Typeless";
+/* Install it, or choose another voice typing app below. */
+"voice_input.tool.unavailable.app_detail" = "Instale-o ou escolha outro app de digitação por voz abaixo.";
+/* %1$@ is not installed */
+"voice_input.tool.unavailable.title" = "%1$@ não está instalado";
+/* Text appears as you speak */
+"voice_input.tool.vokie.detail" = "O texto aparece enquanto você fala";
+/* Vokie */
+"voice_input.tool.vokie.title" = "Vokie";
+/* Fn */
+"voice_input.trigger.key.short.fn" = "Fn";
+/* Left Command */
+"voice_input.trigger.key.short.left_command" = "Command Esquerda";
+/* Left Option */
+"voice_input.trigger.key.short.left_option" = "Option Esquerda";
+/* Right Command */
+"voice_input.trigger.key.short.right_command" = "Command Direita";
+/* Right Option */
+"voice_input.trigger.key.short.right_option" = "Option Direita";
+/* This key starts voice typing. Set the same key in your voice typing app. */
+"voice_input.voice_key.detail" = "Esta tecla inicia a digitação por voz. Defina a mesma tecla no seu app de digitação por voz.";
+/* Switch to Fn */
+"voice_input.voice_key.fn_required.action" = "Mudar para Fn";
+/* Switch the voice key to Fn to use Typeless. */
+"voice_input.voice_key.fn_required.detail" = "Mude a tecla de voz para Fn para usar o Typeless.";
+/* Typeless needs the Fn key */
+"voice_input.voice_key.fn_required.title" = "O Typeless precisa da tecla Fn";
+/* Voice key */
+"voice_input.voice_key.title" = "Tecla de voz";
+/* Open Website */
+"voice_input.website" = "Abrir Site";

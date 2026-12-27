@@ -4,31 +4,22 @@ import Testing
 
 @Suite("Onboarding 输入工具与控制来源配对")
 struct OnboardingVoicePairingPlanTests {
-    @Test func selectedRemotePhotoFollowsTheControlSource() {
-        #expect(
-            OnboardingRemotePhotoKind.resolve(
-                source: .xiaomiRemote,
-                selectedModel: nil
-            ) == .bundled(resourceName: "RC003-remote-photo")
-        )
-        #expect(
-            OnboardingRemotePhotoKind.resolve(
-                source: .xiaomiRemote,
-                selectedModel: .rc001
-            ) == .bundled(resourceName: "RC001-remote-photo")
-        )
-        #expect(
-            OnboardingRemotePhotoKind.resolve(
-                source: .xiaomiRemote,
-                selectedModel: .rc003
-            ) == .bundled(resourceName: "RC003-remote-photo")
-        )
-        #expect(
-            OnboardingRemotePhotoKind.resolve(
-                source: .xiaomiRemote,
-                selectedModel: .unknown
-            ) == .bundled(resourceName: "RC003-remote-photo")
-        )
+    @Test func theRemotePictureFollowsTheChosenModel() {
+        func picture(
+            _ source: OnboardingControlSource,
+            chosen: OnboardingXiaomiRemoteModel? = nil,
+            connected: XiaomiRemoteModel? = nil
+        ) -> OnboardingRemotePictureKind {
+            .resolve(source: source, selectedModel: connected, onboardingXiaomiModel: chosen)
+        }
+        #expect(picture(.xiaomiRemote, chosen: .rc001) == .model(.rc001))
+        #expect(picture(.xiaomiRemote, chosen: .rc003) == .model(.rc003))
+        #expect(picture(.xiaomiRemote, chosen: .rc001, connected: .rc003) == .model(.rc001))
+        #expect(picture(.xiaomiRemote, connected: .rc001) == .model(.rc001))
+        // Nothing is chosen, or the remote is not recognized: no picture of a remote that it may not be.
+        #expect(picture(.xiaomiRemote) == .placeholder)
+        #expect(picture(.xiaomiRemote, connected: .unknown) == .placeholder)
+        #expect(picture(.unselected, connected: .rc003) == .placeholder)
     }
 
     @Test func verifiedBindingWinsDuringOnboardingRerun() throws {

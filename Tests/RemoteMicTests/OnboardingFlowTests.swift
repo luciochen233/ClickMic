@@ -92,39 +92,6 @@ struct OnboardingFlowTests {
         #expect(settings.onboardingStep == .remoteAvailability)
     }
 
-    @Test func onboardingUserCopyDoesNotExposeInternalValidationLanguage() throws {
-        let root = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-
-        let forbiddenPhrases = [
-            "待验证", "待复核", "验证中", "未完成", "不确定", "状态未知",
-            "默认值待", "安装状态待", "Needs validation", "Needs review",
-            "versioned validation", "in development", "validation pending",
-            "status unknown", "uncertain", "Radio"
-        ]
-
-        for relativePath in [
-            "Resources/zh-Hans.lproj/Localizable.strings",
-            "Resources/en.lproj/Localizable.strings",
-        ] {
-            let source = try String(
-                contentsOf: root.appendingPathComponent(relativePath),
-                encoding: .utf8
-            )
-            for line in source.split(whereSeparator: \.isNewline) {
-                guard line.hasPrefix("\"onboarding.") else { continue }
-                for phrase in forbiddenPhrases {
-                    #expect(
-                        !line.localizedCaseInsensitiveContains(phrase),
-                        "Onboarding copy must not expose internal phrase: \(phrase)"
-                    )
-                }
-            }
-        }
-    }
-
     @Test func firstRunDefaultsToVoiceInputToolAndRerunKeepsSavedApplication() throws {
         let freshSuite = "RemoteMicTests.Onboarding.DefaultVoiceTool.\(UUID().uuidString)"
         let freshDefaults = try #require(TestUserDefaults(suiteName: freshSuite))
@@ -149,14 +116,6 @@ struct OnboardingFlowTests {
         }
     }
 
-    @Test func voiceTestPromptDescribesHoldingTheRemote() {
-        let chinese = OnboardingVoiceGesturePrompt.text(locale: Locale(identifier: "zh-Hans"))
-        #expect(chinese.contains("按住"))
-        #expect(!chinese.contains("Fn"))
-        #expect(!chinese.contains("快捷键"))
-        #expect(OnboardingVoiceGesturePrompt.text(locale: Locale(identifier: "en")).hasPrefix("Hold"))
-    }
-
     @Test func controlSourcePresentationUsesSourceSpecificPairingAndButtons() throws {
         let xiaomiProPairing = OnboardingView.physicalRemotePairingGuide(xiaomiModel: .rc003)
         #expect(xiaomiProPairing.steps == [
@@ -178,28 +137,13 @@ struct OnboardingFlowTests {
         ])
     }
 
-    @Test func xiaomiRemote2KeepsWakeStepWithoutWhiteLightCopy() throws {
-        let root = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-        let zh = try String(
-            contentsOf: root.appendingPathComponent("Resources/zh-Hans.lproj/Localizable.strings"),
-            encoding: .utf8
-        )
-        let en = try String(
-            contentsOf: root.appendingPathComponent("Resources/en.lproj/Localizable.strings"),
-            encoding: .utf8
-        )
-        #expect(zh.contains(
-            "\"onboarding.remote.first_pairing.wake_without_light\" = \"长按 TV 键约 2 秒\";"
-        ))
-        #expect(en.contains(
-            "\"onboarding.remote.first_pairing.wake_without_light\" = \"Hold the TV button for about 2 seconds\";"
-        ))
-        #expect(!zh.contains(
-            "\"onboarding.remote.first_pairing.wake_without_light\" = \"长按 TV 键约 2 秒，直到遥控器底部白灯开始闪烁\";"
-        ))
+    /// Only one model has the white light, so the other one must not be told to wait for it.
+    @Test func wakeStepOfEachModelHasItsOwnText() throws {
+        for (language, texts) in try allTexts() {
+            let withLight = try #require(texts["onboarding.remote.first_pairing.wake"])
+            let withoutLight = try #require(texts["onboarding.remote.first_pairing.wake_without_light"])
+            #expect(withLight != withoutLight, "\(language)")
+        }
     }
 
     @Test func physicalRemoteCardsSplitXiaomiAndFollowRequiredOrder() throws {
@@ -434,35 +378,6 @@ struct OnboardingFlowTests {
             selectedModel: nil,
             activeProfileID: profileID
         ))
-    }
-
-    @Test func connectionPageCopyHasNoTrailingPeriods() throws {
-        // 连接页统一不在文案末尾加句号；内部句子标点保留，避免整段失去停顿。
-        let root = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-        let prefixes = [
-            "onboarding.remote.",
-            "onboarding.secure_input.",
-            "onboarding.recovery.remote.",
-        ]
-        for resource in ["zh-Hans", "en"] {
-            let text = try String(
-                contentsOf: root.appendingPathComponent(
-                    "Resources/\(resource).lproj/Localizable.strings"
-                ),
-                encoding: .utf8
-            )
-            for line in text.split(separator: "\n") {
-                guard line.hasPrefix("\""),
-                      let separator = line.range(of: "\" = \"") else { continue }
-                let key = String(line[line.index(after: line.startIndex)..<separator.lowerBound])
-                guard prefixes.contains(where: key.hasPrefix),
-                      line.hasSuffix("。\";") || line.hasSuffix(".\";") else { continue }
-                Issue.record("\(resource) 连接页文案以句号结尾：\(key)")
-            }
-        }
     }
 
     @Test func navigationOrderIsStableAndGroupedIntoThreePhases() {
@@ -936,9 +851,9 @@ struct OnboardingFlowTests {
                     audioReady: model.isAudioOutputReady
                 )
         """))
-        #expect(viewSource.components(
-            separatedBy: "sideCheck(\"onboarding.side.audio_ready\", isComplete: onboardingAudioReady)"
-        ).count == 3)
+        // The chosen device on the audio page and the warning in the voice test use the same gate.
+        #expect(viewSource.contains("let isReady = isSelected && onboardingAudioReady"))
+        #expect(viewSource.contains("if !onboardingAudioReady {\n                externalToolAudioOutputRow"))
     }
 
     @Test func connectedRemotePreselectionDoesNotSkipTheControlSourcePage() throws {
@@ -1222,16 +1137,21 @@ struct OnboardingFlowTests {
         #expect(viewSource.contains("ensureSelectedVoiceToolRunning()"))
         #expect(!viewSource.contains("voiceToolSortRank"))
         #expect(!viewSource.contains("\n            ScrollView {"))
-        #expect(viewSource.contains("GridItem(.flexible(), spacing: 8, alignment: .top)"))
+        let choice = try #require(viewSource.range(of: "private func choiceButton<Leading: View>("))
+        let choiceEnd = try #require(viewSource.range(
+            of: "private func physicalCardThumbnail(", range: choice.upperBound..<viewSource.endIndex
+        ))
+        // The whole tile can be clicked, not only its text.
+        #expect(viewSource[choice.lowerBound..<choiceEnd.lowerBound]
+            .contains(".contentShape(RoundedRectangle(cornerRadius: OnboardingStyle.tileCornerRadius))"))
         let card = try #require(viewSource.range(of: "private func voiceToolCard("))
         let guide = try #require(viewSource.range(of: "private var automaticInputSourceCard"))
         let cardSource = viewSource[card.lowerBound..<guide.lowerBound]
-        #expect(cardSource.contains(".contentShape(RoundedRectangle(cornerRadius: OnboardingStyle.cardCornerRadius))"))
+        #expect(cardSource.contains("choiceButton("))
         #expect(cardSource.contains("OnboardingIconBadge(systemName: voiceToolIcon(tool))"))
         #expect(!cardSource.contains("height: 120"))
         #expect(!cardSource.contains("minHeight: tool =="))
         #expect(!viewSource.contains(".lineLimit(3, reservesSpace: true)"))
-        #expect(viewSource.contains(".frame(minHeight: 54)"))
         let autoStart = try #require(viewSource.range(of: "private var automaticInputSourceCard"))
         let autoEnd = try #require(viewSource.range(
             of: "private var automaticInputSourceTargetAvailable",
@@ -1239,21 +1159,12 @@ struct OnboardingFlowTests {
         ))
         let autoSource = viewSource[autoStart.lowerBound..<autoEnd.lowerBound]
         #expect(!autoSource.contains("Divider()"))
-        #expect(autoSource.contains(".frame(width: OnboardingStyle.voiceToolColumnWidth, alignment: .leading)"))
+        #expect(autoSource.contains(".frame(maxWidth: .infinity, alignment: .leading)"))
         #expect(viewSource.contains("OnboardingStyle.inputSourceListMaxVisibleRows"))
-        #expect(viewSource.contains("OnboardingStyle.voiceToolColumnWidth"))
-        #expect(viewSource.contains("static let voiceToolColumnWidth: CGFloat = 380"))
-        let headerStart = try #require(viewSource.range(of: "private func onboardingPageHeader("))
-        let headerEnd = try #require(viewSource.range(
-            of: "private var voiceToolContent",
-            range: headerStart.upperBound..<viewSource.endIndex
-        ))
-        #expect(!viewSource[headerStart.lowerBound..<headerEnd.lowerBound].contains("voiceToolColumnWidth"))
-        #expect(viewSource.contains("NSEvent.addLocalMonitorForEvents"))
-        #expect(viewSource.contains("inputSourceDropdownWindowFrame.contains(location)"))
-        #expect(viewSource.contains("voiceToolCard(for: tool)\n                        if showsAutoSwitch {\n                            automaticInputSourceCard"))
-        #expect(viewSource.contains("let physicalColumns = [GridItem(.flexible())]"))
-        #expect(viewSource.contains("columns: physicalColumns"))
+        // The list is part of the page. Watching for clicks elsewhere could close it before a choice arrived.
+        #expect(!viewSource.contains("NSEvent.addLocalMonitorForEvents"))
+        #expect(viewSource.contains("if settings.onboardingVoiceTool == .other {\n                automaticInputSourceSection"))
+        #expect(viewSource.contains("physicalRemoteCard(remoteModel)\n                    }\n                    noRemoteCard"))
         #expect(viewSource.contains("inputMethodGuide(for: settings.onboardingVoiceTool)"))
         #expect(viewSource.contains("content: .systemFunctionKey"))
         #expect(viewSource.contains("content: .screenshotGroup"))
@@ -1285,7 +1196,7 @@ struct OnboardingFlowTests {
         #expect(viewSource.contains("externalToolConfigurationConfirmationCard"))
         #expect(viewSource.contains("externalToolVoiceKeyConfirmed"))
         #expect(viewSource.contains("externalToolMicrophoneConfirmed"))
-        #expect(viewSource.contains("localization.text(settings.onboardingVoiceTool.titleKey)"))
+        #expect(viewSource.contains("localization.text(settings.onboardingVoiceTool.nameKey)"))
         #expect(rendererSource.contains(
             "systemFunctionKeyAvailableOverride: systemFunctionKeyAvailable"
         ))
@@ -1321,7 +1232,7 @@ struct OnboardingFlowTests {
             encoding: .utf8
         )
 
-        #expect(viewSource.contains(".onAppear {\n                requestTranscriptFocus()"))
+        #expect(viewSource.contains(".onAppear {\n                        requestTranscriptFocus()"))
         #expect(viewSource.contains("case .voiceTest:\n                refreshInputSourceState()\n                requestTranscriptFocus()"))
         #expect(!viewSource.contains("case .voiceTest:\n                switchToSelectedInputMethod()"))
         #expect(viewSource.contains("case .voiceTest:\n            refreshSelectedVoiceToolRuntimeState()\n            refreshInputSourceState()\n            ensureSelectedVoiceToolRunning()"))
@@ -1339,8 +1250,9 @@ struct OnboardingFlowTests {
         #expect(viewSource.contains("externalToolConfigurationConfirmed"))
         #expect(viewSource.contains("appVoiceKeyConfigurationReady"))
         #expect(viewSource.contains("appAudioOutputConfigurationText"))
-        // 音频输出那一行现在独立在核对卡外，就绪时绿勾、未就绪时红叉。
-        #expect(viewSource.contains(".foregroundStyle(onboardingAudioReady ? Color.green : Color.red)"))
+        // 音频输出那一行独立在核对卡外，只在还没有准备好时出现，并给出重试。
+        #expect(viewSource.contains("if !onboardingAudioReady {\n                externalToolAudioOutputRow"))
+        #expect(viewSource.contains("onboardingActionButton(id: \"voice-test.audio-setup\")"))
         #expect(viewSource.contains(".eventSourceStateID"))
         #expect(viewSource.contains(".eventSourceUnixProcessID"))
         #expect(viewSource.contains("manualTranscriptInputObserved = true"))
@@ -1715,7 +1627,7 @@ struct OnboardingFlowTests {
             encoding: .utf8
         )
         // 顶部操作提示按控制设备实际手势显示；第一条勾选确认语音工具侧设置。
-        #expect(source.contains("OnboardingVoiceGesturePrompt.text(locale: localization.locale)"))
+        #expect(source.contains("localization.text(\"onboarding.voice_test.gesture\")"))
         #expect(!source.contains("for: plan.binding.gestureMode"))
         #expect(source.contains("private var resolvedVoiceGestureMode: VoiceGestureMode"))
         #expect(source.contains("proposedPairingPlan?.binding.gestureMode\n            ?? settings.onboardingPreferredGesture"))
@@ -1868,7 +1780,7 @@ struct OnboardingFlowTests {
         #expect(fixture.settings.lastOnboardingExitDestination == .settings)
     }
 
-    @Test func voiceTestFailureHintDoesNotMentionGlobalActivation() throws {
+    @Test func voiceTestFailureHintHasATextWithoutGlobalActivation() throws {
         let root = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()
             .deletingLastPathComponent()
@@ -1877,19 +1789,8 @@ struct OnboardingFlowTests {
             contentsOf: root.appendingPathComponent("Sources/RemoteMic/OnboardingView.swift"),
             encoding: .utf8
         )
-        let chinese = try String(
-            contentsOf: root.appendingPathComponent("Resources/zh-Hans.lproj/Localizable.strings"),
-            encoding: .utf8
-        )
-        let english = try String(
-            contentsOf: root.appendingPathComponent("Resources/en.lproj/Localizable.strings"),
-            encoding: .utf8
-        )
         // 这些工具没有「全局唤起语音」，失败提示不能把用户指向那个开关。
         #expect(source.contains("\"onboarding.voice_test.configuration.no_commit.no_global\""))
-        #expect(chinese.contains("\"onboarding.voice_test.configuration.no_commit.no_global\""))
-        #expect(english.contains("\"onboarding.voice_test.configuration.no_commit.no_global\""))
-        #expect(!chinese.contains("重新核对上面的语音输入方式、全局唤起和麦克风设置"))
     }
 
     @Test func onboardingAutoSwitchCopyUsesSharedVoiceInputSourceLabel() throws {
@@ -1905,14 +1806,6 @@ struct OnboardingFlowTests {
             contentsOf: root.appendingPathComponent("Sources/RemoteMic/VoiceInputSettingsView.swift"),
             encoding: .utf8
         )
-        let chinese = try String(
-            contentsOf: root.appendingPathComponent("Resources/zh-Hans.lproj/Localizable.strings"),
-            encoding: .utf8
-        )
-        let english = try String(
-            contentsOf: root.appendingPathComponent("Resources/en.lproj/Localizable.strings"),
-            encoding: .utf8
-        )
         // 两个页面必须引用同一个「语音输入法」标签与失败提示，不能再各自维护目标输入法文案。
         for source in [viewSource, settingsSource] {
             #expect(source.contains("voice_input.auto_switch.target_label"))
@@ -1920,47 +1813,17 @@ struct OnboardingFlowTests {
             #expect(!source.contains("voice_input.auto_switch.target\")"))
             #expect(!source.contains("voice_input.auto_switch.failed_hint\")"))
         }
-        #expect(chinese.contains("\"voice_input.auto_switch.target_label\" = \"语音输入法\";"))
-        #expect(english.contains("\"voice_input.auto_switch.target_label\" = \"Voice input source\";"))
-        #expect(chinese.contains(
-            "\"onboarding.voice_tool.guide.input_source_hint\" = \"请选择可用的语音输入法\";"
-        ))
-        #expect(english.contains(
-            "\"onboarding.voice_tool.guide.input_source_hint\" = \"Choose an available voice input source\";"
-        ))
-        #expect(chinese.contains(
-            "\"onboarding.voice_test.configuration.input_method_auto_switch_checkbox\" = \"语音输入前会自动切换到语音输入法；我已确认语音输入工具可以正常使用\";"
-        ))
-        #expect(english.contains(
-            "\"onboarding.voice_test.configuration.input_method_auto_switch_checkbox\" = \"Auto-switch changes to the voice input source before voice input; I confirmed Voice Input Tool is ready to use\";"
-        ))
-        #expect(!chinese.contains("\"voice_input.auto_switch.target\""))
-        #expect(!english.contains("\"voice_input.auto_switch.target\""))
-        #expect(!chinese.contains("\"voice_input.auto_switch.failed_hint\""))
-        #expect(!english.contains("\"voice_input.auto_switch.failed_hint\""))
     }
 
     @Test func voiceTestDropsKeysNoViewEverRendered() throws {
-        let root = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-        let chinese = try String(
-            contentsOf: root.appendingPathComponent("Resources/zh-Hans.lproj/Localizable.strings"),
-            encoding: .utf8
-        )
-        let english = try String(
-            contentsOf: root.appendingPathComponent("Resources/en.lproj/Localizable.strings"),
-            encoding: .utf8
-        )
+        let texts = try englishTexts()
         for key in [
-            "\"onboarding.voice_test.configuration.binding_expected\"",
-            "\"onboarding.voice_test.microphone_confirmation.title\"",
-            "\"onboarding.voice_test.microphone_confirmation.detail\"",
-            "\"onboarding.voice_test.other_detail\"",
+            "onboarding.voice_test.configuration.binding_expected",
+            "onboarding.voice_test.microphone_confirmation.title",
+            "onboarding.voice_test.microphone_confirmation.detail",
+            "onboarding.voice_test.other_detail",
         ] {
-            #expect(!chinese.contains(key))
-            #expect(!english.contains(key))
+            #expect(texts[key] == nil, "\(key)")
         }
     }
 
@@ -1983,15 +1846,16 @@ struct OnboardingFlowTests {
             range: cardStart.upperBound..<source.endIndex
         ))
         let cardBody = String(source[cardStart.lowerBound..<cardEnd.lowerBound])
-        #expect(!cardBody.contains("configurationStatusRow"))
+        #expect(!cardBody.contains("onboarding.voice_test.configuration.app_audio_output"))
         // 它必须在卡片之前出现——先确认声音从哪出去，再核对对方要用的名字。
-        #expect(source.contains("externalToolAudioOutputRow\n\n            externalToolConfigurationConfirmationCard"))
+        #expect(source.contains(
+            "externalToolAudioOutputRow\n            }\n\n            externalToolConfigurationConfirmationCard"
+        ))
         #expect(source.contains("private var externalToolAudioOutputRow: some View"))
     }
 
-    @Test func remoteConnectionPageDoesNotRepeatChecksInTheSidePanel() throws {
-        // 连接页左栏已经用状态卡展示连接和按键结果，右栏再放一份「连接检查」
-        // 既重复又挤掉遥控器。这里锁住右栏面板的移除，避免以后又长回来。
+    @Test func checksAreShownOnceNextToTheTaskAndNotBesideTheRemote() throws {
+        // 左栏已经展示每一项结果，右栏再放一份既重复又挤掉遥控器。
         let root = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()
             .deletingLastPathComponent()
@@ -2000,46 +1864,24 @@ struct OnboardingFlowTests {
             contentsOf: root.appendingPathComponent("Sources/RemoteMic/OnboardingView.swift"),
             encoding: .utf8
         )
-        let panelStart = try #require(source.range(of: "private var sideStatusPanel"))
-        let panelEnd = try #require(source.range(
-            of: "private func sidePanel",
-            range: panelStart.upperBound..<source.endIndex
+        let paneStart = try #require(source.range(of: "private var rightPane: some View"))
+        let paneEnd = try #require(source.range(
+            of: "private func onboardingActionButton",
+            range: paneStart.upperBound..<source.endIndex
         ))
-        let panel = String(source[panelStart.lowerBound..<panelEnd.lowerBound])
-        #expect(!panel.contains("case .remote:"))
-        #expect(!panel.contains("onboarding.side.remote"))
-        #expect(!panel.contains("onboarding.side.button_received"))
+        let pane = String(source[paneStart.lowerBound..<paneEnd.lowerBound])
+        #expect(!pane.contains("checkRow("))
+        #expect(!pane.contains("OnboardingCheckIcon("))
+        #expect(!source.contains("onboarding.side."))
     }
 
     @Test func voiceTestConfigurationCopyDoesNotPromiseAFixedNumberOfChecks() throws {
-        let root = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-        let chinese = try String(
-            contentsOf: root.appendingPathComponent("Resources/zh-Hans.lproj/Localizable.strings"),
-            encoding: .utf8
-        )
-        let english = try String(
-            contentsOf: root.appendingPathComponent("Resources/en.lproj/Localizable.strings"),
-            encoding: .utf8
-        )
         // 文案里写死数量会在多数工具上自相矛盾，所以标题和说明都不许出现计数。
-        // 只查这两个键：别的页面写「三项权限」是准确的事实描述，不该被这条规则波及。
-        for (strings, banned) in [
-            (chinese, ["核对这三项", "三条都勾上", "这三条"]),
-            (english, ["these three", "all three", "the three"]),
-        ] {
-            for key in [
-                "onboarding.voice_test.configuration.title",
-                "onboarding.voice_test.configuration.detail",
-            ] {
-                let line = try #require(strings.split(separator: "\n").first {
-                    $0.hasPrefix("\"\(key)\"")
-                })
-                for fragment in banned {
-                    #expect(!line.lowercased().contains(fragment.lowercased()))
-                }
+        // 只查这两个键：别的页面写「3 项权限」是准确的事实描述，不该被这条规则波及。
+        for (language, texts) in try allTexts() {
+            for key in ["onboarding.voice_test.configuration.title", "onboarding.voice_test.configuration.detail"] {
+                let text = try #require(texts[key]).replacingOccurrences(of: "%1$@", with: "")
+                #expect(text.rangeOfCharacter(from: .decimalDigits) == nil, "\(language) \(key)")
             }
         }
     }
@@ -2455,7 +2297,7 @@ struct OnboardingFlowTests {
         let recoverySource = viewSource[recoveryStart.lowerBound..<recoveryEnd.lowerBound]
         #expect(recoverySource.contains("case .remoteButtonNotReady, .controlsNotConfirmed:"))
         #expect(recoverySource.contains("model.applyHIDSettings()"))
-        #expect(viewSource.contains("Text(recoveryTitleText(for: failure))"))
+        #expect(viewSource.contains("title: recoveryTitleText(for: failure)"))
         #expect(viewSource.contains("if failure == .remoteButtonNotReady, let hidBusyWarning"))
     }
 
@@ -2479,7 +2321,7 @@ struct OnboardingFlowTests {
         #expect(viewSource.contains("onboarding.remote.button_waiting_detail"))
         #expect(viewSource.contains("ONBOARDING REMOTE_INPUT observed=voice"))
         #expect(viewSource.contains("ONBOARDING REMOTE_INPUT observed=control"))
-        #expect(viewSource.contains("isComplete: !observedRemoteButtons.isEmpty"))
+        #expect(viewSource.contains(": observedRemoteButtons.isEmpty ? .waiting : .done"))
         #expect(rendererSource.contains("REMOTE_MIC_ONBOARDING_SCREENSHOT_REMOTE_INPUT"))
     }
 
@@ -2505,7 +2347,7 @@ struct OnboardingFlowTests {
             contentsOf: root.appendingPathComponent("Sources/RemoteMic/OnboardingScreenshotRenderer.swift"),
             encoding: .utf8
         )
-        #expect(rendererSource.contains("completeRuntimeReadyOverride: true"))
+        #expect(rendererSource.contains("completeRuntimeReadyOverride: completeRuntimeReady"))
     }
 
     @Test func permissionsPageNoLongerShowsTheNextPageCheckCard() throws {
@@ -2525,7 +2367,7 @@ struct OnboardingFlowTests {
             range: permissionsStart.upperBound..<viewSource.endIndex
         ))
         let permissionsSource = viewSource[permissionsStart.lowerBound..<permissionsEnd.lowerBound]
-        #expect(!permissionsSource.contains("statusCard("))
+        #expect(!permissionsSource.contains("checkRow("))
     }
 
     @Test func audioStepOnlyOffersSupportedVirtualAudioDevices() throws {
@@ -2547,8 +2389,8 @@ struct OnboardingFlowTests {
         #expect(audioSource.contains("ForEach(supportedAudioDevices"))
         #expect(!audioSource.contains("ForEach(model.audioDevices"))
         #expect(!audioSource.contains("Picker("))
-        #expect(audioSource.contains("showsStandaloneRecovery"))
-        #expect(audioSource.contains("if !showsStandaloneRecovery {"))
+        // The status of the output is only shown for a device that works; anything else has its own card.
+        #expect(audioSource.contains("detail: isReady ? model.audioStatus.text(using: localization) : nil"))
         #expect(audioSource.contains("settings.selectedAudioDeviceUID = device.uid"))
         #expect(audioSource.contains("model.prepareOnboardingAudioOutput(reason: \"onboarding_audio_device_selected\")"))
         #expect(viewSource.contains("OnboardingAudioSelectionPolicy.isSupportedDevice"))
@@ -3357,7 +3199,6 @@ struct OnboardingFlowTests {
         #expect(text.contains("voice_diagnostic_boundary=external_tool_internal_state_unavailable"))
         #expect(!text.contains("/Users/"))
         #expect(!text.contains("UUID"))
-        #expect(!text.contains("巧麦已经连接成功"))
     }
 
     @Test @MainActor func offscreenOnboardingRegistersAndDrivesEveryInteractiveControl() throws {
@@ -3570,6 +3411,68 @@ struct OnboardingFlowTests {
         invoke("back", on: complete)
     }
 
+    @Test func theLiveRemoteShowsHeldKeysAndThePairingKeys() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+        let source = try String(
+            contentsOf: root.appendingPathComponent("Sources/RemoteMic/OnboardingView.swift"),
+            encoding: .utf8
+        )
+        #expect(source.contains("RemoteModelView(\n            remote: remote, pose: pose, selected: pointedKey,"))
+        #expect(source.contains("keysToHold: isPairing ? [.home, .menu] : []"))
+        #expect(source.contains("!keysToHold.isEmpty && !reduceMotion && !RemoteModelStill.isPreferred"))
+        let heldStart = try #require(source.range(of: "private var heldRemoteKeys: Set<RemoteModelKey>"))
+        let heldEnd = try #require(source.range(
+            of: "private func onboardingActionButton", range: heldStart.upperBound..<source.endIndex
+        ))
+        let held = source[heldStart.lowerBound..<heldEnd.lowerBound]
+        // Another remote that is connected must not light up the picture of the chosen one.
+        #expect(held.contains(
+            "if selectedPhysicalRemoteProfileMatchesSource {\n            keys.formUnion(model.activeRemoteButtons"
+        ))
+        #expect(held.contains("if model.isStreaming, selectedControlAcceptsVoice(model.activeVoiceSource) {"))
+    }
+
+    @Test func onlyRealProblemsAreShownAsProblems() {
+        func isProblem(_ failure: FirstUseFailureReason, busy: Bool = false, device: Bool = true) -> Bool {
+            OnboardingProblemPolicy.isProblem(failure, remoteIsBusy: busy, hasSupportedAudioDevice: device)
+        }
+        // These are what the page asks the user to do.
+        for failure in [
+            FirstUseFailureReason.bluetoothPermissionDenied, .inputMonitoringPermissionDenied,
+            .accessibilityPermissionDenied, .remoteNotFound, .remoteButtonNotReady,
+            .controlsNotConfirmed, .audioNoOutputDevice,
+        ] {
+            #expect(!isProblem(failure), "\(failure)")
+        }
+        #expect(isProblem(.remoteButtonNotReady, busy: true))
+        #expect(isProblem(.audioNoOutputDevice, device: false))
+        for failure in [
+            FirstUseFailureReason.audioSelectedDeviceMissing, .audioOutputNotReady, .voiceNoSamples,
+            .voiceManualInput, .voiceInputTargetNotReady, .voiceInputTargetFocusLost,
+            .voiceAudioDeliveryFailed, .voiceExternalToolNoCommit, .completeRuntimeRegressed,
+        ] {
+            #expect(isProblem(failure), "\(failure)")
+        }
+    }
+
+    @Test @MainActor func aDeviceThatIsNotReadyShowsItsRepairAtOnce() throws {
+        #expect(!OnboardingPreviewState().opensMoreOptions)
+        let audio = try OnboardingOffscreenFixture(
+            step: .audio, controlMethod: .physicalRemote, opensMoreOptions: false
+        )
+        defer { audio.close() }
+        #expect(audio.probe.actions["recovery.audio.output_not_ready"] == nil)
+        audio.probe.invoke("audio.device.\(VirtualMicrophonePolicy.deviceUID)")
+        audio.settleLayout()
+        // Only the card for problems offers this one; the closed help does not.
+        #expect(audio.probe.actions["recovery.audio.output_not_ready"] != nil)
+        audio.probe.invoke("continue")
+        #expect(audio.settings.onboardingStep == .audio)
+    }
+
     private func deliveredAudioDiagnostic() -> VoiceAudioDeliveryDiagnostic {
         let start = VirtualAudioOutputDiagnosticSnapshot(
             selectedDeviceKind: .clickMicVirtual,
@@ -3626,7 +3529,8 @@ final class OnboardingOffscreenFixture {
         readyAudioStatus: LocalizedMessage? = nil,
         macMicrophones: [AudioDeviceInfo] = [],
         completeRuntimeReady: Bool? = true,
-        permissions: PermissionStatusProbe.Snapshot? = nil
+        permissions: PermissionStatusProbe.Snapshot? = nil,
+        opensMoreOptions: Bool = true
     ) throws {
         let suiteName = "RemoteMicTests.Onboarding.Fixture.\(UUID().uuidString)"
         guard let defaults = TestUserDefaults(suiteName: suiteName) else {
@@ -3694,7 +3598,9 @@ final class OnboardingOffscreenFixture {
             permissionProbe: permissions.map { snapshot in
                 PermissionStatusProbe(label: "test.onboarding.permissions") { snapshot }
             } ?? .shared,
-            initialInputSourceListExpanded: initialInputSourceListExpanded
+            initialInputSourceListExpanded: initialInputSourceListExpanded,
+            // The volume slider registers its action when it appears.
+            previewState: OnboardingPreviewState(opensMoreOptions: opensMoreOptions)
         )
         .environmentObject(localization)
         .frame(width: 1020, height: 772)

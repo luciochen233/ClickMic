@@ -7,21 +7,21 @@ import Testing
 @Suite("Status item connection appearance")
 struct StatusItemPresentationTests {
     @MainActor
-    @Test(arguments: [AppLanguage.simplifiedChinese, .english])
+    @Test(arguments: AppLanguage.translations)
     func statusMenuBatteryFollowsConnectedDevices(language: AppLanguage) throws {
-        let suite = "status-menu-battery-\(UUID().uuidString)"
-        let defaults = try #require(TestUserDefaults(suiteName: suite))
-        defer { defaults.removePersistentDomain(forName: suite) }
-        let settings = AppSettings(defaults: defaults)
-        settings.applicationLanguage = language
-        let localization = LocalizationStore(settings: settings, resourceBundle: RemoteMicResourceBundle.mainOrDevelopment)
+        let localization = localizationStore(language)
         let mappings = RemoteDeviceMappings(buttonBindings: [:], buttonShortcuts: [:], secondaryButtonBindings: [:])
         let desk = RemoteDeviceProfile(model: .rc003, customName: "Desk", mappings: mappings)
         let travel = RemoteDeviceProfile(model: .rc001, customName: "Travel", mappings: mappings)
         let menu = NSMenu()
         menu.addItem(withTitle: "Connection", action: nil, keyEquivalent: "")
         let audio = menu.addItem(withTitle: "Audio", action: nil, keyEquivalent: "")
-        let chinese = language == .simplifiedChinese
+        // A menu has normal spaces where French texts have no-break spaces.
+        func plain(_ text: String) -> String { text.replacingOccurrences(of: "\\s", with: " ", options: .regularExpression) }
+        func battery(_ value: String) -> String { plain(text("menu.remote_battery", value, in: language)) }
+        func battery(of name: String, _ value: String) -> String {
+            plain(text("menu.named_remote_battery", name, value, in: language))
+        }
 
         func update(
             _ connected: Set<UUID>, levels: [UUID: Int], power: [UUID: RemotePowerState] = [:]
@@ -34,22 +34,21 @@ struct StatusItemPresentationTests {
         }
 
         #expect(update([desk.id], levels: [desk.id: 0]) == [
-            "Connection", chinese ? "遥控器电量：0%" : "Remote battery: 0%", "Audio"
+            "Connection", battery(localization.percent(0)), "Audio"
         ])
         #expect(menu.items[1].action == nil && !menu.items[1].isEnabled)
         #expect(update([desk.id], levels: [:]) == [
-            "Connection", chinese ? "遥控器电量：未知" : "Remote battery: Unknown", "Audio"
+            "Connection", battery(text("common.value.unknown", in: language)), "Audio"
         ])
         #expect(update([desk.id, travel.id], levels: [desk.id: 73, travel.id: 28]) == [
-            "Connection", chinese ? "Desk 电量：73%" : "Desk battery: 73%",
-            chinese ? "Travel 电量：28%" : "Travel battery: 28%", "Audio"
+            "Connection", battery(of: "Desk", localization.percent(73)), battery(of: "Travel", localization.percent(28)), "Audio"
         ])
         #expect(update([], levels: [desk.id: 73]) == ["Connection", "Audio"])
         #expect(update([desk.id], levels: [:], power: [desk.id: .charging]) == [
-            "Connection", chinese ? "遥控器电量：正在充电" : "Remote battery: Charging", "Audio"
+            "Connection", battery(text("remote.device.power.charging", in: language)), "Audio"
         ])
         #expect(update([desk.id], levels: [desk.id: 81]) == [
-            "Connection", chinese ? "遥控器电量：81%" : "Remote battery: 81%", "Audio"
+            "Connection", battery(localization.percent(81)), "Audio"
         ])
     }
 
@@ -204,24 +203,18 @@ struct StatusItemPresentationTests {
         ))
     }
 
-    @Test func allStatesHaveBilingualProductDescriptions() throws {
-        let root = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-        for language in ["en", "zh-Hans"] {
-            let data = try Data(contentsOf: root.appendingPathComponent(
-                "Resources/\(language).lproj/Localizable.strings"
-            ))
-            let strings = try #require(
-                PropertyListSerialization.propertyList(from: data, format: nil) as? [String: String]
-            )
-            for state: StatusItemPresentation in [
-                .disconnected, .connected, .streaming, .streamingWarning, .streamingCritical
-            ] {
-                let template = try #require(strings[state.descriptionKey])
-                #expect(template.components(separatedBy: "%@").count == 2)
-                #expect(!template.contains("Xiaomi"))
-                #expect(!template.contains("小米"))
+    /// The status is about ClickMic, not about the maker of the remote.
+    @Test func everyStateNamesTheApp() throws {
+        for (language, texts) in try allTexts() {
+            let templates = [StatusItemPresentation.disconnected, .connected, .streaming]
+                .compactMap { texts[$0.descriptionKey] }
+            #expect(Set(templates).count == 3, "\(language)")
+            for template in templates {
+                #expect(template.contains("%1$@"), "\(language)")
+                #expect(!template.contains("Xiaomi") && !template.contains("小米"), "\(language)")
             }
         }
+        #expect(StatusItemPresentation.streamingWarning.descriptionKey == StatusItemPresentation.streaming.descriptionKey)
+        #expect(StatusItemPresentation.streamingCritical.descriptionKey == StatusItemPresentation.streaming.descriptionKey)
     }
 }

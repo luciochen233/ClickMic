@@ -51,7 +51,9 @@ struct TranscriptCaptureSnapshot: Equatable {
     let selection: NSRange
     let isSafeEditableDestination: Bool
 
-    static func system() -> TranscriptCaptureSnapshot? {
+    /// The app is checked before its text is read, so nothing is ever read from an app
+    /// that the person did not add to History.
+    static func system(mayRead: (_ bundleIdentifier: String) -> Bool) -> TranscriptCaptureSnapshot? {
         guard AXIsProcessTrusted() else { return nil }
         // 自己是前台时不做 AX：同进程查询会进 SwiftUI view graph，可能死锁；
         // 语义上也不该把自家设置窗口当成转录目标。
@@ -67,6 +69,7 @@ struct TranscriptCaptureSnapshot: Equatable {
               !AXSelfTargetPolicy.isOwnProcess(processIdentifier),
               let application = NSRunningApplication(processIdentifier: processIdentifier),
               NSWorkspace.shared.frontmostApplication?.processIdentifier == processIdentifier,
+              mayRead(application.bundleIdentifier ?? ""),
               let text = axString(focusedElement, attribute: kAXValueAttribute as CFString),
               let selection = axRange(
                 focusedElement,
@@ -124,14 +127,7 @@ struct TranscriptCaptureSnapshot: Equatable {
             return false
         }
         guard role != "AXSecureTextField", subrole != "AXSecureTextField" else { return false }
-        let normalized = semanticText.lowercased()
-        let sensitiveTerms = [
-            "password", "passcode", "secret", "api key", "apikey", "token",
-            "credit card", "search", "find", "filter", "address bar", "settings",
-            "preferences", "command palette", "密码", "口令", "密钥", "令牌",
-            "信用卡", "搜索", "查找", "筛选", "设置", "偏好",
-        ]
-        return !sensitiveTerms.contains(where: normalized.contains)
+        return TextFieldWords.isForWriting(semanticText)
     }
 
     private static func axElement(_ element: AXUIElement, attribute: CFString) -> AXUIElement? {
@@ -232,7 +228,7 @@ final class TranscriptCaptureCoordinator {
         isEnabled: @escaping () -> Bool,
         schedule: @escaping Scheduler = VoiceFnTapScheduledTask.mainQueue,
         clock: @escaping () -> TimeInterval = { ProcessInfo.processInfo.systemUptime },
-        snapshot: @escaping SnapshotProvider = TranscriptCaptureSnapshot.system,
+        snapshot: @escaping SnapshotProvider,
         onCapture: @escaping (CapturedTranscript) -> Void,
         log: @escaping Logger = AppLogger.shared.write
     ) {

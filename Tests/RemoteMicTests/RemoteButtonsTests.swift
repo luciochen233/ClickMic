@@ -1240,16 +1240,18 @@ struct RemoteButtonsTests {
             resourceBundle: RemoteMicResourceBundle.mainOrDevelopment
         )
         localization.select(.english)
+        let shift = text("shortcut.modifier.shift"), command = text("shortcut.modifier.command")
 
         #expect(ButtonAction.commandRedo.visualDisplayName(using: localization) == "⇧⌘Z")
-        #expect(ButtonAction.commandRedo.detailedDisplayName(using: localization) == "Shift + Command + Z")
+        #expect(ButtonAction.commandRedo.detailedDisplayName(using: localization) == "\(shift) + \(command) + Z")
         #expect(ButtonAction.commandDelete.visualDisplayName(using: localization) == "⌘⌫")
-        #expect(ButtonAction.commandDelete.detailedDisplayName(using: localization) == "Command + Delete")
+        #expect(ButtonAction.commandDelete.detailedDisplayName(using: localization) ==
+            "\(command) + \(text("keyboard.key.delete"))")
         #expect(ButtonAction.arrowLeft.visualDisplayName(using: localization) == "←")
-        #expect(ButtonAction.arrowLeft.detailedDisplayName(using: localization) == "Left")
-        #expect(ButtonAction.volumeUp.visualDisplayName(using: localization) == "Volume Up")
+        #expect(ButtonAction.arrowLeft.detailedDisplayName(using: localization) == text("keyboard.key.left"))
+        #expect(ButtonAction.volumeUp.visualDisplayName(using: localization) == text("action.system_volume_up"))
         #expect(ButtonAction.commandMinimize.visualDisplayName(using: localization) == "⌘M")
-        #expect(ButtonAction.commandMinimize.detailedDisplayName(using: localization) == "Command + M")
+        #expect(ButtonAction.commandMinimize.detailedDisplayName(using: localization) == "\(command) + M")
         #expect(ButtonAction.toggleFullScreen.visualDisplayName(using: localization) == "⌃⌘F")
         #expect(ButtonAction.commandNewTab.visualDisplayName(using: localization) == "⌘T")
         #expect(ButtonAction.commandPreviousTab.visualDisplayName(using: localization) == "⇧⌘[")
@@ -1263,8 +1265,8 @@ struct RemoteButtonsTests {
         #expect(ButtonAction.spaceRight.visualDisplayName(using: localization) == "⌃→")
         #expect(ButtonAction.lockScreen.visualDisplayName(using: localization) == "⌃⌘Q")
         #expect(ButtonAction.screenshot.visualDisplayName(using: localization) == "⇧⌘3")
-        #expect(ButtonAction.toggleDarkMode.visualDisplayName(using: localization) == "Toggle Dark Mode")
-        #expect(ButtonAction.toggleDarkMode.detailedDisplayName(using: localization) == "Toggle Dark Mode")
+        #expect(ButtonAction.toggleDarkMode.visualDisplayName(using: localization) == text("action.toggle_dark_mode"))
+        #expect(ButtonAction.toggleDarkMode.detailedDisplayName(using: localization) == text("action.toggle_dark_mode"))
 
         #expect(ButtonAction.commandCopy.mappingShortcutHint(using: localization) == "⌘C")
         #expect(ButtonAction.commandRedo.mappingShortcutHint(using: localization) == "⇧⌘Z")
@@ -1302,8 +1304,9 @@ struct RemoteButtonsTests {
         #expect(shortcut.modifierFlags.contains(rightCommandMask))
         #expect(shortcut.cgEventFlags.contains(.maskCommand))
         #expect(shortcut.cgEventFlags.contains(CGEventFlags(rawValue: 0x10)))
-        #expect(shortcut.visualDisplayName(using: localization) == "R⌘,")
-        #expect(shortcut.detailedDisplayName(using: localization) == "R Command + ,")
+        let right = text("keyboard.modifier.right")
+        #expect(shortcut.visualDisplayName(using: localization) == "\(right)⌘,")
+        #expect(shortcut.detailedDisplayName(using: localization) == "\(right) \(text("shortcut.modifier.command")) + ,")
     }
 
     @Test func customShortcutUsesIconDisplayAndFullTooltipNames() throws {
@@ -3444,12 +3447,7 @@ struct RemoteButtonsTests {
         #expect(deniedResults == [false])
     }
 
-    @Test func toggleDarkModeKeepsItsNameCategoryAndBoundaries() throws {
-        let suiteName = "RemoteButtonsTests.toggleDarkMode.\(UUID().uuidString)"
-        let defaults = try #require(TestUserDefaults(suiteName: suiteName))
-        defer { defaults.removePersistentDomain(forName: suiteName) }
-        let settings = AppSettings(defaults: defaults)
-
+    @Test func toggleDarkModeKeepsItsNameCategoryAndBoundaries() {
         #expect(ButtonAction.toggleDarkMode.rawValue == "toggleDarkMode")
         #expect(ButtonAction.toggleDarkMode.category == .systemAndMedia)
         #expect(!ButtonAction.toggleDarkMode.allowsRepeat)
@@ -3460,20 +3458,7 @@ struct RemoteButtonsTests {
             installedBundleIdentifiers: [],
             current: .disabled
         ).contains(.toggleDarkMode))
-
-        let chinese = LocalizationStore(
-            settings: settings,
-            resourceBundle: RemoteMicResourceBundle.mainOrDevelopment
-        )
-        chinese.select(.simplifiedChinese)
-        #expect(ButtonAction.toggleDarkMode.displayName(using: chinese) == "切换深色模式")
-
-        let english = LocalizationStore(
-            settings: settings,
-            resourceBundle: RemoteMicResourceBundle.mainOrDevelopment
-        )
-        english.select(.english)
-        #expect(ButtonAction.toggleDarkMode.displayName(using: english) == "Toggle Dark Mode")
+        #expect(ButtonAction.toggleDarkMode.displayName(using: localizationStore(.english)) == text("action.toggle_dark_mode"))
     }
 
     @Test func toggleDarkModeUsesAppearanceToggleWithoutAccessibility() {

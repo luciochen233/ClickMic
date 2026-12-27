@@ -2,27 +2,9 @@ import Foundation
 import Testing
 @testable import RemoteMic
 
-/// 这些用例把「每个接入的遥控器都有真机图」从口头约定变成 CI 门禁：
-/// 目录是「支持哪些遥控器」的唯一事实源，新增一款型号如果忘了放图，这里会直接红。
+/// 目录是「支持哪些遥控器」的唯一事实源。
 @Suite("Voice remote catalog")
 struct VoiceRemoteCatalogTests {
-
-    @Test func everyCatalogEntryHasAPhotoResourceOnDisk() {
-        // #filePath = <repo>/Tests/RemoteMicTests/VoiceRemoteCatalogTests.swift
-        let repoRoot = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()  // RemoteMicTests
-            .deletingLastPathComponent()  // Tests
-            .deletingLastPathComponent()  // repo root
-        for entry in VoiceRemoteCatalog.entries {
-            let path = repoRoot
-                .appendingPathComponent("Resources/\(entry.photoResource).png")
-                .path
-            #expect(
-                FileManager.default.fileExists(atPath: path),
-                "型号 \(entry.model.rawValue) 声明的真机图不存在：Resources/\(entry.photoResource).png"
-            )
-        }
-    }
 
     @Test func disModelNumbersAreUniqueAcrossEntries() {
         var seen: Set<String> = []
@@ -65,12 +47,11 @@ struct VoiceRemoteCatalogTests {
         #expect(XiaomiRemoteModel.identified(by: "   ") == nil)
     }
 
-    @Test func photoResourceIsExplicitPerModelAndAbsentForUnrecognized() {
-        // 每款型号显式声明自己的真机图，不默认套用别款。
-        #expect(VoiceRemoteCatalog.photoResource(for: .rc001) == "RC001-remote-photo")
-        #expect(VoiceRemoteCatalog.photoResource(for: .rc003) == "RC003-remote-photo")
-        // 未识别型号没有图片，调用方必须显示占位。
-        #expect(VoiceRemoteCatalog.photoResource(for: .unknown) == nil)
+    @Test func onlyKnownModelsAreInTheCatalog() {
+        #expect(VoiceRemoteCatalog.contains(.rc001))
+        #expect(VoiceRemoteCatalog.contains(.rc003))
+        // 未识别型号不在目录里，调用方必须显示占位。
+        #expect(!VoiceRemoteCatalog.contains(.unknown))
     }
 
     @Test func advertisedNamesCoverEveryNameTheBridgeHasEverAdopted() {

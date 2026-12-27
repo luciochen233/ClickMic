@@ -22,7 +22,7 @@ The people who wrote SayAll's code are named in its own history.
 
 The main changes are:
 
-- a new name, app ID, icons and remote pictures;
+- a new name, app ID and icons, and no pictures of remotes;
 - backup microphone modes;
 - removal of everything that depended on closed-source components, accounts, payments or online services, including the updater and the upload of logs;
 - removal of support for the Siri Remote and for phones as a remote, and of experiments and code that were not in use;
@@ -32,6 +32,6 @@ The main changes are:
 
 ## Artwork
 
-The app icons and remote pictures are new and are drawn by [`scripts/generate-artwork.swift`](scripts/generate-artwork.swift). The menu bar icons come from SayAll's source code. All of them are covered by the same license. SayAll's logo has its own terms and is not included.
+The app icons are new and are drawn by [`scripts/generate-artwork.swift`](scripts/generate-artwork.swift). No model or picture of a remote is included. The menu bar icons come from SayAll's source code. All of them are covered by the same license. SayAll's logo has its own terms and is not included.
 
 The setup pictures in `Resources/Onboarding` come from SayAll's source code and show other companies' software. The GPL gives you no rights in the interfaces, names or logos they show. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md#product-names-and-setup-pictures).

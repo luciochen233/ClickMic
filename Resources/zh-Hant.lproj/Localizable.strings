@@ -1,0 +1,2314 @@
+/* Version %1$@\nUse a Xiaomi Bluetooth remote as a wireless microphone and controller for your Mac. */
+"about.alert.description_with_version" = "版本 %1$@\n把小米藍牙遙控器變成 Mac 的無線麥克風和控制器。";
+/* Save your settings to a file. To use a saved file, click “Import” or drop it on this window. */
+"about.configuration.description" = "將設定儲存成檔案。若要使用已儲存的檔案，請按一下「匯入⋯」，或將檔案拖到這個視窗。";
+/* Export… */
+"about.configuration.export" = "匯出⋯";
+/* Import… */
+"about.configuration.import" = "匯入⋯";
+/* Settings file */
+"about.configuration.title" = "設定檔";
+/* App icon */
+"about.preferences.app_icon" = "App 圖像";
+/* Dark icon */
+"about.preferences.app_icon_dark" = "深色圖像";
+/* Light icon */
+"about.preferences.app_icon_standard" = "淺色圖像";
+/* If you hide both icons, open ClickMic again to get back to this window. */
+"about.preferences.icons_hidden_help" = "如果兩個圖像都隱藏了，再次打開 ClickMic 就能回到這個視窗。";
+/* App language */
+"about.preferences.language" = "App 語言";
+/* Open ClickMic at login */
+"about.preferences.launch_at_login" = "登入時打開 ClickMic";
+/* Open Login Items */
+"about.preferences.launch_at_login_open_system_settings" = "打開「登入項目」";
+/* Allow ClickMic in Login Items, so that it can open at login. */
+"about.preferences.launch_at_login_requires_approval" = "請在「登入項目」中允許 ClickMic，才能在登入時打開。";
+/* Could not change “Open ClickMic at login”. Try again. */
+"about.preferences.launch_at_login_update_failed" = "無法更改「登入時打開 ClickMic」。請再試一次。";
+/* Show the main window when ClickMic opens */
+"about.preferences.open_main_window_at_launch" = "打開 ClickMic 時顯示主視窗";
+/* Setup guide */
+"about.preferences.restart_onboarding" = "設定指南";
+/* Run Again */
+"about.preferences.restart_onboarding_action" = "重新執行";
+/* Checks permissions, the remote, the virtual microphone and voice typing again. Your settings stay as they are. */
+"about.preferences.restart_onboarding_help" = "重新檢查權限、遙控器、虛擬麥克風和語音輸入。你的設定不會改變。";
+/* Show the icon in the Dock */
+"about.preferences.show_dock_icon" = "在 Dock 中顯示圖像";
+/* Show the icon in the menu bar */
+"about.preferences.show_status_bar_icon" = "在選單列中顯示圖像";
+/* Based on SayAll */
+"about.support.credit" = "以 SayAll 為基礎";
+/* ClickMic is based on SayAll by HD838A and is released under the GPL-3.0 license. */
+"about.support.credit_description" = "ClickMic 以 HD838A 的 SayAll 為基礎，並以 GPL-3.0 授權條款發佈。";
+/* Open GitHub Page */
+"about.support.github" = "打開 GitHub 頁面";
+/* Version %1$@ (Build %2$@) */
+"about.version.current_with_build" = "版本 %1$@（版號 %2$@）";
+/* To update ClickMic, get the latest source code from GitHub and build the app again. */
+"about.version.manual_updates" = "若要更新 ClickMic，請從 GitHub 取得最新的原始碼，再重新建置 App。";
+
+/* Switch App */
+"action.app_switcher" = "切換 App";
+/* Application Windows */
+"action.application_windows" = "應用程式視窗";
+/* ↓ */
+"action.arrow_down" = "↓";
+/* Down Arrow */
+"action.arrow_down_detail" = "向下箭頭";
+/* ← */
+"action.arrow_left" = "←";
+/* Left Arrow */
+"action.arrow_left_detail" = "向左箭頭";
+/* → */
+"action.arrow_right" = "→";
+/* Right Arrow */
+"action.arrow_right_detail" = "向右箭頭";
+/* ↑ */
+"action.arrow_up" = "↑";
+/* Up Arrow */
+"action.arrow_up_detail" = "向上箭頭";
+/* Close Window */
+"action.command_close" = "關閉視窗";
+/* Copy */
+"action.command_copy" = "拷貝";
+/* Cut */
+"action.command_cut" = "剪下";
+/* Delete to Line Start */
+"action.command_delete" = "刪除到行首";
+/* Find */
+"action.command_find" = "尋找";
+/* Hide App */
+"action.command_hide" = "隱藏 App";
+/* Minimize Window */
+"action.command_minimize" = "將視窗縮到最小";
+/* New Window */
+"action.command_new" = "新增視窗";
+/* New Tab */
+"action.command_new_tab" = "新增標籤頁";
+/* Next Tab */
+"action.command_next_tab" = "下一個標籤頁";
+/* Next Window */
+"action.command_next_window" = "下一個視窗";
+/* Paste */
+"action.command_paste" = "貼上";
+/* Previous Tab */
+"action.command_previous_tab" = "上一個標籤頁";
+/* Quit App */
+"action.command_quit" = "結束 App";
+/* Redo */
+"action.command_redo" = "重做";
+/* ⌘ Return */
+"action.command_return" = "⌘ Return";
+/* Save */
+"action.command_save" = "儲存";
+/* Select All */
+"action.command_select_all" = "全選";
+/* Undo */
+"action.command_undo" = "還原";
+/* Context Menu */
+"action.context_menu" = "右鍵選單";
+/* Custom Shortcut */
+"action.custom_shortcut" = "自訂快速鍵";
+/* Delete */
+"action.delete_backspace" = "Delete";
+/* Do Nothing */
+"action.disabled" = "無動作";
+/* Escape */
+"action.escape" = "Escape";
+/* Go to Text Field */
+"action.focus_input" = "跳到文字欄位";
+/* Lock Screen */
+"action.lock_screen" = "鎖定螢幕";
+/* Mission Control */
+"action.mission_control" = "指揮中心";
+/* ↓ Mouse Down */
+"action.mouse_move_down" = "↓ 滑鼠向下";
+/* ← Mouse Left */
+"action.mouse_move_left" = "← 滑鼠向左";
+/* → Mouse Right */
+"action.mouse_move_right" = "→ 滑鼠向右";
+/* ↑ Mouse Up */
+"action.mouse_move_up" = "↑ 滑鼠向上";
+/* Next Track */
+"action.next_command_right" = "下一首";
+/* Open Chrome */
+"action.open_chrome" = "打開 Chrome";
+/* Open Claude */
+"action.open_claude" = "打開 Claude";
+/* Open cmux */
+"action.open_cmux" = "打開 cmux";
+/* Open Codex */
+"action.open_codex" = "打開 Codex";
+/* Open Cursor */
+"action.open_cursor" = "打開 Cursor";
+/* Open Another App */
+"action.open_custom_application" = "打開其他 App";
+/* Open DimAgent */
+"action.open_dim_agent" = "打開 DimAgent";
+/* Open NetEase Cloud Music */
+"action.open_netease_music" = "打開網易雲音樂";
+/* Open ClickMic */
+"action.open_remote_mic" = "打開 ClickMic";
+/* Open Safari */
+"action.open_safari" = "打開 Safari";
+/* Open Slack */
+"action.open_slack" = "打開 Slack";
+/* Open WeChat */
+"action.open_wechat" = "打開微信";
+/* Open WeCom */
+"action.open_wecom" = "打開企業微信";
+/* Open WorkBuddy */
+"action.open_workbuddy" = "打開 WorkBuddy";
+/* Open Xcode */
+"action.open_xcode" = "打開 Xcode";
+/* Open Zed */
+"action.open_zed" = "打開 Zed";
+/* Page Down */
+"action.page_down" = "向下翻頁";
+/* Half Page Down */
+"action.page_down_half" = "向下翻半頁";
+/* Page Up */
+"action.page_up" = "向上翻頁";
+/* Half Page Up */
+"action.page_up_half" = "向上翻半頁";
+/* Play/Pause */
+"action.play_pause" = "播放/暫停";
+/* Previous Track */
+"action.previous_command_left" = "上一首";
+/* Return */
+"action.return_key" = "Return";
+/* Take Screenshot */
+"action.screenshot" = "截圖";
+/* Scroll Down */
+"action.scroll_down" = "向下捲動";
+/* Scroll to Bottom */
+"action.scroll_to_bottom" = "捲動到底部";
+/* Scroll to Top */
+"action.scroll_to_top" = "捲動到頂部";
+/* Scroll Up */
+"action.scroll_up" = "向上捲動";
+/* ⇧ Return */
+"action.shift_return" = "⇧ Return";
+/* Show Desktop */
+"action.show_desktop" = "顯示桌面";
+/* Move Left a Space */
+"action.space_left" = "向左移動一個空間";
+/* Move Right a Space */
+"action.space_right" = "向右移動一個空間";
+/* Mute */
+"action.system_mute" = "靜音";
+/* Volume Down */
+"action.system_volume_down" = "調低音量";
+/* Volume Up */
+"action.system_volume_up" = "調高音量";
+/* Toggle Dark Mode */
+"action.toggle_dark_mode" = "切換深色模式";
+/* Toggle Full Screen */
+"action.toggle_full_screen" = "切換全螢幕";
+
+/* Copied */
+"action_feedback.action.copied" = "已拷貝";
+/* Copy Problem Report */
+"action_feedback.action.copy_diagnostics" = "拷貝問題報告";
+/* Open App */
+"action_feedback.action.open_application" = "打開 App";
+/* Choose Action */
+"action_feedback.action.reselect" = "選擇動作";
+/* Your shortcuts and what you typed or said are left out of this report. */
+"action_feedback.diagnostics.note" = "這份報告不含你的快速鍵、輸入和說過的話。";
+/* Automation permission is missing */
+"action_feedback.failure.automation_permission_denied.context" = "缺少「自動化」權限";
+/* ClickMic needs it to switch between light and dark mode. In System Settings, turn on “System Events” for ClickMic, then press the button again. */
+"action_feedback.failure.automation_permission_denied.detail" = "ClickMic 需要這個權限才能切換深色和淺色模式。請在「系統設定」中為 ClickMic 開啟「系統事件」，再按一次遙控器上的按鍵。";
+/* No app chosen */
+"action_feedback.failure.configuration_unavailable.context" = "未選擇 App";
+/* Choose which app this button opens. */
+"action_feedback.failure.configuration_unavailable.detail" = "請選擇這個按鍵要打開的 App。";
+/* The action did not finish */
+"action_feedback.failure.execution_failed.context" = "動作沒有完成";
+/* Try again. If it still does not work, check whether the app in front is stuck. */
+"action_feedback.failure.execution_failed.detail" = "請再試一次。如果還是不行，請看看目前的 App 是不是沒有回應。";
+/* %{accessibility} permission is missing */
+"action_feedback.failure.permission_denied.context" = "缺少「%{accessibility}」權限";
+/* ClickMic needs it to press keys in other apps. Allow it in System Settings, then press the button again. */
+"action_feedback.failure.permission_denied.detail" = "ClickMic 需要這個權限才能在其他 App 中按下鍵盤按鍵。請在「系統設定」中允許，再按一次遙控器上的按鍵。";
+/* macOS did not respond */
+"action_feedback.failure.shortcut_not_delivered.context" = "macOS 沒有回應";
+/* Try again. If it still does not work, check whether another app uses the same shortcut. */
+"action_feedback.failure.shortcut_not_delivered.detail" = "請再試一次。如果還是不行，請看看是不是有其他 App 使用同一個快速鍵。";
+/* App not found */
+"action_feedback.failure.target_missing.context" = "找不到 App";
+/* It may have been moved or deleted. Choose a new action for this button. */
+"action_feedback.failure.target_missing.detail" = "這個 App 可能已移動或刪除。請為這個按鍵選擇新的動作。";
+/* The app did not open */
+"action_feedback.failure.target_unavailable.context" = "App 沒有打開";
+/* Open the app first, then press the button again. */
+"action_feedback.failure.target_unavailable.detail" = "請先打開這個 App，再按一次遙控器上的按鍵。";
+/* “%1$@” did not run */
+"action_feedback.failure.title" = "「%1$@」沒有執行";
+/* Open %1$@ */
+"action_feedback.open_application_name" = "打開 %1$@";
+/* Ran %1$@ actions */
+"action_feedback.success.multiple" = "已執行 %1$@ 個動作";
+/* Ran “%1$@” ×%2$@ */
+"action_feedback.success.repeat" = "已執行「%1$@」×%2$@";
+/* Ran “%1$@” */
+"action_feedback.success.title" = "已執行「%1$@」";
+/* No answer within 10 seconds */
+"action_feedback.timeout.context" = "10 秒內沒有回應";
+/* Press the button again. If it still does not work, check whether the app in front is stuck. */
+"action_feedback.timeout.detail" = "請再按一次遙控器上的按鍵。如果還是不行，請看看目前的 App 是不是沒有回應。";
+/* “%1$@” took too long */
+"action_feedback.timeout.title" = "「%1$@」花了太久時間";
+
+/* ClickMic */
+"app.name" = "ClickMic";
+/* Version %1$@ */
+"app.version" = "版本 %1$@";
+/* Version %1$@ (Build %2$@) */
+"app.version_with_build" = "版本 %1$@（版號 %2$@）";
+
+/* NetEase Cloud Music */
+"application.netease_music" = "網易雲音樂";
+/* WeChat */
+"application.wechat" = "微信";
+/* WeCom */
+"application.wecom" = "企業微信";
+
+/* Refresh Devices */
+"audio.action.refresh_devices" = "重新整理裝置";
+/* The backup microphone is always on, and apps hear it through the virtual microphone. When you hold the remote’s voice button, they hear the remote instead. */
+"audio.backup_microphone.help.always_on" = "備用麥克風會一直開啟，App 透過虛擬麥克風收到它的聲音。按住遙控器的語音鍵時，App 會改收遙控器的聲音。";
+/* The backup microphone turns on only while an app listens to the virtual microphone. When you hold the remote’s voice button, the app hears the remote instead. */
+"audio.backup_microphone.help.on_demand" = "只有在 App 透過虛擬麥克風收音時，備用麥克風才會開啟。按住遙控器的語音鍵時，App 會改收遙控器的聲音。";
+/* Backup mode */
+"audio.backup_microphone.mode" = "備用模式";
+/* Always on */
+"audio.backup_microphone.mode.always_on" = "一直開啟";
+/* Manual */
+"audio.backup_microphone.mode.manual" = "手動";
+/* When an app listens */
+"audio.backup_microphone.mode.on_demand" = "App 收音時";
+/* Listening… */
+"audio.backup_microphone.status.live" = "正在收音⋯";
+/* Off */
+"audio.backup_microphone.status.off" = "已關閉";
+/* Paused: the remote is in use */
+"audio.backup_microphone.status.remote" = "已暫停：正在使用遙控器";
+/* Starting… */
+"audio.backup_microphone.status.starting" = "正在啟動⋯";
+/* Needs a newer macOS version */
+"audio.backup_microphone.status.unsupported" = "需要較新版本的 macOS";
+/* Waiting for an app to listen… */
+"audio.backup_microphone.status.waiting" = "正在等待 App 收音⋯";
+/* No virtual microphone found. Without it, your voice typing app cannot hear you. */
+"audio.compatibility.missing_notice" = "找不到虛擬麥克風。沒有虛擬麥克風，語音輸入 App 就聽不到你的聲音。";
+/* Waiting for the voice key… */
+"audio.mac_microphone.armed" = "正在等待語音快速鍵⋯";
+/* Backup: %1$@ */
+"audio.mac_microphone.backup" = "備用：%1$@";
+/* Remote microphone */
+"audio.mac_microphone.current.remote" = "遙控器的麥克風";
+/* ClickMic cannot use the voice key. Allow %{accessibility} in System Settings. */
+"audio.mac_microphone.error.accessibility" = "ClickMic 無法使用語音快速鍵。請在「系統設定」中允許「%{accessibility}」。";
+/* You are still speaking with the remote. Release the voice button, then try again. */
+"audio.mac_microphone.error.busy" = "你還在用遙控器說話。請放開語音鍵，再試一次。";
+/* The microphone is not working. Try again, or choose another one. */
+"audio.mac_microphone.error.capture" = "麥克風無法運作。請再試一次，或選擇其他麥克風。";
+/* ClickMic cannot notice the voice key. Allow Input Monitoring in System Settings. */
+"audio.mac_microphone.error.input_monitoring" = "ClickMic 無法偵測語音快速鍵。請在「系統設定」中允許「輸入監控」。";
+/* The microphone is not available. Connect it, or choose another one. */
+"audio.mac_microphone.error.input_unavailable" = "麥克風無法使用。請接上麥克風，或選擇其他麥克風。";
+/* The microphone was interrupted. Try again. */
+"audio.mac_microphone.error.interrupted" = "麥克風中斷了。請再試一次。";
+/* No sound comes from the microphone. Check that it is connected, or choose another one. */
+"audio.mac_microphone.error.no_audio" = "麥克風沒有聲音。請檢查是否已接上，或選擇其他麥克風。";
+/* The virtual microphone is not available. Choose BlackHole 2ch or ClickMic. */
+"audio.mac_microphone.error.output_unavailable" = "虛擬麥克風無法使用。請選擇 BlackHole 2ch 或 ClickMic。";
+/* ClickMic is not allowed to use the microphone. Allow it in System Settings. */
+"audio.mac_microphone.error.permission" = "ClickMic 沒有使用麥克風的權限。請在「系統設定」中允許。";
+/* The cursor left the text field. Click the text field, then try again. */
+"audio.mac_microphone.error.target_unavailable" = "游標離開了文字欄位。請按一下文字欄位，再試一次。";
+/* The microphone took too long to start. Try again. */
+"audio.mac_microphone.error.timed_out" = "麥克風花了太久時間才啟動。請再試一次。";
+/* Backup microphone */
+"audio.mac_microphone.fallback" = "備用麥克風";
+/* You turn the backup microphone on and off yourself, here or in the menu bar. */
+"audio.mac_microphone.fallback_help" = "由你自行開啟和關閉備用麥克風，在這裡或選單列中都可以。";
+/* Speak with this microphone when you are not using the remote. */
+"audio.mac_microphone.help" = "不使用遙控器時，可以用這個麥克風說話。";
+/* Not listening */
+"audio.mac_microphone.idle" = "未收音";
+/* Microphone */
+"audio.mac_microphone.input" = "麥克風";
+/* The microphone you choose also becomes the Mac’s default microphone. */
+"audio.mac_microphone.input.detail" = "你選擇的麥克風也會成為這台 Mac 的預設麥克風。";
+/* No microphone found */
+"audio.mac_microphone.none" = "找不到麥克風";
+/* Starting… */
+"audio.mac_microphone.preparing" = "正在啟動⋯";
+/* Listening… */
+"audio.mac_microphone.recording" = "正在收音⋯";
+/* Turn On %1$@ */
+"audio.mac_microphone.start" = "開啟 %1$@";
+/* Turn Off %1$@ */
+"audio.mac_microphone.stop" = "關閉 %1$@";
+/* Turn Off */
+"audio.mac_microphone.stop.short" = "關閉";
+/* Stopping… */
+"audio.mac_microphone.stopping" = "正在停止⋯";
+/* Hold to talk, release to stop */
+"audio.mac_microphone.voice_hold" = "按住說話，放開就停止";
+/* Voice key */
+"audio.mac_microphone.voice_key" = "語音快速鍵";
+/* Press to start, press again to stop */
+"audio.mac_microphone.voice_toggle" = "按一下開始，再按一下停止";
+/* Could not use the virtual microphone. Choose it again. */
+"audio.output.core_audio_open_failed" = "無法使用虛擬麥克風。請重新選擇。";
+/* Your voice goes to %1$@ */
+"audio.output.current_format" = "你的聲音會傳到 %1$@";
+/* Choose BlackHole 2ch or ClickMic here, and the same microphone in your voice typing app. */
+"audio.output.detail" = "在這裡選擇 BlackHole 2ch 或 ClickMic，並在語音輸入 App 中選擇同一個麥克風。";
+/* None */
+"audio.output.disabled" = "無";
+/* No virtual microphone chosen */
+"audio.output.none_selected" = "未選擇虛擬麥克風";
+/* ClickMic sends your voice to the virtual microphone you chose. If that is also the Mac’s default microphone, ClickMic changes the default to another microphone when the last remote disconnects. It changes it back when a remote connects again, unless you chose another default microphone yourself. */
+"audio.output.privacy_help" = "ClickMic 會將你的聲音傳到你選擇的虛擬麥克風。如果它也是這台 Mac 的預設麥克風，當最後一個遙控器中斷連線時，ClickMic 會將預設麥克風改成另一個。遙控器再次連線時會改回來，除非你自己選擇了其他預設麥克風。";
+/* Could not use the virtual microphone. Choose it again. Error: %1$@ */
+"audio.output.select_failed" = "無法使用虛擬麥克風。請重新選擇。錯誤：%1$@";
+/* The virtual microphone is not available. Choose another one. */
+"audio.output.selected_unavailable" = "虛擬麥克風無法使用。請選擇其他虛擬麥克風。";
+/* Could not use the virtual microphone. Choose it again. Error: %1$@ */
+"audio.output.start_failed" = "無法使用虛擬麥克風。請重新選擇。錯誤：%1$@";
+/* Virtual microphone */
+"audio.output.title" = "虛擬麥克風";
+/* Virtual microphone status */
+"audio.status.title" = "虛擬麥克風狀態";
+/* Open Install Instructions */
+"audio.virtual_mic.guide.download" = "打開安裝說明";
+/* 1. Install a virtual microphone: BlackHole 2ch (free), or the ClickMic driver, which you build from ClickMic’s source code. */
+"audio.virtual_mic.guide.install" = "1. 安裝虛擬麥克風：免費的 BlackHole 2ch，或用 ClickMic 原始碼自行建置的 ClickMic 驅動程式。";
+/* 2. Click “Refresh Devices”, then choose BlackHole 2ch or ClickMic under “Virtual microphone”. */
+"audio.virtual_mic.guide.refresh" = "2. 按一下「重新整理裝置」，再將「虛擬麥克風」設為 BlackHole 2ch 或 ClickMic。";
+/* 3. In your voice typing app, choose the same microphone. */
+"audio.virtual_mic.guide.select" = "3. 在語音輸入 App 中選擇同一個麥克風。";
+/* Set Up a Virtual Microphone */
+"audio.virtual_mic.guide.title" = "設定虛擬麥克風";
+/* How loud your voice typing app hears you. 100% is the original volume. A higher volume also makes background noise louder, so try 200–400% first. */
+"audio.volume.help" = "設定語音輸入 App 聽到的聲音有多大。100% 是原始音量。調高音量也會放大背景噪音，建議先試 200–400%。";
+/* Volume */
+"audio.volume.title" = "音量";
+
+/* Starting Bluetooth… */
+"bluetooth.status.initializing" = "正在啟動藍牙⋯";
+/* Bluetooth is off */
+"bluetooth.status.off" = "藍牙已關閉";
+/* Bluetooth is not allowed */
+"bluetooth.status.permission_denied" = "未允許使用藍牙";
+/* Restarting Bluetooth… */
+"bluetooth.status.resetting" = "正在重新啟動藍牙⋯";
+/* Bluetooth is not available */
+"bluetooth.status.unavailable" = "藍牙無法使用";
+/* This Mac’s Bluetooth is not supported */
+"bluetooth.status.unsupported" = "不支援這台 Mac 的藍牙";
+
+/* Do nothing */
+"button_mapping.action.disable_switch" = "無動作";
+/* Do Nothing */
+"button_mapping.action.no_action" = "無動作";
+/* Not set */
+"button_mapping.action.not_set" = "未設定";
+/* Press the button again. The other buttons still work. */
+"button_mapping.action_failed.detail" = "請再按一次。其他按鍵仍可使用。";
+/* The action did not run */
+"button_mapping.action_failed.title" = "動作沒有執行";
+/* All */
+"button_mapping.action_filter.all" = "全部";
+/* Open App */
+"button_mapping.action_filter.applications" = "打開 App";
+/* Keyboard */
+"button_mapping.action_filter.basic_keys" = "鍵盤";
+/* Text Field */
+"button_mapping.action_filter.custom" = "文字欄位";
+/* Custom Shortcut */
+"button_mapping.action_filter.custom_shortcuts" = "自訂快速鍵";
+/* Mouse */
+"button_mapping.action_filter.mouse" = "滑鼠";
+/* System & Media */
+"button_mapping.action_filter.system_and_media" = "系統與媒體";
+/* Open App */
+"button_mapping.action_group.applications" = "打開 App";
+/* Keyboard */
+"button_mapping.action_group.basic_keys" = "鍵盤";
+/* Text Field */
+"button_mapping.action_group.custom" = "文字欄位";
+/* Mouse */
+"button_mapping.action_group.mouse" = "滑鼠";
+/* System & Media */
+"button_mapping.action_group.system_and_media" = "系統與媒體";
+/* Back to All Buttons */
+"button_mapping.all.back" = "回到所有按鍵";
+/* All Buttons */
+"button_mapping.all.title" = "所有按鍵";
+/* The single press now runs a moment later, because ClickMic first waits for a second press. */
+"button_mapping.double_click.effect" = "ClickMic 會先等等看你有沒有按第二下，所以短按現在會晚一點執行。";
+/* The remote’s buttons are not working. Reconnect the remote. */
+"button_mapping.error.device_open_failed" = "遙控器的按鍵無法運作。請將遙控器重新連線。";
+/* The remote’s buttons are not working (error %1$@). Reconnect the remote. */
+"button_mapping.error.device_read_failed" = "遙控器的按鍵無法運作（錯誤 %1$@）。請將遙控器重新連線。";
+/* Another keyboard or mouse tool is blocking the remote. Quit or pause it (for example BetterTouchTool, USB Overdrive or SteerMouse), then check again on the Connection page. */
+"button_mapping.error.exclusive_access" = "其他鍵盤或滑鼠工具佔用了遙控器。請結束或暫停該工具（例如 BetterTouchTool、USB Overdrive 或 SteerMouse），再到「連線」頁面重新檢查。";
+/* Karabiner-Elements or another keyboard or mouse tool is blocking the remote. In Karabiner-Elements, open “Devices”, find your remote, for example “小米蓝牙语音遥控器”, and turn off “Modify events” or set it to “Ignore”. Then check again on the Connection page. */
+"button_mapping.error.exclusive_access.karabiner" = "Karabiner-Elements 或其他鍵盤、滑鼠工具佔用了遙控器。請在 Karabiner-Elements 中打開「Devices」，找到你的遙控器（例如「小米蓝牙语音遥控器」），關閉「Modify events」或設為「Ignore」，再到「連線」頁面重新檢查。";
+/* ClickMic could not take over the remote’s buttons. Reconnect the remote. */
+"button_mapping.error.native_mapping_failed" = "ClickMic 無法接管遙控器的按鍵。請將遙控器重新連線。";
+/* The remote’s buttons are not working, because ClickMic could not take over the Power button. Reconnect the remote. */
+"button_mapping.error.power_suppression_failed" = "遙控器的按鍵無法運作，因為 ClickMic 無法接管電源鍵。請將遙控器重新連線。";
+/* The remote’s buttons are not working (error %1$@). Reopen ClickMic. */
+"button_mapping.error.remote_read_failed" = "遙控器的按鍵無法運作（錯誤 %1$@）。請重新打開 ClickMic。";
+/* This works in the app in front. To open another app and go straight to its text field, set that up on the [Apps] page. */
+"button_mapping.focus_input.app_adaptation_hint" = "這個動作適用於目前的 App。若要打開其他 App 並直接跳到它的文字欄位，請在 [App] 頁面設定。";
+/* These times are for all regular buttons of this remote model. */
+"button_mapping.gesture.subtitle" = "這兩個時間適用於這個遙控器型號的所有一般按鍵。";
+/* Double press %1$d ms · Long press %2$d ms */
+"button_mapping.gesture.summary" = "連按兩下 %1$d 毫秒 · 長按 %2$d 毫秒";
+/* Button Speed */
+"button_mapping.gesture.title" = "按鍵速度";
+/* “%1$@” cannot be held, only arrow keys can. Choose an arrow key as the action, or choose a repeat option. */
+"button_mapping.hold.blocker.action_not_holdable" = "「%1$@」無法按住，只有方向鍵可以。請選擇方向鍵作為動作，或選擇重複選項。";
+/* “%1$@” cannot be repeated. Choose a different action first. */
+"button_mapping.hold.blocker.action_not_repeatable" = "「%1$@」無法重複。請先選擇其他動作。";
+/* There is no action yet. Choose one for this kind of press first. */
+"button_mapping.hold.blocker.action_unset" = "還沒有動作。請先為這種按法選擇動作。";
+/* The long press is set to “%1$@”. Clear the long press action, or choose “Repeat long press”. */
+"button_mapping.hold.blocker.long_configured" = "長按已設為「%1$@」。請清除長按動作，或選擇「重複長按動作」。";
+/* ClickMic cannot tell when you hold the button. Set the times again under “Button Speed”. */
+"button_mapping.hold.blocker.timing_invalid" = "ClickMic 無法判斷你是否按住按鍵。請在「按鍵速度」中重新設定時間。";
+/* Clear */
+"button_mapping.hold.clear" = "清除";
+/* Holding the button then does nothing extra. The single, double and long press actions stay. */
+"button_mapping.hold.clear.help" = "清除後，按住按鍵不會有額外的動作。短按、連按兩下和長按的動作會保留。";
+/* Action saved, but “While Held” was not cleared */
+"button_mapping.hold.clear_failed_by_action" = "動作已儲存，但「按住時」未清除";
+/* Clear Long Press Action */
+"button_mapping.hold.clear_long_to_enable" = "清除長按動作";
+/* Action saved, “While Held” was cleared */
+"button_mapping.hold.cleared_by_action" = "動作已儲存，「按住時」已清除";
+/* While Held */
+"button_mapping.hold.entry" = "按住時";
+/* Uses the key set for “Long Press”. */
+"button_mapping.hold.long_action" = "使用為「長按」設定的鍵。";
+/* After the long press time, ClickMic holds %1$@. It releases %2$@ when you release the button. */
+"button_mapping.hold.long_hold.description" = "達到長按時間後，ClickMic 會按住 %1$@。放開按鍵時，也會放開 %2$@。";
+/* When this is off, the action runs again only after you release the button for a moment. */
+"button_mapping.hold.rapid_press_description" = "關閉時，要先放開按鍵一會兒，動作才會再次執行。";
+/* Repeats the long press action after the long press time, until you release the button. */
+"button_mapping.hold.repeat_long.description" = "達到長按時間後，會重複執行長按動作，直到你放開按鍵。";
+/* Moves the pointer after the long press time, until you release the button. */
+"button_mapping.hold.repeat_long.mouse_move_description" = "達到長按時間後，會移動滑鼠指標，直到你放開按鍵。";
+/* Repeats the single press action until you release the button. */
+"button_mapping.hold.repeat_single.description" = "重複執行短按動作，直到你放開按鍵。";
+/* Moves the pointer until you release the button. */
+"button_mapping.hold.repeat_single.mouse_move_description" = "移動滑鼠指標，直到你放開按鍵。";
+/* Uses the key set for “Single Press”. */
+"button_mapping.hold.single_action" = "使用為「短按」設定的鍵。";
+/* Like holding %1$@ on the keyboard until you release the button. */
+"button_mapping.hold.single_hold.description" = "就像按住鍵盤上的 %1$@，直到你放開按鍵。";
+/* Holds %1$@ */
+"button_mapping.hold.summary.hold" = "按住 %1$@";
+/* Repeats %1$@ */
+"button_mapping.hold.summary.repeat" = "重複 %1$@";
+/* Choose What Happens While Held */
+"button_mapping.hold.target" = "選擇按住時要執行的動作";
+/* You can change the long press time under “Button Speed”. */
+"button_mapping.hold.timing_help" = "你可以在「按鍵速度」中更改長按時間。";
+/* Starts a moment later, because this button also has a double press action. */
+"button_mapping.hold.wait_double" = "這個按鍵也有連按兩下的動作，所以會晚一點開始。";
+/* Only the Left button and the Right button can hold a key. Choose a repeat option or click “Clear”. */
+"button_mapping.hold_button_unavailable" = "只有向左鍵和向右鍵可以按住鍵盤上的鍵。請選擇重複選項，或按一下「清除」。";
+/* “While Held” is not working. Choose an option again, or set the times again under “Button Speed”. The other actions still work. */
+"button_mapping.hold_invalid" = "「按住時」無法運作。請重新選擇選項，或在「按鍵速度」中重新設定時間。其他動作仍可使用。";
+/* The long press action is not an arrow key, so it cannot be held. The other actions still work. */
+"button_mapping.hold_long_hold_unavailable" = "長按動作不是方向鍵，所以無法按住。其他動作仍可使用。";
+/* Long press, then hold the key */
+"button_mapping.hold_mode.longhold" = "長按後按住鍵盤上的鍵";
+/* Not set */
+"button_mapping.hold_mode.once" = "未設定";
+/* Repeat long press */
+"button_mapping.hold_mode.repeatlong" = "重複長按動作";
+/* Repeat single press */
+"button_mapping.hold_mode.repeatsingle" = "重複短按動作";
+/* Hold the key */
+"button_mapping.hold_mode.singlehold" = "按住鍵盤上的鍵";
+/* %1$@: %2$@ */
+"button_mapping.hold_mode.with_action" = "%1$@：%2$@";
+/* The long press action cannot be repeated. The other actions still work. */
+"button_mapping.hold_repeat_long_unavailable" = "長按動作無法重複。其他動作仍可使用。";
+/* The single press action cannot be repeated. The other actions still work. */
+"button_mapping.hold_repeat_single_unavailable" = "短按動作無法重複。其他動作仍可使用。";
+/* The single press action is not an arrow key, so it cannot be held. The other actions still work. */
+"button_mapping.hold_single_hold_unavailable" = "短按動作不是方向鍵，所以無法按住。其他動作仍可使用。";
+/* Learned */
+"button_mapping.learning.complete" = "已學習";
+/* Connect the remote to learn your speed. You can still set the times yourself. */
+"button_mapping.learning.disconnected" = "連接遙控器後，才能學習你的速度。你仍然可以自行設定時間。";
+/* Double press */
+"button_mapping.learning.double" = "連按兩下";
+/* Press the button twice quickly. */
+"button_mapping.learning.double_hint" = "快速按兩下按鍵。";
+/* Long press */
+"button_mapping.learning.long" = "長按";
+/* Hold the button for a moment, then release it. */
+"button_mapping.learning.long_hint" = "按住按鍵一會兒，然後放開。";
+/* %1$@ ms */
+"button_mapping.learning.milliseconds" = "%1$@ 毫秒";
+/* Not learned yet */
+"button_mapping.learning.not_started" = "尚未學習";
+/* Learning step %1$d of %2$d… */
+"button_mapping.learning.progress" = "正在學習第 %1$d 步，共 %2$d 步⋯";
+/* Learn Again */
+"button_mapping.learning.restart" = "重新學習";
+/* Single press */
+"button_mapping.learning.single" = "短按";
+/* Press the button once. */
+"button_mapping.learning.single_hint" = "按一下按鍵。";
+/* Start Learning */
+"button_mapping.learning.start" = "開始學習";
+/* Step %1$d of %2$d */
+"button_mapping.learning.step_of" = "第 %1$d 步，共 %2$d 步";
+/* On the remote, do these 3 steps with the same button, but not with the voice button. ClickMic then fills in the times above. */
+"button_mapping.learning.subtitle" = "請用遙控器上的同一個按鍵完成這 3 個步驟，但不要用語音鍵。ClickMic 會自動填入上方的時間。";
+/* Let ClickMic Learn Your Speed */
+"button_mapping.learning.title" = "讓 ClickMic 學習你的速度";
+/* You can change the button speed as soon as ClickMic knows the model of your remote. */
+"button_mapping.learning.unavailable" = "ClickMic 知道遙控器的型號後，你就能更改按鍵速度。";
+/* Not learned yet */
+"button_mapping.learning.waiting" = "尚未學習";
+/* Button */
+"button_mapping.list.button" = "按鍵";
+/* Holding this button can no longer repeat its single press action. */
+"button_mapping.long_press.effect" = "按住這個按鍵時，無法再重複短按動作。";
+/* For 5 seconds after the pointer moves, the OK button clicks. */
+"button_mapping.mouse_click_on_ok.hint" = "滑鼠指標移動後的 5 秒內，按 OK 鍵就像按一下滑鼠。";
+/* Click with the OK button after moving the pointer */
+"button_mapping.mouse_click_on_ok.label" = "移動滑鼠指標後，用 OK 鍵點按";
+/* It appears while the remote moves the pointer, and fades when the pointer stops. */
+"button_mapping.mouse_cursor_indicator.hint" = "用遙控器移動滑鼠指標時會出現，指標停下後就會淡出。";
+/* Show a ring around the pointer */
+"button_mapping.mouse_cursor_indicator.label" = "在滑鼠指標周圍顯示圓圈";
+/* The longer you hold the button, the faster the pointer moves, up to 5 times its first speed. */
+"button_mapping.mouse_distance.acceleration_hint" = "按住按鍵越久，滑鼠指標移動得越快，最快可達起始速度的 5 倍。";
+/* Enter a whole number from 1 to 100. */
+"button_mapping.mouse_distance.error" = "請輸入 1 到 100 的整數。";
+/* 1–100, default 20 */
+"button_mapping.mouse_distance.hint" = "1–100，預設為 20";
+/* Move by */
+"button_mapping.mouse_distance.label" = "每次移動";
+/* points */
+"button_mapping.mouse_distance.unit" = "點";
+/* At the moment, each press moves the pointer only once. You can change this later under “While Held”. */
+"button_mapping.mouse_hold_guidance.detail" = "目前每按一次，指標只會移動一次。你之後可以在「按住時」中更改。";
+/* Move Once */
+"button_mapping.mouse_hold_guidance.keep" = "移動一次";
+/* Keep Moving */
+"button_mapping.mouse_hold_guidance.set" = "持續移動";
+/* Keep the pointer moving while you hold the button? */
+"button_mapping.mouse_hold_guidance.title" = "按住按鍵時，要讓滑鼠指標持續移動嗎？";
+/* Buttons */
+"button_mapping.page.title" = "按鍵";
+/* Close */
+"button_mapping.panel.close" = "關閉";
+/* Allow %{accessibility} to use the remote’s buttons. */
+"button_mapping.permission.accessibility_required" = "請允許「%{accessibility}」，才能使用遙控器的按鍵。";
+/* Allow Input Monitoring to use the remote’s buttons. */
+"button_mapping.permission.input_monitoring_required" = "請允許「輸入監控」，才能使用遙控器的按鍵。";
+/* The remote’s buttons stopped working, because a permission was turned off. Allow it again in System Settings. */
+"button_mapping.permission.system_expired" = "遙控器的按鍵無法運作，因為有一項權限被關閉了。請在「系統設定」中重新允許。";
+/* Allow Input Monitoring and %{accessibility}, so that the remote’s buttons can run your actions. */
+"button_mapping.permission_prompt.message" = "請允許「輸入監控」和「%{accessibility}」，遙控器的按鍵才能執行你的動作。";
+/* Open Settings */
+"button_mapping.permission_prompt.open" = "打開「設定」頁面";
+/* Custom buttons need permissions */
+"button_mapping.permission_prompt.title" = "自訂按鍵需要權限";
+/* Run the action on every quick press */
+"button_mapping.rapid_press" = "每次快速按下都執行動作";
+/* Useful for an action that you run many times in a row. When it is on, holding the button may repeat the action. */
+"button_mapping.rapid_press_help" = "適合需要連續執行很多次的動作。開啟後，按住按鍵時可能會重複執行動作。";
+/* Click a button to change it. Drag the remote to turn it. */
+"button_mapping.remote.hint" = "按一下圖中的按鍵來更改動作。拖移可轉動遙控器。";
+/* Click the button again to go back to all buttons. */
+"button_mapping.remote.hint.back" = "再按一下圖中的按鍵，就能回到所有按鍵。";
+/* “Custom buttons” is off. Turn it on in Settings. */
+"button_mapping.remote.off" = "「自訂按鍵」已關閉。請在「設定」中開啟。";
+/* Saves automatically */
+"button_mapping.save.automatic" = "自動儲存";
+/* Could not save */
+"button_mapping.save.failed" = "無法儲存";
+/* Could not save */
+"button_mapping.save.hold_failed" = "無法儲存";
+/* Try Again */
+"button_mapping.save.retry" = "再試一次";
+/* Saved */
+"button_mapping.save.success" = "已儲存";
+/* Maybe not saved. Reopen ClickMic to check. */
+"button_mapping.save.unknown" = "可能沒有儲存。請重新打開 ClickMic 來檢查。";
+/* The single press action runs as soon as you press. If the button also has a double press or long press action, it runs a moment later. */
+"button_mapping.single_click.help" = "按下時會立即執行短按動作。如果這個按鍵也有連按兩下或長按的動作，則會晚一點執行。";
+/* Buttons ready */
+"button_mapping.status.connected" = "按鍵準備就緒";
+/* Buttons ready */
+"button_mapping.status.connected_fallback" = "按鍵準備就緒";
+/* Buttons ready, but some may also do what they usually do */
+"button_mapping.status.connected_system_actions_may_remain" = "按鍵準備就緒，但有些按鍵可能仍有原本的作用";
+/* Custom buttons are off */
+"button_mapping.status.disabled" = "自訂按鍵已關閉";
+/* Buttons not connected */
+"button_mapping.status.disconnected" = "按鍵未連線";
+/* Custom buttons are off */
+"button_mapping.status.system_managed" = "自訂按鍵已關閉";
+/* Waiting for the remote’s buttons… */
+"button_mapping.status.waiting_for_device" = "正在等待遙控器的按鍵⋯";
+/* Double press time */
+"button_mapping.timing_double" = "連按兩下時間";
+/* Long press time */
+"button_mapping.timing_long" = "長按時間";
+/* Click “Save” to use the new times. */
+"button_mapping.timing_save_hint" = "按一下「儲存」來使用新的時間。";
+/* Saved. The new times apply from your next press. */
+"button_mapping.timing_saved" = "已儲存。下次按下按鍵時，就會使用新的時間。";
+/* Set the Times Yourself */
+"button_mapping.timing_title" = "自行設定時間";
+/* The remote’s buttons run the actions you chose on the Buttons page. */
+"button_mapping.toggle.detail" = "遙控器的按鍵會執行你在「按鍵」頁面選擇的動作。";
+/* Custom buttons */
+"button_mapping.toggle.enabled" = "自訂按鍵";
+/* Hold it while you speak. It presses the voice key on your Mac, which you choose on the Voice Typing page. */
+"button_mapping.voice_button.detail" = "按住它並說話。它會按下 Mac 上的語音快速鍵，你可以在「語音輸入」頁面選擇這個鍵。";
+/* Open Voice Typing */
+"button_mapping.voice_button.open" = "打開「語音輸入」頁面";
+/* Hold to talk */
+"button_mapping.voice_button.summary" = "按住說話";
+/* Voice button */
+"button_mapping.voice_button.title" = "語音鍵";
+
+/* Cancel */
+"common.action.cancel" = "取消";
+/* Choose */
+"common.action.choose" = "選擇";
+/* Clear */
+"common.action.clear" = "清除";
+/* Close */
+"common.action.close" = "關閉";
+/* Copy */
+"common.action.copy" = "拷貝";
+/* Cut */
+"common.action.cut" = "剪下";
+/* Delete */
+"common.action.delete" = "刪除";
+/* Hide ClickMic */
+"common.action.hide" = "隱藏 ClickMic";
+/* Hide Others */
+"common.action.hide_others" = "隱藏其他";
+/* Minimize */
+"common.action.minimize" = "縮到最小";
+/* OK */
+"common.action.ok" = "好";
+/* Paste */
+"common.action.paste" = "貼上";
+/* Quit ClickMic */
+"common.action.quit" = "結束 ClickMic";
+/* Redo */
+"common.action.redo" = "重做";
+/* Restore Defaults */
+"common.action.restore_defaults" = "回復預設值";
+/* Save */
+"common.action.save" = "儲存";
+/* Select All */
+"common.action.select_all" = "全選";
+/* Show All */
+"common.action.show_all" = "顯示全部";
+/* Undo */
+"common.action.undo" = "還原";
+/* Collapsed */
+"common.state.collapsed" = "已收合";
+/* Expanded */
+"common.state.expanded" = "已展開";
+/* Connected */
+"common.status.connected" = "已連線";
+/* Not connected */
+"common.status.stopped" = "未連線";
+/*  (not installed) */
+"common.suffix.not_installed" = "（未安裝）";
+/* Unknown */
+"common.value.unknown" = "未知";
+
+/* Export Settings */
+"configuration.export.panel_title" = "匯出設定";
+/* Export */
+"configuration.export.prompt" = "匯出";
+/* Settings exported */
+"configuration.export.success" = "設定已匯出";
+/* Could not export. Choose another folder and try again. */
+"configuration.export.write_failed" = "無法匯出。請選擇其他檔案夾，再試一次。";
+/* Cancel */
+"configuration.import.cancel" = "取消";
+/* Works with .clickmic and .json files */
+"configuration.import.drop_detail" = "支援 .clickmic 和 .json 檔案";
+/* Could not import. Drop one file at a time. */
+"configuration.import.drop_multiple" = "無法匯入。請一次只拖入一個檔案。";
+/* Drop the file to import your settings */
+"configuration.import.drop_title" = "放開檔案即可匯入設定";
+/* Could not import. Drop a settings file that ends in .clickmic or .json. */
+"configuration.import.drop_unsupported" = "無法匯入。請拖入以 .clickmic 或 .json 結尾的設定檔。";
+/* Could not import. Choose a file that you exported from ClickMic. */
+"configuration.import.invalid_file" = "無法匯入。請選擇從 ClickMic 匯出的檔案。";
+/* Import Settings */
+"configuration.import.panel_title" = "匯入設定";
+/* Settings imported, but some need your attention. See the Buttons page. */
+"configuration.import.partial" = "設定已匯入，但有些項目需要你處理。請查看「按鍵」頁面。";
+/* Import */
+"configuration.import.prompt" = "匯入";
+/* They replace all your current settings. Your permissions and the entries in History stay as they are.\nThe file does not contain learned text fields and scroll areas. Learn them again afterwards. */
+"configuration.import.restore_detail" = "這會取代你目前的所有設定。權限和「歷史記錄」中的記錄不會改變。\n檔案不包含學習過的文字欄位和捲動區域，匯入後請重新學習。";
+/* Import these settings? */
+"configuration.import.restore_title" = "要匯入這些設定嗎？";
+/* Settings imported */
+"configuration.import.success" = "設定已匯入";
+/* Could not import. The file is from another version of ClickMic. Update ClickMic on this Mac, then try again. */
+"configuration.import.unsupported_version" = "無法匯入。這個檔案來自其他版本的 ClickMic。請更新這台 Mac 上的 ClickMic，再試一次。";
+/* Could not import while you are speaking. Stop voice typing, then try again. */
+"configuration.import.voice_key_busy" = "說話時無法匯入。請先停止語音輸入，再試一次。";
+
+/* Reconnect */
+"connection.action.reconnect" = "重新連線";
+/* Opens the setup guide to pair a new remote. */
+"connection.devices.new.detail" = "打開設定指南來配對新的遙控器。";
+/* Add a Remote */
+"connection.devices.new.title" = "加入遙控器";
+/* The remote’s microphone is not working. Reconnect the remote. */
+"connection.error.invalid_voice_response" = "遙控器的麥克風無法運作。請將遙控器重新連線。";
+/* ClickMic cannot use the sound from this remote. Reconnect the remote. */
+"connection.error.unsupported_16khz_codec" = "ClickMic 無法使用這個遙控器的聲音。請將遙控器重新連線。";
+/* ClickMic cannot use the sound from this remote. Reconnect the remote. */
+"connection.error.unsupported_8khz_codec" = "ClickMic 無法使用這個遙控器的聲音。請將遙控器重新連線。";
+/* Could not find the remote’s microphone. Reconnect the remote. Reason: %1$@ */
+"connection.error.voice_channel_discovery_failed" = "找不到遙控器的麥克風。請將遙控器重新連線。原因：%1$@";
+/* The remote’s microphone is not working. Reconnect the remote. */
+"connection.error.voice_channel_incomplete" = "遙控器的麥克風無法運作。請將遙控器重新連線。";
+/* The remote’s microphone is not working. Reconnect the remote. Reason: %1$@ */
+"connection.error.voice_channel_subscription_failed" = "遙控器的麥克風無法運作。請將遙控器重新連線。原因：%1$@";
+/* The remote’s microphone is not working. Reconnect the remote. */
+"connection.error.voice_channel_subscription_inactive" = "遙控器的麥克風無法運作。請將遙控器重新連線。";
+/* Could not find the remote’s microphone. Reconnect the remote. Reason: %1$@ */
+"connection.error.voice_service_discovery_failed" = "找不到遙控器的麥克風。請將遙控器重新連線。原因：%1$@";
+/* Could not find the remote’s microphone. Reconnect the remote. */
+"connection.error.voice_service_missing" = "找不到遙控器的麥克風。請將遙控器重新連線。";
+/* The remote’s microphone took too long to start. Reconnect the remote. */
+"connection.error.voice_service_timeout" = "遙控器的麥克風花了太久時間才啟動。請將遙控器重新連線。";
+/* Cancel */
+"connection.history.cancel" = "取消";
+/* Connect */
+"connection.history.connect" = "連線";
+/* Remote not connected */
+"connection.history.empty" = "遙控器未連線";
+/* Find a Remote */
+"connection.history.find" = "尋找遙控器";
+/* Open Bluetooth Settings */
+"connection.history.open_bluetooth" = "打開藍牙設定";
+/* Connection canceled */
+"connection.history.status.cancelled" = "已取消連線";
+/* Remote not found */
+"connection.history.status.not_found" = "找不到遙控器";
+/* Stopped trying */
+"connection.history.status.paused" = "已停止嘗試";
+/* Connected */
+"connection.history.status.ready" = "已連線";
+/* Connecting… */
+"connection.history.status.recovering" = "正在連線⋯";
+/* Remote not connected */
+"connection.history.status.waiting" = "遙控器未連線";
+/* Other Remotes */
+"connection.history.title" = "其他遙控器";
+/* Holding the voice button is like holding Fn */
+"connection.history.voice_key_ready" = "按住語音鍵就等於按住 Fn";
+/* Volume %1$@ · Backup mode: %2$@ */
+"connection.more.summary" = "音量 %1$@ · 備用模式：%2$@";
+/* More Voice Settings */
+"connection.more.title" = "更多語音設定";
+/* Add a Remote */
+"connection.no_remote.add" = "加入遙控器";
+/* ClickMic uses this Mac’s microphone for now. You can add a remote at any time. */
+"connection.no_remote.detail" = "ClickMic 目前使用這台 Mac 的麥克風。你隨時可以加入遙控器。";
+/* Your remote and the microphones that ClickMic uses */
+"connection.page.subtitle" = "你的遙控器，以及 ClickMic 使用的麥克風";
+/* Connection */
+"connection.page.title" = "連線";
+/* Remote connected */
+"connection.status.connected_to_device" = "遙控器已連線";
+/* Connecting to your remote… */
+"connection.status.connecting" = "正在連接遙控器⋯";
+/* Starting the remote’s microphone… */
+"connection.status.initializing_voice" = "正在啟動遙控器的麥克風⋯";
+/* Reconnecting to your remote… */
+"connection.status.reconnecting" = "正在重新連接遙控器⋯";
+/* Looking for a remote… */
+"connection.status.searching" = "正在尋找遙控器⋯";
+/* Looking for %1$@… */
+"connection.status.searching_for_device" = "正在尋找%1$@⋯";
+/* Listening… */
+"connection.status.voice_active" = "正在收音⋯";
+/* Hold the voice button and speak. */
+"connection.status.voice_ready" = "按住語音鍵並說話。";
+/* Listening… */
+"connection.status.voice_streaming" = "正在收音⋯";
+/* Allow ClickMic to use Bluetooth in System Settings. */
+"connection.summary.bluetooth_denied" = "請在「系統設定」中允許 ClickMic 使用藍牙。";
+/* Turn on Bluetooth so that ClickMic can reach your remote. */
+"connection.summary.bluetooth_off" = "請開啟藍牙，ClickMic 才能連接你的遙控器。";
+/* The remote’s buttons are not working */
+"connection.summary.buttons_failed" = "遙控器的按鍵無法運作";
+/* Check Again */
+"connection.summary.check_again" = "重新檢查";
+/* Checking the buttons and the microphone… */
+"connection.summary.checking" = "正在檢查按鍵和麥克風⋯";
+/* The remote’s buttons and microphone are not working */
+"connection.summary.device_failed" = "遙控器的按鍵和麥克風都無法運作";
+/* Could not connect to your remote */
+"connection.summary.failed" = "無法連接你的遙控器";
+/* No remote yet */
+"connection.summary.no_remote" = "還沒有遙控器";
+/* Remote not found */
+"connection.summary.not_found" = "找不到遙控器";
+/* Remote not connected */
+"connection.summary.offline" = "遙控器未連線";
+/* Choose a virtual microphone below. */
+"connection.summary.output" = "請在下方選擇虛擬麥克風。";
+/* ClickMic needs the Input Monitoring and %{accessibility} permissions. */
+"connection.summary.permissions" = "ClickMic 需要「輸入監控」和「%{accessibility}」權限。";
+/* Connected and ready */
+"connection.summary.ready" = "已連線，可以使用";
+/* Press any button on the remote, then click “Check Again”. */
+"connection.summary.recheck" = "按遙控器上的任一按鍵，再按一下「重新檢查」。";
+/* Looking for your remote… */
+"connection.summary.searching" = "正在尋找你的遙控器⋯";
+/* Open Settings */
+"connection.summary.show_permissions" = "打開「設定」頁面";
+/* Connected, but the model is unknown */
+"connection.summary.unrecognized" = "已連線，但型號未知";
+/* Its buttons and microphone may not work with ClickMic. */
+"connection.summary.unrecognized.detail" = "它的按鍵和麥克風可能無法搭配 ClickMic 使用。";
+/* The remote’s microphone is not working */
+"connection.summary.voice_failed" = "遙控器的麥克風無法運作";
+/* Press any button on the remote to wake it. */
+"connection.summary.wake" = "按遙控器上的任一按鍵來喚醒它。";
+/* Press any button on the remote, then click “Connect”. */
+"connection.summary.wake_and_connect" = "按遙控器上的任一按鍵，再按一下「連線」。";
+/* Voice button */
+"connection.voice_button.title" = "語音鍵";
+/* Fn */
+"connection.voice_key.mode.fn" = "Fn";
+/* Left Command (⌘) */
+"connection.voice_key.mode.left_command" = "左 Command（⌘）";
+/* Left Option (⌥) */
+"connection.voice_key.mode.left_option" = "左 Option（⌥）";
+/* Right Command (⌘) */
+"connection.voice_key.mode.right_command" = "右 Command（⌘）";
+/* Right Option (⌥) */
+"connection.voice_key.mode.right_option" = "右 Option（⌥）";
+/* Karabiner-Elements may be using the remote. Open “Devices” there and find your remote, for example “小米蓝牙语音遥控器”. Turn off “Modify events” or set it to “Ignore”, then click “Check Voice Button Again”. */
+"connection.voice_key_compatibility.karabiner_detail" = "Karabiner-Elements 可能正在使用遙控器。請在該 App 中打開「Devices」，找到你的遙控器（例如「小米蓝牙语音遥控器」），關閉「Modify events」或設為「Ignore」，再按一下「重新檢查語音鍵」。";
+/* Another keyboard or mouse tool may be using the remote. Quit or pause it, then click “Check Voice Button Again”. */
+"connection.voice_key_compatibility.other_detail" = "其他鍵盤或滑鼠工具可能正在使用遙控器。請結束或暫停該工具，再按一下「重新檢查語音鍵」。";
+/* Check Voice Button Again */
+"connection.voice_key_compatibility.recheck" = "重新檢查語音鍵";
+/* The voice button is not working */
+"connection.voice_key_compatibility.title" = "語音鍵無法運作";
+/* The voice button needs the %{accessibility} permission */
+"connection.voice_key_mode.command_permission" = "語音鍵需要「%{accessibility}」權限";
+/* Is your voice typing part of an input source? Switch to it before you speak, or turn on “global shortcut” or “global voice activation” in its settings. */
+"connection.voice_key_mode.input_method_hint" = "你的語音輸入是某個輸入方式的功能嗎？說話前請先切換到它，或在它的設定中開啟「全域快速鍵」或「全域喚起語音」。";
+
+/* Learn Text Field */
+"custom_application.accessibility.learn" = "學習文字欄位";
+/* Could not find the text field. Learn it again and click where you type. Also check that %{accessibility} is allowed. */
+"custom_application.accessibility.learn_failed" = "找不到文字欄位。請重新學習，並按一下你平常輸入文字的地方。也請檢查是否已允許「%{accessibility}」。";
+/* When you click “Learn Text Field”, the app opens. Click its text field within 3 seconds. ClickMic remembers only where it is. */
+"custom_application.accessibility.learn_help" = "按一下「學習文字欄位」後，會打開這個 App。請在 3 秒內按一下它的文字欄位。ClickMic 只會記住它的位置。";
+/* ClickMic can find the text field. */
+"custom_application.accessibility.learn_succeeded" = "ClickMic 可以找到這個文字欄位。";
+/* Waiting for you to click the text field… */
+"custom_application.accessibility.learning" = "正在等你按一下文字欄位⋯";
+/* Not learned yet */
+"custom_application.accessibility.not_recorded" = "尚未學習";
+/* Learned */
+"custom_application.accessibility.recorded" = "已學習";
+/* Test Text Field */
+"custom_application.accessibility.test" = "測試文字欄位";
+/* Add App… */
+"custom_application.add" = "加入 App⋯";
+/* No button opens this app yet. On the Buttons page, choose it under “Open App”. */
+"custom_application.bindings.empty" = "還沒有按鍵會打開這個 App。請在「按鍵」頁面的「打開 App」中選擇它。";
+/* Open Buttons */
+"custom_application.bindings.go_mapping" = "打開「按鍵」頁面";
+/* Buttons That Open This App */
+"custom_application.bindings.title" = "打開這個 App 的按鍵";
+/* Add an app and show ClickMic its text field and scroll area. Then your buttons can use them. */
+"custom_application.empty_hint" = "加入 App，並讓 ClickMic 學習它的文字欄位和捲動區域，你的按鍵就能使用它們。";
+/* No apps added yet */
+"custom_application.empty_title" = "尚未加入 App";
+/* Could not find the app. Install it, or add it again. */
+"custom_application.error.not_installed" = "找不到這個 App。請安裝它，或重新加入。";
+/* Could not open the app. Open it yourself, then try again. */
+"custom_application.error.open_failed" = "無法打開這個 App。請自行打開它，再試一次。";
+/* Only open the app */
+"custom_application.focus.none" = "只打開 App";
+/* Go to the text field */
+"custom_application.focus.recorded" = "跳到文字欄位";
+/* The text field is used when a button opens this app. The scroll area is used whenever this app is in front. */
+"custom_application.focus.scope_note" = "用按鍵打開這個 App 時，會用到文字欄位。只要你正在使用這個 App，就會用到捲動區域。";
+/* Not learned yet */
+"custom_application.focus.short.needs_learning" = "尚未學習";
+/* Not set */
+"custom_application.focus.short.none" = "未設定";
+/* Learned */
+"custom_application.focus.short.recorded" = "已學習";
+/* Shortcut */
+"custom_application.focus.short.shortcut" = "快速鍵";
+/* Go to the text field with a shortcut */
+"custom_application.focus.shortcut" = "用快速鍵跳到文字欄位";
+/* Learn the Text Field Instead */
+"custom_application.focus.shortcut_back" = "改為學習文字欄位";
+/* Some apps have their own shortcut for going to the text field. */
+"custom_application.focus.shortcut_hint" = "有些 App 有自己的快速鍵，可以跳到文字欄位。";
+/* Use a Shortcut Instead */
+"custom_application.focus.shortcut_use" = "改用快速鍵";
+/* When a Button Opens This App */
+"custom_application.focus_strategy" = "用按鍵打開這個 App 時";
+/* Set Up */
+"custom_application.go_configure" = "設定這個 App";
+/* No app chosen */
+"custom_application.not_configured" = "未選擇 App";
+/* Teach ClickMic where each app’s text field and scroll area are. */
+"custom_application.page.subtitle" = "讓 ClickMic 知道每個 App 的文字欄位和捲動區域在哪裡。";
+/* Choose an App */
+"custom_application.picker.title" = "選擇 App";
+/* Delete This App’s Settings */
+"custom_application.remove" = "刪除這個 App 的設定";
+/* To delete this app’s settings, first choose another action for the buttons above (%1$d). */
+"custom_application.remove_blocked" = "若要刪除這個 App 的設定，請先為上方的按鍵選擇其他動作（%1$d 項）。";
+/* Delete Settings */
+"custom_application.remove_confirm_action" = "刪除設定";
+/* This deletes what ClickMic saved for this app: its text field, its shortcut and its scroll area. The app itself stays on your Mac. If buttons of your other remotes open this app, they will show “No app chosen”. */
+"custom_application.remove_confirm_message" = "這會刪除 ClickMic 為這個 App 儲存的內容：文字欄位、快速鍵和捲動區域。App 本身會留在你的 Mac 上。如果其他遙控器的按鍵會打開這個 App，則會顯示「未選擇 App」。";
+/* Delete the settings for “%1$@”? */
+"custom_application.remove_confirm_title" = "要刪除「%1$@」的設定嗎？";
+/* Click “Record Shortcut”, then press the shortcut that goes to the text field in this app. ClickMic will open the app first, then press it for you. */
+"custom_application.shortcut.editor_instructions" = "按一下「錄製快速鍵」，再按下這個 App 用來跳到文字欄位的快速鍵。之後 ClickMic 會先打開這個 App，再替你按下快速鍵。";
+/* Text field: %1$@ · Scroll area: %2$@ */
+"custom_application.status.compact" = "文字欄位：%1$@ · 捲動區域：%2$@";
+/* When opened: %1$@ · Scroll area: %2$@ */
+"custom_application.status.line" = "打開時：%1$@ · 捲動區域：%2$@";
+/* App to Open */
+"custom_application.target" = "要打開的 App";
+/* Test Opening the App */
+"custom_application.test" = "測試打開 App";
+
+/* Copy Problem Report */
+"diagnostics.logs.copy_summary" = "拷貝問題報告";
+/* Logs are plain text files that stay on this Mac. The problem report has no personal details. */
+"diagnostics.logs.privacy" = "記錄檔以純文字儲存在這台 Mac 上。問題報告不含個人資訊。";
+/* Show Logs in Finder */
+"diagnostics.logs.show_in_finder" = "在 Finder 中顯示記錄檔";
+/* Logs and problem report */
+"diagnostics.logs.title" = "記錄檔和問題報告";
+
+/* Clear */
+"keyboard.key.clear" = "Clear（清除）";
+/* Delete */
+"keyboard.key.delete" = "Delete（退格）";
+/* Down Arrow */
+"keyboard.key.down" = "向下箭頭";
+/* End */
+"keyboard.key.end" = "End（結尾）";
+/* Enter */
+"keyboard.key.enter" = "Enter（數字鍵盤）";
+/* Escape */
+"keyboard.key.escape" = "Escape（取消）";
+/* Help */
+"keyboard.key.help" = "Help（輔助說明）";
+/* Home */
+"keyboard.key.home" = "Home（開頭）";
+/* Left Arrow */
+"keyboard.key.left" = "向左箭頭";
+/* Page Down */
+"keyboard.key.page_down" = "Page Down（向下翻頁）";
+/* Page Up */
+"keyboard.key.page_up" = "Page Up（向上翻頁）";
+/* Return */
+"keyboard.key.return" = "Return（換行）";
+/* Right Arrow */
+"keyboard.key.right" = "向右箭頭";
+/* Space */
+"keyboard.key.space" = "空白鍵";
+/* Tab */
+"keyboard.key.tab" = "Tab";
+/* Up Arrow */
+"keyboard.key.up" = "向上箭頭";
+/* Key %1$@ */
+"keyboard.key_code" = "%1$@ 號鍵";
+/* L */
+"keyboard.modifier.left" = "左";
+/* R */
+"keyboard.modifier.right" = "右";
+
+/* System Default */
+"language.system" = "系統預設值";
+
+/* About ClickMic */
+"menu.about" = "關於 ClickMic";
+/* Edit */
+"menu.edit" = "編輯";
+/* File */
+"menu.file" = "檔案";
+/* Go */
+"menu.go" = "前往";
+/* Language */
+"menu.language" = "語言";
+/* %1$@ battery: %2$@ */
+"menu.named_remote_battery" = "%1$@ 電量：%2$@";
+/* Show Logs in Finder */
+"menu.open_log_folder" = "在 Finder 中顯示記錄檔";
+/* Open Main Window */
+"menu.open_settings" = "打開主視窗";
+/* Remote battery: %1$@ */
+"menu.remote_battery" = "遙控器電量：%1$@";
+/* Show Logs in Finder */
+"menu.show_logs" = "在 Finder 中顯示記錄檔";
+/* Window */
+"menu.window" = "視窗";
+
+/* Close Message */
+"notice.accessibility.dismiss" = "關閉訊息";
+/* Error:  */
+"notice.accessibility.error_prefix" = "錯誤：";
+/* Warning:  */
+"notice.accessibility.warning_prefix" = "警告：";
+/* Open System Settings */
+"notice.action.open_system_settings" = "打開「系統設定」";
+/* Try Again */
+"notice.action.retry" = "再試一次";
+
+/* Back */
+"onboarding.action.back" = "返回";
+/* Continue */
+"onboarding.action.continue" = "繼續";
+/* Open ClickMic */
+"onboarding.action.open_app" = "打開 ClickMic";
+/* Start Setup */
+"onboarding.action.start" = "開始設定";
+/* ClickMic sends your voice to it. Your voice typing app listens to it. */
+"onboarding.audio.detail" = "ClickMic 會將你的聲音傳到這裡，語音輸入 App 則從這裡收音。";
+/* Only BlackHole 2ch and ClickMic work here. */
+"onboarding.audio.help" = "這裡只能使用 BlackHole 2ch 和 ClickMic。";
+/* Open Install Instructions */
+"onboarding.audio.install_instructions" = "打開安裝說明";
+/* Choose a virtual microphone. */
+"onboarding.audio.select_required" = "請選擇虛擬麥克風。";
+/* Choose a Virtual Microphone */
+"onboarding.audio.title" = "選擇虛擬麥克風";
+/* The remote is connected and its buttons work */
+"onboarding.complete.controls" = "遙控器已連線，按鍵可以使用";
+/* Hold the voice button and speak. You can change all settings later. */
+"onboarding.complete.detail" = "按住語音鍵並說話。所有設定之後都可以更改。";
+/* Could not find a microphone. Connect one, then choose it on the Connection page. */
+"onboarding.complete.no_microphone.detail" = "找不到麥克風。請接上麥克風，再到「連線」頁面選擇它。";
+/* Setup is done, but there is no microphone */
+"onboarding.complete.no_microphone.title" = "設定已完成，但沒有麥克風";
+/* When you get a remote, add it on the Connection page. */
+"onboarding.complete.no_remote.add_remote" = "有了遙控器後，可以在「連線」頁面加入。";
+/* The microphone turns on by itself. You can change this on the Connection page. */
+"onboarding.complete.no_remote.automatic" = "麥克風會自動開啟。你可以在「連線」頁面更改。";
+/* You can now speak with this Mac’s microphone. The first time, macOS asks for permission to use it. */
+"onboarding.complete.no_remote.detail" = "你現在可以用這台 Mac 的麥克風說話了。第一次使用時，macOS 會詢問是否允許使用麥克風。";
+/* Click “%1$@” in the menu bar or on the Connection page. */
+"onboarding.complete.no_remote.turn_on" = "在選單列或「連線」頁面按一下「%1$@」。";
+/* In your voice typing app, choose %1$@ as the microphone. */
+"onboarding.complete.no_remote.voice_app" = "在語音輸入 App 中，選擇 %1$@ 作為麥克風。";
+/* Hold %1$@ while you speak. Your voice typing app must use the same key. */
+"onboarding.complete.no_remote.voice_key.hold" = "說話時按住 %1$@。語音輸入 App 也必須使用同一個鍵。";
+/* Press %1$@ to start, press it again to stop. Your voice typing app must use the same key. */
+"onboarding.complete.no_remote.voice_key.toggle" = "按一下 %1$@ 開始，再按一下停止。語音輸入 App 也必須使用同一個鍵。";
+/* ClickMic is ready */
+"onboarding.complete.title" = "ClickMic 準備就緒";
+/* Almost ready */
+"onboarding.complete.unfinished.title" = "快完成了";
+/* Voice typing works */
+"onboarding.complete.voice" = "語音輸入可以使用";
+/* Connected to %1$@ */
+"onboarding.control_source.connected_model" = "已連接%1$@";
+/* ClickMic works with these 2 Xiaomi Bluetooth remotes. */
+"onboarding.control_source.detail" = "ClickMic 支援這 2 款小米藍牙遙控器。";
+/* Checking %1$@… */
+"onboarding.control_source.identifying_model" = "正在檢查%1$@⋯";
+/* Press a button again, so that ClickMic can check the model. Use any button except the voice button. */
+"onboarding.control_source.identifying_model_detail" = "請再按一次按鍵，讓 ClickMic 確認型號。語音鍵以外的按鍵都可以。";
+/* Use this Mac’s microphone now and add a remote later. */
+"onboarding.control_source.no_remote.detail" = "先使用這台 Mac 的麥克風，之後再加入遙控器。";
+/* No remote yet */
+"onboarding.control_source.no_remote.title" = "還沒有遙控器";
+/* Looking for %1$@… */
+"onboarding.control_source.searching_model" = "正在尋找%1$@⋯";
+/* Choose Your Remote */
+"onboarding.control_source.title" = "選擇你的遙控器";
+/* It has a white light at the bottom. */
+"onboarding.control_source.xiaomi_remote.with_light" = "底部有白色指示燈。";
+/* It has no light at the bottom. */
+"onboarding.control_source.xiaomi_remote.without_light" = "底部沒有指示燈。";
+/* The buttons work */
+"onboarding.controls.ready" = "按鍵可以使用";
+/* Try 3 Buttons */
+"onboarding.controls.title" = "試按 3 個按鍵";
+/* %1$@ more to go */
+"onboarding.controls.waiting" = "還差 %1$@ 個";
+/* Press any 3 different buttons on the remote, except the voice button. */
+"onboarding.controls.xiaomi.detail" = "在遙控器上按任意 3 個不同的按鍵，語音鍵除外。";
+/* Copy Problem Report */
+"onboarding.diagnostics.copy" = "拷貝問題報告";
+/* Having trouble? */
+"onboarding.help.title" = "遇到問題嗎？";
+/* To start voice typing for you and run the actions of your buttons */
+"onboarding.permissions.accessibility.detail" = "用來替你開始語音輸入，並執行按鍵的動作";
+/* Allow */
+"onboarding.permissions.allow" = "允許";
+/* To find and connect your remote */
+"onboarding.permissions.bluetooth.detail" = "用來尋找並連接你的遙控器";
+/* Your remote works only when all of them are allowed. */
+"onboarding.permissions.detail" = "全部允許後，你的遙控器才能使用。";
+/* Nothing happens? Go to System Settings > Privacy & Security, choose the permission and turn on ClickMic. Then come back here. */
+"onboarding.permissions.help" = "沒有反應嗎？請前往「系統設定」>「隱私權與安全性」，選擇該權限並開啟 ClickMic，再回到這裡。";
+/* To notice when you press a button on the remote */
+"onboarding.permissions.input.detail" = "用來偵測你按下遙控器的按鍵";
+/* To notice the key that starts voice typing */
+"onboarding.permissions.input.no_remote.detail" = "用來偵測開始語音輸入的鍵";
+/* macOS asks for the microphone later, when you first use it. */
+"onboarding.permissions.no_remote.detail" = "macOS 會在你第一次使用麥克風時另外詢問。";
+/* Allow One Permission */
+"onboarding.permissions.no_remote.title" = "允許一項權限";
+/* Allow 3 Permissions */
+"onboarding.permissions.title" = "允許 3 項權限";
+/* Prepare */
+"onboarding.phase.prepare" = "準備";
+/* Set Up */
+"onboarding.phase.setup" = "設定";
+/* Try It */
+"onboarding.phase.try_it" = "試試看";
+/* Step %1$@ of %2$@: %3$@ */
+"onboarding.progress" = "第 %1$@ 步，共 %2$@ 步：%3$@";
+/* Check Again */
+"onboarding.recovery.audio.no_output_device.action" = "重新檢查";
+/* Install the free BlackHole 2ch, or build the ClickMic driver from the source code. Then click “Check Again”. */
+"onboarding.recovery.audio.no_output_device.detail" = "請安裝免費的 BlackHole 2ch，或用原始碼建置 ClickMic 驅動程式，再按一下「重新檢查」。";
+/* Virtual microphone not found */
+"onboarding.recovery.audio.no_output_device.title" = "找不到虛擬麥克風";
+/* Try Again */
+"onboarding.recovery.audio.output_not_ready.action" = "再試一次";
+/* Click “Try Again”, or choose another one in the list above. */
+"onboarding.recovery.audio.output_not_ready.detail" = "請按一下「再試一次」，或在上方的列表中選擇另一個。";
+/* The virtual microphone is not working */
+"onboarding.recovery.audio.output_not_ready.title" = "虛擬麥克風無法運作";
+/* Check Again */
+"onboarding.recovery.audio.selected_device_missing.action" = "重新檢查";
+/* Choose another one in the list above. */
+"onboarding.recovery.audio.selected_device_missing.detail" = "請在上方的列表中選擇另一個。";
+/* The virtual microphone you chose is not available */
+"onboarding.recovery.audio.selected_device_missing.title" = "你選擇的虛擬麥克風無法使用";
+/* Go to That Step */
+"onboarding.recovery.complete.runtime_regressed.action" = "前往該步驟";
+/* Something has changed since you finished it. Go back and fix it before you open ClickMic. */
+"onboarding.recovery.complete.runtime_regressed.detail" = "你完成這個步驟後，有些狀況改變了。請先回去修正，再打開 ClickMic。";
+/* One step needs to be fixed */
+"onboarding.recovery.complete.runtime_regressed.title" = "有一個步驟需要修正";
+/* Check Again */
+"onboarding.recovery.controls.not_confirmed.action" = "重新檢查";
+/* Press 3 different buttons, except the voice button. Nothing happens? Reconnect the remote and press them again. */
+"onboarding.recovery.controls.not_confirmed.detail" = "請按 3 個不同的按鍵，語音鍵除外。沒有反應嗎？請將遙控器重新連線，再按一次。";
+/* Check Again */
+"onboarding.recovery.remote.button_not_ready.action" = "重新檢查";
+/* Nothing happens? Reconnect the remote, then press any button except the voice button. */
+"onboarding.recovery.remote.button_not_ready.detail" = "沒有反應嗎？請將遙控器重新連線，再按語音鍵以外的任一按鍵。";
+/* Try Again */
+"onboarding.recovery.voice.audio_delivery_failed.action" = "再試一次";
+/* ClickMic heard you, but could not pass everything on. Click “Try Again”, then speak again. */
+"onboarding.recovery.voice.audio_delivery_failed.detail" = "ClickMic 聽到你了，但無法完整傳送。請按一下「再試一次」，然後再說一次。";
+/* Your voice did not fully reach the virtual microphone */
+"onboarding.recovery.voice.audio_delivery_failed.title" = "你的聲音沒有完整傳到虛擬麥克風";
+/* Try Again */
+"onboarding.recovery.voice.external_tool_no_commit.action" = "再試一次";
+/* ClickMic heard you, but no text appeared */
+"onboarding.recovery.voice.external_tool_no_commit.title" = "ClickMic 聽到你了，但沒有出現文字";
+/* Try Again */
+"onboarding.recovery.voice.input_target_focus_lost.action" = "再試一次";
+/* Click “Try Again”, then speak again. Stay in this window until the text appears. */
+"onboarding.recovery.voice.input_target_focus_lost.detail" = "請按一下「再試一次」，然後再說一次。文字出現前，請不要離開這個視窗。";
+/* The cursor left the text field */
+"onboarding.recovery.voice.input_target_focus_lost.title" = "游標離開了文字欄位";
+/* Try Again */
+"onboarding.recovery.voice.input_target_not_ready.action" = "再試一次";
+/* Click “Try Again”. When the cursor is in the text field, speak again. */
+"onboarding.recovery.voice.input_target_not_ready.detail" = "請按一下「再試一次」。等游標出現在文字欄位中，再說一次。";
+/* The text field was not ready */
+"onboarding.recovery.voice.input_target_not_ready.title" = "文字欄位尚未準備就緒";
+/* Try Again */
+"onboarding.recovery.voice.manual_input.action" = "再試一次";
+/* Click “Try Again”, then use only the voice button on the remote. */
+"onboarding.recovery.voice.manual_input.detail" = "請按一下「再試一次」，然後只使用遙控器的語音鍵。";
+/* The text was typed on the keyboard */
+"onboarding.recovery.voice.manual_input.title" = "文字是用鍵盤輸入的";
+/* Try Again */
+"onboarding.recovery.voice.no_samples.action" = "再試一次";
+/* Click “Try Again”, then hold the voice button while you speak. */
+"onboarding.recovery.voice.no_samples.detail" = "請按一下「再試一次」，然後按住語音鍵並說話。";
+/* No sound came from the remote */
+"onboarding.recovery.voice.no_samples.title" = "遙控器沒有傳來聲音";
+/* Button press received */
+"onboarding.remote.button_received" = "已收到按鍵";
+/* Waiting for a button press… */
+"onboarding.remote.button_waiting" = "正在等待你按下按鍵⋯";
+/* Press the OK button in the center or an arrow button. */
+"onboarding.remote.button_waiting_detail" = "請按中間的 OK 鍵或任一方向鍵。";
+/* Connected to your remote */
+"onboarding.remote.connected" = "已連接你的遙控器";
+/* Pair it, then press one button to check that it works. */
+"onboarding.remote.detail" = "先配對，再按一個按鍵來確認可以使用。";
+/* Hold the Home and Menu buttons together to start pairing. */
+"onboarding.remote.first_pairing.pair" = "同時按住首頁鍵和選單鍵，開始配對。";
+/* First time? Pair it like this */
+"onboarding.remote.first_pairing.title" = "第一次使用嗎？請這樣配對";
+/* Hold the TV button for about 2 seconds until the white light at the bottom starts flashing. */
+"onboarding.remote.first_pairing.wake" = "按住 TV 鍵約 2 秒，直到底部的白燈開始閃爍。";
+/* Hold the TV button for about 2 seconds. */
+"onboarding.remote.first_pairing.wake_without_light" = "按住 TV 鍵約 2 秒。";
+/* Quit or pause other keyboard or mouse tools, then click “Check Again”. */
+"onboarding.remote.hid_busy.detail" = "請結束或暫停其他鍵盤或滑鼠工具，再按一下「重新檢查」。";
+/* In Karabiner-Elements, open “Devices”. Turn off “Modify events” for this remote or set it to “Ignore”, then click “Check Again”. */
+"onboarding.remote.hid_busy.karabiner_detail" = "請在 Karabiner-Elements 中打開「Devices」，關閉這個遙控器的「Modify events」或設為「Ignore」，再按一下「重新檢查」。";
+/* Another app is using the remote */
+"onboarding.remote.hid_busy.title" = "其他 App 正在使用遙控器";
+/* Open Bluetooth Settings */
+"onboarding.remote.open_bluetooth" = "打開藍牙設定";
+/* Step 2: hold the 2 lit buttons, Home and Menu, together */
+"onboarding.remote.picture.pair" = "第 2 步：同時按住亮起的首頁鍵和選單鍵";
+/* Looking for your remote… */
+"onboarding.remote.searching" = "正在尋找你的遙控器⋯";
+/* Keep it near your Mac. Already paired? Press any button to wake it. */
+"onboarding.remote.searching_detail" = "請將它放在 Mac 附近。已經配對過了嗎？按任一按鍵來喚醒它。";
+/* Connect Your Remote */
+"onboarding.remote.title" = "連接你的遙控器";
+/* This step checks the other buttons. Press the OK button in the center or an arrow button. */
+"onboarding.remote.voice_button_mistake.detail" = "這個步驟要檢查其他按鍵。請按中間的 OK 鍵或任一方向鍵。";
+/* That was the voice button */
+"onboarding.remote.voice_button_mistake.title" = "你剛才按的是語音鍵";
+/* Choose your remote on the left */
+"onboarding.remote_availability.illustration" = "在左側選擇你的遙控器";
+/* Quit apps that are asking for a password or use “Secure Keyboard Entry”, then click “Check Again”. */
+"onboarding.secure_input.detail" = "請結束正在要求輸入密碼或使用「加密的鍵盤輸入」的 App，再按一下「重新檢查」。";
+/* Still not working? Lock your Mac, unlock it with your password, then click “Check Again”. */
+"onboarding.secure_input.help" = "還是不行嗎？請鎖定 Mac，用密碼解鎖，再按一下「重新檢查」。";
+/* Check Again */
+"onboarding.secure_input.recheck" = "重新檢查";
+/* macOS may be blocking the remote’s buttons */
+"onboarding.secure_input.title" = "macOS 可能擋住了遙控器的按鍵";
+/* The virtual microphone is not working */
+"onboarding.voice_test.configuration.app_audio_output" = "虛擬麥克風無法運作";
+/* Chosen: %1$@ */
+"onboarding.voice_test.configuration.audio_output_not_ready" = "已選擇：%1$@";
+/* Check all the boxes above to continue. */
+"onboarding.voice_test.configuration.detail" = "請勾選上方所有的方格來繼續。";
+/* Keep this setting. ClickMic presses Fn for you when you start and when you stop. */
+"onboarding.voice_test.configuration.gesture_bridged_hint" = "請保留這項設定。開始和停止時，ClickMic 都會替你按一下 Fn。";
+/* Its voice key is Fn, set to “hold to talk” */
+"onboarding.voice_test.configuration.gesture_checkbox.hold" = "它的語音快速鍵是 Fn，並設為「按住說話」";
+/* Its voice key is Fn, set to “press to start, press again to stop” */
+"onboarding.voice_test.configuration.gesture_checkbox.toggle" = "它的語音快速鍵是 Fn，並設為「按一下開始，再按一下停止」";
+/* It is ready to use, and ClickMic switches to its input source for you */
+"onboarding.voice_test.configuration.input_method_auto_switch_checkbox" = "它已準備就緒，ClickMic 會替你切換到它的輸入方式";
+/* If it is an input source: it is active, or its “global shortcut” or “global voice activation” is on */
+"onboarding.voice_test.configuration.input_method_checkbox" = "如果它是一種輸入方式：目前正在使用它，或已開啟它的「全域快速鍵」或「全域喚起語音」";
+/* %1$@: check that it is open with voice typing turned on, that its voice key is set as described above, and that its microphone is “%2$@”. */
+"onboarding.voice_test.configuration.no_commit.no_global" = "%1$@：請確認它已打開並開啟語音輸入，語音快速鍵與上方所述相同，麥克風是「%2$@」。";
+/* Its voice key is Fn, set to “Hold to Talk” or “Long Press Mode” */
+"onboarding.voice_test.configuration.other_hold_checkbox" = "它的語音快速鍵是 Fn，並設為「按住說話」或「長按模式」";
+/* %1$@: check these settings first */
+"onboarding.voice_test.configuration.title" = "%1$@：請先檢查這些設定";
+/* Hold the voice button while you speak, then release it. */
+"onboarding.voice_test.gesture" = "按住語音鍵並說話，說完後放開。";
+/* This text was typed on the keyboard. Hold the voice button and speak. */
+"onboarding.voice_test.manual_input" = "這段文字是用鍵盤輸入的。請按住語音鍵並說話。";
+/* Its microphone is “%1$@” */
+"onboarding.voice_test.microphone_confirmation.checkbox" = "它的麥克風是「%1$@」";
+/* Try saying: ClickMic is connected */
+"onboarding.voice_test.placeholder" = "試著說：ClickMic 已經連線了";
+/* Listening… */
+"onboarding.voice_test.receiving" = "正在收音⋯";
+/* Voice typing works */
+"onboarding.voice_test.success" = "語音輸入可以使用";
+/* Test Voice Typing */
+"onboarding.voice_test.title" = "測試語音輸入";
+/* Open your voice typing app first */
+"onboarding.voice_test.tool_not_running" = "請先打開語音輸入 App";
+/* If the app misses quiet speech, try 200–400%. Background noise gets louder, too. */
+"onboarding.voice_test.volume.detail" = "如果 App 聽不清楚你小聲說話，可以試試 200–400%。背景噪音也會變大。";
+/* Adjust the Volume */
+"onboarding.voice_test.volume.title" = "調整音量";
+/* Voice received. Waiting for the text… */
+"onboarding.voice_test.waiting_text" = "已收到聲音，正在等待文字⋯";
+/* Waiting for you to speak… */
+"onboarding.voice_test.waiting_voice" = "正在等你說話⋯";
+/* You can change this later on the Voice Typing page. */
+"onboarding.voice_tool.detail" = "你之後可以在「語音輸入」頁面更改。";
+/* Set the Voice Key to Fn */
+"onboarding.voice_tool.guide.configure_other" = "將語音快速鍵設為 Fn";
+/* In the app’s shortcut settings, set “Hold to Talk” or “Long Press Mode” to Fn. */
+"onboarding.voice_tool.guide.configure_other.detail" = "在 App 的快速鍵設定中，將「按住說話」或「長按模式」設為 Fn。";
+/* Set the Voice Key to Fn */
+"onboarding.voice_tool.guide.configure_typeless" = "將語音快速鍵設為 Fn";
+/* In Typeless, set the voice key to Fn: press to start, press again to stop. */
+"onboarding.voice_tool.guide.configure_typeless.detail" = "在 Typeless 中，將語音快速鍵設為 Fn：按一下開始，再按一下停止。";
+/* Choose the Virtual Microphone in Vokie */
+"onboarding.voice_tool.guide.configure_vokie" = "在 Vokie 中選擇虛擬麥克風";
+/* First open every step on the right. */
+"onboarding.voice_tool.guide.continue_hint" = "請先打開右側的每個步驟。";
+/* Click each step and follow it. */
+"onboarding.voice_tool.guide.detail" = "按一下每個步驟，然後照著做。";
+/* Could not show the picture. Reopen ClickMic. */
+"onboarding.voice_tool.guide.image_missing" = "無法顯示圖片。請重新打開 ClickMic。";
+/* First choose an available input source. */
+"onboarding.voice_tool.guide.input_source_hint" = "請先選擇可用的輸入方式。";
+/* Open Your App and Choose Its Microphone */
+"onboarding.voice_tool.guide.open_other" = "打開語音輸入 App 並選擇麥克風";
+/* In the app’s audio settings, choose the virtual microphone (BlackHole 2ch or ClickMic). */
+"onboarding.voice_tool.guide.open_other.detail" = "在 App 的音訊設定中，選擇虛擬麥克風（BlackHole 2ch 或 ClickMic）。";
+/* Open Typeless and Choose Its Microphone */
+"onboarding.voice_tool.guide.open_typeless" = "打開 Typeless 並選擇麥克風";
+/* In Typeless’s settings, choose the virtual microphone (BlackHole 2ch or ClickMic). Keep Typeless running in the background. */
+"onboarding.voice_tool.guide.open_typeless.detail" = "在 Typeless 的設定中，選擇虛擬麥克風（BlackHole 2ch 或 ClickMic）。請讓 Typeless 繼續在背景執行。";
+/* Open Vokie and Set Its Voice Key to Fn */
+"onboarding.voice_tool.guide.open_vokie" = "打開 Vokie 並將語音快速鍵設為 Fn";
+/* Opened */
+"onboarding.voice_tool.guide.opened" = "已打開";
+/* Stop macOS From Using the Fn Key */
+"onboarding.voice_tool.guide.release_system_fn" = "讓 macOS 不再使用 Fn 鍵";
+/* Clear the Fn Shortcuts in WeChat and Feishu */
+"onboarding.voice_tool.guide.release_wechat_feishu_fn" = "清除微信和飛書的 Fn 快速鍵";
+/* Feishu */
+"onboarding.voice_tool.guide.screenshot.feishu_app" = "飛書";
+/* In Feishu’s shortcut settings (“快捷键设置”), click “语音输入” and clear its Fn shortcut. */
+"onboarding.voice_tool.guide.screenshot.feishu_settings_remove_shortcuts" = "在飛書的快速鍵設定（「快捷键设置」）中，按一下「语音输入」並清除它的 Fn 快速鍵。";
+/* In System Settings > Keyboard (“键盘”), set “Press 🌐 key to” (“按下🌐键时”) to “Do Nothing” (“不执行任何操作”). */
+"onboarding.voice_tool.guide.screenshot.system_fn" = "在「系統設定」>「鍵盤」（「键盘」）中，將「按下🌐︎鍵來」（「按下🌐键时」）設為「不執行任何動作」（「不执行任何操作」）。";
+/* On Vokie’s home page (“首页”), set the voice key (“普通输入”) to Fn. */
+"onboarding.voice_tool.guide.screenshot.vokie_step_1" = "在 Vokie 的首頁（「首页」）中，將語音快速鍵（「普通输入」）設為 Fn。";
+/* In Vokie’s General settings (“通用”), choose the microphone (“麦克风”) that you chose in ClickMic. The name in the picture is only an example. */
+"onboarding.voice_tool.guide.screenshot.vokie_step_2" = "在 Vokie 的一般設定（「通用」）中，將麥克風（「麦克风」）設為你在 ClickMic 中選擇的麥克風。圖片中的名稱只是範例。";
+/* WeChat */
+"onboarding.voice_tool.guide.screenshot.wechat_app" = "微信";
+/* In WeChat’s settings, open Shortcuts (“快捷键”). If Fn is in one of the 2 fields next to “语音输入文字”, clear it. */
+"onboarding.voice_tool.guide.screenshot.wechat_app_shortcuts" = "在微信的設定中打開快速鍵（「快捷键」）。如果「语音输入文字」旁的 2 個欄位中有 Fn，請將它清除。";
+/* Set Up Your Voice Typing App */
+"onboarding.voice_tool.guide.title" = "設定你的語音輸入 App";
+/* Click to enlarge */
+"onboarding.voice_tool.guide.zoom" = "按一下來放大";
+/* Current input source */
+"onboarding.voice_tool.input_source.current" = "目前的輸入方式";
+/* Unknown */
+"onboarding.voice_tool.input_source.unknown" = "未知";
+/* Your app is not listed? Choose “Other app”. */
+"onboarding.voice_tool.none_detected" = "沒有列出你的 App 嗎？請選擇「其他 App」。";
+/* Any app or input source that is not listed below */
+"onboarding.voice_tool.other.detail" = "下方未列出的任何 App 或輸入方式";
+/* Other app */
+"onboarding.voice_tool.other.title" = "其他 App";
+/* %1$@ is not running. Click “Open App”, then test again. */
+"onboarding.voice_tool.runtime.not_running" = "%1$@ 尚未打開。請按一下「打開 App」，再重新測試。";
+/* Open App */
+"onboarding.voice_tool.runtime.reopen" = "打開 App";
+/* %1$@ may not be running. Click “Open App”, then test again. */
+"onboarding.voice_tool.runtime.unknown" = "%1$@ 可能尚未打開。請按一下「打開 App」，再重新測試。";
+/* Not installed */
+"onboarding.voice_tool.status.not_installed" = "未安裝";
+/* macOS still uses the Fn key */
+"onboarding.voice_tool.system_fn.conflict" = "macOS 仍在使用 Fn 鍵";
+/* In System Settings > Keyboard, set “Press 🌐 key to” or “Press fn key to” to “Do Nothing”. */
+"onboarding.voice_tool.system_fn.detail" = "在「系統設定」>「鍵盤」中，將「按下🌐︎鍵來」或「按下fn鍵來」設為「不執行任何動作」。";
+/* Open Keyboard Settings */
+"onboarding.voice_tool.system_fn.open_settings" = "打開鍵盤設定";
+/* macOS does not use the Fn key */
+"onboarding.voice_tool.system_fn.ready" = "macOS 沒有使用 Fn 鍵";
+/* Which app do you use for voice typing? */
+"onboarding.voice_tool.title" = "你用哪個 App 來語音輸入？";
+/* Also translates and answers questions */
+"onboarding.voice_tool.typeless.detail" = "也能翻譯和回答問題";
+/* Typeless */
+"onboarding.voice_tool.typeless.title" = "Typeless";
+/* Shows the text as you speak and tidies it up */
+"onboarding.voice_tool.vokie.detail" = "邊說邊顯示文字，並自動整理";
+/* Vokie */
+"onboarding.voice_tool.vokie.title" = "Vokie";
+/* vokie.com */
+"onboarding.voice_tool.vokie.website" = "vokie.com";
+/* Only a few steps, and each one is checked right away. */
+"onboarding.welcome.detail" = "只要幾個步驟，每一步都會立即檢查。";
+/* Change the volume, scroll and open apps with the remote. */
+"onboarding.welcome.feature.controls" = "用遙控器調整音量、捲動和打開 App。";
+/* No remote yet? This Mac’s microphone works too. */
+"onboarding.welcome.feature.no_remote" = "還沒有遙控器嗎？用這台 Mac 的麥克風也可以。";
+/* Speak instead of typing, in the apps you already use. */
+"onboarding.welcome.feature.voice" = "在你常用的 App 中，用說話代替打字。";
+/* Turn Your Remote Into a Microphone */
+"onboarding.welcome.title" = "把遙控器變成麥克風";
+
+/* Lets ClickMic press keys in the app in front, find its text fields and scroll areas, and read what you said for History. */
+"permission.accessibility.description" = "讓 ClickMic 在目前的 App 中按下鍵盤按鍵、尋找文字欄位和捲動區域，並為「歷史記錄」讀取你說的話。";
+/* Accessibility */
+"permission.accessibility.name.accessibility" = "輔助使用";
+/* Device Control and Data Access */
+"permission.accessibility.name.device_control" = "裝置控制和資料取用";
+/* System & App Protection Override */
+"permission.accessibility.name.protection_override" = "覆蓋系統與 App 防護";
+/* Accessibility (new name: %1$@) */
+"permission.accessibility.renamed" = "輔助使用（新名稱：%1$@）";
+/* %{accessibility} */
+"permission.accessibility.title" = "%{accessibility}";
+/* Open System Settings */
+"permission.action.open_settings" = "打開「系統設定」";
+/* Allow */
+"permission.action.request" = "允許";
+/* In System Settings, under Automation, turn on “System Events” for ClickMic. Then you can switch between light and dark mode. */
+"permission.automation.denied_notice" = "請在「系統設定」的「自動化」中，為 ClickMic 開啟「系統事件」。之後就能切換深色和淺色模式。";
+/* Lets ClickMic switch between light and dark mode. macOS calls this controlling “System Events”. */
+"permission.automation.description" = "讓 ClickMic 切換深色和淺色模式。macOS 將這稱為控制「系統事件」。";
+/* Automation */
+"permission.automation.title" = "自動化";
+/* Lets ClickMic connect to your remote and receive its button presses and your voice. */
+"permission.bluetooth.description" = "讓 ClickMic 連接你的遙控器，並接收按鍵操作和你的聲音。";
+/* Open Bluetooth Settings */
+"permission.bluetooth.open_connection" = "打開藍牙設定";
+/* Open Bluetooth Permission */
+"permission.bluetooth.open_privacy" = "打開藍牙權限";
+/* Bluetooth */
+"permission.bluetooth.title" = "藍牙";
+/* Steps to allow ClickMic to override system protections in System Settings */
+"permission.guide.accessibility_label" = "在「系統設定」中允許 ClickMic 覆蓋系統防護的步驟";
+/* When you use the remote or a shortcut you set, ClickMic runs the action in the app in front and finds its text fields and scroll areas. With History on, it also reads the text field you speak into, in the apps you add.\nmacOS shows these warnings for every app that can control the whole Mac. */
+"permission.guide.scope.body" = "當你使用遙控器或你設定的快速鍵時，ClickMic 會在目前的 App 中執行動作，並尋找它的文字欄位和捲動區域。開啟「歷史記錄」後，它也會在你加入的 App 中讀取你說話時所用的文字欄位。\n凡是能控制整台 Mac 的 App，macOS 都會顯示這些警告。";
+/* How ClickMic Uses This Permission */
+"permission.guide.scope.title" = "ClickMic 如何使用這項權限";
+/* Allowed */
+"permission.guide.status.added" = "已允許";
+/* ClickMic checks when you are done */
+"permission.guide.status.idle" = "完成後，ClickMic 會自動檢查";
+/* Click “+” below the list of apps. */
+"permission.guide.step.add" = "按一下 App 列表下方的「+」。";
+/* Confirm with Touch ID or your password. */
+"permission.guide.step.authenticate" = "使用 Touch ID 或密碼確認。";
+/* Choose “ClickMic” under “Recently Requested”. */
+"permission.guide.step.choose_app" = "在「最近要求」下方選擇「ClickMic」。";
+/* Click “OK” for each warning, then click “Allow System & App Protection Override”. */
+"permission.guide.step.confirm" = "在每個警告中按一下「好」，再按一下「允許覆蓋系統與 App 防護」。";
+/* Click “Override System Protections”. */
+"permission.guide.step.override" = "按一下「覆蓋系統防護」。";
+/* %{accessibility_name} */
+"permission.guide.title" = "%{accessibility_name}";
+/* Drag ClickMic to the permission list */
+"permission.helper.accessibility_label" = "將 ClickMic 拖到權限列表";
+/* Allowed */
+"permission.helper.added" = "已允許";
+/* Added. Checking… */
+"permission.helper.checking" = "已加入。正在檢查⋯";
+/* Drag this */
+"permission.helper.drag" = "拖移這個";
+/* Could not add it. Click “+”. */
+"permission.helper.drag_failed" = "無法加入。請按一下「+」。";
+/* Drag to the list or click “+” */
+"permission.helper.hint" = "拖到列表中，或按一下「+」";
+/* ClickMic checks after you drop it */
+"permission.helper.idle" = "放入後，ClickMic 會自動檢查";
+/* ClickMic */
+"permission.helper.product" = "ClickMic";
+/* Open System Settings */
+"permission.helper.reopen" = "打開「系統設定」";
+/* Waiting for permission… */
+"permission.helper.waiting" = "正在等待權限⋯";
+/* Lets ClickMic notice when you press the remote’s buttons or your voice key. */
+"permission.input_monitoring.description" = "讓 ClickMic 偵測你按下遙控器的按鍵或語音快速鍵。";
+/* Input Monitoring */
+"permission.input_monitoring.title" = "輸入監控";
+/* Allowed */
+"permission.status.enabled" = "已允許";
+/* Not needed */
+"permission.status.not_needed" = "不需要";
+/* Not allowed */
+"permission.status.pending" = "未允許";
+
+/* Already allowed in System Settings? Remove ClickMic from the list there, then allow it again. */
+"permissions.upgrade_identity_help" = "已經在「系統設定」中允許了嗎？請先從那裡的列表中移除 ClickMic，再重新允許。";
+
+/* Back button */
+"remote.button.full.back" = "返回鍵";
+/* Down button */
+"remote.button.full.down" = "向下鍵";
+/* Home button */
+"remote.button.full.home" = "首頁鍵";
+/* Left button */
+"remote.button.full.left" = "向左鍵";
+/* Menu button */
+"remote.button.full.menu" = "選單鍵";
+/* OK button */
+"remote.button.full.ok" = "OK 鍵";
+/* Power button */
+"remote.button.full.power" = "電源鍵";
+/* Right button */
+"remote.button.full.right" = "向右鍵";
+/* TV button */
+"remote.button.full.tv" = "TV 鍵";
+/* Up button */
+"remote.button.full.up" = "向上鍵";
+/* Volume − */
+"remote.button.full.volume_down" = "音量 −";
+/* Volume + */
+"remote.button.full.volume_up" = "音量 +";
+/* Connected, but the buttons are not working. */
+"remote.card.detail.buttons_failed" = "已連線，但按鍵無法運作。";
+/* Canceled. Click “Connect” to try again. */
+"remote.card.detail.cancelled" = "已取消。按一下「連線」來再試一次。";
+/* Connected. Checking the buttons and the microphone… */
+"remote.card.detail.checking" = "已連線。正在檢查按鍵和麥克風⋯";
+/* Connected. Checking the buttons and the microphone… */
+"remote.card.detail.confirming" = "已連線。正在檢查按鍵和麥克風⋯";
+/* Connected and ready. */
+"remote.card.detail.connected" = "已連線，可以使用。";
+/* Connecting… Click “Cancel” to stop. */
+"remote.card.detail.connecting" = "正在連線⋯ 按一下「取消」來停止。";
+/* Connected, but the buttons and the microphone are not working. */
+"remote.card.detail.device_failed" = "已連線，但按鍵和麥克風都無法運作。";
+/* Not connected. */
+"remote.card.detail.disconnected" = "未連線。";
+/* Not found. Press any button on the remote, then click “Connect”. */
+"remote.card.detail.not_found" = "找不到遙控器。按遙控器上的任一按鍵，再按一下「連線」。";
+/* Stopped trying to connect. Press any button on the remote, then click “Connect”. */
+"remote.card.detail.paused" = "已停止嘗試連線。按遙控器上的任一按鍵，再按一下「連線」。";
+/* Connected, but the microphone is not working. */
+"remote.card.detail.voice_failed" = "已連線，但麥克風無法運作。";
+/* Fix */
+"remote.card.recover_voice" = "修復";
+/* Fix Microphone */
+"remote.card.recover_voice.help" = "修復麥克風";
+/* Buttons not working */
+"remote.card.status.buttons_failed" = "按鍵無法運作";
+/* Canceled */
+"remote.card.status.cancelled" = "已取消";
+/* Checking… */
+"remote.card.status.checking" = "正在檢查⋯";
+/* Checking… */
+"remote.card.status.confirming" = "正在檢查⋯";
+/* Connected */
+"remote.card.status.connected" = "已連線";
+/* Connecting… */
+"remote.card.status.connecting" = "正在連線⋯";
+/* Not working */
+"remote.card.status.device_failed" = "無法運作";
+/* Not connected */
+"remote.card.status.disconnected" = "未連線";
+/* Not found */
+"remote.card.status.not_found" = "找不到";
+/* Stopped trying */
+"remote.card.status.paused" = "已停止嘗試";
+/* Microphone not working */
+"remote.card.status.voice_failed" = "麥克風無法運作";
+/* Xiaomi Bluetooth Remote 2 */
+"remote.device.model.rc001" = "小米藍牙遙控器 2";
+/* Xiaomi Bluetooth Remote 2 Pro */
+"remote.device.model.rc003" = "小米藍牙遙控器 2 Pro";
+/* Unknown remote */
+"remote.device.model.unknown" = "未知的遙控器";
+/* Unknown remote */
+"remote.device.model.unrecognized" = "未知的遙控器";
+/* Charging */
+"remote.device.power.charging" = "充電中";
+/* Plugged in */
+"remote.device.power.external" = "已接上電源";
+/* Remote 2 */
+"remote.device.short.rc001" = "遙控器 2";
+/* Remote 2 Pro */
+"remote.device.short.rc003" = "遙控器 2 Pro";
+/* Remote */
+"remote.device.short.unknown" = "遙控器";
+/* Unknown name */
+"remote.device.system_name_unknown" = "未知的名稱";
+
+/* Clear Scroll Area */
+"scroll_region.clear" = "清除捲動區域";
+/* Click the part that should scroll (%1$d) */
+"scroll_region.countdown" = "請按一下要捲動的部分（%1$d）";
+/* Test Scroll to Bottom */
+"scroll_region.edge_bottom" = "測試捲動到底部";
+/* Scrolled to the bottom. */
+"scroll_region.edge_bottom_done" = "已捲動到底部。";
+/* Could not scroll. Open a window in the app, then try again. */
+"scroll_region.edge_failed" = "無法捲動。請在 App 中打開視窗，再試一次。";
+/* Test Scroll to Top */
+"scroll_region.edge_top" = "測試捲動到頂部";
+/* Scrolled to the top. */
+"scroll_region.edge_top_done" = "已捲動到頂部。";
+/* “Page Up” and “Page Down” scroll this part of the app. */
+"scroll_region.help" = "「向上翻頁」和「向下翻頁」會捲動 App 的這個部分。";
+/* Learn Scroll Area */
+"scroll_region.learn" = "學習捲動區域";
+/* Could not find a scroll area. Try again and click the content: messages, a document or a terminal. */
+"scroll_region.learn_failed" = "找不到捲動區域。請再試一次，並按一下內容，例如訊息、文件或終端機。";
+/* Scroll area learned. Test it with the buttons above. */
+"scroll_region.learn_succeeded" = "已學習捲動區域。請用上方的按鈕測試。";
+/* Use Built-in Scroll Area */
+"scroll_region.reset" = "使用內建捲動區域";
+/* Learned */
+"scroll_region.status_learned" = "已學習";
+/* Not learned yet */
+"scroll_region.status_needs_calibration" = "尚未學習";
+/* Built-in */
+"scroll_region.status_preset" = "內建";
+/* Test Page Down */
+"scroll_region.test_down" = "測試向下翻頁";
+/* Could not scroll. Open a window in the app, and check that %{accessibility} is allowed. */
+"scroll_region.test_failed" = "無法捲動。請在 App 中打開視窗，並檢查是否已允許「%{accessibility}」。";
+/* It works. The content moved. */
+"scroll_region.test_moved" = "可以使用。內容已移動。";
+/* ClickMic does not know this app’s scroll area yet. Click “Learn Scroll Area” first. */
+"scroll_region.test_needs_calibration" = "ClickMic 還不知道這個 App 的捲動區域。請先按一下「學習捲動區域」。";
+/* ClickMic scrolled. Check whether the content moved. */
+"scroll_region.test_sent" = "ClickMic 已捲動。請看看內容是否移動了。";
+/* The content did not move. It may already be at the top or bottom. If not, learn the scroll area again. */
+"scroll_region.test_unconfirmed" = "內容沒有移動。可能已經在頂部或底部。如果不是，請重新學習捲動區域。";
+/* Test Page Up */
+"scroll_region.test_up" = "測試向上翻頁";
+/* Scroll Area */
+"scroll_region.title" = "捲動區域";
+
+/* Always */
+"settings.general.action_feedback.all" = "總是";
+/* Only errors */
+"settings.general.action_feedback.failures" = "只在出錯時";
+/* A small message appears when you press a button on the remote. */
+"settings.general.action_feedback.help" = "當你按下遙控器的按鍵時，會出現小訊息。";
+/* Never */
+"settings.general.action_feedback.off" = "永不";
+/* Show if an action worked */
+"settings.general.action_feedback.title" = "顯示動作是否成功";
+/* General */
+"settings.general.title" = "一般";
+/* virtual microphone */
+"settings.import_notice.item.audio_device" = "虛擬麥克風";
+/* button actions */
+"settings.import_notice.item.button_mapping" = "按鍵動作";
+/* app settings */
+"settings.import_notice.item.custom_application" = "App 設定";
+/* other settings */
+"settings.import_notice.item.other" = "其他設定";
+/* Not installed on this Mac: %1$@. Buttons that open these apps will work once you install them. */
+"settings.import_notice.missing_app" = "這台 Mac 未安裝：%1$@。安裝後，打開這些 App 的按鍵就能使用。";
+/* This message disappears when you quit ClickMic. */
+"settings.import_notice.next_step" = "結束 ClickMic 後，這則訊息就會消失。";
+/* Not imported: %1$@. Set these up again. */
+"settings.import_notice.rejected" = "未匯入：%1$@。請重新設定這些項目。";
+/* ,  */
+"settings.import_notice.separator" = "、";
+/* Some settings need your attention */
+"settings.import_notice.title" = "有些設定需要你處理";
+/* Action results, export and import, setup guide, logs */
+"settings.more.summary" = "動作結果、匯出和匯入、設定指南、記錄檔";
+/* More Settings */
+"settings.more.title" = "更多設定";
+/* Permissions, language, icons and startup */
+"settings.page.subtitle" = "權限、語言、圖像和啟動方式";
+/* Settings */
+"settings.page.title" = "設定";
+/* All Permissions */
+"settings.permissions.all" = "所有權限";
+/* ClickMic still needs these permissions */
+"settings.permissions.missing" = "ClickMic 還需要這些權限";
+/* Other Permissions */
+"settings.permissions.others" = "其他權限";
+/* ClickMic has all the permissions it needs */
+"settings.permissions.ready" = "ClickMic 需要的權限都已允許";
+/* Apps */
+"settings.section.applications" = "App";
+/* Apps */
+"settings.section.applications.sidebar" = "App";
+/* Buttons */
+"settings.section.buttons" = "按鍵";
+/* Connection */
+"settings.section.connection" = "連線";
+/* Permissions */
+"settings.section.permissions" = "權限";
+/* Settings */
+"settings.section.settings" = "設定";
+/* Statistics */
+"settings.section.statistics" = "使用統計";
+/* History */
+"settings.section.transcripts" = "歷史記錄";
+/* Voice Typing */
+"settings.section.voice_input" = "語音輸入";
+
+/* Let a friend scan this code, or send them the link. Both open ClickMic’s GitHub page. */
+"share.card.title" = "讓朋友掃描這個條碼，或將連結傳給他們。兩者都會打開 ClickMic 的 GitHub 頁面。";
+/* Copies the link that is also in the QR code. */
+"share.copy.accessibility_hint" = "拷貝 QR Code 中的連結。";
+/* Copy Link */
+"share.copy_action" = "拷貝連結";
+/* Could not copy the link. Try again. */
+"share.copy_failed" = "無法拷貝連結。請再試一次。";
+/* Link copied */
+"share.copy_succeeded" = "已拷貝連結";
+/* Invite friends to try voice typing with a remote. */
+"share.description" = "邀請朋友試試用遙控器語音輸入。";
+/* Scan it with a phone to open the page. */
+"share.qr.accessibility_hint" = "用手機掃描來打開頁面。";
+/* QR code for ClickMic’s GitHub page */
+"share.qr.accessibility_label" = "ClickMic GitHub 頁面的 QR Code";
+/* Share ClickMic */
+"share.title" = "分享 ClickMic";
+
+/* Record Shortcut */
+"shortcut.action.record" = "錄製快速鍵";
+/* Record Again */
+"shortcut.action.record_again" = "重新錄製";
+/* Could not record the shortcut. Check that %{accessibility} and Input Monitoring are allowed, then try again. If that does not help, reopen ClickMic. */
+"shortcut.editor.capture_unavailable" = "無法錄製快速鍵。請檢查是否已允許「%{accessibility}」和「輸入監控」，再試一次。如果還是不行，請重新打開 ClickMic。";
+/* Choose a shortcut below, or record one by pressing it on your keyboard. */
+"shortcut.editor.click_first_help" = "在下方選擇快速鍵，或在鍵盤上按下快速鍵來錄製。";
+/* Not set */
+"shortcut.editor.not_recorded" = "未設定";
+/* To record a shortcut, ClickMic needs the %{accessibility} permission. Allow it in System Settings, then try again. */
+"shortcut.editor.permission_required" = "ClickMic 需要「%{accessibility}」權限才能錄製快速鍵。請在「系統設定」中允許，再試一次。";
+/* Now press the shortcut: one key or several together. */
+"shortcut.editor.recording_prompt" = "現在請按下快速鍵，單獨一個鍵或同時按多個鍵都可以。";
+/* Shortcut recorded */
+"shortcut.editor.success" = "已錄製快速鍵";
+/* Command */
+"shortcut.modifier.command" = "Command";
+/* Control */
+"shortcut.modifier.control" = "Control";
+/* Fn */
+"shortcut.modifier.function" = "Fn";
+/* Option */
+"shortcut.modifier.option" = "Option";
+/* Shift */
+"shortcut.modifier.shift" = "Shift";
+/* F13–F20 Keys */
+"shortcut.picker.keyboard.extended_functions" = "F13–F20 鍵";
+/* Choose shortcut %1$@ */
+"shortcut.picker.keyboard.key_accessibility" = "選擇快速鍵 %1$@";
+/* Main Keyboard */
+"shortcut.picker.keyboard.main" = "主鍵盤";
+/* Arrow and Page Keys */
+"shortcut.picker.keyboard.navigation" = "方向鍵和翻頁鍵";
+/* Number Pad */
+"shortcut.picker.keyboard.number_pad" = "數字鍵盤";
+/* On-Screen Keyboard */
+"shortcut.picker.mode.keyboard" = "螢幕鍵盤";
+/* Common Shortcuts */
+"shortcut.picker.mode.presets" = "常用快速鍵";
+/* In order: Control, Option, Shift, Command and Fn. Click the ones your shortcut includes, then click one key below. */
+"shortcut.picker.modifiers.help" = "依序為 Control、Option、Shift、Command 和 Fn。先按一下快速鍵包含的鍵，再從下方選擇一個鍵。";
+/* Modifier Keys */
+"shortcut.picker.modifiers.title" = "變更鍵";
+/* Click a shortcut to save it for this button. */
+"shortcut.picker.presets.help" = "按一下快速鍵，就會儲存到這個按鍵。";
+/* How to choose the shortcut */
+"shortcut.picker.selection_method" = "選擇快速鍵的方式";
+/* For a shortcut that is just one of these keys. */
+"shortcut.picker.standalone_modifiers.help" = "適用於只包含其中一個鍵的快速鍵。";
+/* One Modifier Key Alone */
+"shortcut.picker.standalone_modifiers.title" = "單獨使用一個變更鍵";
+/* Fn */
+"shortcut.standalone_modifier.function" = "Fn";
+/* Left Command */
+"shortcut.standalone_modifier.left_command" = "左 Command";
+/* Left Control */
+"shortcut.standalone_modifier.left_control" = "左 Control";
+/* Left Option */
+"shortcut.standalone_modifier.left_option" = "左 Option";
+/* Left Shift */
+"shortcut.standalone_modifier.left_shift" = "左 Shift";
+/* Right Command */
+"shortcut.standalone_modifier.right_command" = "右 Command";
+/* Right Control */
+"shortcut.standalone_modifier.right_control" = "右 Control";
+/* Right Option */
+"shortcut.standalone_modifier.right_option" = "右 Option";
+/* Right Shift */
+"shortcut.standalone_modifier.right_shift" = "右 Shift";
+
+/* Click a day to see its numbers. */
+"statistics.calendar.hint" = "按一下日期來查看當天的數據。";
+/* Open History */
+"statistics.calendar.open_reflections" = "打開「歷史記錄」頁面";
+/* %1$@\nHistory entries: %2$@\nButton presses: %3$@\nSpeaking time: %4$@ */
+"statistics.calendar.summary" = "%1$@\n歷史記錄：%2$@ 筆\n按鍵次數：%3$@ 次\n說話時間：%4$@";
+/* Usage Calendar */
+"statistics.calendar.title" = "使用日曆";
+/*  */
+"statistics.metric.count_unit" = "次";
+/* Longest speaking time */
+"statistics.metric.longest_voice" = "最長說話時間";
+/* Total button presses */
+"statistics.metric.total_button_count" = "總按鍵次數";
+/* Total speaking time */
+"statistics.metric.total_voice_duration" = "總說話時間";
+/* Button presses this week */
+"statistics.metric.week_button_count" = "本週按鍵次數";
+/* Button presses and speaking time, saved only on this Mac */
+"statistics.page.subtitle" = "按鍵次數和說話時間，只儲存在這台 Mac 上";
+/* Statistics */
+"statistics.page.title" = "使用統計";
+/* Most-Used Actions */
+"statistics.ranking.actions" = "最常用的動作";
+/* Most-Used Buttons */
+"statistics.ranking.buttons" = "最常用的按鍵";
+/* No data yet. Press a button on the remote and it will appear here. */
+"statistics.ranking.empty" = "還沒有資料。按一下遙控器上的按鍵，就會顯示在這裡。";
+/* Show All */
+"statistics.ranking.show_all" = "顯示全部";
+/* Show Less */
+"statistics.ranking.show_less" = "顯示較少";
+/* Rankings */
+"statistics.ranking.title" = "排行榜";
+/* Unknown app */
+"statistics.ranking.unknown_app" = "未知的 App";
+/* Open History */
+"statistics.ranking.view_all" = "打開「歷史記錄」頁面";
+/* Longest Speaking Times */
+"statistics.ranking.voice_sessions" = "最長的說話時間";
+/* Recording-%1$@.m4a */
+"statistics.recordings.export_filename" = "錄音-%1$@.m4a";
+/* All apps */
+"statistics.transcripts.all_applications" = "所有 App";
+/* Last 7 Days */
+"statistics.transcripts.all_records" = "最近 7 天";
+/* Add App… */
+"statistics.transcripts.allowed_apps.add" = "加入 App⋯";
+/* Choose App… */
+"statistics.transcripts.allowed_apps.add_confirm.confirm" = "選擇 App⋯";
+/* ClickMic can only save text from ordinary text fields. Websites, some chat apps and some editors may not work. WeChat, QQ and other Tencent apps cannot be added. */
+"statistics.transcripts.allowed_apps.add_confirm.message" = "ClickMic 只能儲存一般文字欄位中的文字。網站、部分聊天 App 和部分編輯器可能無法使用。無法加入微信、QQ 和其他騰訊的 App。";
+/* Some apps do not work with History */
+"statistics.transcripts.allowed_apps.add_confirm.title" = "有些 App 無法搭配歷史記錄使用";
+/* Add the apps where you use voice typing. History saves what you say there. */
+"statistics.transcripts.allowed_apps.empty_detail" = "請加入你會使用語音輸入的 App。「歷史記錄」會儲存你在其中說的話。";
+/* No apps added yet */
+"statistics.transcripts.allowed_apps.empty_title" = "尚未加入 App";
+/* Only what you say in these apps is saved. */
+"statistics.transcripts.allowed_apps.note" = "只會儲存你在這些 App 中說的話。";
+/* Add */
+"statistics.transcripts.allowed_apps.picker_prompt" = "加入";
+/* Add Apps to History */
+"statistics.transcripts.allowed_apps.picker_title" = "將 App 加入歷史記錄";
+/* Delete from History */
+"statistics.transcripts.allowed_apps.remove" = "從歷史記錄中刪除";
+/* Delete %1$@ from History */
+"statistics.transcripts.allowed_apps.remove_app" = "從歷史記錄中刪除 %1$@";
+/* All text and recordings from this app go to the Trash. Nothing new is saved. The app itself stays on your Mac. */
+"statistics.transcripts.allowed_apps.remove_confirm.message" = "這個 App 的所有文字和錄音都會移到垃圾桶。之後不會再儲存新的內容。App 本身會留在你的 Mac 上。";
+/* Delete %1$@ from History? */
+"statistics.transcripts.allowed_apps.remove_confirm.title" = "要從歷史記錄中刪除 %1$@ 嗎？";
+/* Apps you added */
+"statistics.transcripts.allowed_apps.title" = "已加入的 App";
+/* Show entries from */
+"statistics.transcripts.application_filter" = "顯示哪個 App 的記錄";
+/* Copy text */
+"statistics.transcripts.copy" = "拷貝文字";
+/* Delete All */
+"statistics.transcripts.delete_all" = "全部刪除";
+/* All entries and recordings from all apps go to the Trash, including those not shown now. */
+"statistics.transcripts.delete_all_confirm.message" = "所有 App 的全部記錄和錄音都會移到垃圾桶，包括目前沒有顯示的項目。";
+/* Delete all entries and recordings? */
+"statistics.transcripts.delete_all_confirm.title" = "要刪除所有記錄和錄音嗎？";
+/* Delete entry and recording */
+"statistics.transcripts.delete_entry" = "刪除記錄和錄音";
+/* Both go to the Trash. The text in the app stays as it is. */
+"statistics.transcripts.delete_entry_confirm.message" = "兩者都會移到垃圾桶。App 中的文字會保持不變。";
+/* Delete this entry and its recording? */
+"statistics.transcripts.delete_entry_confirm.title" = "要刪除這筆記錄和錄音嗎？";
+/* Delete entry */
+"statistics.transcripts.delete_record" = "刪除記錄";
+/* It goes to the Trash. The text in the app stays as it is. */
+"statistics.transcripts.delete_record_confirm.message" = "記錄會移到垃圾桶。App 中的文字會保持不變。";
+/* Delete this entry? */
+"statistics.transcripts.delete_record_confirm.title" = "要刪除這筆記錄嗎？";
+/* Text and recordings stay on this Mac. */
+"statistics.transcripts.description" = "文字和錄音會留在這台 Mac 上。";
+/* Turn it on, then add apps. */
+"statistics.transcripts.disabled_detail" = "請先開啟，再加入 App。";
+/* Entries you saved before are still on this Mac. Turn on History to see or delete them. */
+"statistics.transcripts.disabled_kept" = "你之前儲存的記錄還在這台 Mac 上。開啟「歷史記錄」來查看或刪除這些記錄。";
+/* History is off */
+"statistics.transcripts.disabled_title" = "歷史記錄已關閉";
+/* The next time you speak in an app you added, the text will appear here. */
+"statistics.transcripts.empty" = "下次你在已加入的 App 中說話時，文字會顯示在這裡。";
+/* No entries yet */
+"statistics.transcripts.empty_title" = "還沒有記錄";
+/* Save to History */
+"statistics.transcripts.enable" = "儲存到歷史記錄";
+/* %1$@ entries */
+"statistics.transcripts.entry_count" = "%1$@ 筆記錄";
+/* %1$@ entry */
+"statistics.transcripts.entry_count_one" = "%1$@ 筆記錄";
+/* Only what you say in apps you added is saved. */
+"statistics.transcripts.fact.apps" = "只會儲存你在已加入的 App 中說的話。";
+/* Text and recordings stay on this Mac. */
+"statistics.transcripts.fact.local" = "文字和錄音會留在這台 Mac 上。";
+/* Deleted entries go to the Trash, and you can restore them from there. */
+"statistics.transcripts.fact.trash" = "刪除的記錄會移到垃圾桶，你可以從那裡取回。";
+/* No entries in the last 7 days. Choose an app above to see older ones. */
+"statistics.transcripts.no_recent_records" = "最近 7 天沒有記錄。請在上方選擇 App 來查看較早的記錄。";
+/* ,  */
+"statistics.transcripts.options.app_separator" = "、";
+/* No apps added yet */
+"statistics.transcripts.options.no_apps" = "尚未加入 App";
+/* Text and recordings */
+"statistics.transcripts.options.text_and_audio" = "文字和錄音";
+/* Text only */
+"statistics.transcripts.options.text_only" = "只有文字";
+/* What Is Saved */
+"statistics.transcripts.options.title" = "儲存的內容";
+/* History cannot save text without this permission. */
+"statistics.transcripts.permission_detail" = "沒有這項權限，「歷史記錄」就無法儲存文字。";
+/* Only what you say in apps you added is saved. Deleted entries go to the Trash. */
+"statistics.transcripts.privacy" = "只會儲存你在已加入的 App 中說的話。刪除的記錄會移到垃圾桶。";
+/* Delete recording */
+"statistics.transcripts.recording_delete" = "刪除錄音";
+/* It goes to the Trash. The text in the app stays as it is. */
+"statistics.transcripts.recording_delete_confirm.message" = "錄音會移到垃圾桶。App 中的文字會保持不變。";
+/* Delete this recording? */
+"statistics.transcripts.recording_delete_confirm.title" = "要刪除這段錄音嗎？";
+/* %1$d sec */
+"statistics.transcripts.recording_duration" = "%1$d 秒";
+/* Save recordings */
+"statistics.transcripts.recording_enable" = "儲存錄音";
+/* Keeps your voice with the text, so you can listen to it again. */
+"statistics.transcripts.recording_enable.detail" = "將你的聲音和文字一起保留，之後可以重聽。";
+/* Export recording */
+"statistics.transcripts.recording_export" = "匯出錄音";
+/* Pause playback */
+"statistics.transcripts.recording_pause" = "暫停播放";
+/* Play recording */
+"statistics.transcripts.recording_play" = "播放錄音";
+/* Could not play this recording. The file may be damaged. You can delete it. */
+"statistics.transcripts.recording_playback_error.invalid" = "無法播放這段錄音。檔案可能已損毀。你可以將它刪除。";
+/* Could not play this recording. The file may have been moved or deleted. Look in the Trash. */
+"statistics.transcripts.recording_playback_error.missing" = "無法播放這段錄音。檔案可能已移動或刪除。請到垃圾桶裡找找看。";
+/* Could not play this recording. Try again later. */
+"statistics.transcripts.recording_playback_error.unavailable" = "無法播放這段錄音。請稍後再試一次。";
+/* Resume playback */
+"statistics.transcripts.recording_resume" = "繼續播放";
+/* Stop playback */
+"statistics.transcripts.recording_stop" = "停止播放";
+/* Look back at what you said with voice typing */
+"statistics.transcripts.subtitle" = "回顧你用語音輸入說過的話";
+/* History */
+"statistics.transcripts.title" = "歷史記錄";
+/* Turn On History */
+"statistics.transcripts.turn_on" = "開啟歷史記錄";
+/* Unknown app */
+"statistics.transcripts.unknown_application" = "未知的 App";
+/* No data yet. Use voice typing once and it will appear here. */
+"statistics.voice_ranking.empty" = "還沒有資料。使用一次語音輸入，就會顯示在這裡。";
+
+/* %1$@: remote connected */
+"status_item.state.connected" = "%1$@：遙控器已連線";
+/* %1$@: remote not connected */
+"status_item.state.disconnected" = "%1$@：遙控器未連線";
+/* %1$@: listening… */
+"status_item.state.streaming" = "%1$@：正在收音⋯";
+
+/* Double Press */
+"trigger.double_click" = "連按兩下";
+/* Long Press */
+"trigger.long_press" = "長按";
+/* Single Press */
+"trigger.single_click" = "短按";
+
+/* %1$@ h %2$@ min */
+"usage.duration.compact_hours_minutes" = "%1$@ 小時 %2$@ 分";
+/* %1$@ min %2$@ sec */
+"usage.duration.compact_minutes_seconds" = "%1$@ 分 %2$@ 秒";
+/* %1$@ sec */
+"usage.duration.seconds" = "%1$@ 秒";
+
+/* Holding the voice button is like holding Fn */
+"voice_button.status.fn_enabled" = "按住語音鍵就等於按住 Fn";
+/* Fn is held. Release the voice button to stop. */
+"voice_button.status.fn_pressed" = "正在按住 Fn。放開語音鍵就會停止。";
+/* Fn released */
+"voice_button.status.fn_released" = "已放開 Fn";
+/* The text field is ready */
+"voice_button.status.input_ready" = "文字欄位準備就緒";
+/* Voice typing did not start because the text field was not ready. Click in the field, then speak again. */
+"voice_button.status.input_unavailable" = "文字欄位尚未準備就緒，所以沒有開始語音輸入。請按一下文字欄位，再說一次。";
+/* Holding the voice button is like holding Left Command */
+"voice_button.status.left_command_enabled" = "按住語音鍵就等於按住左 Command";
+/* Left Command is held. Release the voice button to stop. */
+"voice_button.status.left_command_pressed" = "正在按住左 Command。放開語音鍵就會停止。";
+/* Left Command released */
+"voice_button.status.left_command_released" = "已放開左 Command";
+/* Holding the voice button is like holding Left Option */
+"voice_button.status.left_option_enabled" = "按住語音鍵就等於按住左 Option";
+/* Left Option is held. Release the voice button to stop. */
+"voice_button.status.left_option_pressed" = "正在按住左 Option。放開語音鍵就會停止。";
+/* Left Option released */
+"voice_button.status.left_option_released" = "已放開左 Option";
+/* Setting up the voice button… */
+"voice_button.status.preparing" = "正在設定語音鍵⋯";
+/* Holding the voice button is like holding Right Command */
+"voice_button.status.right_command_enabled" = "按住語音鍵就等於按住右 Command";
+/* Right Command is held. Release the voice button to stop. */
+"voice_button.status.right_command_pressed" = "正在按住右 Command。放開語音鍵就會停止。";
+/* Right Command released */
+"voice_button.status.right_command_released" = "已放開右 Command";
+/* Holding the voice button is like holding Right Option */
+"voice_button.status.right_option_enabled" = "按住語音鍵就等於按住右 Option";
+/* Right Option is held. Release the voice button to stop. */
+"voice_button.status.right_option_pressed" = "正在按住右 Option。放開語音鍵就會停止。";
+/* Right Option released */
+"voice_button.status.right_option_released" = "已放開右 Option";
+/* The voice button is not ready yet */
+"voice_button.status.waiting" = "語音鍵尚未準備就緒";
+/* Waiting for the text field… */
+"voice_button.status.waiting_for_input" = "正在等待文字欄位⋯";
+
+/* Current input source */
+"voice_input.auto_switch.current" = "目前的輸入方式";
+/* Unknown */
+"voice_input.auto_switch.current_unknown" = "未知";
+/* No input sources to choose from */
+"voice_input.auto_switch.empty" = "沒有可以選擇的輸入方式";
+/* Switch the input source when you speak */
+"voice_input.auto_switch.enable" = "說話時切換輸入方式";
+/* Could not switch the input source. Try speaking again. */
+"voice_input.auto_switch.failed_hint_target_label" = "無法切換輸入方式。請再說一次試試。";
+/* No input source chosen yet */
+"voice_input.auto_switch.no_target" = "尚未選擇輸入方式";
+/* ClickMic does not switch the input source. */
+"voice_input.auto_switch.off_hint" = "ClickMic 不會切換輸入方式。";
+/* Choose Input Source */
+"voice_input.auto_switch.placeholder" = "選擇輸入方式";
+/* ClickMic switches the input source when you start to speak. */
+"voice_input.auto_switch.ready" = "當你開始說話時，ClickMic 會切換輸入方式。";
+/* Switch back when you stop speaking */
+"voice_input.auto_switch.restore" = "停止說話時切換回來";
+/* **%1$@** must use **%2$@** for “hold to talk”, and no other app may use **%3$@**. */
+"voice_input.auto_switch.shortcut_hint" = "「**%1$@**」的「按住說話」必須設為 **%2$@**，其他 App 不能使用 **%3$@**。";
+/* The chosen input source */
+"voice_input.auto_switch.shortcut_hint_unavailable_target" = "所選的輸入方式";
+/* Off */
+"voice_input.auto_switch.summary_off" = "已關閉";
+/* Input source for voice typing */
+"voice_input.auto_switch.target_label" = "語音輸入使用的輸入方式";
+/* Switch Input Source Automatically */
+"voice_input.auto_switch.title" = "自動切換輸入方式";
+/* Not available */
+"voice_input.auto_switch.unavailable" = "無法使用";
+/* The chosen input source is not available */
+"voice_input.auto_switch.unavailable_hint" = "所選的輸入方式無法使用";
+/* Not available */
+"voice_input.auto_switch.unavailable_short" = "無法使用";
+/* Turn it on in the menu bar or on the Connection page, then press the voice key to speak. */
+"voice_input.capability.mac_microphone.detail" = "請在選單列或「連線」頁面開啟它，再按下語音快速鍵來說話。";
+/* This Mac’s microphone is off */
+"voice_input.capability.mac_microphone.title" = "這台 Mac 的麥克風已關閉";
+/* Connect it, or turn on this Mac’s microphone. */
+"voice_input.capability.no_remote.detail" = "請連接遙控器，或開啟這台 Mac 的麥克風。";
+/* Remote not connected */
+"voice_input.capability.no_remote.title" = "遙控器未連線";
+/* %1$@ + Space */
+"voice_input.mode.ask.subtitle_key" = "%1$@ + 空白鍵";
+/* Ask Anything */
+"voice_input.mode.ask.title" = "問任何問題";
+/* The same shortcut starts and stops */
+"voice_input.mode.custom.subtitle" = "開始和停止都用同一個快速鍵";
+/* Custom */
+"voice_input.mode.custom.title" = "自訂";
+/* %1$@ key */
+"voice_input.mode.dictation.subtitle_key" = "%1$@ 鍵";
+/* Voice typing */
+"voice_input.mode.dictation.title" = "語音輸入";
+/* Typeless mode */
+"voice_input.mode.title" = "Typeless 模式";
+/* %1$@ + Left Shift */
+"voice_input.mode.translate.subtitle_key" = "%1$@ + 左 Shift";
+/* Translate */
+"voice_input.mode.translate.title" = "翻譯";
+/* Open System Settings */
+"voice_input.permission.action" = "打開「系統設定」";
+/* ClickMic needs it to press Command or Option for you. Some apps do not tell the left key from the right key. */
+"voice_input.permission.detail" = "ClickMic 需要這項權限，才能替你按下 Command 或 Option。有些 App 無法分辨左右兩側的鍵。";
+/* ClickMic needs it to press Fn for you. Typeless works as soon as you allow it. */
+"voice_input.permission.fn_tap_detail" = "ClickMic 需要這項權限，才能替你按下 Fn。允許後就能立即使用 Typeless。";
+/* ClickMic needs the %{accessibility_name} permission */
+"voice_input.permission.title" = "ClickMic 需要「%{accessibility_name}」權限";
+/* Listening… */
+"voice_input.readiness.listening" = "正在收音⋯";
+/* This Mac’s microphone is not working */
+"voice_input.readiness.mac_microphone_failed.title" = "這台 Mac 的麥克風無法運作";
+/* Open Connection */
+"voice_input.readiness.open_connection" = "打開「連線」頁面";
+/* Choose one on the Connection page so that your voice typing app can hear you. */
+"voice_input.readiness.output_missing.detail" = "請在「連線」頁面選擇虛擬麥克風，語音輸入 App 才能聽到你的聲音。";
+/* The virtual microphone is not available */
+"voice_input.readiness.output_missing.title" = "虛擬麥克風無法使用";
+/* Hold the voice button on the remote, speak, then release it. */
+"voice_input.readiness.ready.detail" = "按住遙控器的語音鍵並說話，說完後放開。";
+/* Using this Mac’s microphone. Press the voice key to speak. */
+"voice_input.readiness.ready.mac_microphone" = "正在使用這台 Mac 的麥克風。按下語音快速鍵來說話。";
+/* ClickMic is ready */
+"voice_input.readiness.ready.title" = "ClickMic 準備就緒";
+/* The Connection page shows what to do. */
+"voice_input.readiness.remote_voice.detail" = "請前往「連線」頁面查看解決方法。";
+/* The remote’s microphone is not working */
+"voice_input.readiness.remote_voice.title" = "遙控器的麥克風無法運作";
+/* Open it before you speak. */
+"voice_input.readiness.tool_closed.detail" = "說話前請先打開它。";
+/* %1$@ is not running */
+"voice_input.readiness.tool_closed.title" = "%1$@ 尚未打開";
+/* Open %1$@’s settings from the menu bar. */
+"voice_input.settings.app_only_hint" = "請從選單列打開 %1$@ 的設定。";
+/* Open %1$@ */
+"voice_input.settings.open_app" = "打開 %1$@";
+/* If no text appears, check these steps */
+"voice_input.setup.summary" = "如果沒有出現文字，請檢查這些步驟";
+/* Setup Steps */
+"voice_input.setup.title" = "設定步驟";
+/* Set the **same shortcut** in **%1$@**. */
+"voice_input.steps.custom_shortcut" = "在 **%1$@** 中設定**同一個快速鍵**。";
+/* Set its voice key to **%1$@**, the same key as in ClickMic. */
+"voice_input.steps.hold_align_key" = "將它的語音快速鍵設為 **%1$@**，與 ClickMic 中的相同。";
+/* **%1$@**: choose “hold to talk”. */
+"voice_input.steps.hold_shortcut" = "將「**%1$@**」設為「按住說話」。";
+/* In **%1$@**, choose the **virtual microphone** (BlackHole 2ch or ClickMic) as the microphone. */
+"voice_input.steps.microphone" = "在 **%1$@** 中，將麥克風設為**虛擬麥克風**（BlackHole 2ch 或 ClickMic）。";
+/* In your voice typing app, choose the **virtual microphone** (BlackHole 2ch or ClickMic) as the microphone. */
+"voice_input.steps.microphone.other" = "在語音輸入 App 中，將麥克風設為**虛擬麥克風**（BlackHole 2ch 或 ClickMic）。";
+/* In **Typeless**, set the shortcut for “Ask Anything” to **%1$@ + Space**. */
+"voice_input.steps.typeless_ask_shortcut_key" = "在 **Typeless** 中，將「問任何問題」的快速鍵設為 **%1$@ + 空白鍵**。";
+/* In **Typeless**, set the voice key to **%1$@**. */
+"voice_input.steps.typeless_keep_key" = "在 **Typeless** 中，將語音快速鍵設為 **%1$@**。";
+/* In **Typeless**, set the shortcut for “Translate” to **%1$@ + Left Shift**. */
+"voice_input.steps.typeless_translate_shortcut_key" = "在 **Typeless** 中，將「翻譯」的快速鍵設為 **%1$@ + 左 Shift**。";
+/* Speak instead of typing. The text appears where your cursor is. */
+"voice_input.subtitle" = "用說話代替打字。文字會出現在游標所在的位置。";
+/* Close Message */
+"voice_input.switch_hint.close" = "關閉訊息";
+/* Hide Steps */
+"voice_input.switch_hint.hide_steps" = "隱藏步驟";
+/* Open the voice typing app that you used before. */
+"voice_input.switch_hint.other.step1" = "打開你之前使用的語音輸入 App。";
+/* If the voice key there is %1$@, choose another key or turn it off. */
+"voice_input.switch_hint.other.step2" = "如果那裡的語音快速鍵是 %1$@，請選擇其他鍵或將它關閉。";
+/* If your previous app also uses %1$@, both apps may listen at the same time. Choose another key in that app, or turn its voice key off. */
+"voice_input.switch_hint.other.text" = "如果之前的 App 也使用 %1$@，兩個 App 可能會同時收音。請在該 App 中選擇其他鍵，或關閉它的語音快速鍵。";
+/* Check the voice key in your previous app */
+"voice_input.switch_hint.other.title" = "檢查之前 App 的語音快速鍵";
+/* Show Steps */
+"voice_input.switch_hint.show_steps" = "顯示步驟";
+/* the previous input source */
+"voice_input.switch_hint.target.fallback_name" = "之前的輸入方式";
+/* Open the settings of %1$@. */
+"voice_input.switch_hint.target.step1" = "打開「%1$@」的設定。";
+/* If the voice key there is %1$@, choose another key or turn it off. */
+"voice_input.switch_hint.target.step2" = "如果那裡的語音快速鍵是 %1$@，請選擇其他鍵或將它關閉。";
+/* If %1$@ also uses %2$@, both input sources may listen at the same time. Choose another key in its settings, or turn its voice key off. */
+"voice_input.switch_hint.target.text" = "如果「%1$@」也使用 %2$@，兩個輸入方式可能會同時收音。請在它的設定中選擇其他鍵，或關閉它的語音快速鍵。";
+/* Check the voice key in %1$@ */
+"voice_input.switch_hint.target.title" = "檢查「%1$@」的語音快速鍵";
+/* Open Typeless, then open its shortcut settings. */
+"voice_input.switch_hint.typeless.step1" = "打開 Typeless，再打開它的快速鍵設定。";
+/* If the voice key there is %1$@, choose another key or turn it off. */
+"voice_input.switch_hint.typeless.step2" = "如果那裡的語音快速鍵是 %1$@，請選擇其他鍵或將它關閉。";
+/* Do the same for the shortcuts of “Translate” and “Ask Anything”. */
+"voice_input.switch_hint.typeless.step3" = "「翻譯」和「問任何問題」的快速鍵也照著做。";
+/* If Typeless also uses %1$@, both apps may listen at the same time. Choose another key in Typeless, or turn its voice key off. Check “Translate” and “Ask Anything” too. */
+"voice_input.switch_hint.typeless.text" = "如果 Typeless 也使用 %1$@，兩個 App 可能會同時收音。請在 Typeless 中選擇其他鍵，或關閉它的語音快速鍵。也請檢查「翻譯」和「問任何問題」。";
+/* Check the voice key in Typeless */
+"voice_input.switch_hint.typeless.title" = "檢查 Typeless 的語音快速鍵";
+/* Open Vokie, then open its settings from the menu bar. */
+"voice_input.switch_hint.vokie.step1" = "打開 Vokie，再從選單列打開它的設定。";
+/* If the voice key there is %1$@, choose another key or turn it off. */
+"voice_input.switch_hint.vokie.step2" = "如果那裡的語音快速鍵是 %1$@，請選擇其他鍵或將它關閉。";
+/* If Vokie also uses %1$@, both apps may listen at the same time. Choose another key in Vokie, or turn its voice key off. */
+"voice_input.switch_hint.vokie.text" = "如果 Vokie 也使用 %1$@，兩個 App 可能會同時收音。請在 Vokie 中選擇其他鍵，或關閉它的語音快速鍵。";
+/* Check the voice key in Vokie */
+"voice_input.switch_hint.vokie.title" = "檢查 Vokie 的語音快速鍵";
+/* Clear */
+"voice_input.test.clear" = "清除";
+/* Text field to try voice typing */
+"voice_input.test.field_label" = "試用語音輸入的文字欄位";
+/* Try it here: say something and see if the text appears */
+"voice_input.test.placeholder" = "在這裡試試看：說一句話，看看文字會不會出現";
+/* Voice Typing */
+"voice_input.title" = "語音輸入";
+/* Could not open %1$@. Try again. */
+"voice_input.tool.activate.failed" = "無法打開 %1$@。請再試一次。";
+/* Could not find %1$@. Install it again. */
+"voice_input.tool.activate.unavailable" = "找不到 %1$@。請重新安裝。";
+/* Download */
+"voice_input.tool.install" = "下載";
+/* Any app with hold to talk */
+"voice_input.tool.other.detail" = "任何支援按住說話的 App";
+/* Your voice typing app */
+"voice_input.tool.other.in_text" = "你的語音輸入 App";
+/* Other app */
+"voice_input.tool.other.title" = "其他 App";
+/* Not installed */
+"voice_input.tool.status.not_installed" = "未安裝";
+/* Not running */
+"voice_input.tool.status.not_opened" = "未打開";
+/* Running */
+"voice_input.tool.status.opened" = "已打開";
+/* Your voice typing app */
+"voice_input.tool.title" = "你的語音輸入 App";
+/* Also translates and answers questions */
+"voice_input.tool.typeless.detail" = "也能翻譯和回答問題";
+/* Typeless */
+"voice_input.tool.typeless.title" = "Typeless";
+/* Install it, or choose another voice typing app below. */
+"voice_input.tool.unavailable.app_detail" = "請安裝它，或在下方選擇其他語音輸入 App。";
+/* %1$@ is not installed */
+"voice_input.tool.unavailable.title" = "%1$@ 未安裝";
+/* Text appears as you speak */
+"voice_input.tool.vokie.detail" = "邊說邊顯示文字";
+/* Vokie */
+"voice_input.tool.vokie.title" = "Vokie";
+/* Fn */
+"voice_input.trigger.key.short.fn" = "Fn";
+/* Left Command */
+"voice_input.trigger.key.short.left_command" = "左 Command";
+/* Left Option */
+"voice_input.trigger.key.short.left_option" = "左 Option";
+/* Right Command */
+"voice_input.trigger.key.short.right_command" = "右 Command";
+/* Right Option */
+"voice_input.trigger.key.short.right_option" = "右 Option";
+/* This key starts voice typing. Set the same key in your voice typing app. */
+"voice_input.voice_key.detail" = "這個鍵用來開始語音輸入。請在語音輸入 App 中設定同一個鍵。";
+/* Switch to Fn */
+"voice_input.voice_key.fn_required.action" = "切換到 Fn";
+/* Switch the voice key to Fn to use Typeless. */
+"voice_input.voice_key.fn_required.detail" = "請將語音快速鍵切換到 Fn 來使用 Typeless。";
+/* Typeless needs the Fn key */
+"voice_input.voice_key.fn_required.title" = "Typeless 需要 Fn 鍵";
+/* Voice key */
+"voice_input.voice_key.title" = "語音快速鍵";
+/* Open Website */
+"voice_input.website" = "打開網站";

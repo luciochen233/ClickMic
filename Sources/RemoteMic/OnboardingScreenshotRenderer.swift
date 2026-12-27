@@ -26,36 +26,6 @@ enum OnboardingScreenshotRenderer {
         }
     }
 
-    private enum ScreenshotLanguage {
-        case simplifiedChinese
-        case english
-        case system
-
-        init(environmentValue: String?) throws {
-            switch environmentValue?.lowercased() ?? "zh-hans" {
-            case "zh-hans", "zh_cn", "zh-cn":
-                self = .simplifiedChinese
-            case "en", "en-us", "en_us":
-                self = .english
-            case "system":
-                self = .system
-            case let value:
-                throw RenderingError.invalidLanguage(value)
-            }
-        }
-
-        var appLanguage: AppLanguage {
-            switch self {
-            case .simplifiedChinese:
-                return .simplifiedChinese
-            case .english:
-                return .english
-            case .system:
-                return .system
-            }
-        }
-    }
-
     private enum ScreenshotAppearance: String {
         case light
         case dark
@@ -82,12 +52,16 @@ enum OnboardingScreenshotRenderer {
     }
 
     static func renderAll(to outputDirectory: URL, appearanceName: String?) throws {
+        RemoteModelStill.isPreferred = true
+        // Glass has nothing to show in an image file; this name makes cards draw a plain background.
+        setenv("REMOTE_MIC_SETTINGS_SCREENSHOT_DIR", outputDirectory.path, 0)
         let screenshotAppearance = try ScreenshotAppearance(environmentValue: appearanceName)
-        let screenshotLanguage = try ScreenshotLanguage(
-            environmentValue: ProcessInfo.processInfo.environment[
+        let languageName = ProcessInfo.processInfo.environment[
                 "REMOTE_MIC_ONBOARDING_SCREENSHOT_LANGUAGE"
-            ]
-        )
+            ] ?? AppLanguage.simplifiedChinese.rawValue
+        guard let screenshotLanguage = AppLanguage(rawValue: languageName) else {
+            throw RenderingError.invalidLanguage(languageName)
+        }
         try FileManager.default.createDirectory(
             at: outputDirectory,
             withIntermediateDirectories: true
@@ -102,7 +76,7 @@ enum OnboardingScreenshotRenderer {
         }
 
         let settings = AppSettings(defaults: defaults)
-        settings.applicationLanguage = screenshotLanguage.appLanguage
+        settings.applicationLanguage = screenshotLanguage
         // 模拟「已进入过主页面」的用户从设置页重新打开向导，才能核对整体关闭按钮。
         if ProcessInfo.processInfo.environment[
             "REMOTE_MIC_ONBOARDING_SCREENSHOT_RERUN_FROM_MAIN"
@@ -141,10 +115,7 @@ enum OnboardingScreenshotRenderer {
             ("com.apple.keylayout.ABC", "ABC", "ABC"),
             ("com.example.input.chatterfly", "Chatterfly", "Chatterfly"),
         ]
-        let inputSourceUsesEnglish: Bool = {
-            if case .english = screenshotLanguage { return true }
-            return false
-        }()
+        let inputSourceUsesEnglish = screenshotLanguage != .simplifiedChinese
         let screenshotInputSources = screenshotInputSourceNames.map {
             SystemInputSource(
                 id: $0.id,
@@ -186,6 +157,25 @@ enum OnboardingScreenshotRenderer {
         default:
             nil
         }
+        // States that need a real remote: buttons that were pressed, and how a voice test ended.
+        let previewState = OnboardingPreviewState(
+            pressedButtons: Set((ProcessInfo.processInfo.environment[
+                "REMOTE_MIC_ONBOARDING_SCREENSHOT_PRESSED_BUTTONS"
+            ] ?? "").split(separator: ",").compactMap { RemoteButton(rawValue: String($0)) }),
+            voiceResult: ProcessInfo.processInfo.environment[
+                "REMOTE_MIC_ONBOARDING_SCREENSHOT_VOICE_RESULT"
+            ].flatMap(FirstUseVoiceAttemptResult.init(rawValue:)) ?? .none,
+            opensMoreOptions: ProcessInfo.processInfo.environment[
+                "REMOTE_MIC_ONBOARDING_SCREENSHOT_MORE_OPTIONS"
+            ] == "open"
+        )
+        let remoteConnected: Bool? = ProcessInfo.processInfo.environment[
+            "REMOTE_MIC_ONBOARDING_SCREENSHOT_REMOTE_CONNECTED"
+        ] == "1" ? true : nil
+        let completeRuntimeReady = ProcessInfo.processInfo.environment[
+            "REMOTE_MIC_ONBOARDING_SCREENSHOT_COMPLETE_READY"
+        ] != "0"
+        let size = windowSize(ProcessInfo.processInfo.environment["REMOTE_MIC_ONBOARDING_SCREENSHOT_SIZE"])
         let controlSource = requestedControlSource ?? .xiaomiRemote
         if let requestedVoiceKeyMode {
             settings.voiceKeyMode = requestedVoiceKeyMode
@@ -248,6 +238,9 @@ enum OnboardingScreenshotRenderer {
                 settings.setOnboardingXiaomiRemoteModel(.rc003, source: "screenshot_default")
             }
         }
+        let hasVirtualAudioDevice = ProcessInfo.processInfo.environment[
+            "REMOTE_MIC_ONBOARDING_SCREENSHOT_AUDIO_DEVICES"
+        ] != "none"
         let screenshotAudioDevices = [
             AudioDeviceInfo(id: 1, uid: VirtualMicrophonePolicy.deviceUID, name: VirtualMicrophonePolicy.deviceName),
             AudioDeviceInfo(id: 2, uid: "BlackHole2ch_UID", name: "BlackHole 2ch"),
@@ -268,7 +261,7 @@ enum OnboardingScreenshotRenderer {
         }
         let model = BridgeAppModel(
             settings: settings,
-            initialAudioDevices: screenshotAudioDevices,
+            initialAudioDevices: hasVirtualAudioDevice ? screenshotAudioDevices : [],
             initialMacMicrophoneDevices: hasMacMicrophone ? [screenshotMicrophone] : [],
             // 离屏渲染不启动输出引擎；要出「可以继续」这一态时显式给出就绪状态。
             initialReadyAudioStatus: ProcessInfo.processInfo.environment[
@@ -320,7 +313,7 @@ enum OnboardingScreenshotRenderer {
             settings.setOnboardingStep(step)
             let rootView = OnboardingView(
                 model: model,
-                completeRuntimeReadyOverride: true,
+                completeRuntimeReadyOverride: completeRuntimeReady,
                 systemFunctionKeyAvailableOverride: systemFunctionKeyAvailable,
                 voiceToolAvailabilityOverride: [
                     .typeless: allVoiceToolsUnavailable ? .notInstalled : .available,
@@ -331,7 +324,7 @@ enum OnboardingScreenshotRenderer {
                 initialGuideImageZoomResource: requestedGuideZoom,
                 remoteInputDiagnosticOverride: remoteInputDiagnostic,
                 hidStatusOverride: hidStatusOverride,
-                remoteConnectedOverride: hidStatusOverride == nil ? nil : true,
+                remoteConnectedOverride: hidStatusOverride == nil ? remoteConnected : true,
                 permissionRefreshInForegroundOverride: true,
                 inputSourceSnapshotOverride: OnboardingInputSourceSnapshot(
                     currentSourceID: requestedCurrentInputSourceID,
@@ -339,12 +332,13 @@ enum OnboardingScreenshotRenderer {
                 ),
                 permissionProbe: permissionProbe,
                 initialInputSourceListExpanded: expandedAutoInputSourceList
-                    && settings.automaticInputSourceSwitchEnabled
+                    && settings.automaticInputSourceSwitchEnabled,
+                previewState: previewState
             )
                 .environmentObject(localization)
-                .frame(width: 1020, height: 772)
+                .frame(width: size.width, height: size.height)
             let hostingController = NSHostingController(rootView: rootView)
-            let window = makeWindow(hostingController: hostingController)
+            let window = makeWindow(hostingController: hostingController, size: size)
 
             window.makeKeyAndOrderFront(nil)
             RunLoop.current.run(until: Date().addingTimeInterval(0.25))
@@ -394,23 +388,31 @@ enum OnboardingScreenshotRenderer {
         }
     }
 
+    /// "980x732", or the usual size of the pictures.
+    private static func windowSize(_ value: String?) -> NSSize {
+        let numbers = (value ?? "").split(separator: "x").compactMap { Double($0) }
+        guard numbers.count == 2 else { return NSSize(width: 1020, height: 772) }
+        return NSSize(width: numbers[0], height: numbers[1])
+    }
+
     private static func makeWindow<Content: View>(
-        hostingController: NSHostingController<Content>
+        hostingController: NSHostingController<Content>,
+        size: NSSize
     ) -> NSWindow {
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 1020, height: 772),
+            contentRect: NSRect(origin: .zero, size: size),
             styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
             backing: .buffered,
             defer: false
         )
         window.title = "ClickMic"
         window.titleVisibility = .hidden
-        window.titlebarAppearsTransparent = true
+        window.useFloatingLayers()
         window.titlebarSeparatorStyle = .none
         window.isMovableByWindowBackground = false
         window.contentViewController = hostingController
-        window.minSize = NSSize(width: 1020, height: 772)
-        window.setContentSize(NSSize(width: 1020, height: 772))
+        window.minSize = size
+        window.setContentSize(size)
         window.center()
         return window
     }

@@ -695,6 +695,19 @@ struct CustomApplicationProfile: Codable, Equatable, Identifiable {
         self.accessibilityTarget = accessibilityTarget
         self.scrollRegionTarget = scrollRegionTarget
     }
+
+    /// How this app's text field is found, in one or two words. It never claims something that still has to be learned.
+    var focusSummaryKey: String {
+        switch focusStrategy {
+        case .none:
+            return "custom_application.focus.short.none"
+        case .keyboardShortcut:
+            return focusShortcut == nil ? "custom_application.focus.short.none" : "custom_application.focus.short.shortcut"
+        case .recordedAccessibility:
+            return accessibilityTarget == nil
+                ? "custom_application.focus.short.needs_learning" : "custom_application.focus.short.recorded"
+        }
+    }
 }
 
 enum CustomApplicationLaunchPlan: Equatable {

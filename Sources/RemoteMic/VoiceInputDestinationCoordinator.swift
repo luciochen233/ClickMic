@@ -83,14 +83,7 @@ struct VoiceInputDestinationSnapshot: Equatable {
             return false
         }
         guard role != "AXSecureTextField", subrole != "AXSecureTextField" else { return false }
-        let normalized = semanticText.lowercased()
-        let sensitiveTerms = [
-            "password", "passcode", "secret", "api key", "apikey", "token",
-            "credit card", "search", "find", "filter", "address bar", "settings",
-            "preferences", "command palette", "密码", "口令", "密钥", "令牌",
-            "信用卡", "搜索", "查找", "筛选", "设置", "偏好",
-        ]
-        return !sensitiveTerms.contains(where: normalized.contains)
+        return TextFieldWords.isForWriting(semanticText)
     }
 
     static func system() -> VoiceInputDestinationSnapshot {

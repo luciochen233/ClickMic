@@ -10,10 +10,6 @@ struct ConnectionStatusTests {
         defer { defaults.removePersistentDomain(forName: suite) }
         let settings = AppSettings(defaults: defaults)
         let model = BridgeAppModel(settings: settings)
-        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
-            .deletingLastPathComponent().deletingLastPathComponent()
-        let bundle = try #require(Bundle(path: root.appendingPathComponent("Resources").path))
-        let localization = LocalizationStore(settings: settings, resourceBundle: bundle)
         for remoteModel in XiaomiRemoteModel.allCases {
             let profileID = settings.registerHIDRemote(
                 fingerprint: "connection-status-\(remoteModel.rawValue)"
@@ -21,21 +17,12 @@ struct ConnectionStatusTests {
             settings.updateRemoteProfileModel(profileID, model: remoteModel)
             model.selectRemoteProfile(profileID)
             #expect(settings.selectedRemoteProfile?.model == remoteModel)
-            for language in [AppLanguage.simplifiedChinese, .english] {
-                localization.select(language)
+            for language in AppLanguage.translations {
                 let nameKey = remoteModel.localizationKey
-                let hasKnownName = nameKey != "remote.device.model.unknown"
-                let expected: String
-                if language == .english {
-                    expected = hasKnownName
-                        ? "Looking for \(localization.text(nameKey))"
-                        : "Looking for a remote"
-                } else {
-                    expected = hasKnownName
-                        ? "正在查找\(localization.text(nameKey))"
-                        : "正在查找遥控器"
-                }
-                #expect(model.connectionStatusText(using: localization) == expected)
+                let expected = nameKey == "remote.device.model.unknown"
+                    ? text("connection.status.searching", in: language)
+                    : text("connection.status.searching_for_device", text(nameKey, in: language), in: language)
+                #expect(model.connectionStatusText(using: localizationStore(language)) == expected)
             }
         }
     }

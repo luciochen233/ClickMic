@@ -42,6 +42,7 @@ enum SettingsScreenshotRenderer {
         appearanceName: String?,
         languageName: String?
     ) throws {
+        RemoteModelStill.isPreferred = true
         let size = try screenshotSize(from: sizeValue)
         let appearance = try screenshotAppearance(from: appearanceName)
         let language = try screenshotLanguage(from: languageName)
@@ -69,6 +70,9 @@ enum SettingsScreenshotRenderer {
         let showsGestureTiming = ProcessInfo.processInfo.environment[
             "REMOTE_MIC_SETTINGS_SCREENSHOT_GESTURE_TIMING"
         ] == "1"
+        let selectsVoiceKey = ProcessInfo.processInfo.environment[
+            "REMOTE_MIC_SETTINGS_SCREENSHOT_VOICE_KEY_SELECTED"
+        ] == "1"
         let showsStandardKeyboard = ProcessInfo.processInfo.environment[
             "REMOTE_MIC_SETTINGS_SCREENSHOT_SHORTCUT_MODE"
         ] == "keyboard"
@@ -83,6 +87,24 @@ enum SettingsScreenshotRenderer {
         let showsConfigurationDropTarget = ProcessInfo.processInfo.environment[
             "REMOTE_MIC_SETTINGS_SCREENSHOT_DROP_TARGET"
         ] == "1"
+        let opensMoreOptions = ProcessInfo.processInfo.environment[
+            "REMOTE_MIC_SETTINGS_SCREENSHOT_OPEN_MORE"
+        ] == "1"
+        // "all", "none", or the granted ones separated by commas: bluetooth,inputMonitoring,accessibility,automation.
+        let grantedPermissions = ProcessInfo.processInfo.environment[
+            "REMOTE_MIC_SETTINGS_SCREENSHOT_PERMISSIONS"
+        ].map { value in
+            Set(SettingsPermissionKind.allCases.filter {
+                value == "all" || value.split(separator: ",").contains(Substring("\($0)"))
+            })
+        }
+        let configurationImportRequests = ConfigurationImportRequestStore()
+        if ProcessInfo.processInfo.environment["REMOTE_MIC_SETTINGS_SCREENSHOT_IMPORT"] == "invalid" {
+            configurationImportRequests.enqueue(
+                url: outputDirectory.appendingPathComponent("missing.clickmic"),
+                source: "screenshot"
+            )
+        }
         let mappingScenario = ProcessInfo.processInfo.environment["REMOTE_MIC_SETTINGS_SCREENSHOT_MAPPING_SCENARIO"]
         let noticeFixture = ProcessInfo.processInfo.environment[
             "REMOTE_MIC_SETTINGS_SCREENSHOT_NOTICE"
@@ -106,6 +128,10 @@ enum SettingsScreenshotRenderer {
             settings.setOnboardingWithoutRemote()
         }
         settings.completeOnboarding()
+        if ProcessInfo.processInfo.environment["REMOTE_MIC_SETTINGS_SCREENSHOT_HIDE_ICONS"] == "1" {
+            settings.showDockIcon = false
+            settings.showStatusBarIcon = false
+        }
         // 显式截图夹具：默认值由产品设置决定，截图需要同时覆盖开关开/关。
         if let value = ProcessInfo.processInfo.environment[
             "REMOTE_MIC_SETTINGS_SCREENSHOT_MOUSE_CLICK_ON_OK"
@@ -148,7 +174,7 @@ enum SettingsScreenshotRenderer {
         ] == "1" {
             // 空路径和旧机器路径都要能显示本机 App 图标，供「聚焦与翻页」页面取证。
             settings.addCustomApplicationProfile(CustomApplicationProfile(
-                displayName: language == .english ? "Notes" : "备忘录",
+                displayName: language == .simplifiedChinese ? "备忘录" : "Notes",
                 bundleIdentifier: "com.apple.Notes",
                 applicationPath: ""
             ))
@@ -251,7 +277,9 @@ enum SettingsScreenshotRenderer {
                     keyLabel: "S"
                 )
         }
-        seedStatisticsForScreenshot(settings)
+        if ProcessInfo.processInfo.environment["REMOTE_MIC_SETTINGS_SCREENSHOT_NO_STATISTICS"] != "1" {
+            seedStatisticsForScreenshot(settings)
+        }
         let historyDirectory = outputDirectory.appendingPathComponent(UUID().uuidString)
         let transcriptStore = TranscriptArchiveStore(
             rootDirectoryURL: historyDirectory.appendingPathComponent("transcripts")
@@ -301,6 +329,11 @@ enum SettingsScreenshotRenderer {
         }
         let model = BridgeAppModel(
             settings: settings,
+            loginItemService: LoginItemService(controller: ScreenshotLoginItem(
+                needsApproval: ProcessInfo.processInfo.environment[
+                    "REMOTE_MIC_SETTINGS_SCREENSHOT_LOGIN_APPROVAL"
+                ] == "1"
+            )),
             transcriptArchiveStore: transcriptStore,
             recordingAssetStore: recordingStore
         )
@@ -358,6 +391,12 @@ enum SettingsScreenshotRenderer {
                 powerStates: remoteCardPowerStates
             )
         }
+        // Buttons that are held down on the real remote, separated by commas.
+        if let held = ProcessInfo.processInfo.environment["REMOTE_MIC_SETTINGS_SCREENSHOT_HELD_BUTTONS"] {
+            model.configureHeldButtonsForSettingsScreenshot(
+                Set(held.split(separator: ",").compactMap { RemoteButton(rawValue: String($0)) })
+            )
+        }
         if let scenario = ProcessInfo.processInfo.environment["REMOTE_MIC_SETTINGS_SCREENSHOT_REMOTE_RECOVERY"] {
             model.configureRemoteRecoveryForSettingsScreenshot(scenario)
         }
@@ -401,9 +440,11 @@ enum SettingsScreenshotRenderer {
         // Interactive review uses the production view, navigation and window geometry,
         // with the same isolated fixture settings as the offscreen renderer.
         if ProcessInfo.processInfo.environment["REMOTE_MIC_SETTINGS_SCREENSHOT_INTERACTIVE"] == "1" {
+            RemoteModelStill.isPreferred = false
             let section = sections.first { $0.rawValue == onlySection } ?? onlySection.map { SettingsSection(rawValue: $0) } ?? .mapping
             let controller = NSHostingController(rootView: SettingsView(
                 model: model,
+                configurationImportRequests: configurationImportRequests,
                 initialSection: section,
                 initialShareSection: section == .statistics && expandsShare ? section : nil,
                 initialMappingEditingButton: section == .mapping && opensMappingEditor ? actionEditorButton : nil,
@@ -414,7 +455,10 @@ enum SettingsScreenshotRenderer {
                 initialShortcutPickerShowsKeyboard: showsStandardKeyboard,
                 initialMappingActionFilter: initialActionFilter,
                 initialMappingScrollsToGestureTiming: section == .mapping && showsGestureTiming,
-                initialConfigurationDropTargeted: showsConfigurationDropTarget && section == .about
+                initialMappingVoiceKeySelected: selectsVoiceKey,
+                initialConfigurationDropTargeted: showsConfigurationDropTarget && section == .about,
+                initialMoreOptionsOpen: opensMoreOptions,
+                screenshotGrantedPermissions: grantedPermissions
             ).environmentObject(localization).noticeHost())
             let window = NSWindow(contentRect: NSRect(origin: .zero, size: size),
                 styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
@@ -448,6 +492,7 @@ enum SettingsScreenshotRenderer {
         for section in sections where onlySection == nil || onlySection == section.rawValue {
             let rootView = SettingsView(
                 model: model,
+                configurationImportRequests: configurationImportRequests,
                 initialSection: section,
                 initialShareSection: section == .statistics && expandsShare ? section : nil,
                 initialMappingEditingButton: section == .mapping && opensMappingEditor
@@ -460,7 +505,10 @@ enum SettingsScreenshotRenderer {
                 initialShortcutPickerShowsKeyboard: showsStandardKeyboard,
                 initialMappingActionFilter: initialActionFilter,
                 initialMappingScrollsToGestureTiming: section == .mapping && showsGestureTiming,
+                initialMappingVoiceKeySelected: selectsVoiceKey,
                 initialConfigurationDropTargeted: showsConfigurationDropTarget && section == .about,
+                initialMoreOptionsOpen: opensMoreOptions,
+                screenshotGrantedPermissions: grantedPermissions,
                 minimumContentSize: .zero
             )
             .environmentObject(localization)
@@ -620,8 +668,7 @@ enum SettingsScreenshotRenderer {
     }
 
     private static func seedStatisticsForScreenshot(_ settings: AppSettings) {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(identifier: "Asia/Shanghai") ?? .current
+        let calendar = StatisticsCalendarDay.calendar
         let today = calendar.startOfDay(for: Date())
         for offset in 0..<364 {
             guard let date = calendar.date(byAdding: .day, value: -offset, to: today) else { continue }
@@ -686,11 +733,9 @@ enum SettingsScreenshotRenderer {
     }
 
     private static func screenshotLanguage(from value: String?) throws -> AppLanguage {
-        switch value?.lowercased() ?? "zh-hans" {
-        case "zh-hans", "zh", "chinese": return .simplifiedChinese
-        case "en", "english": return .english
-        case let value: throw RenderingError.invalidLanguage(value)
-        }
+        let value = value ?? AppLanguage.simplifiedChinese.rawValue
+        guard let language = AppLanguage(rawValue: value) else { throw RenderingError.invalidLanguage(value) }
+        return language
     }
 
     private static func scrollContentToBottom(in window: NSWindow) {
@@ -711,3 +756,15 @@ enum SettingsScreenshotRenderer {
     }
 }
 
+/// Keeps a screenshot independent of the login items of this Mac, and never changes them.
+private final class ScreenshotLoginItem: LoginItemControlling {
+    let status: LoginItemRegistrationStatus
+
+    init(needsApproval: Bool) {
+        status = needsApproval ? .requiresApproval : .notRegistered
+    }
+
+    func register() throws {}
+    func unregister() throws {}
+    func openLoginItemsSettings() {}
+}

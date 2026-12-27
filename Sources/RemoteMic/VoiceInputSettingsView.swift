@@ -1,28 +1,9 @@
 import AppKit
 import SwiftUI
 
-/// Dedicated Voice Input settings page.
-///
-/// The page owns the tool/mode guide and the voice-key controls. It only sends
-/// public shortcuts through the existing Fn-tap session; it never reads or edits
-/// a third-party app.
 private struct VoiceToolActionFeedback: Equatable {
     let tool: VoiceInputTool
     let outcome: VoiceInputToolActionOutcome
-}
-
-
-private enum VoicePlanTone {
-    case ok
-    case info
-    case warn
-}
-
-private struct VoicePlan {
-    let tone: VoicePlanTone
-    let title: String
-    let detail: String
-    let blocked: Bool
 }
 
 private struct VoiceInputSwitchHintCopy {
@@ -32,16 +13,16 @@ private struct VoiceInputSwitchHintCopy {
     let openTool: VoiceInputTool?
 }
 
-private enum SwitchHintActionStyle: Equatable {
-    case outlined
-    case tinted
-}
-
+/// The content of the Voice Input page: whether speaking works, a field to try it,
+/// and the voice tool and key.
+///
+/// It only sends public shortcuts through the existing Fn-tap session; it never
+/// reads or edits a third-party app.
 struct VoiceInputSettingsView: View {
     @ObservedObject var model: BridgeAppModel
     @ObservedObject var settings: AppSettings
+    let onOpenConnection: () -> Void
     @EnvironmentObject private var localization: LocalizationStore
-    @Environment(\.colorScheme) private var colorScheme
 
     @State private var installation: [VoiceInputTool: VoiceInputToolInstallationState] = [:]
     @State private var runningTools: Set<VoiceInputTool> = []
@@ -51,61 +32,22 @@ struct VoiceInputSettingsView: View {
     @State private var availableInputSources: [SystemInputSource] = []
     @State private var currentInputSourceID: String?
     @State private var isInputSourceListExpanded = false
+    /// Counts the times the page itself opened the input-source options.
+    @State private var inputSourceOptionsOpenings = 0
+    /// The tool picked while the page is open. Its setup steps are shown at once.
+    @State private var newlyPickedTool: VoiceInputTool?
     @State private var switchHintState = VoiceInputSwitchHintState()
     @State private var didApplyScreenshotFixture = false
     @State private var voiceTestText = ""
     @FocusState private var isVoiceTestFieldFocused: Bool
 
-    private let columnSpacing: CGFloat = 0
-    private let contentPadding: CGFloat = 28
-    private var designAccent: Color { Color(nsColor: .controlAccentColor) }
-    private let designGreen = Color(red: 35 / 255, green: 122 / 255, blue: 53 / 255)
-    private let designGreenSoft = Color(red: 233 / 255, green: 248 / 255, blue: 236 / 255)
-    private let designWarn = Color(red: 125 / 255, green: 82 / 255, blue: 8 / 255)
-    private let designWarnSoft = Color(red: 255 / 255, green: 243 / 255, blue: 220 / 255)
-    private let designDanger = Color(red: 185 / 255, green: 28 / 255, blue: 28 / 255)
-
-    private var adaptiveGreen: Color {
-        colorScheme == .dark
-            ? Color(red: 108 / 255, green: 214 / 255, blue: 141 / 255)
-            : designGreen
-    }
-
-    private var adaptiveWarn: Color {
-        colorScheme == .dark
-            ? Color(red: 242 / 255, green: 184 / 255, blue: 94 / 255)
-            : designWarn
-    }
-
-    private var adaptiveDanger: Color {
-        colorScheme == .dark
-            ? Color(red: 255 / 255, green: 105 / 255, blue: 97 / 255)
-            : designDanger
-    }
-
-    private var greenSoft: Color {
-        colorScheme == .dark ? Color(red: 24 / 255, green: 64 / 255, blue: 38 / 255) : designGreenSoft
-    }
-
-    private var warnSoft: Color {
-        colorScheme == .dark ? Color(red: 64 / 255, green: 45 / 255, blue: 19 / 255) : designWarnSoft
-    }
-
     var body: some View {
-        ScrollView(.vertical, showsIndicators: false) {
-            VStack(alignment: .leading, spacing: 14) {
-                pageHeader
-                voiceTestCard
-                switchHintCard
-                guidePanel
-            }
-            .padding(.horizontal, contentPadding)
-            .padding(.top, 24)
-            .padding(.bottom, 30)
-            .frame(maxWidth: 1110, alignment: .topLeading)
-            .frame(maxWidth: .infinity, alignment: .top)
+        VStack(alignment: .leading, spacing: 14) {
+            readinessCard
+            toolAndKeyCard
+            optionsCard
         }
-        .background(Color(nsColor: .controlBackgroundColor).ignoresSafeArea())
+        .frame(maxWidth: .infinity, alignment: .topLeading)
         .onAppear {
             refreshSystemState(trigger: "appear")
             applyScreenshotFixtureIfNeeded()
@@ -114,6 +56,7 @@ struct VoiceInputSettingsView: View {
                 availableInputSourceIDs: Set(availableInputSources.map(\.id))
             )
             normalizeLegacyVoiceInputModeIfNeeded()
+            openInputSourceOptionsIfNeeded()
             if !didEnsureFnTapMode {
                 didEnsureFnTapMode = true
                 if settings.voiceInputTool.requiresFunctionTap,
@@ -151,6 +94,9 @@ struct VoiceInputSettingsView: View {
             for: NSWorkspace.didTerminateApplicationNotification
         )) { _ in
             refreshRunningToolsAfterTermination()
+        }
+        .onChange(of: automaticInputSourceNeedsAttention) { _ in
+            openInputSourceOptionsIfNeeded()
         }
         .onChange(of: settings.voiceInputTool) { _ in
             isInputSourceListExpanded = false
@@ -299,93 +245,48 @@ struct VoiceInputSettingsView: View {
         return state == .installed || (settings.voiceInputTool == .other && state == .manual)
     }
 
-    private var headerSubtitle: String {
-        if installationState(for: settings.voiceInputTool) == .notInstalled {
-            return String(format: localization.text("voice_input.header.missing"), selectedToolName)
+    private var needsAccessibilityPermission: Bool {
+        settings.needsAccessibility && !accessibilityGranted &&
+            (settings.voiceKeyMode.requiresAccessibility || settings.voiceInputTool.requiresFunctionTap)
+    }
+
+    /// The same check as the voice part of the remote's card on the Connection page.
+    private var hasVoiceOutput: Bool {
+        !settings.selectedAudioDeviceUID.isEmpty &&
+            !model.audioStatus.key.contains("failed") &&
+            !model.audioStatus.key.contains("unavailable")
+    }
+
+    private var macMicrophone: VoiceInputReadiness.MacMicrophone {
+        guard settings.backupMicrophoneMode != .manual else {
+            return model.macMicrophoneEnabled ? .on : .off
         }
-        switch settings.voiceInputTool {
-        case .typeless:
-            return localization.text("voice_input.header.typeless")
-        case .other:
-            return localization.text("voice_input.header.other")
-        default:
-            return String(format: localization.text("voice_input.header.hold"), selectedToolName)
+        switch model.backupMicrophoneStatus {
+        case .failed, .unsupported: return .failed
+        default: return .on
         }
     }
 
-    private var triggerTitle: String {
-        switch settings.voiceInputTool {
-        case .typeless:
-            return localization.text("voice_input.trigger.title.typeless")
-        case .other:
-            return localization.text("voice_input.trigger.title.other")
-        default:
-            return String(format: localization.text("voice_input.trigger.title.hold"), selectedToolName)
-        }
+    private var readiness: VoiceInputReadiness {
+        let tool = settings.voiceInputTool
+        let remoteStatus = selectedRemoteProfile.map { model.remoteCardStatus(for: $0) }
+        return .resolve(.init(
+            isToolInstalled: selectedToolInstalled,
+            isToolRunning: tool.isApplication ? runningTools.contains(tool) : nil,
+            needsFunctionKey: tool.requiresFunctionTap && settings.voiceKeyMode != .function,
+            needsAccessibility: needsAccessibilityPermission,
+            isUsedWithoutRemote: settings.isUsedWithoutRemote,
+            isRemoteConnected: selectedRemoteConnected,
+            hasRemoteVoiceFailed: remoteStatus == .voiceFailed || remoteStatus == .deviceFailed,
+            macMicrophone: macMicrophone,
+            hasVoiceOutput: hasVoiceOutput,
+            isInputSourceUnavailable: tool == .other && automaticInputSourceNeedsAttention
+        ))
     }
 
-    private var triggerDetail: String {
-        switch settings.voiceInputTool {
-        case .typeless:
-            return localization.text("voice_input.trigger.hint.typeless")
-        default:
-            return String(format: localization.text("voice_input.trigger.hint.hold"), selectedToolName)
-        }
-    }
-
-    private var stepsHint: String {
-        if !selectedToolInstalled {
-            return localization.text("voice_input.steps.hint.missing")
-        }
-        if settings.isUsedWithoutRemote {
-            return localization.text("voice_input.steps.hint.mac_microphone")
-        }
-        if !selectedRemoteConnected {
-            return localization.text("voice_input.steps.hint.blocked")
-        }
-        switch settings.voiceInputTool {
-        case .typeless:
-            return String(format: localization.text("voice_input.steps.hint.typeless_sim"), currentShortKeyName)
-        default:
-            return localization.text("voice_input.steps.hint.hold")
-        }
-    }
-
-    private var voicePlan: VoicePlan {
-        if settings.isUsedWithoutRemote {
-            // The steps below describe the remote's voice button, so this card replaces them.
-            return VoicePlan(
-                tone: .info,
-                title: localization.text("voice_input.capability.mac_microphone.title"),
-                detail: localization.text(settings.backupMicrophoneMode == .manual
-                    ? "voice_input.capability.mac_microphone.detail"
-                    : "onboarding.complete.no_remote.automatic"),
-                blocked: true
-            )
-        }
-        if !selectedRemoteConnected {
-            return VoicePlan(
-                tone: .warn,
-                title: localization.text("voice_input.capability.no_remote.title"),
-                detail: localization.text("voice_input.capability.no_remote.detail"),
-                blocked: true
-            )
-        }
-        return VoicePlan(
-            tone: .ok,
-            title: localization.text("voice_input.capability.hold.title"),
-            detail: localization.text("voice_input.capability.hold.detail"),
-            blocked: false
-        )
-    }
-
-    private var toolSummary: String {
-        let count = visibleTools.filter {
-            $0 != .other && installationState(for: $0) == .installed
-        }.count
-        return count == 0
-            ? localization.text("voice_input.tool.summary.none")
-            : String(format: localization.text("voice_input.tool.summary"), count)
+    private func openInputSourceOptionsIfNeeded() {
+        guard automaticInputSourceNeedsAttention else { return }
+        inputSourceOptionsOpenings += 1
     }
 
     private func selectTool(_ tool: VoiceInputTool) {
@@ -393,6 +294,7 @@ struct VoiceInputSettingsView: View {
         let previousTool = settings.voiceInputTool
         model.setVoiceInputTool(tool)
         guard settings.voiceInputTool == tool, previousTool != tool else { return }
+        newlyPickedTool = tool
         toolActionFeedback = nil
         presentSwitchHint(.tool(previous: previousTool, current: tool))
     }
@@ -540,528 +442,548 @@ struct VoiceInputSettingsView: View {
         if fixture.expandsInputSourceList {
             refreshInputSources(trigger: "menu_open")
             isInputSourceListExpanded = true
+            inputSourceOptionsOpenings += 1
         }
     }
 
-    private var pageHeader: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text("voice_input.title")
-                .font(.system(size: 24, weight: .semibold))
-            Text(headerSubtitle)
-                .font(.system(size: 13))
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 2)
-        .padding(.bottom, 4)
-    }
+    // MARK: - Is it working?
 
-    private var voiceTestCard: some View {
-        HStack(alignment: .top, spacing: 12) {
-            Image(systemName: "waveform")
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(designAccent)
-                .frame(width: 34, height: 34)
-                .background(
-                    designAccent.opacity(colorScheme == .dark ? 0.18 : 0.10),
-                    in: Circle()
-                )
-            VStack(alignment: .leading, spacing: 8) {
-                Text("voice_input.test.title")
-                    .font(.system(size: 13.5, weight: .semibold))
-                ZStack(alignment: .trailing) {
-                    TextField(
-                        "",
-                        text: $voiceTestText,
-                        prompt: Text("voice_input.test.placeholder"),
-                        axis: .vertical
+    private var readinessCard: some View {
+        let readiness = readiness
+        let isListening = model.isStreaming
+        let tint: Color = isListening ? .accentColor
+            : readiness.isProblem ? .orange
+            : readiness == .macMicrophoneOff ? .accentColor : .green
+        let symbol = isListening ? "waveform"
+            : readiness.isProblem ? "exclamationmark"
+            : readiness == .macMicrophoneOff ? "mic" : "checkmark"
+        return ContentCard {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(alignment: .center, spacing: 12) {
+                    Image(systemName: symbol)
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(tint)
+                        .frame(width: 34, height: 34)
+                        .background(tint.opacity(0.14), in: Circle())
+                        .accessibilityHidden(true)
+                    CardHeading(
+                        title: isListening
+                            ? localization.text("voice_input.readiness.listening")
+                            : readinessTitle(readiness),
+                        detail: readinessDetail(readiness)
                     )
-                    .textFieldStyle(.plain)
-                    .font(.system(size: 13))
-                    .lineLimit(1...3)
-                    .focused($isVoiceTestFieldFocused)
-                    .padding(.leading, 12)
-                    .padding(.trailing, voiceTestText.isEmpty ? 12 : 34)
-                    .padding(.vertical, 10)
-                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                    .background(Color(nsColor: .textBackgroundColor), in: RoundedRectangle(cornerRadius: 10))
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 10)
-                            .stroke(
-                                isVoiceTestFieldFocused
-                                    ? designAccent.opacity(0.65)
-                                    : designAccent.opacity(0.22),
-                                lineWidth: isVoiceTestFieldFocused ? 1.5 : 1
-                            )
-                    }
-                    .accessibilityLabel(Text("voice_input.test.field_label"))
-                    if !voiceTestText.isEmpty {
-                        Button {
-                            voiceTestText = ""
-                        } label: {
-                            Image(systemName: "xmark.circle.fill")
-                                .font(.system(size: 14, weight: .medium))
-                                .foregroundStyle(.secondary)
-                                .frame(width: 24, height: 24)
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .padding(.trailing, 6)
-                        .help(Text("voice_input.test.clear"))
-                        .accessibilityLabel(Text("voice_input.test.clear"))
-                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    readinessAction(readiness)
                 }
+                voiceTestField
             }
         }
-        .padding(14)
-        .background(
-            LinearGradient(
-                colors: [
-                    designAccent.opacity(colorScheme == .dark ? 0.14 : 0.065),
-                    Color(nsColor: .controlBackgroundColor)
-                ],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
+    }
+
+    private func readinessTitle(_ readiness: VoiceInputReadiness) -> String {
+        switch readiness {
+        case .ready: return localization.text("voice_input.readiness.ready.title")
+        case .toolMissing:
+            return String(format: localization.text("voice_input.tool.unavailable.title"), selectedToolName)
+        case .functionKeyNeeded: return localization.text("voice_input.voice_key.fn_required.title")
+        case .accessibilityNeeded: return localization.text("voice_input.permission.title")
+        case .remoteDisconnected: return localization.text("voice_input.capability.no_remote.title")
+        case .remoteVoiceFailed: return localization.text("voice_input.readiness.remote_voice.title")
+        case .macMicrophoneOff: return localization.text("voice_input.capability.mac_microphone.title")
+        case .macMicrophoneFailed: return localization.text("voice_input.readiness.mac_microphone_failed.title")
+        case .voiceOutputMissing: return localization.text("voice_input.readiness.output_missing.title")
+        case .inputSourceUnavailable: return autoSwitchStatusText
+        case .toolClosed:
+            return String(format: localization.text("voice_input.readiness.tool_closed.title"), selectedToolName)
+        }
+    }
+
+    private func readinessDetail(_ readiness: VoiceInputReadiness) -> String? {
+        switch readiness {
+        case let .ready(usesMacMicrophone):
+            return localization.text(usesMacMicrophone
+                ? "voice_input.readiness.ready.mac_microphone"
+                : "voice_input.readiness.ready.detail")
+        case .toolMissing: return localization.text("voice_input.tool.unavailable.app_detail")
+        case .functionKeyNeeded: return localization.text("voice_input.voice_key.fn_required.detail")
+        case .accessibilityNeeded:
+            return localization.text(settings.voiceInputTool.requiresFunctionTap
+                ? "voice_input.permission.fn_tap_detail"
+                : "voice_input.permission.detail")
+        case .remoteDisconnected: return localization.text("voice_input.capability.no_remote.detail")
+        case .remoteVoiceFailed: return localization.text("voice_input.readiness.remote_voice.detail")
+        case .macMicrophoneOff: return localization.text("voice_input.capability.mac_microphone.detail")
+        case .macMicrophoneFailed: return localization.text(model.backupMicrophoneStatus.statusKey)
+        case .voiceOutputMissing: return localization.text("voice_input.readiness.output_missing.detail")
+        case .inputSourceUnavailable: return nil
+        case .toolClosed:
+            return toolActivationFailureText ?? localization.text("voice_input.readiness.tool_closed.detail")
+        }
+    }
+
+    private var toolActivationFailureText: String? {
+        guard let feedback = toolActionFeedback, feedback.tool == settings.voiceInputTool,
+              feedback.outcome == .failed || feedback.outcome == .unavailable else { return nil }
+        return String(
+            format: localization.text(
+                feedback.outcome == .failed
+                    ? "voice_input.tool.activate.failed"
+                    : "voice_input.tool.activate.unavailable"
             ),
-            in: RoundedRectangle(cornerRadius: 16, style: .continuous)
+            selectedToolName
         )
-        .overlay {
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .stroke(designAccent.opacity(colorScheme == .dark ? 0.25 : 0.18), lineWidth: 1)
-        }
     }
 
+    /// The one action that fixes what the card says.
     @ViewBuilder
-    private var switchHintCard: some View {
-        if let hint = switchHintState.activeHint {
-            let copy = switchHintCopy(for: hint)
-            let expanded = switchHintState.isExpanded
-            VStack(alignment: .leading, spacing: 0) {
-                HStack(alignment: .center, spacing: 10) {
-                    Image(systemName: "arrow.left.arrow.right")
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(designAccent)
-                        .frame(width: 26, height: 26)
-                        .background(
-                            designAccent.opacity(colorScheme == .dark ? 0.22 : 0.10),
-                            in: Circle()
-                        )
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text(copy.title)
-                            .font(.system(size: 13, weight: .semibold))
-                            .fixedSize(horizontal: true, vertical: false)
-                        Text(copy.text)
-                            .font(.system(size: 12))
-                            .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    Spacer(minLength: 8)
-                    HStack(spacing: 6) {
-                        if let openTool = copy.openTool,
-                           installationState(for: openTool) == .installed {
-                            switchHintActionButton(
-                                title: String(
-                                    format: localization.text("voice_input.settings.open_app"),
-                                    localizedName(openTool)
-                                ),
-                                style: .outlined
-                            ) {
-                                activateTool(openTool)
-                            }
-                        }
-                        switchHintActionButton(
-                            title: localization.text(
-                                expanded
-                                    ? "voice_input.switch_hint.hide_steps"
-                                    : "voice_input.switch_hint.show_steps"
-                            ),
-                            style: .tinted
-                        ) {
-                            toggleSwitchHintExpansion(hint)
-                        }
-                        Button {
-                            dismissSwitchHint(hint)
-                        } label: {
-                            Image(systemName: "xmark")
-                                .font(.system(size: 11, weight: .semibold))
-                                .foregroundStyle(.secondary)
-                                .frame(width: 24, height: 24)
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .help(Text("voice_input.switch_hint.close"))
-                        .accessibilityLabel(Text("voice_input.switch_hint.close"))
-                    }
-                    .fixedSize()
-                }
-                if expanded {
-                    Divider()
-                        .padding(.top, 9)
-                        .padding(.bottom, 8)
-                    VStack(alignment: .leading, spacing: 5) {
-                        ForEach(Array(copy.steps.enumerated()), id: \.offset) { index, step in
-                            HStack(alignment: .top, spacing: 8) {
-                                Text(verbatim: "\(index + 1)")
-                                    .font(.system(size: 11, weight: .bold))
-                                    .foregroundStyle(designAccent)
-                                    .frame(width: 16, height: 16)
-                                    .background(designAccent.opacity(0.13), in: Circle())
-                                Text(step)
-                                    .font(.system(size: 12))
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                        }
-                    }
-                    .padding(.leading, 36)
-                }
+    private func readinessAction(_ readiness: VoiceInputReadiness) -> some View {
+        switch readiness {
+        case .ready:
+            EmptyView()
+        case .toolMissing:
+            if let website = settings.voiceInputTool.websiteURL {
+                readinessButton("voice_input.tool.install") { NSWorkspace.shared.open(website) }
             }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 11)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
-                designAccent.opacity(colorScheme == .dark ? 0.12 : 0.055),
-                in: RoundedRectangle(cornerRadius: 13, style: .continuous)
-            )
-            .overlay {
-                RoundedRectangle(cornerRadius: 13, style: .continuous)
-                    .stroke(designAccent.opacity(colorScheme == .dark ? 0.24 : 0.22), lineWidth: 1)
+        case .functionKeyNeeded:
+            readinessButton("voice_input.voice_key.fn_required.action") { model.setVoiceKeyMode(.function) }
+                .disabled(model.isVoiceTriggerShortcutEditingBlocked)
+        case .accessibilityNeeded:
+            readinessButton("voice_input.permission.action") {
+                model.requestAccessibilityPermission(source: .settings)
+                accessibilityGranted = KeyboardInjector.isAccessibilityTrusted
             }
+        case .remoteDisconnected, .remoteVoiceFailed, .macMicrophoneOff, .macMicrophoneFailed, .voiceOutputMissing:
+            readinessButton("voice_input.readiness.open_connection", action: onOpenConnection)
+        case .inputSourceUnavailable:
+            readinessButton("voice_input.auto_switch.placeholder") {
+                refreshInputSources(trigger: "menu_open")
+                isInputSourceListExpanded = true
+                inputSourceOptionsOpenings += 1
+            }
+        case .toolClosed:
+            openToolButton(settings.voiceInputTool)
+                .compatibilityButtonStyle(.prominent)
         }
     }
 
-    private func switchHintActionButton(
-        title: String,
-        style: SwitchHintActionStyle,
-        action: @escaping () -> Void
-    ) -> some View {
-        let background: Color = switch style {
-        case .outlined: .clear
-        case .tinted: designAccent.opacity(colorScheme == .dark ? 0.20 : 0.12)
+    private func readinessButton(_ key: String, action: @escaping () -> Void) -> some View {
+        Button(localization.text(key), action: action)
+            .compatibilityButtonStyle(.prominent)
+            .fixedSize()
+    }
+
+    private func openToolButton(_ tool: VoiceInputTool) -> some View {
+        Button(String(format: localization.text("voice_input.settings.open_app"), localizedName(tool))) {
+            activateTool(tool)
         }
-        return Button(action: action) {
-            Text(title)
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(designAccent)
-                .padding(.horizontal, 9)
-                .padding(.vertical, 5)
-                .background(background, in: RoundedRectangle(cornerRadius: 7))
-                .overlay {
-                    switch style {
-                    case .outlined:
-                        RoundedRectangle(cornerRadius: 7)
-                            .stroke(designAccent.opacity(0.42), lineWidth: 1)
-                    case .tinted:
-                        EmptyView()
-                    }
-                }
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
         .fixedSize()
     }
 
-    private var voiceKeySection: some View {
-        VStack(alignment: .leading, spacing: 7) {
-            Text("voice_input.voice_key.title")
-                .font(.system(size: 13, weight: .semibold))
-            voiceKeyModeRows
-
-            if settings.voiceKeyMode != .function, settings.voiceInputTool.requiresFunctionTap {
-                compactNotice(
-                    title: localization.text("voice_input.voice_key.fn_required.title"),
-                    detail: localization.text("voice_input.voice_key.fn_required.detail"),
-                    actionTitle: localization.text("voice_input.voice_key.fn_required.action")
-                ) {
-                    model.setVoiceKeyMode(.function)
-                }
-            }
-
-            if settings.needsAccessibility,
-               settings.voiceKeyMode.requiresAccessibility ||
-                (settings.voiceInputTool.requiresFunctionTap && settings.voiceKeyMode == .function),
-               !accessibilityGranted {
-                compactNotice(
-                    title: localization.text("voice_input.permission.title"),
-                    detail: localization.text(
-                        settings.voiceInputTool.requiresFunctionTap && settings.voiceKeyMode == .function
-                            ? "voice_input.permission.fn_tap_detail"
-                            : "voice_input.permission.detail"
-                    ),
-                    actionTitle: localization.text("voice_input.permission.action")
-                ) {
-                    model.requestAccessibilityPermission(source: .settings)
-                    accessibilityGranted = KeyboardInjector.isAccessibilityTrusted
-                }
-            }
-
-        }
-    }
-
-    private var voiceKeyModeRows: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            voiceKeyModeRow([.function], single: true)
-            voiceKeyModeRow([.leftCommand, .rightCommand])
-            voiceKeyModeRow([.leftOption, .rightOption])
-        }
-    }
-
-    private func voiceKeyModeRow(_ modes: [VoiceKeyMode], single: Bool = false) -> some View {
-        Group {
-            if single, let mode = modes.first {
-                GeometryReader { proxy in
-                    HStack(spacing: 4) {
-                        voiceKeyModeButton(mode)
-                            .frame(width: max(0, (proxy.size.width - 4) / 2))
-                    }
-                }
-                .frame(height: 28)
-            } else {
-                HStack(spacing: 4) {
-                    ForEach(modes) { mode in
-                        voiceKeyModeButton(mode)
-                    }
-                }
-            }
-        }
-    }
-
-    private func voiceKeyModeButton(_ mode: VoiceKeyMode) -> some View {
-        let selected = settings.voiceKeyMode == mode
-        let blocked = model.isVoiceTriggerShortcutEditingBlocked
-        return Button {
-            model.setVoiceKeyMode(mode)
-        } label: {
-            HStack(spacing: 4) {
-                Image(systemName: mode.triggerSymbolName)
-                    .font(.system(size: 11, weight: .semibold))
-                    .accessibilityHidden(true)
-                Text(LocalizedStringKey(mode.shortLocalizationKey))
-            }
-            .font(.system(size: 12, weight: .semibold))
-            .foregroundStyle(selected ? designAccent : .secondary)
-            .frame(maxWidth: .infinity, minHeight: 28)
-            .background(
-                selected ? designAccent.opacity(0.10) : Color(nsColor: .controlBackgroundColor),
-                in: RoundedRectangle(cornerRadius: 7)
-            )
-            .overlay {
-                RoundedRectangle(cornerRadius: 7)
-                    .stroke(
-                        selected ? designAccent.opacity(0.55) : Color(nsColor: .separatorColor),
-                        lineWidth: 1
-                    )
-            }
-            .opacity(blocked ? 0.55 : 1)
-        }
-        .buttonStyle(.plain)
-        .disabled(blocked)
-        .accessibilityAddTraits(selected ? .isSelected : [])
-    }
-
-    private func compactNotice(
-        title: String,
-        detail: String,
-        actionTitle: String,
-        action: @escaping () -> Void
-    ) -> some View {
-        HStack(alignment: .top, spacing: 8) {
-            Image(systemName: "exclamationmark.triangle.fill")
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(adaptiveWarn)
-                .padding(.top, 1)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(adaptiveWarn)
-                Text(detail)
-                    .font(.system(size: 12))
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer(minLength: 6)
-            Button(actionTitle, action: action)
-                .compatibilityButtonStyle(.standard)
-                .controlSize(.small)
-                .font(.system(size: 12))
-        }
-        .padding(9)
-        .background(warnSoft, in: RoundedRectangle(cornerRadius: 10))
+    private var voiceTestField: some View {
+        TextField(
+            "",
+            text: $voiceTestText,
+            prompt: Text("voice_input.test.placeholder"),
+            axis: .vertical
+        )
+        .textFieldStyle(.plain)
+        .font(.system(size: 13))
+        .lineLimit(1...3)
+        .focused($isVoiceTestFieldFocused)
+        .padding(.leading, 12)
+        .padding(.trailing, voiceTestText.isEmpty ? 12 : 34)
+        .padding(.vertical, 10)
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        .background(Color(nsColor: .textBackgroundColor), in: RoundedRectangle(cornerRadius: 10))
         .overlay {
             RoundedRectangle(cornerRadius: 10)
-                .stroke(adaptiveWarn.opacity(0.28), lineWidth: 1)
+                .stroke(
+                    isVoiceTestFieldFocused ? Color.accentColor.opacity(0.65) : Color(nsColor: .separatorColor),
+                    lineWidth: isVoiceTestFieldFocused ? 1.5 : 1
+                )
+        }
+        .accessibilityLabel(Text("voice_input.test.field_label"))
+        .overlay(alignment: .trailing) {
+            if !voiceTestText.isEmpty {
+                Button {
+                    voiceTestText = ""
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundStyle(.secondary)
+                        .frame(width: 24, height: 24)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .padding(.trailing, 6)
+                .help(Text("voice_input.test.clear"))
+                .accessibilityLabel(Text("voice_input.test.clear"))
+            }
         }
     }
 
-    private var guidePanel: some View {
-        HStack(alignment: .top, spacing: columnSpacing) {
-            toolColumn
-            columnDivider
-            triggerColumn
-            columnDivider
-            instructionsColumn
-        }
-        .background(Color(nsColor: .controlBackgroundColor))
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .stroke(Color(nsColor: .separatorColor), lineWidth: 1)
+    // MARK: - Tool and key
+
+    private var toolAndKeyCard: some View {
+        ContentCard {
+            VStack(alignment: .leading, spacing: 18) {
+                choice("voice_input.tool.title") {
+                    HStack(spacing: 8) {
+                        ForEach(visibleTools) { tool in
+                            toolButton(tool)
+                        }
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                }
+                choice("voice_input.voice_key.title", detail: "voice_input.voice_key.detail") {
+                    voiceKeyStrip
+                }
+                if settings.voiceInputTool == .typeless, selectedToolInstalled {
+                    choice("voice_input.mode.title") {
+                        typelessModeButtons
+                    }
+                }
+                switchHintCard
+            }
         }
     }
 
-    private var columnDivider: some View {
-        Rectangle()
-            .fill(Color(nsColor: .separatorColor))
-            .frame(width: 1)
-            .frame(maxHeight: .infinity)
-            .padding(.vertical, 2)
-    }
-
-    private var toolColumn: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            columnHeader(
-                number: 1,
-                title: "voice_input.column.tool.title",
-                detail: "voice_input.column.tool.detail"
-            )
-            VStack(spacing: 9) {
-                ForEach(visibleTools) { tool in
-                    toolButton(tool)
+    private func choice<Options: View>(
+        _ titleKey: LocalizedStringKey,
+        detail: LocalizedStringKey? = nil,
+        @ViewBuilder options: () -> Options
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Text(titleKey)
+                    .font(.system(size: 13, weight: .medium))
+                    .accessibilityAddTraits(.isHeader)
+                if let detail {
+                    Text(detail)
+                        .font(.system(size: 12))
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            Text(toolSummary)
-                .font(.system(size: 12))
-                .foregroundStyle(toolSummary.hasPrefix(localization.text("voice_input.tool.summary.none"))
-                    ? adaptiveWarn
-                    : .secondary)
-                .fixedSize(horizontal: false, vertical: true)
+            options()
         }
-        .padding(.horizontal, 26)
-        .padding(.top, 24)
-        .padding(.bottom, 26)
-        .frame(maxWidth: .infinity, alignment: .topLeading)
+    }
+
+    /// One thing to pick from a row, in the same look for tools, keys and modes.
+    private func choiceButton<Label: View>(
+        selected: Bool,
+        enabled: Bool = true,
+        action: @escaping () -> Void,
+        @ViewBuilder label: () -> Label
+    ) -> some View {
+        let isEnabled = enabled && !model.isVoiceTriggerShortcutEditingBlocked
+        return Button(action: action) {
+            label()
+                .background(
+                    selected ? Color.accentColor.opacity(0.14) : Color.primary.opacity(0.045),
+                    in: RoundedRectangle(cornerRadius: 10)
+                )
+                .contentShape(RoundedRectangle(cornerRadius: 10))
+                .opacity(isEnabled ? 1 : 0.55)
+        }
+        .buttonStyle(.plain)
+        .disabled(!isEnabled)
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
     private func toolButton(_ tool: VoiceInputTool) -> some View {
         let selected = settings.voiceInputTool == tool
-        let blocked = model.isVoiceTriggerShortcutEditingBlocked
-        return Button {
+        return choiceButton(selected: selected) {
             selectTool(tool)
         } label: {
-            HStack(alignment: .top, spacing: 10) {
-                Circle()
-                    .stroke(selected ? designAccent : Color.secondary.opacity(0.5), lineWidth: selected ? 4 : 1.5)
-                    .frame(width: 14, height: 14)
-                    .background(Circle().fill(Color(nsColor: .controlBackgroundColor)))
-                    .padding(.top, 3)
+            HStack(spacing: 10) {
+                toolIcon(tool)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(LocalizedStringKey(tool.titleKey))
-                        .font(.system(size: 13.5, weight: .semibold))
-                        .foregroundStyle(.primary)
-                    Text(LocalizedStringKey(tool.detailKey))
+                        .font(.system(size: 13, weight: .semibold))
+                    toolStatusLine(tool, selected: selected)
                         .font(.system(size: 12))
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
-                if selected, tool.isApplication {
-                    VStack(alignment: .trailing, spacing: 6) {
-                        toolStatusBadge(tool)
-                        if showsWebsiteLink(for: tool) {
-                            Color.clear
-                                .frame(width: 24, height: 16)
-                        }
-                    }
-                }
+                if selected { selectionMark }
             }
             .padding(.horizontal, 12)
-            .padding(.vertical, 11)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
-                selected ? designAccent.opacity(0.07) : Color(nsColor: .controlBackgroundColor),
-                in: RoundedRectangle(cornerRadius: 13)
-            )
-            .overlay {
-                RoundedRectangle(cornerRadius: 13)
-                    .stroke(selected ? designAccent.opacity(0.55) : Color(nsColor: .separatorColor), lineWidth: 1)
-            }
-            .shadow(color: selected ? designAccent.opacity(0.10) : .clear, radius: 3, y: 1)
-            .opacity(blocked ? 0.55 : 1)
+            .padding(.vertical, 10)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         }
-        .buttonStyle(.plain)
-        .disabled(blocked)
-        .overlay(alignment: .bottomTrailing) {
-            if showsWebsiteLink(for: tool), let website = tool.websiteURL {
-                Link(destination: website) {
-                    Text("voice_input.website")
-                        .font(.system(size: 12, weight: .medium))
-                        .foregroundStyle(designAccent)
-                        .padding(.vertical, 4)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(localization.text("voice_input.website"))
-                .disabled(blocked)
-                .opacity(blocked ? 0.55 : 1)
-                .padding(.trailing, 12)
-                .padding(.bottom, 8)
-            }
-        }
-        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
-    private func showsWebsiteLink(for tool: VoiceInputTool) -> Bool {
-        settings.voiceInputTool == tool &&
-            tool.isApplication &&
-            tool.websiteURL != nil &&
-            installationState(for: tool) == .installed
+    private var selectionMark: some View {
+        Image(systemName: "checkmark.circle.fill")
+            .font(.system(size: 15))
+            .foregroundStyle(Color.accentColor)
+            .accessibilityHidden(true)
     }
 
     @ViewBuilder
-    private func toolStatusBadge(_ tool: VoiceInputTool) -> some View {
-        let state = installationState(for: tool)
-        switch state {
-        case .installed:
-            if runningTools.contains(tool) {
-                statusChip(localization.text("voice_input.tool.status.opened"), tone: .ok)
-            } else {
-                statusChip(localization.text("voice_input.tool.status.not_opened"), tone: .danger)
-            }
-        case .notInstalled:
-            statusChip(localization.text("voice_input.tool.status.not_installed"), tone: .neutral)
-        case .manual:
-            EmptyView()
+    private func toolIcon(_ tool: VoiceInputTool) -> some View {
+        if installationState(for: tool) == .installed,
+           let bundleIdentifier = tool.applicationBundleIdentifier,
+           let icon = TranscriptApplicationIconCache.icon(for: bundleIdentifier) {
+            Image(nsImage: icon)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 30, height: 30)
+                .accessibilityHidden(true)
+        } else {
+            Image(systemName: tool.isApplication ? "arrow.down.app" : "waveform")
+                .font(.system(size: 15, weight: .medium))
+                .foregroundStyle(.secondary)
+                .frame(width: 30, height: 30)
+                .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 7))
+                .accessibilityHidden(true)
         }
     }
 
-    private var triggerColumn: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            columnHeader(
-                number: 2,
-                title: LocalizedStringKey(triggerTitle),
-                detail: LocalizedStringKey(triggerDetail)
-            )
-            if selectedToolInstalled {
-                voiceKeySection
+    @ViewBuilder
+    private func toolStatusLine(_ tool: VoiceInputTool, selected: Bool) -> some View {
+        switch installationState(for: tool) {
+        case .notInstalled:
+            Text("voice_input.tool.status.not_installed")
+        case .installed where selected:
+            let isRunning = runningTools.contains(tool)
+            HStack(spacing: 5) {
+                Circle()
+                    .fill(isRunning ? Color.green : Color.orange)
+                    .frame(width: 6, height: 6)
+                Text(isRunning ? "voice_input.tool.status.opened" : "voice_input.tool.status.not_opened")
             }
-            if selectedToolInstalled {
-                if settings.voiceInputTool == .other {
-                    automaticInputSourceCard
-                } else if settings.voiceInputTool == .typeless {
-                    typelessModeCards
-                } else {
-                    Text(localization.text("voice_input.trigger.summary.hold"))
+        default:
+            Text(LocalizedStringKey(tool.detailKey))
+        }
+    }
+
+    /// The keys in the order of the bottom row of a Mac keyboard, so left and right are easy to tell apart.
+    private var voiceKeyStrip: some View {
+        HStack(spacing: 6) {
+            voiceKeyButton(.function)
+            voiceKeyButton(.leftOption)
+            voiceKeyButton(.leftCommand)
+            RoundedRectangle(cornerRadius: 10)
+                .fill(Color.primary.opacity(0.025))
+                .frame(minWidth: 40, maxWidth: .infinity)
+                .accessibilityHidden(true)
+            voiceKeyButton(.rightCommand)
+            voiceKeyButton(.rightOption)
+        }
+        .frame(height: 50)
+    }
+
+    private func voiceKeyButton(_ mode: VoiceKeyMode) -> some View {
+        let selected = settings.voiceKeyMode == mode
+        return choiceButton(selected: selected) {
+            model.setVoiceKeyMode(mode)
+        } label: {
+            VStack(spacing: 4) {
+                Image(systemName: mode.triggerSymbolName)
+                    .font(.system(size: 13, weight: .semibold))
+                    .accessibilityHidden(true)
+                Text(LocalizedStringKey(mode.shortLocalizationKey))
+                    .font(.system(size: 12, weight: selected ? .semibold : .regular))
+                    .lineLimit(1)
+                    .fixedSize()
+            }
+            .foregroundStyle(selected ? Color.accentColor : Color.primary)
+            .padding(.horizontal, 10)
+            .frame(minWidth: 84, maxHeight: .infinity)
+        }
+    }
+
+    private var typelessModeButtons: some View {
+        HStack(spacing: 8) {
+            ForEach([VoiceInputMode.dictation, .translate, .ask]) { mode in
+                typelessModeButton(mode)
+            }
+        }
+    }
+
+    private func typelessModeButton(_ mode: VoiceInputMode) -> some View {
+        let selected = settings.voiceInputMode == mode
+        return choiceButton(selected: selected, enabled: fnTapReadyForVoiceInput) {
+            model.setVoiceInputMode(mode)
+        } label: {
+            HStack(spacing: 10) {
+                Image(systemName: mode.symbolName)
+                    .font(.system(size: 14, weight: .medium))
+                    .foregroundStyle(selected ? Color.accentColor : Color.secondary)
+                    .frame(width: 22)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(LocalizedStringKey(mode.titleKey))
+                        .font(.system(size: 13, weight: .semibold))
+                    Text(modeSubtitle(mode))
                         .font(.system(size: 12))
                         .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    capabilityCard
+                }
+                Spacer(minLength: 0)
+                if selected { selectionMark }
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private var fnTapReadyForVoiceInput: Bool {
+        settings.voiceKeyMode == .function && settings.voiceFnTapModeEnabled
+    }
+
+    private func modeSubtitle(_ mode: VoiceInputMode) -> String {
+        switch mode {
+        case .dictation:
+            return String(format: localization.text("voice_input.mode.dictation.subtitle_key"), currentShortKeyName)
+        case .translate:
+            return String(format: localization.text("voice_input.mode.translate.subtitle_key"), currentShortKeyName)
+        case .ask:
+            return String(format: localization.text("voice_input.mode.ask.subtitle_key"), currentShortKeyName)
+        case .custom:
+            return settings.voiceTriggerShortcut?.displayName(using: localization)
+                ?? localization.text("voice_input.mode.custom.subtitle")
+        }
+    }
+
+    /// After a change of tool, the previous one may still react to the same key.
+    @ViewBuilder
+    private var switchHintCard: some View {
+        if let hint = switchHintState.activeHint {
+            let copy = switchHintCopy(for: hint)
+            let expanded = switchHintState.isExpanded
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(alignment: .center, spacing: 10) {
+                    Image(systemName: "arrow.left.arrow.right")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(Color.accentColor)
+                        .frame(width: 24)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(copy.title)
+                            .font(.system(size: 13, weight: .medium))
+                        Text(copy.text)
+                            .font(.system(size: 12))
+                            .foregroundStyle(.secondary)
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    if let openTool = copy.openTool, installationState(for: openTool) == .installed {
+                        openToolButton(openTool)
+                            .compatibilityButtonStyle(.standard)
+                    }
+                    Button(localization.text(
+                        expanded
+                            ? "voice_input.switch_hint.hide_steps"
+                            : "voice_input.switch_hint.show_steps"
+                    )) {
+                        toggleSwitchHintExpansion(hint)
+                    }
+                    .compatibilityButtonStyle(.standard)
+                    .fixedSize()
+                    Button {
+                        dismissSwitchHint(hint)
+                    } label: {
+                        Image(systemName: "xmark")
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(.secondary)
+                            .frame(width: 24, height: 24)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .help(Text("voice_input.switch_hint.close"))
+                    .accessibilityLabel(Text("voice_input.switch_hint.close"))
+                }
+                if expanded {
+                    instructionSection(steps: copy.steps)
+                        .padding(.leading, 34)
+                }
+            }
+            .padding(12)
+            .background(Color.primary.opacity(0.045), in: RoundedRectangle(cornerRadius: 10))
+        }
+    }
+
+    // MARK: - Options most people set once
+
+    @ViewBuilder
+    private var optionsCard: some View {
+        if selectedToolInstalled {
+            ContentCard {
+                VStack(alignment: .leading, spacing: 14) {
+                    if settings.voiceInputTool == .other {
+                        MoreOptions(
+                            localization.text("voice_input.auto_switch.title"),
+                            summary: automaticInputSourceSummary,
+                            isOpen: inputSourceOptionsOpenings > 0
+                        ) {
+                            automaticInputSourceOptions
+                        }
+                        .id(inputSourceOptionsOpenings)
+                        Divider()
+                    }
+                    MoreOptions(
+                        localization.text("voice_input.setup.title"),
+                        summary: localization.text("voice_input.setup.summary"),
+                        isOpen: newlyPickedTool == settings.voiceInputTool
+                    ) {
+                        setupInstructions
+                    }
+                    .id(settings.voiceInputTool)
                 }
             }
         }
-        .padding(.horizontal, 26)
-        .padding(.top, 24)
-        .padding(.bottom, 26)
-        .frame(maxWidth: .infinity, alignment: .topLeading)
+    }
+
+    private var setupInstructions: some View {
+        let tool = settings.voiceInputTool
+        return VStack(alignment: .leading, spacing: 12) {
+            instructionSection(steps: setupSteps)
+            if tool.isApplication {
+                HStack(spacing: 12) {
+                    openToolButton(tool)
+                        .compatibilityButtonStyle(.standard)
+                    if let website = tool.websiteURL {
+                        Link("voice_input.website", destination: website)
+                            .font(.system(size: 13))
+                    }
+                    if tool.settingsDestination == .applicationOnly {
+                        Text(String(
+                            format: localization.text("voice_input.settings.app_only_hint"),
+                            localizedName(tool)
+                        ))
+                        .font(.system(size: 12))
+                        .foregroundStyle(.secondary)
+                    }
+                }
+                if let toolActivationFailureText {
+                    Text(toolActivationFailureText)
+                        .font(.system(size: 12))
+                        .foregroundStyle(.orange)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+        .padding(.leading, 19)
+    }
+
+    private func instructionSection(steps: [String]) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(verbatim: "\(index + 1).")
+                        .font(.system(size: 13, weight: .medium))
+                        .monospacedDigit()
+                        .foregroundStyle(.secondary)
+                    Text(attributedInstruction(step))
+                        .font(.system(size: 13))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
     }
 
     private var automaticInputSourceTargetName: String? {
@@ -1095,6 +1017,13 @@ struct VoiceInputSettingsView: View {
         )
     }
 
+    private var automaticInputSourceSummary: String {
+        guard settings.automaticInputSourceSwitchEnabled else {
+            return localization.text("voice_input.auto_switch.summary_off")
+        }
+        return automaticInputSourceTargetName ?? autoSwitchStatusText
+    }
+
     private var currentInputSourceDisplayName: String {
         if let override = VoiceInputSettingsScreenshotFixture.current?.currentInputSourceNameOverride {
             return override
@@ -1126,170 +1055,62 @@ struct VoiceInputSettingsView: View {
         return availableInputSources.contains(where: { $0.id == id })
     }
 
-    private var automaticInputSourceCard: some View {
-        VStack(alignment: .leading, spacing: 9) {
-            HStack(alignment: .center, spacing: 8) {
-                Text("voice_input.auto_switch.title")
-                    .font(.system(size: 13, weight: .semibold))
-                Spacer(minLength: 4)
-                Button {
-                    toggleAutomaticInputSourceSwitch()
-                } label: {
-                    Capsule()
-                        .fill(
-                            settings.automaticInputSourceSwitchEnabled
-                                ? designAccent
-                                : Color.secondary.opacity(0.25)
-                        )
-                        .frame(width: 34, height: 20)
-                        .overlay(alignment: settings.automaticInputSourceSwitchEnabled ? .trailing : .leading) {
-                            Circle()
-                                .fill(.white)
-                                .frame(width: 16, height: 16)
-                                .shadow(color: .black.opacity(0.16), radius: 1, y: 1)
-                                .padding(2)
-                        }
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(localization.text("voice_input.auto_switch.title"))
-                .accessibilityValue(
-                    settings.automaticInputSourceSwitchEnabled
-                        ? autoSwitchStatusText
-                        : localization.text("voice_input.auto_switch.off_hint")
-                )
-                .disabled(model.isVoiceTriggerShortcutEditingBlocked)
+    private var automaticInputSourceOptions: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Toggle(isOn: Binding(
+                get: { settings.automaticInputSourceSwitchEnabled },
+                set: { _ in toggleAutomaticInputSourceSwitch() }
+            )) {
+                Text("voice_input.auto_switch.enable")
+                    .font(.system(size: 13))
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
+            .toggleStyle(.switch)
+            .controlSize(.small)
 
-            Divider()
-
-            HStack(alignment: .top, spacing: 8) {
+            HStack(alignment: .top, spacing: 12) {
                 Text("voice_input.auto_switch.current")
-                    .font(.system(size: 12, weight: .medium))
+                    .font(.system(size: 13))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Text(currentInputSourceDisplayName)
+                    .font(.system(size: 13))
                     .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: true, vertical: false)
-                Spacer(minLength: 8)
-                HStack(alignment: .top, spacing: 5) {
-                    Circle()
-                        .fill(designAccent)
-                        .frame(width: 6, height: 6)
-                        .padding(.top, 4.5)
-                    Text(currentInputSourceDisplayName)
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(.primary)
-                        .multilineTextAlignment(.trailing)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .layoutPriority(1)
+                    .multilineTextAlignment(.trailing)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .layoutPriority(1)
             }
             .accessibilityElement(children: .combine)
 
-            HStack(alignment: .top, spacing: 8) {
-                Text("voice_input.auto_switch.target_label")
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: true, vertical: false)
-                    .padding(.top, 7)
-                if settings.automaticInputSourceSwitchEnabled {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Button {
-                            if !isInputSourceListExpanded {
-                                refreshInputSources(trigger: "menu_open")
-                            }
-                            isInputSourceListExpanded.toggle()
-                        } label: {
-                            HStack(spacing: 6) {
-                                Text(
-                                    automaticInputSourceTargetName
-                                        ?? (settings.automaticInputSourceTargetID == nil
-                                            ? localization.text("voice_input.auto_switch.placeholder")
-                                            : localization.text("voice_input.auto_switch.unavailable"))
-                                )
-                                .font(.system(size: 12, weight: .medium))
-                                .foregroundStyle(
-                                    automaticInputSourceTargetAvailable || settings.automaticInputSourceTargetID == nil
-                                        ? Color.primary : adaptiveWarn
-                                )
-                                Spacer(minLength: 4)
-                                Image(systemName: "chevron.down")
-                                    .font(.system(size: 9, weight: .semibold))
-                                    .foregroundStyle(.secondary)
-                                    .rotationEffect(.degrees(isInputSourceListExpanded ? 180 : 0))
-                            }
-                            .padding(.horizontal, 9)
-                            .frame(maxWidth: .infinity, minHeight: 28)
-                            .background(
-                                Color(nsColor: .textBackgroundColor),
-                                in: RoundedRectangle(cornerRadius: 7)
-                            )
-                            .overlay {
-                                RoundedRectangle(cornerRadius: 7)
-                                    .stroke(
-                                        automaticInputSourceTargetAvailable || settings.automaticInputSourceTargetID == nil
-                                            ? Color(nsColor: .separatorColor)
-                                            : adaptiveWarn.opacity(0.55),
-                                        lineWidth: 1
-                                    )
-                            }
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(localization.text("voice_input.auto_switch.target_label"))
-                        .accessibilityValue(
-                            automaticInputSourceTargetName
-                                ?? (settings.automaticInputSourceTargetID == nil
-                                    ? localization.text("voice_input.auto_switch.placeholder")
-                                    : localization.text("voice_input.auto_switch.unavailable"))
-                        )
-                        .accessibilityAddTraits(isInputSourceListExpanded ? .isSelected : [])
-
-                        if isInputSourceListExpanded {
-                            inputSourceDropdownList
-                        }
-                    }
-                } else {
-                    HStack(spacing: 6) {
-                        Text("voice_input.auto_switch.disabled_target")
-                            .font(.system(size: 12))
-                            .foregroundStyle(.tertiary)
-                        Spacer(minLength: 4)
-                        Image(systemName: "lock")
-                            .font(.system(size: 9))
-                            .foregroundStyle(.tertiary)
-                    }
-                    .padding(.horizontal, 9)
-                    .frame(maxWidth: .infinity, minHeight: 28)
-                    .background(
-                        Color(nsColor: .controlBackgroundColor),
-                        in: RoundedRectangle(cornerRadius: 7)
-                    )
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 7)
-                            .stroke(Color(nsColor: .separatorColor), lineWidth: 1)
-                    }
-                }
-            }
-
             if settings.automaticInputSourceSwitchEnabled {
+                HStack(alignment: .top, spacing: 12) {
+                    Text("voice_input.auto_switch.target_label")
+                        .font(.system(size: 13))
+                        .padding(.top, 5)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    inputSourcePicker
+                        .frame(width: 300)
+                }
+
                 Toggle(isOn: Binding(
                     get: { settings.restorePreviousInputSourceEnabled },
                     set: { model.setRestorePreviousInputSourceEnabled($0) }
                 )) {
                     Text("voice_input.auto_switch.restore")
-                        .font(.system(size: 12))
-                        .foregroundStyle(.secondary)
+                        .font(.system(size: 13))
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .toggleStyle(.checkbox)
+                .toggleStyle(.switch)
                 .controlSize(.small)
 
-                if automaticInputSourceNeedsAttention {
-                    HStack(alignment: .top, spacing: 5) {
-                        Image(systemName: "exclamationmark.circle.fill")
-                            .font(.system(size: 11, weight: .medium))
+                if automaticInputSourceNeedsAttention, readiness != .inputSourceUnavailable {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .foregroundStyle(.orange)
+                            .accessibilityHidden(true)
                         Text(autoSwitchStatusText)
-                            .font(.system(size: 12))
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    .foregroundStyle(adaptiveWarn)
+                    .font(.system(size: 12))
                 }
             }
 
@@ -1298,27 +1119,58 @@ struct VoiceInputSettingsView: View {
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 12))
-        .overlay {
-            RoundedRectangle(cornerRadius: 12)
-                .stroke(
-                    automaticInputSourceNeedsAttention
-                        ? adaptiveWarn.opacity(0.35)
-                        : Color(nsColor: .separatorColor),
-                    lineWidth: 1
-                )
-        }
+        .padding(.leading, 19)
         .opacity(model.isVoiceTriggerShortcutEditingBlocked ? 0.55 : 1)
         .disabled(model.isVoiceTriggerShortcutEditingBlocked)
+    }
+
+    private var inputSourcePicker: some View {
+        let isChosenOneMissing = settings.automaticInputSourceTargetID != nil && !automaticInputSourceTargetAvailable
+        let name = automaticInputSourceTargetName
+            ?? localization.text(isChosenOneMissing
+                ? "voice_input.auto_switch.unavailable"
+                : "voice_input.auto_switch.placeholder")
+        return VStack(alignment: .leading, spacing: 4) {
+            Button {
+                if !isInputSourceListExpanded {
+                    refreshInputSources(trigger: "menu_open")
+                }
+                isInputSourceListExpanded.toggle()
+            } label: {
+                HStack(spacing: 6) {
+                    Text(name)
+                        .font(.system(size: 13))
+                        .lineLimit(1)
+                    Spacer(minLength: 4)
+                    Image(systemName: "chevron.down")
+                        .font(.system(size: 9, weight: .semibold))
+                        .foregroundStyle(.secondary)
+                        .rotationEffect(.degrees(isInputSourceListExpanded ? 180 : 0))
+                }
+                .padding(.horizontal, 10)
+                .frame(maxWidth: .infinity, minHeight: 28)
+                .background(
+                    isChosenOneMissing ? Color.orange.opacity(0.16) : Color.primary.opacity(0.045),
+                    in: RoundedRectangle(cornerRadius: 7)
+                )
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(localization.text("voice_input.auto_switch.target_label"))
+            .accessibilityValue(name)
+            .accessibilityAddTraits(isInputSourceListExpanded ? .isSelected : [])
+
+            if isInputSourceListExpanded {
+                inputSourceDropdownList
+            }
+        }
     }
 
     private var inputSourceDropdownList: some View {
         VStack(alignment: .leading, spacing: 1) {
             if availableInputSources.isEmpty {
                 Text("voice_input.auto_switch.empty")
-                    .font(.system(size: 12))
+                    .font(.system(size: 13))
                     .foregroundStyle(.secondary)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 6)
@@ -1330,7 +1182,7 @@ struct VoiceInputSettingsView: View {
                     } label: {
                         HStack(spacing: 8) {
                             Text(emphasizedText(source.name))
-                                .font(.system(size: 12))
+                                .font(.system(size: 13))
                                 .multilineTextAlignment(.leading)
                                 .fixedSize(horizontal: false, vertical: true)
                             Spacer(minLength: 24)
@@ -1343,7 +1195,7 @@ struct VoiceInputSettingsView: View {
                         .padding(.vertical, 5)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .background(
-                            selected ? designAccent.opacity(0.10) : Color.clear,
+                            selected ? Color.accentColor.opacity(0.14) : Color.clear,
                             in: RoundedRectangle(cornerRadius: 5)
                         )
                         .contentShape(Rectangle())
@@ -1353,13 +1205,9 @@ struct VoiceInputSettingsView: View {
                 }
             }
         }
-        .padding(.top, 6)
+        .padding(4)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(alignment: .top) {
-            Rectangle()
-                .fill(Color(nsColor: .separatorColor))
-                .frame(height: 1)
-        }
+        .background(Color.primary.opacity(0.045), in: RoundedRectangle(cornerRadius: 7))
     }
 
     private var automaticInputSourceNeedsAttention: Bool {
@@ -1380,203 +1228,6 @@ struct VoiceInputSettingsView: View {
         return localization.text("voice_input.auto_switch.ready")
     }
 
-    private var capabilityCard: some View {
-        let plan = voicePlan
-        let tint: Color = plan.tone == .ok
-            ? adaptiveGreen
-            : plan.tone == .info ? designAccent : adaptiveWarn
-        let background: Color = plan.tone == .ok
-            ? greenSoft
-            : plan.tone == .info ? designAccent.opacity(0.07) : warnSoft
-        let icon = plan.tone == .ok ? "checkmark" : plan.tone == .info ? "info" : "exclamationmark"
-        return HStack(alignment: .top, spacing: 9) {
-            Image(systemName: icon)
-                .font(.system(size: 10, weight: .bold))
-                .foregroundStyle(tint)
-                .frame(width: 18, height: 18)
-                .background(tint.opacity(0.12), in: Circle())
-                .padding(.top, 1)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(plan.title)
-                    .font(.system(size: 12.5, weight: .semibold))
-                Text(plan.detail)
-                    .font(.system(size: 12))
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .padding(10)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(background, in: RoundedRectangle(cornerRadius: 12))
-        .overlay {
-            RoundedRectangle(cornerRadius: 12)
-                .stroke(tint.opacity(0.25), lineWidth: 1)
-        }
-    }
-
-    @ViewBuilder
-    private var toolAvailabilityCard: some View {
-        let tool = settings.voiceInputTool
-        let state = installationState(for: tool)
-        let toolName = localizedName(tool)
-        let needsOpen = !runningTools.contains(tool)
-        switch state {
-        case .notInstalled:
-            VStack(alignment: .leading, spacing: 7) {
-                HStack(spacing: 8) {
-                    statusChip(localization.text("voice_input.tool.status.not_installed"), tone: .warn)
-                    Spacer(minLength: 6)
-                    if let website = tool.websiteURL {
-                        Button(localization.text("voice_input.tool.install")) {
-                            NSWorkspace.shared.open(website)
-                        }
-                        .compatibilityButtonStyle(.standard)
-                        .controlSize(.small)
-                        .font(.system(size: 12))
-                    }
-                }
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(String(format: localization.text("voice_input.tool.unavailable.title"), toolName))
-                        .font(.system(size: 12.5, weight: .semibold))
-                    Text(String(
-                        format: localization.text("voice_input.tool.unavailable.app_detail"),
-                        toolName
-                    ))
-                    .font(.system(size: 12))
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            .padding(10)
-            .background(warnSoft, in: RoundedRectangle(cornerRadius: 12))
-            .overlay {
-                RoundedRectangle(cornerRadius: 12)
-                    .stroke(adaptiveWarn.opacity(0.25), lineWidth: 1)
-            }
-        case .installed:
-            VStack(alignment: .leading, spacing: 7) {
-                HStack(alignment: .center, spacing: 8) {
-                    statusChip(
-                        localization.text(
-                            runningTools.contains(tool)
-                                ? "voice_input.tool.status.opened"
-                                : "voice_input.tool.status.installed"
-                        ),
-                        tone: .ok
-                    )
-                    Spacer(minLength: 6)
-                    toolPrimaryButton(
-                        String(
-                            format: localization.text("voice_input.settings.open_app"),
-                            toolName
-                        ),
-                        isWarning: needsOpen
-                    ) {
-                        activateTool(tool)
-                    }
-                }
-                Text(String(format: localization.text("voice_input.tool.installed.app_detail"), toolName))
-                    .font(.system(size: 12))
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                if let feedback = toolActionFeedback, feedback.tool == tool,
-                   feedback.outcome == .failed || feedback.outcome == .unavailable {
-                    Text(String(
-                        format: localization.text(
-                            feedback.outcome == .failed
-                                ? "voice_input.tool.activate.failed"
-                                : "voice_input.tool.activate.unavailable"
-                        ),
-                        toolName
-                    ))
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundStyle(adaptiveDanger)
-                    .fixedSize(horizontal: false, vertical: true)
-                }
-                if tool.settingsDestination == .applicationOnly {
-                    Text(String(
-                        format: localization.text("voice_input.settings.app_only_hint"),
-                        toolName
-                    ))
-                    .font(.system(size: 12))
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            .padding(10)
-            .background(Color.primary.opacity(0.025), in: RoundedRectangle(cornerRadius: 12))
-            .overlay {
-                RoundedRectangle(cornerRadius: 12)
-                    .stroke(Color(nsColor: .separatorColor), lineWidth: 1)
-            }
-        case .manual:
-            EmptyView()
-        }
-    }
-
-    private func toolPrimaryButton(
-        _ title: String,
-        isWarning: Bool = false,
-        action: @escaping () -> Void
-    ) -> some View {
-        let warningColor = adaptiveDanger
-        return Button(action: action) {
-            Text(title)
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(isWarning ? warningColor : .primary)
-                .padding(.horizontal, 8)
-                .padding(.vertical, 4)
-                .background(
-                    isWarning ? warningColor.opacity(0.10) : Color.primary.opacity(0.06),
-                    in: RoundedRectangle(cornerRadius: 6)
-                )
-                .overlay {
-                    RoundedRectangle(cornerRadius: 6)
-                        .stroke(
-                            isWarning ? warningColor.opacity(0.55) : Color(nsColor: .separatorColor),
-                            lineWidth: 1
-                        )
-                }
-        }
-        .buttonStyle(.plain)
-        .fixedSize()
-    }
-
-    private enum StatusChipTone {
-        case ok
-        case warn
-        case danger
-        case neutral
-    }
-
-    private func statusChip(_ text: String, tone: StatusChipTone) -> some View {
-        let dangerColor = adaptiveDanger
-        let color: Color
-        let background: Color
-        switch tone {
-        case .ok:
-            color = adaptiveGreen
-            background = greenSoft
-        case .warn:
-            color = adaptiveWarn
-            background = warnSoft
-        case .danger:
-            color = dangerColor
-            background = dangerColor.opacity(0.10)
-        case .neutral:
-            color = .secondary
-            background = Color.primary.opacity(0.06)
-        }
-        return Text(text)
-            .font(.system(size: 12, weight: .semibold))
-            .foregroundStyle(color)
-            .lineLimit(1)
-            .fixedSize(horizontal: true, vertical: false)
-            .padding(.horizontal, 6)
-            .padding(.vertical, 3)
-            .background(background, in: Capsule())
-    }
-
     private func activateTool(_ tool: VoiceInputTool) {
         VoiceInputToolActionService.activate(tool: tool) { outcome in
             toolActionFeedback = VoiceToolActionFeedback(tool: tool, outcome: outcome)
@@ -1588,170 +1239,7 @@ struct VoiceInputSettingsView: View {
     }
 
     private func localizedName(_ tool: VoiceInputTool) -> String {
-        localization.text(tool.titleKey)
-    }
-
-    private var typelessModeCards: some View {
-        VStack(spacing: 7) {
-            ForEach([VoiceInputMode.dictation, .translate, .ask]) { mode in
-                typelessModeButton(mode)
-            }
-        }
-    }
-
-    private func typelessModeButton(_ mode: VoiceInputMode) -> some View {
-        let selected = settings.voiceInputMode == mode
-        let enabled = fnTapReadyForVoiceInput && !model.isVoiceTriggerShortcutEditingBlocked
-        return Button {
-            model.setVoiceInputMode(mode)
-        } label: {
-            HStack(alignment: .top, spacing: 10) {
-                Text(mode.icon)
-                    .font(.system(size: 12, weight: .bold))
-                    .foregroundStyle(selected ? designAccent : .secondary)
-                    .frame(width: 25, height: 25)
-                    .background(
-                        selected ? designAccent.opacity(0.12) : Color.primary.opacity(0.05),
-                        in: RoundedRectangle(cornerRadius: 8)
-                    )
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(LocalizedStringKey(mode.titleKey))
-                        .font(.system(size: 13, weight: .semibold))
-                    Text(modeSubtitle(mode))
-                        .font(.system(size: 12))
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer(minLength: 0)
-                if selected {
-                    Image(systemName: "checkmark")
-                        .font(.system(size: 15, weight: .bold))
-                        .foregroundStyle(designAccent)
-                }
-            }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
-                selected ? designAccent.opacity(0.07) : Color(nsColor: .controlBackgroundColor),
-                in: RoundedRectangle(cornerRadius: 12)
-            )
-            .overlay {
-                RoundedRectangle(cornerRadius: 12)
-                    .stroke(selected ? designAccent.opacity(0.55) : Color(nsColor: .separatorColor), lineWidth: 1)
-            }
-            .opacity(enabled ? 1 : 0.55)
-        }
-        .buttonStyle(.plain)
-        .disabled(!enabled)
-        .accessibilityAddTraits(selected ? .isSelected : [])
-    }
-
-    private var fnTapReadyForVoiceInput: Bool {
-        settings.voiceKeyMode == .function && settings.voiceFnTapModeEnabled
-    }
-
-    private func modeSubtitle(_ mode: VoiceInputMode) -> LocalizedStringKey {
-        let keyName = currentShortKeyName
-        switch mode {
-        case .dictation:
-            return LocalizedStringKey(String(
-                format: localization.text("voice_input.mode.dictation.subtitle_key"),
-                keyName
-            ))
-        case .translate:
-            return LocalizedStringKey(String(
-                format: localization.text("voice_input.mode.translate.subtitle_key"),
-                keyName
-            ))
-        case .ask:
-            return LocalizedStringKey(String(
-                format: localization.text("voice_input.mode.ask.subtitle_key"),
-                keyName
-            ))
-        case .custom:
-            return settings.voiceTriggerShortcut == nil
-                ? "voice_input.mode.custom.subtitle"
-                : LocalizedStringKey(settings.voiceTriggerShortcut!.displayName(using: localization))
-        }
-    }
-
-    private var instructionsColumn: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            columnHeader(
-                number: 3,
-                title: "voice_input.column.instructions.title",
-                detail: LocalizedStringKey(stepsHint)
-            )
-            if installationState(for: settings.voiceInputTool) != .manual {
-                toolAvailabilityCard
-            }
-            if installationState(for: settings.voiceInputTool) != .notInstalled {
-                if voicePlan.blocked {
-                    blockedStateCard(
-                        title: voicePlan.title,
-                        detail: voicePlan.detail
-                    )
-                } else {
-                    instructionSection(title: "voice_input.setup.title", steps: setupSteps)
-                    Divider()
-                    instructionSection(title: "voice_input.use.title", steps: useSteps)
-                }
-            }
-        }
-        .padding(.horizontal, 26)
-        .padding(.top, 24)
-        .padding(.bottom, 26)
-        .frame(maxWidth: .infinity, alignment: .topLeading)
-    }
-
-    private func blockedStateCard(
-        title: String,
-        detail: String
-    ) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(title)
-                .font(.system(size: 13, weight: .semibold))
-            Text(detail)
-                .font(.system(size: 12.5))
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 14))
-        .overlay {
-            RoundedRectangle(cornerRadius: 14)
-                .strokeBorder(
-                    Color(nsColor: .separatorColor),
-                    style: StrokeStyle(lineWidth: 1, dash: [4, 4])
-                )
-        }
-    }
-
-    private func instructionSection(title: LocalizedStringKey, steps: [String]) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) {
-                Circle()
-                    .fill(designAccent)
-                    .frame(width: 6, height: 6)
-                Text(title)
-                    .font(.system(size: 12.5, weight: .semibold))
-            }
-            VStack(alignment: .leading, spacing: 5) {
-                ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
-                    HStack(alignment: .top, spacing: 6) {
-                        Text("\(index + 1).")
-                            .font(.system(size: 12.5, weight: .semibold))
-                            .foregroundStyle(designAccent)
-                        Text(attributedInstruction(step))
-                            .font(.system(size: 12.5))
-                            .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-            }
-        }
+        localization.text(tool.nameKey)
     }
 
     private func attributedInstruction(_ text: String) -> AttributedString {
@@ -1772,6 +1260,7 @@ struct VoiceInputSettingsView: View {
         return segment
     }
 
+    /// What to check in the voice tool itself. ClickMic cannot read or change those settings.
     private var setupSteps: [String] {
         guard let toolName = localizedToolName else { return [] }
         let mic = String(
@@ -1779,93 +1268,42 @@ struct VoiceInputSettingsView: View {
             toolName
         )
         let keyName = currentShortKeyName
-        let typelessKeyName = shortKeyName(.function)
         switch settings.voiceInputTool {
         case .typeless:
+            let typelessKeyName = shortKeyName(.function)
             switch settings.voiceInputMode {
             case .dictation:
-                return [
-                    mic,
-                    String(format: localization.text("voice_input.steps.typeless_keep_key"), typelessKeyName),
-                    String(format: localization.text("voice_input.steps.typeless_select_dictation"), typelessKeyName),
-                ]
+                return [mic, String(format: localization.text("voice_input.steps.typeless_keep_key"), typelessKeyName)]
             case .translate:
                 return [
                     mic,
                     String(format: localization.text("voice_input.steps.typeless_translate_shortcut_key"), typelessKeyName),
-                    String(format: localization.text("voice_input.steps.typeless_select_translate"), typelessKeyName),
                 ]
             case .ask:
                 return [
                     mic,
                     String(format: localization.text("voice_input.steps.typeless_ask_shortcut_key"), typelessKeyName),
-                    String(format: localization.text("voice_input.steps.typeless_select_ask"), typelessKeyName),
                 ]
             case .custom:
-                return [
-                    mic,
-                    String(format: localization.text("voice_input.steps.custom_shortcut"), toolName),
-                    String(format: localization.text("voice_input.steps.typeless_select_custom"), typelessKeyName),
-                ]
+                return [mic, String(format: localization.text("voice_input.steps.custom_shortcut"), toolName)]
             }
         case .other:
             return [
                 localization.text("voice_input.steps.microphone.other"),
                 String(format: localization.text("voice_input.steps.hold_shortcut"), selectedVoiceInputMethodName),
-                String(
-                    format: localization.text("voice_input.steps.hold_align_key"),
-                    keyName
-                ),
+                String(format: localization.text("voice_input.steps.hold_align_key"), keyName),
             ]
-        default:
+        case .vokie:
             return [
                 mic,
                 String(format: localization.text("voice_input.steps.hold_shortcut"), toolName),
-                String(
-                    format: localization.text("voice_input.steps.hold_align_key"),
-                    keyName
-                ),
+                String(format: localization.text("voice_input.steps.hold_align_key"), keyName),
             ]
-        }
-    }
-
-    private var useSteps: [String] {
-        switch settings.voiceInputTool {
-        case .typeless:
-            return [
-                localization.text("voice_input.steps.tap_remote"),
-                localization.text("voice_input.steps.speak_release"),
-                localization.text("voice_input.steps.typeless_finish"),
-            ]
-        case .other, .vokie:
-            return [
-                localization.text("voice_input.steps.hold_remote"),
-                localization.text("voice_input.steps.speak_release"),
-                localization.text("voice_input.steps.hold_finish"),
-            ]
-        }
-    }
-
-    private func columnHeader(number: Int, title: LocalizedStringKey, detail: LocalizedStringKey) -> some View {
-        HStack(alignment: .top, spacing: 9) {
-            Text("\(number)")
-                .font(.system(size: 12, weight: .bold))
-                .foregroundStyle(.white)
-                .frame(width: 25, height: 25)
-                .background(Circle().fill(designAccent))
-            VStack(alignment: .leading, spacing: 3) {
-                Text(title)
-                    .font(.system(size: 15, weight: .semibold))
-                Text(detail)
-                    .font(.system(size: 12.5))
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
         }
     }
 
     private var localizedToolName: String? {
-        let key = settings.voiceInputTool.titleKey
+        let key = settings.voiceInputTool.nameKey
         let name = localization.text(key)
         return name == key ? nil : name
     }
@@ -1883,5 +1321,15 @@ private extension VoiceKeyMode {
 
     var shortLocalizationKey: String {
         "voice_input.trigger.key.short.\(rawValue)"
+    }
+}
+
+private extension VoiceInputMode {
+    var symbolName: String {
+        switch self {
+        case .dictation, .custom: return "waveform"
+        case .translate: return "character.bubble"
+        case .ask: return "questionmark.bubble"
+        }
     }
 }

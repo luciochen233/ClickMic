@@ -81,16 +81,12 @@ struct BackupMicrophoneRoutingTests {
             == Decision(capture: true, feed: true))
     }
 
-    @Test func everyStatusHasATextInBothLanguages() throws {
-        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-            .deletingLastPathComponent()
+    @Test func everyStatusHasItsOwnText() throws {
         let statuses: [BackupMicrophoneStatus] = [
             .off, .waiting, .unsupported, .starting, .live, .remote, .failed(.permission),
         ]
-        for language in ["en", "zh-Hans"] {
-            let url = root.appendingPathComponent("Resources/\(language).lproj/Localizable.strings")
-            let texts = try #require(NSDictionary(contentsOf: url) as? [String: String])
-            #expect(Set(statuses.map { texts[$0.statusKey] ?? "" }).subtracting([""]).count == statuses.count)
+        for (language, texts) in try allTexts() {
+            #expect(Set(statuses.compactMap { texts[$0.statusKey] }).count == statuses.count, "\(language)")
         }
     }
 }

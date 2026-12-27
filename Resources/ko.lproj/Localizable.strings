@@ -1,0 +1,2314 @@
+/* Version %1$@\nUse a Xiaomi Bluetooth remote as a wireless microphone and controller for your Mac. */
+"about.alert.description_with_version" = "버전 %1$@\nXiaomi Bluetooth 리모컨을 Mac의 무선 마이크 및 컨트롤러로 사용합니다.";
+/* Save your settings to a file. To use a saved file, click “Import” or drop it on this window. */
+"about.configuration.description" = "설정을 파일로 저장합니다. 저장한 파일을 사용하려면 ‘가져오기’를 클릭하거나 파일을 이 윈도우로 드래그하십시오.";
+/* Export… */
+"about.configuration.export" = "내보내기…";
+/* Import… */
+"about.configuration.import" = "가져오기…";
+/* Settings file */
+"about.configuration.title" = "설정 파일";
+/* App icon */
+"about.preferences.app_icon" = "앱 아이콘";
+/* Dark icon */
+"about.preferences.app_icon_dark" = "어두운 아이콘";
+/* Light icon */
+"about.preferences.app_icon_standard" = "밝은 아이콘";
+/* If you hide both icons, open ClickMic again to get back to this window. */
+"about.preferences.icons_hidden_help" = "두 아이콘을 모두 가린 경우, ClickMic을 다시 열면 이 윈도우로 돌아올 수 있습니다.";
+/* App language */
+"about.preferences.language" = "앱 언어";
+/* Open ClickMic at login */
+"about.preferences.launch_at_login" = "로그인 시 ClickMic 열기";
+/* Open Login Items */
+"about.preferences.launch_at_login_open_system_settings" = "로그인 항목 열기";
+/* Allow ClickMic in Login Items, so that it can open at login. */
+"about.preferences.launch_at_login_requires_approval" = "로그인 시 ClickMic이 열리도록 하려면 ‘로그인 항목’에서 ClickMic을 허용하십시오.";
+/* Could not change “Open ClickMic at login”. Try again. */
+"about.preferences.launch_at_login_update_failed" = "‘로그인 시 ClickMic 열기’ 설정을 변경할 수 없습니다. 다시 시도하십시오.";
+/* Show the main window when ClickMic opens */
+"about.preferences.open_main_window_at_launch" = "ClickMic을 열 때 메인 윈도우 보기";
+/* Setup guide */
+"about.preferences.restart_onboarding" = "설정 안내";
+/* Run Again */
+"about.preferences.restart_onboarding_action" = "다시 실행";
+/* Checks permissions, the remote, the virtual microphone and voice typing again. Your settings stay as they are. */
+"about.preferences.restart_onboarding_help" = "권한, 리모컨, 가상 마이크 및 음성 입력을 다시 확인합니다. 설정은 그대로 유지됩니다.";
+/* Show the icon in the Dock */
+"about.preferences.show_dock_icon" = "Dock에서 아이콘 보기";
+/* Show the icon in the menu bar */
+"about.preferences.show_status_bar_icon" = "메뉴 막대에서 아이콘 보기";
+/* Based on SayAll */
+"about.support.credit" = "SayAll 기반";
+/* ClickMic is based on SayAll by HD838A and is released under the GPL-3.0 license. */
+"about.support.credit_description" = "ClickMic은 HD838A의 SayAll을 기반으로 하며 GPL-3.0 라이선스에 따라 배포됩니다.";
+/* Open GitHub Page */
+"about.support.github" = "GitHub 페이지 열기";
+/* Version %1$@ (Build %2$@) */
+"about.version.current_with_build" = "버전 %1$@(빌드 %2$@)";
+/* To update ClickMic, get the latest source code from GitHub and build the app again. */
+"about.version.manual_updates" = "ClickMic을 업데이트하려면 GitHub에서 최신 소스 코드를 받아 앱을 다시 빌드하십시오.";
+
+/* Switch App */
+"action.app_switcher" = "앱 전환";
+/* Application Windows */
+"action.application_windows" = "응용 프로그램 윈도우";
+/* ↓ */
+"action.arrow_down" = "↓";
+/* Down Arrow */
+"action.arrow_down_detail" = "아래쪽 화살표";
+/* ← */
+"action.arrow_left" = "←";
+/* Left Arrow */
+"action.arrow_left_detail" = "왼쪽 화살표";
+/* → */
+"action.arrow_right" = "→";
+/* Right Arrow */
+"action.arrow_right_detail" = "오른쪽 화살표";
+/* ↑ */
+"action.arrow_up" = "↑";
+/* Up Arrow */
+"action.arrow_up_detail" = "위쪽 화살표";
+/* Close Window */
+"action.command_close" = "윈도우 닫기";
+/* Copy */
+"action.command_copy" = "복사하기";
+/* Cut */
+"action.command_cut" = "오려두기";
+/* Delete to Line Start */
+"action.command_delete" = "줄 시작까지 삭제";
+/* Find */
+"action.command_find" = "찾기";
+/* Hide App */
+"action.command_hide" = "앱 가리기";
+/* Minimize Window */
+"action.command_minimize" = "윈도우 최소화";
+/* New Window */
+"action.command_new" = "새로운 윈도우";
+/* New Tab */
+"action.command_new_tab" = "새로운 탭";
+/* Next Tab */
+"action.command_next_tab" = "다음 탭";
+/* Next Window */
+"action.command_next_window" = "다음 윈도우";
+/* Paste */
+"action.command_paste" = "붙여넣기";
+/* Previous Tab */
+"action.command_previous_tab" = "이전 탭";
+/* Quit App */
+"action.command_quit" = "앱 종료";
+/* Redo */
+"action.command_redo" = "실행 복귀";
+/* ⌘ Return */
+"action.command_return" = "⌘ Return";
+/* Save */
+"action.command_save" = "저장";
+/* Select All */
+"action.command_select_all" = "전체 선택";
+/* Undo */
+"action.command_undo" = "실행 취소";
+/* Context Menu */
+"action.context_menu" = "오른쪽 클릭 메뉴";
+/* Custom Shortcut */
+"action.custom_shortcut" = "사용자 설정 단축키";
+/* Delete */
+"action.delete_backspace" = "Delete";
+/* Do Nothing */
+"action.disabled" = "동작 없음";
+/* Escape */
+"action.escape" = "Escape";
+/* Go to Text Field */
+"action.focus_input" = "텍스트 필드로 이동";
+/* Lock Screen */
+"action.lock_screen" = "화면 잠금";
+/* Mission Control */
+"action.mission_control" = "Mission Control";
+/* ↓ Mouse Down */
+"action.mouse_move_down" = "↓ 마우스 아래쪽";
+/* ← Mouse Left */
+"action.mouse_move_left" = "← 마우스 왼쪽";
+/* → Mouse Right */
+"action.mouse_move_right" = "→ 마우스 오른쪽";
+/* ↑ Mouse Up */
+"action.mouse_move_up" = "↑ 마우스 위쪽";
+/* Next Track */
+"action.next_command_right" = "다음 트랙";
+/* Open Chrome */
+"action.open_chrome" = "Chrome 열기";
+/* Open Claude */
+"action.open_claude" = "Claude 열기";
+/* Open cmux */
+"action.open_cmux" = "cmux 열기";
+/* Open Codex */
+"action.open_codex" = "Codex 열기";
+/* Open Cursor */
+"action.open_cursor" = "Cursor 열기";
+/* Open Another App */
+"action.open_custom_application" = "다른 앱 열기";
+/* Open DimAgent */
+"action.open_dim_agent" = "DimAgent 열기";
+/* Open NetEase Cloud Music */
+"action.open_netease_music" = "NetEase Cloud Music 열기";
+/* Open ClickMic */
+"action.open_remote_mic" = "ClickMic 열기";
+/* Open Safari */
+"action.open_safari" = "Safari 열기";
+/* Open Slack */
+"action.open_slack" = "Slack 열기";
+/* Open WeChat */
+"action.open_wechat" = "WeChat 열기";
+/* Open WeCom */
+"action.open_wecom" = "WeCom 열기";
+/* Open WorkBuddy */
+"action.open_workbuddy" = "WorkBuddy 열기";
+/* Open Xcode */
+"action.open_xcode" = "Xcode 열기";
+/* Open Zed */
+"action.open_zed" = "Zed 열기";
+/* Page Down */
+"action.page_down" = "한 페이지 아래로";
+/* Half Page Down */
+"action.page_down_half" = "반 페이지 아래로";
+/* Page Up */
+"action.page_up" = "한 페이지 위로";
+/* Half Page Up */
+"action.page_up_half" = "반 페이지 위로";
+/* Play/Pause */
+"action.play_pause" = "재생/일시 정지";
+/* Previous Track */
+"action.previous_command_left" = "이전 트랙";
+/* Return */
+"action.return_key" = "Return";
+/* Take Screenshot */
+"action.screenshot" = "스크린샷 찍기";
+/* Scroll Down */
+"action.scroll_down" = "아래로 스크롤";
+/* Scroll to Bottom */
+"action.scroll_to_bottom" = "맨 아래로 스크롤";
+/* Scroll to Top */
+"action.scroll_to_top" = "맨 위로 스크롤";
+/* Scroll Up */
+"action.scroll_up" = "위로 스크롤";
+/* ⇧ Return */
+"action.shift_return" = "⇧ Return";
+/* Show Desktop */
+"action.show_desktop" = "데스크탑 보기";
+/* Move Left a Space */
+"action.space_left" = "왼쪽으로 Space 이동";
+/* Move Right a Space */
+"action.space_right" = "오른쪽으로 Space 이동";
+/* Mute */
+"action.system_mute" = "소리 끔";
+/* Volume Down */
+"action.system_volume_down" = "음량 낮추기";
+/* Volume Up */
+"action.system_volume_up" = "음량 높이기";
+/* Toggle Dark Mode */
+"action.toggle_dark_mode" = "다크 모드 전환";
+/* Toggle Full Screen */
+"action.toggle_full_screen" = "전체 화면 전환";
+
+/* Copied */
+"action_feedback.action.copied" = "복사됨";
+/* Copy Problem Report */
+"action_feedback.action.copy_diagnostics" = "문제 리포트 복사";
+/* Open App */
+"action_feedback.action.open_application" = "앱 열기";
+/* Choose Action */
+"action_feedback.action.reselect" = "동작 선택";
+/* Your shortcuts and what you typed or said are left out of this report. */
+"action_feedback.diagnostics.note" = "이 리포트에는 단축키와 입력하거나 말한 내용이 포함되지 않습니다.";
+/* Automation permission is missing */
+"action_feedback.failure.automation_permission_denied.context" = "‘자동화’ 권한 없음";
+/* ClickMic needs it to switch between light and dark mode. In System Settings, turn on “System Events” for ClickMic, then press the button again. */
+"action_feedback.failure.automation_permission_denied.detail" = "ClickMic이 라이트 모드와 다크 모드를 전환하려면 이 권한이 필요합니다. 시스템 설정에서 ClickMic의 ‘시스템 이벤트’를 켠 다음 버튼을 다시 누르십시오.";
+/* No app chosen */
+"action_feedback.failure.configuration_unavailable.context" = "선택한 앱 없음";
+/* Choose which app this button opens. */
+"action_feedback.failure.configuration_unavailable.detail" = "이 버튼으로 열 앱을 선택하십시오.";
+/* The action did not finish */
+"action_feedback.failure.execution_failed.context" = "동작이 완료되지 않음";
+/* Try again. If it still does not work, check whether the app in front is stuck. */
+"action_feedback.failure.execution_failed.detail" = "다시 시도하십시오. 계속 작동하지 않으면 현재 앱이 멈췄는지 확인하십시오.";
+/* %{accessibility} permission is missing */
+"action_feedback.failure.permission_denied.context" = "‘%{accessibility}’ 권한 없음";
+/* ClickMic needs it to press keys in other apps. Allow it in System Settings, then press the button again. */
+"action_feedback.failure.permission_denied.detail" = "ClickMic이 다른 앱에서 키를 누르려면 이 권한이 필요합니다. 시스템 설정에서 허용한 다음 버튼을 다시 누르십시오.";
+/* macOS did not respond */
+"action_feedback.failure.shortcut_not_delivered.context" = "macOS가 응답하지 않음";
+/* Try again. If it still does not work, check whether another app uses the same shortcut. */
+"action_feedback.failure.shortcut_not_delivered.detail" = "다시 시도하십시오. 계속 작동하지 않으면 다른 앱에서 같은 단축키를 사용하는지 확인하십시오.";
+/* App not found */
+"action_feedback.failure.target_missing.context" = "앱을 찾을 수 없음";
+/* It may have been moved or deleted. Choose a new action for this button. */
+"action_feedback.failure.target_missing.detail" = "앱이 이동되었거나 삭제되었을 수 있습니다. 이 버튼의 동작을 새로 선택하십시오.";
+/* The app did not open */
+"action_feedback.failure.target_unavailable.context" = "앱이 열리지 않음";
+/* Open the app first, then press the button again. */
+"action_feedback.failure.target_unavailable.detail" = "먼저 앱을 연 다음 버튼을 다시 누르십시오.";
+/* “%1$@” did not run */
+"action_feedback.failure.title" = "‘%1$@’ 실행 안 됨";
+/* Open %1$@ */
+"action_feedback.open_application_name" = "%1$@ 열기";
+/* Ran %1$@ actions */
+"action_feedback.success.multiple" = "동작 %1$@개 실행됨";
+/* Ran “%1$@” ×%2$@ */
+"action_feedback.success.repeat" = "‘%1$@’ 실행됨 ×%2$@";
+/* Ran “%1$@” */
+"action_feedback.success.title" = "‘%1$@’ 실행됨";
+/* No answer within 10 seconds */
+"action_feedback.timeout.context" = "10초 동안 응답 없음";
+/* Press the button again. If it still does not work, check whether the app in front is stuck. */
+"action_feedback.timeout.detail" = "버튼을 다시 누르십시오. 계속 작동하지 않으면 현재 앱이 멈췄는지 확인하십시오.";
+/* “%1$@” took too long */
+"action_feedback.timeout.title" = "‘%1$@’ 시간 초과";
+
+/* ClickMic */
+"app.name" = "ClickMic";
+/* Version %1$@ */
+"app.version" = "버전 %1$@";
+/* Version %1$@ (Build %2$@) */
+"app.version_with_build" = "버전 %1$@(빌드 %2$@)";
+
+/* NetEase Cloud Music */
+"application.netease_music" = "NetEase Cloud Music";
+/* WeChat */
+"application.wechat" = "WeChat";
+/* WeCom */
+"application.wecom" = "WeCom";
+
+/* Refresh Devices */
+"audio.action.refresh_devices" = "기기 새로 고침";
+/* The backup microphone is always on, and apps hear it through the virtual microphone. When you hold the remote’s voice button, they hear the remote instead. */
+"audio.backup_microphone.help.always_on" = "예비 마이크가 항상 켜져 있으며, 앱은 가상 마이크를 통해 그 소리를 듣습니다. 리모컨의 음성 버튼을 누르고 있는 동안에는 리모컨의 소리를 대신 듣습니다.";
+/* The backup microphone turns on only while an app listens to the virtual microphone. When you hold the remote’s voice button, the app hears the remote instead. */
+"audio.backup_microphone.help.on_demand" = "앱이 가상 마이크를 사용하는 동안에만 예비 마이크가 켜집니다. 리모컨의 음성 버튼을 누르고 있는 동안에는 앱이 리모컨의 소리를 대신 듣습니다.";
+/* Backup mode */
+"audio.backup_microphone.mode" = "예비 마이크 모드";
+/* Always on */
+"audio.backup_microphone.mode.always_on" = "항상 켬";
+/* Manual */
+"audio.backup_microphone.mode.manual" = "수동";
+/* When an app listens */
+"audio.backup_microphone.mode.on_demand" = "앱이 마이크를 사용할 때";
+/* Listening… */
+"audio.backup_microphone.status.live" = "듣는 중…";
+/* Off */
+"audio.backup_microphone.status.off" = "꺼짐";
+/* Paused: the remote is in use */
+"audio.backup_microphone.status.remote" = "일시 정지됨: 리모컨 사용 중";
+/* Starting… */
+"audio.backup_microphone.status.starting" = "시작 중…";
+/* Needs a newer macOS version */
+"audio.backup_microphone.status.unsupported" = "더 최신 버전의 macOS 필요";
+/* Waiting for an app to listen… */
+"audio.backup_microphone.status.waiting" = "앱이 마이크를 사용하기를 기다리는 중…";
+/* No virtual microphone found. Without it, your voice typing app cannot hear you. */
+"audio.compatibility.missing_notice" = "가상 마이크를 찾을 수 없습니다. 가상 마이크가 없으면 음성 입력 앱이 사용자의 음성을 들을 수 없습니다.";
+/* Waiting for the voice key… */
+"audio.mac_microphone.armed" = "음성 키를 기다리는 중…";
+/* Backup: %1$@ */
+"audio.mac_microphone.backup" = "예비 마이크: %1$@";
+/* Remote microphone */
+"audio.mac_microphone.current.remote" = "리모컨 마이크";
+/* ClickMic cannot use the voice key. Allow %{accessibility} in System Settings. */
+"audio.mac_microphone.error.accessibility" = "ClickMic이 음성 키를 사용할 수 없습니다. 시스템 설정에서 ‘%{accessibility}’ 권한을 허용하십시오.";
+/* You are still speaking with the remote. Release the voice button, then try again. */
+"audio.mac_microphone.error.busy" = "아직 리모컨으로 말하는 중입니다. 음성 버튼에서 손을 뗀 다음 다시 시도하십시오.";
+/* The microphone is not working. Try again, or choose another one. */
+"audio.mac_microphone.error.capture" = "마이크가 작동하지 않습니다. 다시 시도하거나 다른 마이크를 선택하십시오.";
+/* ClickMic cannot notice the voice key. Allow Input Monitoring in System Settings. */
+"audio.mac_microphone.error.input_monitoring" = "ClickMic이 음성 키를 인식할 수 없습니다. 시스템 설정에서 ‘입력 모니터링’ 권한을 허용하십시오.";
+/* The microphone is not available. Connect it, or choose another one. */
+"audio.mac_microphone.error.input_unavailable" = "마이크를 사용할 수 없습니다. 마이크를 연결하거나 다른 마이크를 선택하십시오.";
+/* The microphone was interrupted. Try again. */
+"audio.mac_microphone.error.interrupted" = "마이크 사용이 중단되었습니다. 다시 시도하십시오.";
+/* No sound comes from the microphone. Check that it is connected, or choose another one. */
+"audio.mac_microphone.error.no_audio" = "마이크에서 소리가 들어오지 않습니다. 마이크가 연결되어 있는지 확인하거나 다른 마이크를 선택하십시오.";
+/* The virtual microphone is not available. Choose BlackHole 2ch or ClickMic. */
+"audio.mac_microphone.error.output_unavailable" = "가상 마이크를 사용할 수 없습니다. BlackHole 2ch 또는 ClickMic을 선택하십시오.";
+/* ClickMic is not allowed to use the microphone. Allow it in System Settings. */
+"audio.mac_microphone.error.permission" = "ClickMic에 마이크를 사용할 수 있는 권한이 없습니다. 시스템 설정에서 허용하십시오.";
+/* The cursor left the text field. Click the text field, then try again. */
+"audio.mac_microphone.error.target_unavailable" = "커서가 텍스트 필드를 벗어났습니다. 텍스트 필드를 클릭한 다음 다시 시도하십시오.";
+/* The microphone took too long to start. Try again. */
+"audio.mac_microphone.error.timed_out" = "마이크를 시작하는 데 시간이 너무 오래 걸렸습니다. 다시 시도하십시오.";
+/* Backup microphone */
+"audio.mac_microphone.fallback" = "예비 마이크";
+/* You turn the backup microphone on and off yourself, here or in the menu bar. */
+"audio.mac_microphone.fallback_help" = "여기 또는 메뉴 막대에서 예비 마이크를 직접 켜고 끕니다.";
+/* Speak with this microphone when you are not using the remote. */
+"audio.mac_microphone.help" = "리모컨을 사용하지 않을 때 이 마이크로 말할 수 있습니다.";
+/* Not listening */
+"audio.mac_microphone.idle" = "듣고 있지 않음";
+/* Microphone */
+"audio.mac_microphone.input" = "마이크";
+/* The microphone you choose also becomes the Mac’s default microphone. */
+"audio.mac_microphone.input.detail" = "선택한 마이크가 Mac의 기본 마이크로도 설정됩니다.";
+/* No microphone found */
+"audio.mac_microphone.none" = "마이크를 찾을 수 없음";
+/* Starting… */
+"audio.mac_microphone.preparing" = "시작 중…";
+/* Listening… */
+"audio.mac_microphone.recording" = "듣는 중…";
+/* Turn On %1$@ */
+"audio.mac_microphone.start" = "%1$@ 켜기";
+/* Turn Off %1$@ */
+"audio.mac_microphone.stop" = "%1$@ 끄기";
+/* Turn Off */
+"audio.mac_microphone.stop.short" = "끄기";
+/* Stopping… */
+"audio.mac_microphone.stopping" = "중단하는 중…";
+/* Hold to talk, release to stop */
+"audio.mac_microphone.voice_hold" = "누르고 말하기, 손을 떼면 중단";
+/* Voice key */
+"audio.mac_microphone.voice_key" = "음성 키";
+/* Press to start, press again to stop */
+"audio.mac_microphone.voice_toggle" = "눌러서 시작, 다시 눌러서 중단";
+/* Could not use the virtual microphone. Choose it again. */
+"audio.output.core_audio_open_failed" = "가상 마이크를 사용할 수 없습니다. 다시 선택하십시오.";
+/* Your voice goes to %1$@ */
+"audio.output.current_format" = "%1$@(으)로 음성을 보내는 중";
+/* Choose BlackHole 2ch or ClickMic here, and the same microphone in your voice typing app. */
+"audio.output.detail" = "여기에서 BlackHole 2ch 또는 ClickMic을 선택하고, 음성 입력 앱에서도 같은 마이크를 선택하십시오.";
+/* None */
+"audio.output.disabled" = "없음";
+/* No virtual microphone chosen */
+"audio.output.none_selected" = "선택한 가상 마이크 없음";
+/* ClickMic sends your voice to the virtual microphone you chose. If that is also the Mac’s default microphone, ClickMic changes the default to another microphone when the last remote disconnects. It changes it back when a remote connects again, unless you chose another default microphone yourself. */
+"audio.output.privacy_help" = "ClickMic은 선택한 가상 마이크로 사용자의 음성을 보냅니다. 그 가상 마이크가 Mac의 기본 마이크이기도 하면, 마지막 리모컨의 연결이 해제될 때 ClickMic이 기본 마이크를 다른 마이크로 변경합니다. 리모컨이 다시 연결되면 원래 마이크로 되돌리지만, 사용자가 직접 다른 기본 마이크를 선택한 경우에는 되돌리지 않습니다.";
+/* Could not use the virtual microphone. Choose it again. Error: %1$@ */
+"audio.output.select_failed" = "가상 마이크를 사용할 수 없습니다. 다시 선택하십시오. 오류: %1$@";
+/* The virtual microphone is not available. Choose another one. */
+"audio.output.selected_unavailable" = "가상 마이크를 사용할 수 없습니다. 다른 가상 마이크를 선택하십시오.";
+/* Could not use the virtual microphone. Choose it again. Error: %1$@ */
+"audio.output.start_failed" = "가상 마이크를 사용할 수 없습니다. 다시 선택하십시오. 오류: %1$@";
+/* Virtual microphone */
+"audio.output.title" = "가상 마이크";
+/* Virtual microphone status */
+"audio.status.title" = "가상 마이크 상태";
+/* Open Install Instructions */
+"audio.virtual_mic.guide.download" = "설치 방법 보기";
+/* 1. Install a virtual microphone: BlackHole 2ch (free), or the ClickMic driver, which you build from ClickMic’s source code. */
+"audio.virtual_mic.guide.install" = "1. 가상 마이크를 설치하십시오. 무료인 BlackHole 2ch 또는 ClickMic의 소스 코드로 직접 빌드하는 ClickMic 드라이버를 사용할 수 있습니다.";
+/* 2. Click “Refresh Devices”, then choose BlackHole 2ch or ClickMic under “Virtual microphone”. */
+"audio.virtual_mic.guide.refresh" = "2. ‘기기 새로 고침’을 클릭한 다음 ‘가상 마이크’에서 BlackHole 2ch 또는 ClickMic을 선택하십시오.";
+/* 3. In your voice typing app, choose the same microphone. */
+"audio.virtual_mic.guide.select" = "3. 음성 입력 앱에서 같은 마이크를 선택하십시오.";
+/* Set Up a Virtual Microphone */
+"audio.virtual_mic.guide.title" = "가상 마이크 설정";
+/* How loud your voice typing app hears you. 100% is the original volume. A higher volume also makes background noise louder, so try 200–400% first. */
+"audio.volume.help" = "음성 입력 앱에 들리는 음성의 크기입니다. 100%가 원래 음량입니다. 음량을 높이면 주변 소음도 커지므로 먼저 200~400%로 시도해 보십시오.";
+/* Volume */
+"audio.volume.title" = "음량";
+
+/* Starting Bluetooth… */
+"bluetooth.status.initializing" = "Bluetooth 시작 중…";
+/* Bluetooth is off */
+"bluetooth.status.off" = "Bluetooth가 꺼져 있음";
+/* Bluetooth is not allowed */
+"bluetooth.status.permission_denied" = "Bluetooth가 허용되지 않음";
+/* Restarting Bluetooth… */
+"bluetooth.status.resetting" = "Bluetooth 재시작 중…";
+/* Bluetooth is not available */
+"bluetooth.status.unavailable" = "Bluetooth를 사용할 수 없음";
+/* This Mac’s Bluetooth is not supported */
+"bluetooth.status.unsupported" = "이 Mac의 Bluetooth는 지원되지 않음";
+
+/* Do nothing */
+"button_mapping.action.disable_switch" = "동작 없음";
+/* Do Nothing */
+"button_mapping.action.no_action" = "동작 없음";
+/* Not set */
+"button_mapping.action.not_set" = "설정 안 됨";
+/* Press the button again. The other buttons still work. */
+"button_mapping.action_failed.detail" = "버튼을 다시 누르십시오. 다른 버튼은 계속 작동합니다.";
+/* The action did not run */
+"button_mapping.action_failed.title" = "동작이 실행되지 않음";
+/* All */
+"button_mapping.action_filter.all" = "전체";
+/* Open App */
+"button_mapping.action_filter.applications" = "앱 열기";
+/* Keyboard */
+"button_mapping.action_filter.basic_keys" = "키보드";
+/* Text Field */
+"button_mapping.action_filter.custom" = "텍스트 필드";
+/* Custom Shortcut */
+"button_mapping.action_filter.custom_shortcuts" = "사용자 설정 단축키";
+/* Mouse */
+"button_mapping.action_filter.mouse" = "마우스";
+/* System & Media */
+"button_mapping.action_filter.system_and_media" = "시스템 및 미디어";
+/* Open App */
+"button_mapping.action_group.applications" = "앱 열기";
+/* Keyboard */
+"button_mapping.action_group.basic_keys" = "키보드";
+/* Text Field */
+"button_mapping.action_group.custom" = "텍스트 필드";
+/* Mouse */
+"button_mapping.action_group.mouse" = "마우스";
+/* System & Media */
+"button_mapping.action_group.system_and_media" = "시스템 및 미디어";
+/* Back to All Buttons */
+"button_mapping.all.back" = "모든 버튼으로 돌아가기";
+/* All Buttons */
+"button_mapping.all.title" = "모든 버튼";
+/* The single press now runs a moment later, because ClickMic first waits for a second press. */
+"button_mapping.double_click.effect" = "이제 ClickMic이 먼저 두 번째 누르기를 기다리므로 ‘한 번 누르기’ 동작이 조금 늦게 실행됩니다.";
+/* The remote’s buttons are not working. Reconnect the remote. */
+"button_mapping.error.device_open_failed" = "리모컨 버튼이 작동하지 않습니다. 리모컨을 다시 연결하십시오.";
+/* The remote’s buttons are not working (error %1$@). Reconnect the remote. */
+"button_mapping.error.device_read_failed" = "리모컨 버튼이 작동하지 않습니다(오류 %1$@). 리모컨을 다시 연결하십시오.";
+/* Another keyboard or mouse tool is blocking the remote. Quit or pause it (for example BetterTouchTool, USB Overdrive or SteerMouse), then check again on the Connection page. */
+"button_mapping.error.exclusive_access" = "다른 키보드 또는 마우스 도구가 리모컨을 차단하고 있습니다. 해당 도구(예: BetterTouchTool, USB Overdrive, SteerMouse)를 종료하거나 일시 정지한 다음 ‘연결’ 페이지에서 다시 확인하십시오.";
+/* Karabiner-Elements or another keyboard or mouse tool is blocking the remote. In Karabiner-Elements, open “Devices”, find your remote, for example “小米蓝牙语音遥控器”, and turn off “Modify events” or set it to “Ignore”. Then check again on the Connection page. */
+"button_mapping.error.exclusive_access.karabiner" = "Karabiner-Elements나 다른 키보드 또는 마우스 도구가 리모컨을 차단하고 있습니다. Karabiner-Elements에서 ‘Devices’를 열고 리모컨(예: ‘小米蓝牙语音遥控器’)을 찾아 ‘Modify events’를 끄거나 ‘Ignore’로 설정하십시오. 그런 다음 ‘연결’ 페이지에서 다시 확인하십시오.";
+/* ClickMic could not take over the remote’s buttons. Reconnect the remote. */
+"button_mapping.error.native_mapping_failed" = "ClickMic이 리모컨 버튼을 제어할 수 없습니다. 리모컨을 다시 연결하십시오.";
+/* The remote’s buttons are not working, because ClickMic could not take over the Power button. Reconnect the remote. */
+"button_mapping.error.power_suppression_failed" = "ClickMic이 전원 버튼을 제어할 수 없어 리모컨 버튼이 작동하지 않습니다. 리모컨을 다시 연결하십시오.";
+/* The remote’s buttons are not working (error %1$@). Reopen ClickMic. */
+"button_mapping.error.remote_read_failed" = "리모컨 버튼이 작동하지 않습니다(오류 %1$@). ClickMic을 종료하고 다시 여십시오.";
+/* This works in the app in front. To open another app and go straight to its text field, set that up on the [Apps] page. */
+"button_mapping.focus_input.app_adaptation_hint" = "이 동작은 현재 앱에서 실행됩니다. 다른 앱을 열면서 바로 텍스트 필드로 이동하려면 [앱] 페이지에서 설정하십시오.";
+/* These times are for all regular buttons of this remote model. */
+"button_mapping.gesture.subtitle" = "이 시간은 같은 모델의 리모컨에서 음성 버튼을 제외한 모든 버튼에 적용됩니다.";
+/* Double press %1$d ms · Long press %2$d ms */
+"button_mapping.gesture.summary" = "두 번 누르기 %1$d밀리초 · 길게 누르기 %2$d밀리초";
+/* Button Speed */
+"button_mapping.gesture.title" = "버튼 누르기 속도";
+/* “%1$@” cannot be held, only arrow keys can. Choose an arrow key as the action, or choose a repeat option. */
+"button_mapping.hold.blocker.action_not_holdable" = "‘%1$@’ 동작은 누르고 있을 수 없으며, 화살표 키만 가능합니다. 화살표 키를 동작으로 선택하거나 반복 옵션을 선택하십시오.";
+/* “%1$@” cannot be repeated. Choose a different action first. */
+"button_mapping.hold.blocker.action_not_repeatable" = "‘%1$@’ 동작은 반복할 수 없습니다. 먼저 다른 동작을 선택하십시오.";
+/* There is no action yet. Choose one for this kind of press first. */
+"button_mapping.hold.blocker.action_unset" = "아직 동작이 없습니다. 먼저 이 방식으로 누를 때 실행할 동작을 선택하십시오.";
+/* The long press is set to “%1$@”. Clear the long press action, or choose “Repeat long press”. */
+"button_mapping.hold.blocker.long_configured" = "‘길게 누르기’에 ‘%1$@’ 동작이 설정되어 있습니다. ‘길게 누르기’ 동작을 지우거나 ‘길게 누르기 동작 반복’을 선택하십시오.";
+/* ClickMic cannot tell when you hold the button. Set the times again under “Button Speed”. */
+"button_mapping.hold.blocker.timing_invalid" = "버튼을 누르고 있는지 ClickMic이 알 수 없습니다. ‘버튼 누르기 속도’에서 시간을 다시 설정하십시오.";
+/* Clear */
+"button_mapping.hold.clear" = "지우기";
+/* Holding the button then does nothing extra. The single, double and long press actions stay. */
+"button_mapping.hold.clear.help" = "지우면 버튼을 누르고 있어도 별도의 동작이 실행되지 않습니다. ‘한 번 누르기’, ‘두 번 누르기’ 및 ‘길게 누르기’ 동작은 그대로 유지됩니다.";
+/* Action saved, but “While Held” was not cleared */
+"button_mapping.hold.clear_failed_by_action" = "동작 저장됨, ‘누르고 있는 동안’은 지워지지 않음";
+/* Clear Long Press Action */
+"button_mapping.hold.clear_long_to_enable" = "‘길게 누르기’ 동작 지우기";
+/* Action saved, “While Held” was cleared */
+"button_mapping.hold.cleared_by_action" = "동작 저장됨, ‘누르고 있는 동안’은 지워짐";
+/* While Held */
+"button_mapping.hold.entry" = "누르고 있는 동안";
+/* Uses the key set for “Long Press”. */
+"button_mapping.hold.long_action" = "‘길게 누르기’에 설정된 키를 사용합니다.";
+/* After the long press time, ClickMic holds %1$@. It releases %2$@ when you release the button. */
+"button_mapping.hold.long_hold.description" = "길게 누르기 시간이 지나면 ClickMic이 %1$@ 키를 계속 누르고 있습니다. 버튼에서 손을 떼면 %2$@ 키도 놓습니다.";
+/* When this is off, the action runs again only after you release the button for a moment. */
+"button_mapping.hold.rapid_press_description" = "이 옵션을 끄면 버튼에서 잠시 손을 뗀 후에만 동작이 다시 실행됩니다.";
+/* Repeats the long press action after the long press time, until you release the button. */
+"button_mapping.hold.repeat_long.description" = "길게 누르기 시간이 지나면 버튼에서 손을 뗄 때까지 ‘길게 누르기’ 동작을 반복합니다.";
+/* Moves the pointer after the long press time, until you release the button. */
+"button_mapping.hold.repeat_long.mouse_move_description" = "길게 누르기 시간이 지나면 버튼에서 손을 뗄 때까지 포인터를 움직입니다.";
+/* Repeats the single press action until you release the button. */
+"button_mapping.hold.repeat_single.description" = "버튼에서 손을 뗄 때까지 ‘한 번 누르기’ 동작을 반복합니다.";
+/* Moves the pointer until you release the button. */
+"button_mapping.hold.repeat_single.mouse_move_description" = "버튼에서 손을 뗄 때까지 포인터를 움직입니다.";
+/* Uses the key set for “Single Press”. */
+"button_mapping.hold.single_action" = "‘한 번 누르기’에 설정된 키를 사용합니다.";
+/* Like holding %1$@ on the keyboard until you release the button. */
+"button_mapping.hold.single_hold.description" = "버튼에서 손을 뗄 때까지 키보드에서 %1$@ 키를 누르고 있는 것과 같습니다.";
+/* Holds %1$@ */
+"button_mapping.hold.summary.hold" = "%1$@ 눌러 둠";
+/* Repeats %1$@ */
+"button_mapping.hold.summary.repeat" = "%1$@ 반복";
+/* Choose What Happens While Held */
+"button_mapping.hold.target" = "누르고 있는 동안 실행할 동작 선택";
+/* You can change the long press time under “Button Speed”. */
+"button_mapping.hold.timing_help" = "‘버튼 누르기 속도’에서 길게 누르기 시간을 변경할 수 있습니다.";
+/* Starts a moment later, because this button also has a double press action. */
+"button_mapping.hold.wait_double" = "이 버튼에는 ‘두 번 누르기’ 동작도 있으므로 조금 늦게 시작됩니다.";
+/* Only the Left button and the Right button can hold a key. Choose a repeat option or click “Clear”. */
+"button_mapping.hold_button_unavailable" = "키를 누르고 있는 기능은 왼쪽 버튼과 오른쪽 버튼에서만 사용할 수 있습니다. 반복 옵션을 선택하거나 ‘지우기’를 클릭하십시오.";
+/* “While Held” is not working. Choose an option again, or set the times again under “Button Speed”. The other actions still work. */
+"button_mapping.hold_invalid" = "‘누르고 있는 동안’ 설정이 작동하지 않습니다. 옵션을 다시 선택하거나 ‘버튼 누르기 속도’에서 시간을 다시 설정하십시오. 다른 동작은 계속 작동합니다.";
+/* The long press action is not an arrow key, so it cannot be held. The other actions still work. */
+"button_mapping.hold_long_hold_unavailable" = "‘길게 누르기’ 동작이 화살표 키가 아니므로 누르고 있을 수 없습니다. 다른 동작은 계속 작동합니다.";
+/* Long press, then hold the key */
+"button_mapping.hold_mode.longhold" = "길게 누른 후 키 누르고 있기";
+/* Not set */
+"button_mapping.hold_mode.once" = "설정 안 됨";
+/* Repeat long press */
+"button_mapping.hold_mode.repeatlong" = "길게 누르기 동작 반복";
+/* Repeat single press */
+"button_mapping.hold_mode.repeatsingle" = "한 번 누르기 동작 반복";
+/* Hold the key */
+"button_mapping.hold_mode.singlehold" = "키 누르고 있기";
+/* %1$@: %2$@ */
+"button_mapping.hold_mode.with_action" = "%1$@: %2$@";
+/* The long press action cannot be repeated. The other actions still work. */
+"button_mapping.hold_repeat_long_unavailable" = "‘길게 누르기’ 동작을 반복할 수 없습니다. 다른 동작은 계속 작동합니다.";
+/* The single press action cannot be repeated. The other actions still work. */
+"button_mapping.hold_repeat_single_unavailable" = "‘한 번 누르기’ 동작을 반복할 수 없습니다. 다른 동작은 계속 작동합니다.";
+/* The single press action is not an arrow key, so it cannot be held. The other actions still work. */
+"button_mapping.hold_single_hold_unavailable" = "‘한 번 누르기’ 동작이 화살표 키가 아니므로 누르고 있을 수 없습니다. 다른 동작은 계속 작동합니다.";
+/* Learned */
+"button_mapping.learning.complete" = "학습됨";
+/* Connect the remote to learn your speed. You can still set the times yourself. */
+"button_mapping.learning.disconnected" = "속도를 학습하려면 리모컨을 연결하십시오. 시간을 직접 설정할 수도 있습니다.";
+/* Double press */
+"button_mapping.learning.double" = "두 번 누르기";
+/* Press the button twice quickly. */
+"button_mapping.learning.double_hint" = "버튼을 빠르게 두 번 누르십시오.";
+/* Long press */
+"button_mapping.learning.long" = "길게 누르기";
+/* Hold the button for a moment, then release it. */
+"button_mapping.learning.long_hint" = "버튼을 잠시 누르고 있다가 손을 떼십시오.";
+/* %1$@ ms */
+"button_mapping.learning.milliseconds" = "%1$@밀리초";
+/* Not learned yet */
+"button_mapping.learning.not_started" = "아직 학습 안 됨";
+/* Learning step %1$d of %2$d… */
+"button_mapping.learning.progress" = "%2$d단계 중 %1$d단계 학습 중…";
+/* Learn Again */
+"button_mapping.learning.restart" = "다시 학습";
+/* Single press */
+"button_mapping.learning.single" = "한 번 누르기";
+/* Press the button once. */
+"button_mapping.learning.single_hint" = "버튼을 한 번 누르십시오.";
+/* Start Learning */
+"button_mapping.learning.start" = "학습 시작";
+/* Step %1$d of %2$d */
+"button_mapping.learning.step_of" = "%2$d단계 중 %1$d단계";
+/* On the remote, do these 3 steps with the same button, but not with the voice button. ClickMic then fills in the times above. */
+"button_mapping.learning.subtitle" = "리모컨에서 음성 버튼을 제외한 버튼 하나를 골라 다음 3단계를 진행하십시오. 그러면 ClickMic이 위의 시간을 채웁니다.";
+/* Let ClickMic Learn Your Speed */
+"button_mapping.learning.title" = "누르는 속도 학습";
+/* You can change the button speed as soon as ClickMic knows the model of your remote. */
+"button_mapping.learning.unavailable" = "ClickMic이 리모컨의 모델을 확인하면 버튼 누르기 속도를 변경할 수 있습니다.";
+/* Not learned yet */
+"button_mapping.learning.waiting" = "아직 학습 안 됨";
+/* Button */
+"button_mapping.list.button" = "버튼";
+/* Holding this button can no longer repeat its single press action. */
+"button_mapping.long_press.effect" = "이제 이 버튼을 누르고 있어도 ‘한 번 누르기’ 동작을 반복할 수 없습니다.";
+/* For 5 seconds after the pointer moves, the OK button clicks. */
+"button_mapping.mouse_click_on_ok.hint" = "포인터가 움직인 후 5초 동안은 확인 버튼을 누르면 클릭됩니다.";
+/* Click with the OK button after moving the pointer */
+"button_mapping.mouse_click_on_ok.label" = "포인터를 움직인 후 확인 버튼으로 클릭";
+/* It appears while the remote moves the pointer, and fades when the pointer stops. */
+"button_mapping.mouse_cursor_indicator.hint" = "리모컨으로 포인터를 움직이는 동안 나타나며, 포인터가 멈추면 서서히 사라집니다.";
+/* Show a ring around the pointer */
+"button_mapping.mouse_cursor_indicator.label" = "포인터 주위에 원 표시";
+/* The longer you hold the button, the faster the pointer moves, up to 5 times its first speed. */
+"button_mapping.mouse_distance.acceleration_hint" = "버튼을 오래 누르고 있을수록 포인터가 빨라지며, 최대 처음 속도의 5배까지 빨라집니다.";
+/* Enter a whole number from 1 to 100. */
+"button_mapping.mouse_distance.error" = "1에서 100 사이의 정수를 입력하십시오.";
+/* 1–100, default 20 */
+"button_mapping.mouse_distance.hint" = "1~100, 기본값 20";
+/* Move by */
+"button_mapping.mouse_distance.label" = "이동 거리";
+/* points */
+"button_mapping.mouse_distance.unit" = "포인트";
+/* At the moment, each press moves the pointer only once. You can change this later under “While Held”. */
+"button_mapping.mouse_hold_guidance.detail" = "현재는 버튼을 누를 때마다 포인터가 한 번만 움직입니다. 나중에 ‘누르고 있는 동안’에서 변경할 수 있습니다.";
+/* Move Once */
+"button_mapping.mouse_hold_guidance.keep" = "한 번만 이동";
+/* Keep Moving */
+"button_mapping.mouse_hold_guidance.set" = "계속 이동";
+/* Keep the pointer moving while you hold the button? */
+"button_mapping.mouse_hold_guidance.title" = "버튼을 누르고 있는 동안 포인터를 계속 움직이겠습니까?";
+/* Buttons */
+"button_mapping.page.title" = "버튼";
+/* Close */
+"button_mapping.panel.close" = "닫기";
+/* Allow %{accessibility} to use the remote’s buttons. */
+"button_mapping.permission.accessibility_required" = "리모컨 버튼을 사용하려면 ‘%{accessibility}’ 권한을 허용하십시오.";
+/* Allow Input Monitoring to use the remote’s buttons. */
+"button_mapping.permission.input_monitoring_required" = "리모컨 버튼을 사용하려면 ‘입력 모니터링’ 권한을 허용하십시오.";
+/* The remote’s buttons stopped working, because a permission was turned off. Allow it again in System Settings. */
+"button_mapping.permission.system_expired" = "권한이 꺼져서 리모컨 버튼이 작동하지 않습니다. 시스템 설정에서 다시 허용하십시오.";
+/* Allow Input Monitoring and %{accessibility}, so that the remote’s buttons can run your actions. */
+"button_mapping.permission_prompt.message" = "리모컨 버튼으로 동작을 실행하려면 ‘입력 모니터링’ 및 ‘%{accessibility}’ 권한을 허용하십시오.";
+/* Open Settings */
+"button_mapping.permission_prompt.open" = "설정 열기";
+/* Custom buttons need permissions */
+"button_mapping.permission_prompt.title" = "사용자 설정 버튼에 권한이 필요함";
+/* Run the action on every quick press */
+"button_mapping.rapid_press" = "빠르게 누를 때마다 동작 실행";
+/* Useful for an action that you run many times in a row. When it is on, holding the button may repeat the action. */
+"button_mapping.rapid_press_help" = "같은 동작을 연달아 여러 번 실행할 때 유용합니다. 이 옵션을 켜면 버튼을 누르고 있을 때 동작이 반복될 수 있습니다.";
+/* Click a button to change it. Drag the remote to turn it. */
+"button_mapping.remote.hint" = "버튼을 클릭하여 변경하고, 리모컨을 드래그하여 돌리십시오.";
+/* Click the button again to go back to all buttons. */
+"button_mapping.remote.hint.back" = "모든 버튼으로 돌아가려면 버튼을 다시 클릭하십시오.";
+/* “Custom buttons” is off. Turn it on in Settings. */
+"button_mapping.remote.off" = "‘사용자 설정 버튼’이 꺼져 있습니다. ‘설정’에서 켜십시오.";
+/* Saves automatically */
+"button_mapping.save.automatic" = "자동으로 저장됨";
+/* Could not save */
+"button_mapping.save.failed" = "저장할 수 없음";
+/* Could not save */
+"button_mapping.save.hold_failed" = "저장할 수 없음";
+/* Try Again */
+"button_mapping.save.retry" = "다시 시도";
+/* Saved */
+"button_mapping.save.success" = "저장됨";
+/* Maybe not saved. Reopen ClickMic to check. */
+"button_mapping.save.unknown" = "저장되지 않았을 수 있음. ClickMic을 다시 열어 확인하십시오.";
+/* The single press action runs as soon as you press. If the button also has a double press or long press action, it runs a moment later. */
+"button_mapping.single_click.help" = "버튼을 누르면 ‘한 번 누르기’ 동작이 바로 실행됩니다. 버튼에 ‘두 번 누르기’ 또는 ‘길게 누르기’ 동작도 있으면 조금 늦게 실행됩니다.";
+/* Buttons ready */
+"button_mapping.status.connected" = "버튼 준비됨";
+/* Buttons ready */
+"button_mapping.status.connected_fallback" = "버튼 준비됨";
+/* Buttons ready, but some may also do what they usually do */
+"button_mapping.status.connected_system_actions_may_remain" = "버튼 준비됨, 일부 버튼은 원래 기능도 함께 실행될 수 있음";
+/* Custom buttons are off */
+"button_mapping.status.disabled" = "사용자 설정 버튼 꺼짐";
+/* Buttons not connected */
+"button_mapping.status.disconnected" = "버튼 연결 안 됨";
+/* Custom buttons are off */
+"button_mapping.status.system_managed" = "사용자 설정 버튼 꺼짐";
+/* Waiting for the remote’s buttons… */
+"button_mapping.status.waiting_for_device" = "리모컨 버튼을 기다리는 중…";
+/* Double press time */
+"button_mapping.timing_double" = "두 번 누르기 시간";
+/* Long press time */
+"button_mapping.timing_long" = "길게 누르기 시간";
+/* Click “Save” to use the new times. */
+"button_mapping.timing_save_hint" = "새로운 시간을 사용하려면 ‘저장’을 클릭하십시오.";
+/* Saved. The new times apply from your next press. */
+"button_mapping.timing_saved" = "저장되었습니다. 새로운 시간은 다음에 누를 때부터 적용됩니다.";
+/* Set the Times Yourself */
+"button_mapping.timing_title" = "시간 직접 설정";
+/* The remote’s buttons run the actions you chose on the Buttons page. */
+"button_mapping.toggle.detail" = "리모컨 버튼을 누르면 ‘버튼’ 페이지에서 선택한 동작이 실행됩니다.";
+/* Custom buttons */
+"button_mapping.toggle.enabled" = "사용자 설정 버튼";
+/* Hold it while you speak. It presses the voice key on your Mac, which you choose on the Voice Typing page. */
+"button_mapping.voice_button.detail" = "이 버튼을 누른 채로 말하십시오. 그러면 ‘음성 입력’ 페이지에서 선택한 Mac의 음성 키가 눌립니다.";
+/* Open Voice Typing */
+"button_mapping.voice_button.open" = "음성 입력 열기";
+/* Hold to talk */
+"button_mapping.voice_button.summary" = "누르고 말하기";
+/* Voice button */
+"button_mapping.voice_button.title" = "음성 버튼";
+
+/* Cancel */
+"common.action.cancel" = "취소";
+/* Choose */
+"common.action.choose" = "선택";
+/* Clear */
+"common.action.clear" = "지우기";
+/* Close */
+"common.action.close" = "닫기";
+/* Copy */
+"common.action.copy" = "복사하기";
+/* Cut */
+"common.action.cut" = "오려두기";
+/* Delete */
+"common.action.delete" = "삭제";
+/* Hide ClickMic */
+"common.action.hide" = "ClickMic 가리기";
+/* Hide Others */
+"common.action.hide_others" = "기타 가리기";
+/* Minimize */
+"common.action.minimize" = "최소화";
+/* OK */
+"common.action.ok" = "확인";
+/* Paste */
+"common.action.paste" = "붙여넣기";
+/* Quit ClickMic */
+"common.action.quit" = "ClickMic 종료";
+/* Redo */
+"common.action.redo" = "실행 복귀";
+/* Restore Defaults */
+"common.action.restore_defaults" = "기본 설정으로 복원";
+/* Save */
+"common.action.save" = "저장";
+/* Select All */
+"common.action.select_all" = "전체 선택";
+/* Show All */
+"common.action.show_all" = "모두 보기";
+/* Undo */
+"common.action.undo" = "실행 취소";
+/* Collapsed */
+"common.state.collapsed" = "축소됨";
+/* Expanded */
+"common.state.expanded" = "확장됨";
+/* Connected */
+"common.status.connected" = "연결됨";
+/* Not connected */
+"common.status.stopped" = "연결 안 됨";
+/*  (not installed) */
+"common.suffix.not_installed" = "(설치 안 됨)";
+/* Unknown */
+"common.value.unknown" = "알 수 없음";
+
+/* Export Settings */
+"configuration.export.panel_title" = "설정 내보내기";
+/* Export */
+"configuration.export.prompt" = "내보내기";
+/* Settings exported */
+"configuration.export.success" = "설정 내보내기 완료";
+/* Could not export. Choose another folder and try again. */
+"configuration.export.write_failed" = "내보낼 수 없습니다. 다른 폴더를 선택하여 다시 시도하십시오.";
+/* Cancel */
+"configuration.import.cancel" = "취소";
+/* Works with .clickmic and .json files */
+"configuration.import.drop_detail" = ".clickmic 및 .json 파일 지원";
+/* Could not import. Drop one file at a time. */
+"configuration.import.drop_multiple" = "가져올 수 없습니다. 한 번에 파일 하나만 드래그하십시오.";
+/* Drop the file to import your settings */
+"configuration.import.drop_title" = "파일을 여기에 놓아 설정 가져오기";
+/* Could not import. Drop a settings file that ends in .clickmic or .json. */
+"configuration.import.drop_unsupported" = "가져올 수 없습니다. .clickmic 또는 .json으로 끝나는 설정 파일을 드래그하십시오.";
+/* Could not import. Choose a file that you exported from ClickMic. */
+"configuration.import.invalid_file" = "가져올 수 없습니다. ClickMic에서 내보낸 파일을 선택하십시오.";
+/* Import Settings */
+"configuration.import.panel_title" = "설정 가져오기";
+/* Settings imported, but some need your attention. See the Buttons page. */
+"configuration.import.partial" = "설정을 가져왔지만 일부는 확인이 필요합니다. ‘버튼’ 페이지를 확인하십시오.";
+/* Import */
+"configuration.import.prompt" = "가져오기";
+/* They replace all your current settings. Your permissions and the entries in History stay as they are.\nThe file does not contain learned text fields and scroll areas. Learn them again afterwards. */
+"configuration.import.restore_detail" = "현재 설정이 모두 대치됩니다. 권한과 ‘기록’의 항목은 그대로 유지됩니다.\n학습된 텍스트 필드와 스크롤 영역은 파일에 포함되어 있지 않습니다. 가져온 후에 다시 학습시키십시오.";
+/* Import these settings? */
+"configuration.import.restore_title" = "이 설정을 가져오겠습니까?";
+/* Settings imported */
+"configuration.import.success" = "설정 가져오기 완료";
+/* Could not import. The file is from another version of ClickMic. Update ClickMic on this Mac, then try again. */
+"configuration.import.unsupported_version" = "가져올 수 없습니다. 다른 버전의 ClickMic에서 만든 파일입니다. 이 Mac의 ClickMic을 업데이트한 다음 다시 시도하십시오.";
+/* Could not import while you are speaking. Stop voice typing, then try again. */
+"configuration.import.voice_key_busy" = "말하는 동안에는 가져올 수 없습니다. 음성 입력을 중단한 다음 다시 시도하십시오.";
+
+/* Reconnect */
+"connection.action.reconnect" = "다시 연결";
+/* Opens the setup guide to pair a new remote. */
+"connection.devices.new.detail" = "새로운 리모컨을 페어링할 수 있는 설정 안내를 엽니다.";
+/* Add a Remote */
+"connection.devices.new.title" = "리모컨 추가";
+/* The remote’s microphone is not working. Reconnect the remote. */
+"connection.error.invalid_voice_response" = "리모컨의 마이크가 작동하지 않습니다. 리모컨을 다시 연결하십시오.";
+/* ClickMic cannot use the sound from this remote. Reconnect the remote. */
+"connection.error.unsupported_16khz_codec" = "ClickMic이 이 리모컨의 소리를 사용할 수 없습니다. 리모컨을 다시 연결하십시오.";
+/* ClickMic cannot use the sound from this remote. Reconnect the remote. */
+"connection.error.unsupported_8khz_codec" = "ClickMic이 이 리모컨의 소리를 사용할 수 없습니다. 리모컨을 다시 연결하십시오.";
+/* Could not find the remote’s microphone. Reconnect the remote. Reason: %1$@ */
+"connection.error.voice_channel_discovery_failed" = "리모컨의 마이크를 찾을 수 없습니다. 리모컨을 다시 연결하십시오. 이유: %1$@";
+/* The remote’s microphone is not working. Reconnect the remote. */
+"connection.error.voice_channel_incomplete" = "리모컨의 마이크가 작동하지 않습니다. 리모컨을 다시 연결하십시오.";
+/* The remote’s microphone is not working. Reconnect the remote. Reason: %1$@ */
+"connection.error.voice_channel_subscription_failed" = "리모컨의 마이크가 작동하지 않습니다. 리모컨을 다시 연결하십시오. 이유: %1$@";
+/* The remote’s microphone is not working. Reconnect the remote. */
+"connection.error.voice_channel_subscription_inactive" = "리모컨의 마이크가 작동하지 않습니다. 리모컨을 다시 연결하십시오.";
+/* Could not find the remote’s microphone. Reconnect the remote. Reason: %1$@ */
+"connection.error.voice_service_discovery_failed" = "리모컨의 마이크를 찾을 수 없습니다. 리모컨을 다시 연결하십시오. 이유: %1$@";
+/* Could not find the remote’s microphone. Reconnect the remote. */
+"connection.error.voice_service_missing" = "리모컨의 마이크를 찾을 수 없습니다. 리모컨을 다시 연결하십시오.";
+/* The remote’s microphone took too long to start. Reconnect the remote. */
+"connection.error.voice_service_timeout" = "리모컨의 마이크를 시작하는 데 시간이 너무 오래 걸렸습니다. 리모컨을 다시 연결하십시오.";
+/* Cancel */
+"connection.history.cancel" = "취소";
+/* Connect */
+"connection.history.connect" = "연결";
+/* Remote not connected */
+"connection.history.empty" = "리모컨 연결 안 됨";
+/* Find a Remote */
+"connection.history.find" = "리모컨 찾기";
+/* Open Bluetooth Settings */
+"connection.history.open_bluetooth" = "Bluetooth 설정 열기";
+/* Connection canceled */
+"connection.history.status.cancelled" = "연결 취소됨";
+/* Remote not found */
+"connection.history.status.not_found" = "리모컨을 찾을 수 없음";
+/* Stopped trying */
+"connection.history.status.paused" = "연결 중단됨";
+/* Connected */
+"connection.history.status.ready" = "연결됨";
+/* Connecting… */
+"connection.history.status.recovering" = "연결 중…";
+/* Remote not connected */
+"connection.history.status.waiting" = "리모컨 연결 안 됨";
+/* Other Remotes */
+"connection.history.title" = "다른 리모컨";
+/* Holding the voice button is like holding Fn */
+"connection.history.voice_key_ready" = "음성 버튼을 누르고 있으면 Fn 키가 눌림";
+/* Volume %1$@ · Backup mode: %2$@ */
+"connection.more.summary" = "음량 %1$@ · 예비 마이크 모드: %2$@";
+/* More Voice Settings */
+"connection.more.title" = "추가 음성 설정";
+/* Add a Remote */
+"connection.no_remote.add" = "리모컨 추가";
+/* ClickMic uses this Mac’s microphone for now. You can add a remote at any time. */
+"connection.no_remote.detail" = "지금은 ClickMic이 이 Mac의 마이크를 사용합니다. 언제든지 리모컨을 추가할 수 있습니다.";
+/* Your remote and the microphones that ClickMic uses */
+"connection.page.subtitle" = "리모컨 및 ClickMic에서 사용하는 마이크";
+/* Connection */
+"connection.page.title" = "연결";
+/* Remote connected */
+"connection.status.connected_to_device" = "리모컨 연결됨";
+/* Connecting to your remote… */
+"connection.status.connecting" = "리모컨에 연결 중…";
+/* Starting the remote’s microphone… */
+"connection.status.initializing_voice" = "리모컨 마이크 시작 중…";
+/* Reconnecting to your remote… */
+"connection.status.reconnecting" = "리모컨에 다시 연결 중…";
+/* Looking for a remote… */
+"connection.status.searching" = "리모컨 찾는 중…";
+/* Looking for %1$@… */
+"connection.status.searching_for_device" = "%1$@ 찾는 중…";
+/* Listening… */
+"connection.status.voice_active" = "듣는 중…";
+/* Hold the voice button and speak. */
+"connection.status.voice_ready" = "음성 버튼을 누른 채로 말하십시오.";
+/* Listening… */
+"connection.status.voice_streaming" = "듣는 중…";
+/* Allow ClickMic to use Bluetooth in System Settings. */
+"connection.summary.bluetooth_denied" = "시스템 설정에서 ClickMic이 Bluetooth를 사용하도록 허용하십시오.";
+/* Turn on Bluetooth so that ClickMic can reach your remote. */
+"connection.summary.bluetooth_off" = "ClickMic이 리모컨에 연결할 수 있도록 Bluetooth를 켜십시오.";
+/* The remote’s buttons are not working */
+"connection.summary.buttons_failed" = "리모컨 버튼이 작동하지 않음";
+/* Check Again */
+"connection.summary.check_again" = "다시 확인";
+/* Checking the buttons and the microphone… */
+"connection.summary.checking" = "버튼과 마이크 확인 중…";
+/* The remote’s buttons and microphone are not working */
+"connection.summary.device_failed" = "리모컨의 버튼과 마이크가 작동하지 않음";
+/* Could not connect to your remote */
+"connection.summary.failed" = "리모컨에 연결할 수 없음";
+/* No remote yet */
+"connection.summary.no_remote" = "아직 리모컨 없음";
+/* Remote not found */
+"connection.summary.not_found" = "리모컨을 찾을 수 없음";
+/* Remote not connected */
+"connection.summary.offline" = "리모컨 연결 안 됨";
+/* Choose a virtual microphone below. */
+"connection.summary.output" = "아래에서 가상 마이크를 선택하십시오.";
+/* ClickMic needs the Input Monitoring and %{accessibility} permissions. */
+"connection.summary.permissions" = "ClickMic에 ‘입력 모니터링’ 및 ‘%{accessibility}’ 권한이 필요합니다.";
+/* Connected and ready */
+"connection.summary.ready" = "연결되어 사용할 수 있음";
+/* Press any button on the remote, then click “Check Again”. */
+"connection.summary.recheck" = "리모컨에서 아무 버튼이나 누른 다음 ‘다시 확인’을 클릭하십시오.";
+/* Looking for your remote… */
+"connection.summary.searching" = "리모컨 찾는 중…";
+/* Open Settings */
+"connection.summary.show_permissions" = "설정 열기";
+/* Connected, but the model is unknown */
+"connection.summary.unrecognized" = "연결되었지만 알 수 없는 모델임";
+/* Its buttons and microphone may not work with ClickMic. */
+"connection.summary.unrecognized.detail" = "ClickMic에서 이 리모컨의 버튼과 마이크가 작동하지 않을 수 있습니다.";
+/* The remote’s microphone is not working */
+"connection.summary.voice_failed" = "리모컨의 마이크가 작동하지 않음";
+/* Press any button on the remote to wake it. */
+"connection.summary.wake" = "리모컨의 아무 버튼이나 눌러 리모컨을 깨우십시오.";
+/* Press any button on the remote, then click “Connect”. */
+"connection.summary.wake_and_connect" = "리모컨에서 아무 버튼이나 누른 다음 ‘연결’을 클릭하십시오.";
+/* Voice button */
+"connection.voice_button.title" = "음성 버튼";
+/* Fn */
+"connection.voice_key.mode.fn" = "Fn";
+/* Left Command (⌘) */
+"connection.voice_key.mode.left_command" = "왼쪽 Command(⌘)";
+/* Left Option (⌥) */
+"connection.voice_key.mode.left_option" = "왼쪽 Option(⌥)";
+/* Right Command (⌘) */
+"connection.voice_key.mode.right_command" = "오른쪽 Command(⌘)";
+/* Right Option (⌥) */
+"connection.voice_key.mode.right_option" = "오른쪽 Option(⌥)";
+/* Karabiner-Elements may be using the remote. Open “Devices” there and find your remote, for example “小米蓝牙语音遥控器”. Turn off “Modify events” or set it to “Ignore”, then click “Check Voice Button Again”. */
+"connection.voice_key_compatibility.karabiner_detail" = "Karabiner-Elements가 리모컨을 사용하고 있을 수 있습니다. Karabiner-Elements에서 ‘Devices’를 열고 리모컨(예: ‘小米蓝牙语音遥控器’)을 찾으십시오. ‘Modify events’를 끄거나 ‘Ignore’로 설정한 다음 ‘음성 버튼 다시 확인’을 클릭하십시오.";
+/* Another keyboard or mouse tool may be using the remote. Quit or pause it, then click “Check Voice Button Again”. */
+"connection.voice_key_compatibility.other_detail" = "다른 키보드 또는 마우스 도구가 리모컨을 사용하고 있을 수 있습니다. 해당 도구를 종료하거나 일시 정지한 다음 ‘음성 버튼 다시 확인’을 클릭하십시오.";
+/* Check Voice Button Again */
+"connection.voice_key_compatibility.recheck" = "음성 버튼 다시 확인";
+/* The voice button is not working */
+"connection.voice_key_compatibility.title" = "음성 버튼이 작동하지 않음";
+/* The voice button needs the %{accessibility} permission */
+"connection.voice_key_mode.command_permission" = "음성 버튼에 ‘%{accessibility}’ 권한이 필요함";
+/* Is your voice typing part of an input source? Switch to it before you speak, or turn on “global shortcut” or “global voice activation” in its settings. */
+"connection.voice_key_mode.input_method_hint" = "음성 입력이 입력 소스에 포함된 기능입니까? 그렇다면 말하기 전에 해당 입력 소스로 전환하거나, 입력 소스의 설정에서 ‘전역 단축키’ 또는 ‘전역 음성 활성화’를 켜십시오.";
+
+/* Learn Text Field */
+"custom_application.accessibility.learn" = "텍스트 필드 학습";
+/* Could not find the text field. Learn it again and click where you type. Also check that %{accessibility} is allowed. */
+"custom_application.accessibility.learn_failed" = "텍스트 필드를 찾을 수 없습니다. 다시 학습을 시작하고 텍스트를 입력하는 곳을 클릭하십시오. ‘%{accessibility}’ 권한이 허용되어 있는지도 확인하십시오.";
+/* When you click “Learn Text Field”, the app opens. Click its text field within 3 seconds. ClickMic remembers only where it is. */
+"custom_application.accessibility.learn_help" = "‘텍스트 필드 학습’을 클릭하면 앱이 열립니다. 3초 안에 앱의 텍스트 필드를 클릭하십시오. ClickMic은 텍스트 필드의 위치만 기억합니다.";
+/* ClickMic can find the text field. */
+"custom_application.accessibility.learn_succeeded" = "ClickMic이 텍스트 필드를 찾을 수 있습니다.";
+/* Waiting for you to click the text field… */
+"custom_application.accessibility.learning" = "텍스트 필드를 클릭하기를 기다리는 중…";
+/* Not learned yet */
+"custom_application.accessibility.not_recorded" = "아직 학습 안 됨";
+/* Learned */
+"custom_application.accessibility.recorded" = "학습됨";
+/* Test Text Field */
+"custom_application.accessibility.test" = "텍스트 필드 테스트";
+/* Add App… */
+"custom_application.add" = "앱 추가…";
+/* No button opens this app yet. On the Buttons page, choose it under “Open App”. */
+"custom_application.bindings.empty" = "아직 이 앱을 여는 버튼이 없습니다. ‘버튼’ 페이지의 ‘앱 열기’에서 이 앱을 선택하십시오.";
+/* Open Buttons */
+"custom_application.bindings.go_mapping" = "버튼 페이지 열기";
+/* Buttons That Open This App */
+"custom_application.bindings.title" = "이 앱을 여는 버튼";
+/* Add an app and show ClickMic its text field and scroll area. Then your buttons can use them. */
+"custom_application.empty_hint" = "앱을 추가하고 텍스트 필드와 스크롤 영역이 어디인지 ClickMic에 알려 주십시오. 그러면 버튼으로 이를 사용할 수 있습니다.";
+/* No apps added yet */
+"custom_application.empty_title" = "아직 추가한 앱 없음";
+/* Could not find the app. Install it, or add it again. */
+"custom_application.error.not_installed" = "앱을 찾을 수 없습니다. 앱을 설치하거나 다시 추가하십시오.";
+/* Could not open the app. Open it yourself, then try again. */
+"custom_application.error.open_failed" = "앱을 열 수 없습니다. 앱을 직접 연 다음 다시 시도하십시오.";
+/* Only open the app */
+"custom_application.focus.none" = "앱만 열기";
+/* Go to the text field */
+"custom_application.focus.recorded" = "텍스트 필드로 이동";
+/* The text field is used when a button opens this app. The scroll area is used whenever this app is in front. */
+"custom_application.focus.scope_note" = "텍스트 필드는 버튼으로 이 앱을 열 때 사용됩니다. 스크롤 영역은 이 앱이 맨 앞에 있을 때마다 사용됩니다.";
+/* Not learned yet */
+"custom_application.focus.short.needs_learning" = "아직 학습 안 됨";
+/* Not set */
+"custom_application.focus.short.none" = "설정 안 됨";
+/* Learned */
+"custom_application.focus.short.recorded" = "학습됨";
+/* Shortcut */
+"custom_application.focus.short.shortcut" = "단축키";
+/* Go to the text field with a shortcut */
+"custom_application.focus.shortcut" = "단축키를 사용하여 텍스트 필드로 이동";
+/* Learn the Text Field Instead */
+"custom_application.focus.shortcut_back" = "대신 텍스트 필드 학습";
+/* Some apps have their own shortcut for going to the text field. */
+"custom_application.focus.shortcut_hint" = "일부 앱에는 텍스트 필드로 이동하는 자체 단축키가 있습니다.";
+/* Use a Shortcut Instead */
+"custom_application.focus.shortcut_use" = "대신 단축키 사용";
+/* When a Button Opens This App */
+"custom_application.focus_strategy" = "버튼으로 이 앱을 열 때";
+/* Set Up */
+"custom_application.go_configure" = "설정하기";
+/* No app chosen */
+"custom_application.not_configured" = "선택한 앱 없음";
+/* Teach ClickMic where each app’s text field and scroll area are. */
+"custom_application.page.subtitle" = "각 앱의 텍스트 필드와 스크롤 영역이 어디인지 ClickMic에 알려 주십시오.";
+/* Choose an App */
+"custom_application.picker.title" = "앱 선택";
+/* Delete This App’s Settings */
+"custom_application.remove" = "이 앱의 설정 삭제";
+/* To delete this app’s settings, first choose another action for the buttons above (%1$d). */
+"custom_application.remove_blocked" = "이 앱의 설정을 삭제하려면 먼저 위의 버튼(%1$d개)에 다른 동작을 선택하십시오.";
+/* Delete Settings */
+"custom_application.remove_confirm_action" = "설정 삭제";
+/* This deletes what ClickMic saved for this app: its text field, its shortcut and its scroll area. The app itself stays on your Mac. If buttons of your other remotes open this app, they will show “No app chosen”. */
+"custom_application.remove_confirm_message" = "이 앱에 대해 ClickMic이 저장한 텍스트 필드, 단축키 및 스크롤 영역이 삭제됩니다. 앱 자체는 Mac에 그대로 남아 있습니다. 다른 리모컨에 이 앱을 여는 버튼이 있으면 그 버튼에는 ‘선택한 앱 없음’이 표시됩니다.";
+/* Delete the settings for “%1$@”? */
+"custom_application.remove_confirm_title" = "‘%1$@’의 설정을 삭제하겠습니까?";
+/* Click “Record Shortcut”, then press the shortcut that goes to the text field in this app. ClickMic will open the app first, then press it for you. */
+"custom_application.shortcut.editor_instructions" = "‘단축키 입력’을 클릭한 다음 이 앱에서 텍스트 필드로 이동하는 단축키를 누르십시오. ClickMic이 먼저 앱을 연 다음 그 단축키를 대신 누릅니다.";
+/* Text field: %1$@ · Scroll area: %2$@ */
+"custom_application.status.compact" = "텍스트 필드: %1$@ · 스크롤 영역: %2$@";
+/* When opened: %1$@ · Scroll area: %2$@ */
+"custom_application.status.line" = "앱을 열 때: %1$@ · 스크롤 영역: %2$@";
+/* App to Open */
+"custom_application.target" = "열 앱";
+/* Test Opening the App */
+"custom_application.test" = "앱 열기 테스트";
+
+/* Copy Problem Report */
+"diagnostics.logs.copy_summary" = "문제 리포트 복사";
+/* Logs are plain text files that stay on this Mac. The problem report has no personal details. */
+"diagnostics.logs.privacy" = "로그는 일반 텍스트 파일로 이 Mac에 저장됩니다. 문제 리포트에는 개인정보가 포함되지 않습니다.";
+/* Show Logs in Finder */
+"diagnostics.logs.show_in_finder" = "Finder에서 로그 보기";
+/* Logs and problem report */
+"diagnostics.logs.title" = "로그 및 문제 리포트";
+
+/* Clear */
+"keyboard.key.clear" = "Clear";
+/* Delete */
+"keyboard.key.delete" = "Delete";
+/* Down Arrow */
+"keyboard.key.down" = "아래쪽 화살표";
+/* End */
+"keyboard.key.end" = "End";
+/* Enter */
+"keyboard.key.enter" = "Enter";
+/* Escape */
+"keyboard.key.escape" = "Escape";
+/* Help */
+"keyboard.key.help" = "Help";
+/* Home */
+"keyboard.key.home" = "Home";
+/* Left Arrow */
+"keyboard.key.left" = "왼쪽 화살표";
+/* Page Down */
+"keyboard.key.page_down" = "Page Down";
+/* Page Up */
+"keyboard.key.page_up" = "Page Up";
+/* Return */
+"keyboard.key.return" = "Return";
+/* Right Arrow */
+"keyboard.key.right" = "오른쪽 화살표";
+/* Space */
+"keyboard.key.space" = "스페이스 바";
+/* Tab */
+"keyboard.key.tab" = "Tab";
+/* Up Arrow */
+"keyboard.key.up" = "위쪽 화살표";
+/* Key %1$@ */
+"keyboard.key_code" = "키 %1$@";
+/* L */
+"keyboard.modifier.left" = "좌";
+/* R */
+"keyboard.modifier.right" = "우";
+
+/* System Default */
+"language.system" = "시스템 기본";
+
+/* About ClickMic */
+"menu.about" = "ClickMic에 관하여";
+/* Edit */
+"menu.edit" = "편집";
+/* File */
+"menu.file" = "파일";
+/* Go */
+"menu.go" = "이동";
+/* Language */
+"menu.language" = "언어";
+/* %1$@ battery: %2$@ */
+"menu.named_remote_battery" = "%1$@ 배터리: %2$@";
+/* Show Logs in Finder */
+"menu.open_log_folder" = "Finder에서 로그 보기";
+/* Open Main Window */
+"menu.open_settings" = "메인 윈도우 열기";
+/* Remote battery: %1$@ */
+"menu.remote_battery" = "리모컨 배터리: %1$@";
+/* Show Logs in Finder */
+"menu.show_logs" = "Finder에서 로그 보기";
+/* Window */
+"menu.window" = "윈도우";
+
+/* Close Message */
+"notice.accessibility.dismiss" = "메시지 닫기";
+/* Error:  */
+"notice.accessibility.error_prefix" = "오류: ";
+/* Warning:  */
+"notice.accessibility.warning_prefix" = "경고: ";
+/* Open System Settings */
+"notice.action.open_system_settings" = "시스템 설정 열기";
+/* Try Again */
+"notice.action.retry" = "다시 시도";
+
+/* Back */
+"onboarding.action.back" = "뒤로";
+/* Continue */
+"onboarding.action.continue" = "계속";
+/* Open ClickMic */
+"onboarding.action.open_app" = "ClickMic 열기";
+/* Start Setup */
+"onboarding.action.start" = "설정 시작";
+/* ClickMic sends your voice to it. Your voice typing app listens to it. */
+"onboarding.audio.detail" = "ClickMic은 음성을 가상 마이크로 보내고, 음성 입력 앱은 가상 마이크의 소리를 듣습니다.";
+/* Only BlackHole 2ch and ClickMic work here. */
+"onboarding.audio.help" = "여기에서는 BlackHole 2ch 및 ClickMic만 사용할 수 있습니다.";
+/* Open Install Instructions */
+"onboarding.audio.install_instructions" = "설치 방법 보기";
+/* Choose a virtual microphone. */
+"onboarding.audio.select_required" = "가상 마이크를 선택하십시오.";
+/* Choose a Virtual Microphone */
+"onboarding.audio.title" = "가상 마이크 선택";
+/* The remote is connected and its buttons work */
+"onboarding.complete.controls" = "리모컨이 연결되어 있고 버튼이 작동함";
+/* Hold the voice button and speak. You can change all settings later. */
+"onboarding.complete.detail" = "음성 버튼을 누른 채로 말하십시오. 모든 설정은 나중에 변경할 수 있습니다.";
+/* Could not find a microphone. Connect one, then choose it on the Connection page. */
+"onboarding.complete.no_microphone.detail" = "마이크를 찾을 수 없습니다. 마이크를 연결한 다음 ‘연결’ 페이지에서 선택하십시오.";
+/* Setup is done, but there is no microphone */
+"onboarding.complete.no_microphone.title" = "설정은 완료되었지만 마이크가 없음";
+/* When you get a remote, add it on the Connection page. */
+"onboarding.complete.no_remote.add_remote" = "리모컨이 생기면 ‘연결’ 페이지에서 추가하십시오.";
+/* The microphone turns on by itself. You can change this on the Connection page. */
+"onboarding.complete.no_remote.automatic" = "마이크는 자동으로 켜집니다. 이 설정은 ‘연결’ 페이지에서 변경할 수 있습니다.";
+/* You can now speak with this Mac’s microphone. The first time, macOS asks for permission to use it. */
+"onboarding.complete.no_remote.detail" = "이제 이 Mac의 마이크로 말할 수 있습니다. 처음 사용할 때 macOS가 마이크 사용 권한을 요청합니다.";
+/* Click “%1$@” in the menu bar or on the Connection page. */
+"onboarding.complete.no_remote.turn_on" = "메뉴 막대 또는 ‘연결’ 페이지에서 ‘%1$@’를 클릭하십시오.";
+/* In your voice typing app, choose %1$@ as the microphone. */
+"onboarding.complete.no_remote.voice_app" = "음성 입력 앱에서 마이크로 %1$@을(를) 선택하십시오.";
+/* Hold %1$@ while you speak. Your voice typing app must use the same key. */
+"onboarding.complete.no_remote.voice_key.hold" = "%1$@ 키를 누른 채로 말하십시오. 음성 입력 앱에서도 같은 키를 사용해야 합니다.";
+/* Press %1$@ to start, press it again to stop. Your voice typing app must use the same key. */
+"onboarding.complete.no_remote.voice_key.toggle" = "%1$@ 키를 눌러 시작하고, 다시 눌러 중단하십시오. 음성 입력 앱에서도 같은 키를 사용해야 합니다.";
+/* ClickMic is ready */
+"onboarding.complete.title" = "ClickMic 준비 완료";
+/* Almost ready */
+"onboarding.complete.unfinished.title" = "거의 완료됨";
+/* Voice typing works */
+"onboarding.complete.voice" = "음성 입력이 작동함";
+/* Connected to %1$@ */
+"onboarding.control_source.connected_model" = "%1$@ 연결됨";
+/* ClickMic works with these 2 Xiaomi Bluetooth remotes. */
+"onboarding.control_source.detail" = "ClickMic은 다음 2가지 Xiaomi Bluetooth 리모컨에서 작동합니다.";
+/* Checking %1$@… */
+"onboarding.control_source.identifying_model" = "%1$@ 확인 중…";
+/* Press a button again, so that ClickMic can check the model. Use any button except the voice button. */
+"onboarding.control_source.identifying_model_detail" = "ClickMic이 모델을 확인할 수 있도록 음성 버튼을 제외한 아무 버튼이나 다시 누르십시오.";
+/* Use this Mac’s microphone now and add a remote later. */
+"onboarding.control_source.no_remote.detail" = "지금은 이 Mac의 마이크를 사용하고 나중에 리모컨을 추가합니다.";
+/* No remote yet */
+"onboarding.control_source.no_remote.title" = "아직 리모컨 없음";
+/* Looking for %1$@… */
+"onboarding.control_source.searching_model" = "%1$@ 찾는 중…";
+/* Choose Your Remote */
+"onboarding.control_source.title" = "리모컨 선택";
+/* It has a white light at the bottom. */
+"onboarding.control_source.xiaomi_remote.with_light" = "하단에 흰색 표시등이 있습니다.";
+/* It has no light at the bottom. */
+"onboarding.control_source.xiaomi_remote.without_light" = "하단에 표시등이 없습니다.";
+/* The buttons work */
+"onboarding.controls.ready" = "버튼이 작동함";
+/* Try 3 Buttons */
+"onboarding.controls.title" = "버튼 3개 눌러 보기";
+/* %1$@ more to go */
+"onboarding.controls.waiting" = "%1$@개 남음";
+/* Press any 3 different buttons on the remote, except the voice button. */
+"onboarding.controls.xiaomi.detail" = "리모컨에서 음성 버튼을 제외한 서로 다른 버튼 3개를 누르십시오.";
+/* Copy Problem Report */
+"onboarding.diagnostics.copy" = "문제 리포트 복사";
+/* Having trouble? */
+"onboarding.help.title" = "문제가 있습니까?";
+/* To start voice typing for you and run the actions of your buttons */
+"onboarding.permissions.accessibility.detail" = "음성 입력을 대신 시작하고 버튼의 동작을 실행하는 데 필요";
+/* Allow */
+"onboarding.permissions.allow" = "허용";
+/* To find and connect your remote */
+"onboarding.permissions.bluetooth.detail" = "리모컨을 찾아 연결하는 데 필요";
+/* Your remote works only when all of them are allowed. */
+"onboarding.permissions.detail" = "모두 허용해야 리모컨이 작동합니다.";
+/* Nothing happens? Go to System Settings > Privacy & Security, choose the permission and turn on ClickMic. Then come back here. */
+"onboarding.permissions.help" = "아무 반응이 없습니까? 시스템 설정 > 개인정보 보호 및 보안으로 이동하여 해당 권한을 선택하고 ClickMic을 켜십시오. 그런 다음 여기로 돌아오십시오.";
+/* To notice when you press a button on the remote */
+"onboarding.permissions.input.detail" = "리모컨의 버튼 입력을 인식하는 데 필요";
+/* To notice the key that starts voice typing */
+"onboarding.permissions.input.no_remote.detail" = "음성 입력을 시작하는 키를 인식하는 데 필요";
+/* macOS asks for the microphone later, when you first use it. */
+"onboarding.permissions.no_remote.detail" = "마이크 권한은 나중에 마이크를 처음 사용할 때 macOS가 요청합니다.";
+/* Allow One Permission */
+"onboarding.permissions.no_remote.title" = "권한 1개 허용";
+/* Allow 3 Permissions */
+"onboarding.permissions.title" = "권한 3개 허용";
+/* Prepare */
+"onboarding.phase.prepare" = "준비";
+/* Set Up */
+"onboarding.phase.setup" = "설정";
+/* Try It */
+"onboarding.phase.try_it" = "사용해 보기";
+/* Step %1$@ of %2$@: %3$@ */
+"onboarding.progress" = "%2$@단계 중 %1$@단계: %3$@";
+/* Check Again */
+"onboarding.recovery.audio.no_output_device.action" = "다시 확인";
+/* Install the free BlackHole 2ch, or build the ClickMic driver from the source code. Then click “Check Again”. */
+"onboarding.recovery.audio.no_output_device.detail" = "무료인 BlackHole 2ch 또는 소스 코드로 빌드한 ClickMic 드라이버를 설치하십시오. 그런 다음 ‘다시 확인’을 클릭하십시오.";
+/* Virtual microphone not found */
+"onboarding.recovery.audio.no_output_device.title" = "가상 마이크를 찾을 수 없음";
+/* Try Again */
+"onboarding.recovery.audio.output_not_ready.action" = "다시 시도";
+/* Click “Try Again”, or choose another one in the list above. */
+"onboarding.recovery.audio.output_not_ready.detail" = "‘다시 시도’를 클릭하거나 위의 목록에서 다른 가상 마이크를 선택하십시오.";
+/* The virtual microphone is not working */
+"onboarding.recovery.audio.output_not_ready.title" = "가상 마이크가 작동하지 않음";
+/* Check Again */
+"onboarding.recovery.audio.selected_device_missing.action" = "다시 확인";
+/* Choose another one in the list above. */
+"onboarding.recovery.audio.selected_device_missing.detail" = "위의 목록에서 다른 가상 마이크를 선택하십시오.";
+/* The virtual microphone you chose is not available */
+"onboarding.recovery.audio.selected_device_missing.title" = "선택한 가상 마이크를 사용할 수 없음";
+/* Go to That Step */
+"onboarding.recovery.complete.runtime_regressed.action" = "해당 단계로 이동";
+/* Something has changed since you finished it. Go back and fix it before you open ClickMic. */
+"onboarding.recovery.complete.runtime_regressed.detail" = "이 단계를 완료한 후에 변경된 사항이 있습니다. ClickMic을 열기 전에 이 단계로 돌아가 해결하십시오.";
+/* One step needs to be fixed */
+"onboarding.recovery.complete.runtime_regressed.title" = "해결해야 할 단계가 있음";
+/* Check Again */
+"onboarding.recovery.controls.not_confirmed.action" = "다시 확인";
+/* Press 3 different buttons, except the voice button. Nothing happens? Reconnect the remote and press them again. */
+"onboarding.recovery.controls.not_confirmed.detail" = "음성 버튼을 제외한 서로 다른 버튼 3개를 누르십시오. 아무 반응이 없습니까? 리모컨을 다시 연결한 다음 버튼을 다시 누르십시오.";
+/* Check Again */
+"onboarding.recovery.remote.button_not_ready.action" = "다시 확인";
+/* Nothing happens? Reconnect the remote, then press any button except the voice button. */
+"onboarding.recovery.remote.button_not_ready.detail" = "아무 반응이 없습니까? 리모컨을 다시 연결한 다음 음성 버튼을 제외한 아무 버튼이나 누르십시오.";
+/* Try Again */
+"onboarding.recovery.voice.audio_delivery_failed.action" = "다시 시도";
+/* ClickMic heard you, but could not pass everything on. Click “Try Again”, then speak again. */
+"onboarding.recovery.voice.audio_delivery_failed.detail" = "ClickMic이 음성을 들었지만 전부 전달하지는 못했습니다. ‘다시 시도’를 클릭한 다음 다시 말하십시오.";
+/* Your voice did not fully reach the virtual microphone */
+"onboarding.recovery.voice.audio_delivery_failed.title" = "음성이 가상 마이크에 모두 전달되지 않음";
+/* Try Again */
+"onboarding.recovery.voice.external_tool_no_commit.action" = "다시 시도";
+/* ClickMic heard you, but no text appeared */
+"onboarding.recovery.voice.external_tool_no_commit.title" = "ClickMic이 음성을 들었지만 텍스트가 나타나지 않음";
+/* Try Again */
+"onboarding.recovery.voice.input_target_focus_lost.action" = "다시 시도";
+/* Click “Try Again”, then speak again. Stay in this window until the text appears. */
+"onboarding.recovery.voice.input_target_focus_lost.detail" = "‘다시 시도’를 클릭한 다음 다시 말하십시오. 텍스트가 나타날 때까지 이 윈도우를 벗어나지 마십시오.";
+/* The cursor left the text field */
+"onboarding.recovery.voice.input_target_focus_lost.title" = "커서가 텍스트 필드를 벗어남";
+/* Try Again */
+"onboarding.recovery.voice.input_target_not_ready.action" = "다시 시도";
+/* Click “Try Again”. When the cursor is in the text field, speak again. */
+"onboarding.recovery.voice.input_target_not_ready.detail" = "‘다시 시도’를 클릭하십시오. 커서가 텍스트 필드에 나타나면 다시 말하십시오.";
+/* The text field was not ready */
+"onboarding.recovery.voice.input_target_not_ready.title" = "텍스트 필드가 준비되지 않았음";
+/* Try Again */
+"onboarding.recovery.voice.manual_input.action" = "다시 시도";
+/* Click “Try Again”, then use only the voice button on the remote. */
+"onboarding.recovery.voice.manual_input.detail" = "‘다시 시도’를 클릭한 다음 리모컨의 음성 버튼만 사용하십시오.";
+/* The text was typed on the keyboard */
+"onboarding.recovery.voice.manual_input.title" = "키보드로 입력한 텍스트임";
+/* Try Again */
+"onboarding.recovery.voice.no_samples.action" = "다시 시도";
+/* Click “Try Again”, then hold the voice button while you speak. */
+"onboarding.recovery.voice.no_samples.detail" = "‘다시 시도’를 클릭한 다음 음성 버튼을 누른 채로 말하십시오.";
+/* No sound came from the remote */
+"onboarding.recovery.voice.no_samples.title" = "리모컨에서 소리가 들어오지 않음";
+/* Button press received */
+"onboarding.remote.button_received" = "버튼 입력 확인됨";
+/* Waiting for a button press… */
+"onboarding.remote.button_waiting" = "버튼을 누르기를 기다리는 중…";
+/* Press the OK button in the center or an arrow button. */
+"onboarding.remote.button_waiting_detail" = "가운데의 확인 버튼이나 방향 버튼을 누르십시오.";
+/* Connected to your remote */
+"onboarding.remote.connected" = "리모컨 연결됨";
+/* Pair it, then press one button to check that it works. */
+"onboarding.remote.detail" = "리모컨을 페어링한 다음 버튼을 하나 눌러 작동하는지 확인하십시오.";
+/* Hold the Home and Menu buttons together to start pairing. */
+"onboarding.remote.first_pairing.pair" = "홈 버튼과 메뉴 버튼을 동시에 길게 눌러 페어링을 시작하십시오.";
+/* First time? Pair it like this */
+"onboarding.remote.first_pairing.title" = "처음 페어링하는 방법";
+/* Hold the TV button for about 2 seconds until the white light at the bottom starts flashing. */
+"onboarding.remote.first_pairing.wake" = "하단의 흰색 표시등이 깜박이기 시작할 때까지 TV 버튼을 약 2초 동안 길게 누르십시오.";
+/* Hold the TV button for about 2 seconds. */
+"onboarding.remote.first_pairing.wake_without_light" = "TV 버튼을 약 2초 동안 길게 누르십시오.";
+/* Quit or pause other keyboard or mouse tools, then click “Check Again”. */
+"onboarding.remote.hid_busy.detail" = "다른 키보드 또는 마우스 도구를 종료하거나 일시 정지한 다음 ‘다시 확인’을 클릭하십시오.";
+/* In Karabiner-Elements, open “Devices”. Turn off “Modify events” for this remote or set it to “Ignore”, then click “Check Again”. */
+"onboarding.remote.hid_busy.karabiner_detail" = "Karabiner-Elements에서 ‘Devices’를 여십시오. 이 리모컨의 ‘Modify events’를 끄거나 ‘Ignore’로 설정한 다음 ‘다시 확인’을 클릭하십시오.";
+/* Another app is using the remote */
+"onboarding.remote.hid_busy.title" = "다른 앱이 리모컨을 사용하고 있음";
+/* Open Bluetooth Settings */
+"onboarding.remote.open_bluetooth" = "Bluetooth 설정 열기";
+/* Step 2: hold the 2 lit buttons, Home and Menu, together */
+"onboarding.remote.picture.pair" = "2단계: 주황색으로 표시된 홈 버튼과 메뉴 버튼을 동시에 길게 누르기";
+/* Looking for your remote… */
+"onboarding.remote.searching" = "리모컨 찾는 중…";
+/* Keep it near your Mac. Already paired? Press any button to wake it. */
+"onboarding.remote.searching_detail" = "리모컨을 Mac 가까이에 두십시오. 이미 페어링했습니까? 아무 버튼이나 눌러 리모컨을 깨우십시오.";
+/* Connect Your Remote */
+"onboarding.remote.title" = "리모컨 연결";
+/* This step checks the other buttons. Press the OK button in the center or an arrow button. */
+"onboarding.remote.voice_button_mistake.detail" = "이 단계에서는 다른 버튼을 확인합니다. 가운데의 확인 버튼이나 방향 버튼을 누르십시오.";
+/* That was the voice button */
+"onboarding.remote.voice_button_mistake.title" = "음성 버튼을 눌렀음";
+/* Choose your remote on the left */
+"onboarding.remote_availability.illustration" = "왼쪽에서 리모컨 선택";
+/* Quit apps that are asking for a password or use “Secure Keyboard Entry”, then click “Check Again”. */
+"onboarding.secure_input.detail" = "암호를 요청하거나 ‘보안 키보드 엔트리’를 사용하는 앱을 종료한 다음 ‘다시 확인’을 클릭하십시오.";
+/* Still not working? Lock your Mac, unlock it with your password, then click “Check Again”. */
+"onboarding.secure_input.help" = "여전히 작동하지 않습니까? Mac을 잠그고 암호로 잠금을 해제한 다음 ‘다시 확인’을 클릭하십시오.";
+/* Check Again */
+"onboarding.secure_input.recheck" = "다시 확인";
+/* macOS may be blocking the remote’s buttons */
+"onboarding.secure_input.title" = "macOS가 리모컨 버튼을 차단하고 있을 수 있음";
+/* The virtual microphone is not working */
+"onboarding.voice_test.configuration.app_audio_output" = "가상 마이크가 작동하지 않음";
+/* Chosen: %1$@ */
+"onboarding.voice_test.configuration.audio_output_not_ready" = "선택됨: %1$@";
+/* Check all the boxes above to continue. */
+"onboarding.voice_test.configuration.detail" = "계속하려면 위의 체크상자를 모두 선택하십시오.";
+/* Keep this setting. ClickMic presses Fn for you when you start and when you stop. */
+"onboarding.voice_test.configuration.gesture_bridged_hint" = "이 설정을 유지하십시오. 말하기를 시작하고 중단할 때 ClickMic이 Fn 키를 대신 누릅니다.";
+/* Its voice key is Fn, set to “hold to talk” */
+"onboarding.voice_test.configuration.gesture_checkbox.hold" = "음성 키가 Fn이고 ‘누르고 말하기’로 설정되어 있음";
+/* Its voice key is Fn, set to “press to start, press again to stop” */
+"onboarding.voice_test.configuration.gesture_checkbox.toggle" = "음성 키가 Fn이고 ‘눌러서 시작, 다시 눌러서 중단’으로 설정되어 있음";
+/* It is ready to use, and ClickMic switches to its input source for you */
+"onboarding.voice_test.configuration.input_method_auto_switch_checkbox" = "앱을 사용할 준비가 되었으며 ClickMic이 앱의 입력 소스로 자동 전환함";
+/* If it is an input source: it is active, or its “global shortcut” or “global voice activation” is on */
+"onboarding.voice_test.configuration.input_method_checkbox" = "입력 소스인 경우: 현재 사용 중이거나 ‘전역 단축키’ 또는 ‘전역 음성 활성화’가 켜져 있음";
+/* %1$@: check that it is open with voice typing turned on, that its voice key is set as described above, and that its microphone is “%2$@”. */
+"onboarding.voice_test.configuration.no_commit.no_global" = "%1$@: 앱이 열려 있고 음성 입력이 켜져 있는지, 음성 키가 위의 설명대로 설정되어 있는지, 마이크가 ‘%2$@’(으)로 설정되어 있는지 확인하십시오.";
+/* Its voice key is Fn, set to “Hold to Talk” or “Long Press Mode” */
+"onboarding.voice_test.configuration.other_hold_checkbox" = "음성 키가 Fn이고 ‘누르고 말하기’ 또는 ‘길게 누르기 모드’로 설정되어 있음";
+/* %1$@: check these settings first */
+"onboarding.voice_test.configuration.title" = "%1$@: 먼저 다음 설정을 확인하십시오";
+/* Hold the voice button while you speak, then release it. */
+"onboarding.voice_test.gesture" = "음성 버튼을 누른 채로 말한 다음 손을 떼십시오.";
+/* This text was typed on the keyboard. Hold the voice button and speak. */
+"onboarding.voice_test.manual_input" = "이 텍스트는 키보드로 입력되었습니다. 음성 버튼을 누른 채로 말하십시오.";
+/* Its microphone is “%1$@” */
+"onboarding.voice_test.microphone_confirmation.checkbox" = "마이크가 ‘%1$@’(으)로 설정되어 있음";
+/* Try saying: ClickMic is connected */
+"onboarding.voice_test.placeholder" = "이렇게 말해 보십시오: ClickMic이 연결되었습니다";
+/* Listening… */
+"onboarding.voice_test.receiving" = "듣는 중…";
+/* Voice typing works */
+"onboarding.voice_test.success" = "음성 입력이 작동함";
+/* Test Voice Typing */
+"onboarding.voice_test.title" = "음성 입력 테스트";
+/* Open your voice typing app first */
+"onboarding.voice_test.tool_not_running" = "먼저 음성 입력 앱을 여십시오";
+/* If the app misses quiet speech, try 200–400%. Background noise gets louder, too. */
+"onboarding.voice_test.volume.detail" = "작게 말할 때 앱이 잘 듣지 못하면 200~400%로 시도해 보십시오. 주변 소음도 함께 커집니다.";
+/* Adjust the Volume */
+"onboarding.voice_test.volume.title" = "음량 조절";
+/* Voice received. Waiting for the text… */
+"onboarding.voice_test.waiting_text" = "음성을 받았습니다. 텍스트를 기다리는 중…";
+/* Waiting for you to speak… */
+"onboarding.voice_test.waiting_voice" = "말하기를 기다리는 중…";
+/* You can change this later on the Voice Typing page. */
+"onboarding.voice_tool.detail" = "나중에 ‘음성 입력’ 페이지에서 변경할 수 있습니다.";
+/* Set the Voice Key to Fn */
+"onboarding.voice_tool.guide.configure_other" = "음성 키를 Fn으로 설정";
+/* In the app’s shortcut settings, set “Hold to Talk” or “Long Press Mode” to Fn. */
+"onboarding.voice_tool.guide.configure_other.detail" = "앱의 단축키 설정에서 ‘누르고 말하기’ 또는 ‘길게 누르기 모드’를 Fn으로 설정하십시오.";
+/* Set the Voice Key to Fn */
+"onboarding.voice_tool.guide.configure_typeless" = "음성 키를 Fn으로 설정";
+/* In Typeless, set the voice key to Fn: press to start, press again to stop. */
+"onboarding.voice_tool.guide.configure_typeless.detail" = "Typeless에서 음성 키를 Fn으로 설정하십시오. 눌러서 시작하고 다시 눌러서 중단합니다.";
+/* Choose the Virtual Microphone in Vokie */
+"onboarding.voice_tool.guide.configure_vokie" = "Vokie에서 가상 마이크 선택";
+/* First open every step on the right. */
+"onboarding.voice_tool.guide.continue_hint" = "먼저 오른쪽의 모든 단계를 여십시오.";
+/* Click each step and follow it. */
+"onboarding.voice_tool.guide.detail" = "각 단계를 클릭하고 안내에 따르십시오.";
+/* Could not show the picture. Reopen ClickMic. */
+"onboarding.voice_tool.guide.image_missing" = "그림을 표시할 수 없습니다. ClickMic을 종료하고 다시 여십시오.";
+/* First choose an available input source. */
+"onboarding.voice_tool.guide.input_source_hint" = "먼저 사용할 수 있는 입력 소스를 선택하십시오.";
+/* Open Your App and Choose Its Microphone */
+"onboarding.voice_tool.guide.open_other" = "앱을 열고 마이크 선택";
+/* In the app’s audio settings, choose the virtual microphone (BlackHole 2ch or ClickMic). */
+"onboarding.voice_tool.guide.open_other.detail" = "앱의 오디오 설정에서 가상 마이크(BlackHole 2ch 또는 ClickMic)를 선택하십시오.";
+/* Open Typeless and Choose Its Microphone */
+"onboarding.voice_tool.guide.open_typeless" = "Typeless를 열고 마이크 선택";
+/* In Typeless’s settings, choose the virtual microphone (BlackHole 2ch or ClickMic). Keep Typeless running in the background. */
+"onboarding.voice_tool.guide.open_typeless.detail" = "Typeless의 설정에서 가상 마이크(BlackHole 2ch 또는 ClickMic)를 선택하십시오. Typeless를 백그라운드에서 계속 실행해 두십시오.";
+/* Open Vokie and Set Its Voice Key to Fn */
+"onboarding.voice_tool.guide.open_vokie" = "Vokie를 열고 음성 키를 Fn으로 설정";
+/* Opened */
+"onboarding.voice_tool.guide.opened" = "열어 봄";
+/* Stop macOS From Using the Fn Key */
+"onboarding.voice_tool.guide.release_system_fn" = "macOS가 Fn 키를 사용하지 않도록 설정";
+/* Clear the Fn Shortcuts in WeChat and Feishu */
+"onboarding.voice_tool.guide.release_wechat_feishu_fn" = "WeChat 및 Feishu의 Fn 단축키 지우기";
+/* Feishu */
+"onboarding.voice_tool.guide.screenshot.feishu_app" = "Feishu";
+/* In Feishu’s shortcut settings (“快捷键设置”), click “语音输入” and clear its Fn shortcut. */
+"onboarding.voice_tool.guide.screenshot.feishu_settings_remove_shortcuts" = "Feishu의 단축키 설정(‘快捷键设置’)에서 ‘语音输入’ 항목을 클릭하고 Fn 단축키를 지우십시오.";
+/* In System Settings > Keyboard (“键盘”), set “Press 🌐 key to” (“按下🌐键时”) to “Do Nothing” (“不执行任何操作”). */
+"onboarding.voice_tool.guide.screenshot.system_fn" = "시스템 설정 > 키보드(‘键盘’)에서 ‘🌐 키를 누를 때 실행할 동작’(‘按下🌐键时’)을 ‘안 함’(‘不执行任何操作’)으로 설정하십시오.";
+/* On Vokie’s home page (“首页”), set the voice key (“普通输入”) to Fn. */
+"onboarding.voice_tool.guide.screenshot.vokie_step_1" = "Vokie의 홈 화면(‘首页’)에서 음성 키(‘普通输入’)를 Fn으로 설정하십시오.";
+/* In Vokie’s General settings (“通用”), choose the microphone (“麦克风”) that you chose in ClickMic. The name in the picture is only an example. */
+"onboarding.voice_tool.guide.screenshot.vokie_step_2" = "Vokie의 일반 설정(‘通用’)에서 마이크(‘麦克风’)를 ClickMic에서 선택한 것과 같은 마이크로 설정하십시오. 그림에 있는 이름은 예시일 뿐입니다.";
+/* WeChat */
+"onboarding.voice_tool.guide.screenshot.wechat_app" = "WeChat";
+/* In WeChat’s settings, open Shortcuts (“快捷键”). If Fn is in one of the 2 fields next to “语音输入文字”, clear it. */
+"onboarding.voice_tool.guide.screenshot.wechat_app_shortcuts" = "WeChat의 설정에서 단축키(‘快捷键’)를 여십시오. ‘语音输入文字’ 옆에 있는 2개의 필드 중 하나에 Fn이 있으면 지우십시오.";
+/* Set Up Your Voice Typing App */
+"onboarding.voice_tool.guide.title" = "음성 입력 앱 설정";
+/* Click to enlarge */
+"onboarding.voice_tool.guide.zoom" = "클릭하여 확대";
+/* Current input source */
+"onboarding.voice_tool.input_source.current" = "현재 입력 소스";
+/* Unknown */
+"onboarding.voice_tool.input_source.unknown" = "알 수 없음";
+/* Your app is not listed? Choose “Other app”. */
+"onboarding.voice_tool.none_detected" = "사용하는 앱이 목록에 없습니까? ‘다른 앱’을 선택하십시오.";
+/* Any app or input source that is not listed below */
+"onboarding.voice_tool.other.detail" = "아래 목록에 없는 모든 앱 또는 입력 소스";
+/* Other app */
+"onboarding.voice_tool.other.title" = "다른 앱";
+/* %1$@ is not running. Click “Open App”, then test again. */
+"onboarding.voice_tool.runtime.not_running" = "%1$@ 앱이 실행 중이 아닙니다. ‘앱 열기’를 클릭한 다음 다시 테스트하십시오.";
+/* Open App */
+"onboarding.voice_tool.runtime.reopen" = "앱 열기";
+/* %1$@ may not be running. Click “Open App”, then test again. */
+"onboarding.voice_tool.runtime.unknown" = "%1$@ 앱이 실행 중이 아닐 수 있습니다. ‘앱 열기’를 클릭한 다음 다시 테스트하십시오.";
+/* Not installed */
+"onboarding.voice_tool.status.not_installed" = "설치 안 됨";
+/* macOS still uses the Fn key */
+"onboarding.voice_tool.system_fn.conflict" = "macOS가 여전히 Fn 키를 사용함";
+/* In System Settings > Keyboard, set “Press 🌐 key to” or “Press fn key to” to “Do Nothing”. */
+"onboarding.voice_tool.system_fn.detail" = "시스템 설정 > 키보드에서 ‘🌐 키를 누를 때 실행할 동작’ 또는 ‘fn 키를 누를 때 실행할 동작’을 ‘안 함’으로 설정하십시오.";
+/* Open Keyboard Settings */
+"onboarding.voice_tool.system_fn.open_settings" = "키보드 설정 열기";
+/* macOS does not use the Fn key */
+"onboarding.voice_tool.system_fn.ready" = "macOS가 Fn 키를 사용하지 않음";
+/* Which app do you use for voice typing? */
+"onboarding.voice_tool.title" = "음성 입력 앱 선택";
+/* Also translates and answers questions */
+"onboarding.voice_tool.typeless.detail" = "번역하거나 질문에 답변할 수도 있음";
+/* Typeless */
+"onboarding.voice_tool.typeless.title" = "Typeless";
+/* Shows the text as you speak and tidies it up */
+"onboarding.voice_tool.vokie.detail" = "말하는 동안 텍스트를 표시하고 다듬어 줌";
+/* Vokie */
+"onboarding.voice_tool.vokie.title" = "Vokie";
+/* vokie.com */
+"onboarding.voice_tool.vokie.website" = "vokie.com";
+/* Only a few steps, and each one is checked right away. */
+"onboarding.welcome.detail" = "몇 단계만 거치면 되며, 각 단계는 바로 확인됩니다.";
+/* Change the volume, scroll and open apps with the remote. */
+"onboarding.welcome.feature.controls" = "리모컨으로 음량을 조절하고, 스크롤하고, 앱을 열 수 있습니다.";
+/* No remote yet? This Mac’s microphone works too. */
+"onboarding.welcome.feature.no_remote" = "아직 리모컨이 없습니까? 이 Mac의 마이크도 사용할 수 있습니다.";
+/* Speak instead of typing, in the apps you already use. */
+"onboarding.welcome.feature.voice" = "평소에 사용하는 앱에서 키보드 대신 말로 입력할 수 있습니다.";
+/* Turn Your Remote Into a Microphone */
+"onboarding.welcome.title" = "리모컨이 마이크가 됩니다";
+
+/* Lets ClickMic press keys in the app in front, find its text fields and scroll areas, and read what you said for History. */
+"permission.accessibility.description" = "ClickMic이 현재 앱에서 키를 누르고, 앱의 텍스트 필드와 스크롤 영역을 찾고, 말한 내용을 읽어 ‘기록’에 사용하도록 허용합니다.";
+/* Accessibility */
+"permission.accessibility.name.accessibility" = "손쉬운 사용";
+/* Device Control and Data Access */
+"permission.accessibility.name.device_control" = "기기 제어 및 데이터 접근";
+/* System & App Protection Override */
+"permission.accessibility.name.protection_override" = "시스템 및 앱 보호 기능 오버라이드";
+/* Accessibility (new name: %1$@) */
+"permission.accessibility.renamed" = "손쉬운 사용(새로운 이름: %1$@)";
+/* %{accessibility} */
+"permission.accessibility.title" = "%{accessibility}";
+/* Open System Settings */
+"permission.action.open_settings" = "시스템 설정 열기";
+/* Allow */
+"permission.action.request" = "허용";
+/* In System Settings, under Automation, turn on “System Events” for ClickMic. Then you can switch between light and dark mode. */
+"permission.automation.denied_notice" = "시스템 설정의 ‘자동화’에서 ClickMic의 ‘시스템 이벤트’를 켜십시오. 그러면 라이트 모드와 다크 모드를 전환할 수 있습니다.";
+/* Lets ClickMic switch between light and dark mode. macOS calls this controlling “System Events”. */
+"permission.automation.description" = "ClickMic이 라이트 모드와 다크 모드를 전환하도록 허용합니다. macOS에서는 이를 ‘시스템 이벤트’ 제어라고 합니다.";
+/* Automation */
+"permission.automation.title" = "자동화";
+/* Lets ClickMic connect to your remote and receive its button presses and your voice. */
+"permission.bluetooth.description" = "ClickMic이 리모컨에 연결하여 버튼 입력과 음성을 받도록 허용합니다.";
+/* Open Bluetooth Settings */
+"permission.bluetooth.open_connection" = "Bluetooth 설정 열기";
+/* Open Bluetooth Permission */
+"permission.bluetooth.open_privacy" = "Bluetooth 권한 열기";
+/* Bluetooth */
+"permission.bluetooth.title" = "Bluetooth";
+/* Steps to allow ClickMic to override system protections in System Settings */
+"permission.guide.accessibility_label" = "시스템 설정에서 ClickMic이 시스템 보호 기능을 오버라이드하도록 허용하는 단계";
+/* When you use the remote or a shortcut you set, ClickMic runs the action in the app in front and finds its text fields and scroll areas. With History on, it also reads the text field you speak into, in the apps you add.\nmacOS shows these warnings for every app that can control the whole Mac. */
+"permission.guide.scope.body" = "리모컨 또는 직접 설정한 단축키를 사용하면 ClickMic이 현재 앱에서 동작을 실행하고 앱의 텍스트 필드와 스크롤 영역을 찾습니다. ‘기록’을 켜면 추가한 앱에서 말로 입력하는 텍스트 필드도 읽습니다.\nmacOS는 Mac 전체를 제어할 수 있는 모든 앱에 대해 이러한 경고를 표시합니다.";
+/* How ClickMic Uses This Permission */
+"permission.guide.scope.title" = "ClickMic이 이 권한을 사용하는 방법";
+/* Allowed */
+"permission.guide.status.added" = "허용됨";
+/* ClickMic checks when you are done */
+"permission.guide.status.idle" = "완료하면 ClickMic이 자동으로 확인함";
+/* Click “+” below the list of apps. */
+"permission.guide.step.add" = "앱 목록 아래의 ‘+’를 클릭하십시오.";
+/* Confirm with Touch ID or your password. */
+"permission.guide.step.authenticate" = "Touch ID 또는 암호로 확인하십시오.";
+/* Choose “ClickMic” under “Recently Requested”. */
+"permission.guide.step.choose_app" = "‘최근 요청’에서 ‘ClickMic’을 선택하십시오.";
+/* Click “OK” for each warning, then click “Allow System & App Protection Override”. */
+"permission.guide.step.confirm" = "경고마다 ‘확인’을 클릭한 다음 “‘시스템 및 앱 보호 기능 오버라이드’ 허용”을 클릭하십시오.";
+/* Click “Override System Protections”. */
+"permission.guide.step.override" = "‘시스템 보호 기능 오버라이드’를 클릭하십시오.";
+/* %{accessibility_name} */
+"permission.guide.title" = "%{accessibility_name}";
+/* Drag ClickMic to the permission list */
+"permission.helper.accessibility_label" = "ClickMic을 권한 목록으로 드래그";
+/* Allowed */
+"permission.helper.added" = "허용됨";
+/* Added. Checking… */
+"permission.helper.checking" = "추가됨. 확인 중…";
+/* Drag this */
+"permission.helper.drag" = "이것을 드래그";
+/* Could not add it. Click “+”. */
+"permission.helper.drag_failed" = "추가할 수 없음. ‘+’를 클릭하십시오.";
+/* Drag to the list or click “+” */
+"permission.helper.hint" = "목록으로 드래그하거나 ‘+’를 클릭";
+/* ClickMic checks after you drop it */
+"permission.helper.idle" = "목록에 놓으면 ClickMic이 확인함";
+/* ClickMic */
+"permission.helper.product" = "ClickMic";
+/* Open System Settings */
+"permission.helper.reopen" = "시스템 설정 열기";
+/* Waiting for permission… */
+"permission.helper.waiting" = "권한을 기다리는 중…";
+/* Lets ClickMic notice when you press the remote’s buttons or your voice key. */
+"permission.input_monitoring.description" = "ClickMic이 리모컨 버튼과 음성 키 입력을 인식하도록 허용합니다.";
+/* Input Monitoring */
+"permission.input_monitoring.title" = "입력 모니터링";
+/* Allowed */
+"permission.status.enabled" = "허용됨";
+/* Not needed */
+"permission.status.not_needed" = "필요하지 않음";
+/* Not allowed */
+"permission.status.pending" = "허용 안 됨";
+
+/* Already allowed in System Settings? Remove ClickMic from the list there, then allow it again. */
+"permissions.upgrade_identity_help" = "시스템 설정에서 이미 허용했습니까? 해당 목록에서 ClickMic을 제거한 다음 다시 허용하십시오.";
+
+/* Back button */
+"remote.button.full.back" = "뒤로 버튼";
+/* Down button */
+"remote.button.full.down" = "아래쪽 버튼";
+/* Home button */
+"remote.button.full.home" = "홈 버튼";
+/* Left button */
+"remote.button.full.left" = "왼쪽 버튼";
+/* Menu button */
+"remote.button.full.menu" = "메뉴 버튼";
+/* OK button */
+"remote.button.full.ok" = "확인 버튼";
+/* Power button */
+"remote.button.full.power" = "전원 버튼";
+/* Right button */
+"remote.button.full.right" = "오른쪽 버튼";
+/* TV button */
+"remote.button.full.tv" = "TV 버튼";
+/* Up button */
+"remote.button.full.up" = "위쪽 버튼";
+/* Volume − */
+"remote.button.full.volume_down" = "음량 −";
+/* Volume + */
+"remote.button.full.volume_up" = "음량 +";
+/* Connected, but the buttons are not working. */
+"remote.card.detail.buttons_failed" = "연결되었지만 버튼이 작동하지 않습니다.";
+/* Canceled. Click “Connect” to try again. */
+"remote.card.detail.cancelled" = "취소되었습니다. 다시 시도하려면 ‘연결’을 클릭하십시오.";
+/* Connected. Checking the buttons and the microphone… */
+"remote.card.detail.checking" = "연결되었습니다. 버튼과 마이크 확인 중…";
+/* Connected. Checking the buttons and the microphone… */
+"remote.card.detail.confirming" = "연결되었습니다. 버튼과 마이크 확인 중…";
+/* Connected and ready. */
+"remote.card.detail.connected" = "연결되어 사용할 수 있습니다.";
+/* Connecting… Click “Cancel” to stop. */
+"remote.card.detail.connecting" = "연결 중… 중단하려면 ‘취소’를 클릭하십시오.";
+/* Connected, but the buttons and the microphone are not working. */
+"remote.card.detail.device_failed" = "연결되었지만 버튼과 마이크가 작동하지 않습니다.";
+/* Not connected. */
+"remote.card.detail.disconnected" = "연결되어 있지 않습니다.";
+/* Not found. Press any button on the remote, then click “Connect”. */
+"remote.card.detail.not_found" = "찾을 수 없습니다. 리모컨에서 아무 버튼이나 누른 다음 ‘연결’을 클릭하십시오.";
+/* Stopped trying to connect. Press any button on the remote, then click “Connect”. */
+"remote.card.detail.paused" = "연결 시도를 중단했습니다. 리모컨에서 아무 버튼이나 누른 다음 ‘연결’을 클릭하십시오.";
+/* Connected, but the microphone is not working. */
+"remote.card.detail.voice_failed" = "연결되었지만 마이크가 작동하지 않습니다.";
+/* Fix */
+"remote.card.recover_voice" = "복구";
+/* Fix Microphone */
+"remote.card.recover_voice.help" = "마이크 복구";
+/* Buttons not working */
+"remote.card.status.buttons_failed" = "버튼 작동 안 함";
+/* Canceled */
+"remote.card.status.cancelled" = "취소됨";
+/* Checking… */
+"remote.card.status.checking" = "확인 중…";
+/* Checking… */
+"remote.card.status.confirming" = "확인 중…";
+/* Connected */
+"remote.card.status.connected" = "연결됨";
+/* Connecting… */
+"remote.card.status.connecting" = "연결 중…";
+/* Not working */
+"remote.card.status.device_failed" = "작동 안 함";
+/* Not connected */
+"remote.card.status.disconnected" = "연결 안 됨";
+/* Not found */
+"remote.card.status.not_found" = "찾을 수 없음";
+/* Stopped trying */
+"remote.card.status.paused" = "연결 중단됨";
+/* Microphone not working */
+"remote.card.status.voice_failed" = "마이크 작동 안 함";
+/* Xiaomi Bluetooth Remote 2 */
+"remote.device.model.rc001" = "Xiaomi Bluetooth 리모컨 2";
+/* Xiaomi Bluetooth Remote 2 Pro */
+"remote.device.model.rc003" = "Xiaomi Bluetooth 리모컨 2 Pro";
+/* Unknown remote */
+"remote.device.model.unknown" = "알 수 없는 리모컨";
+/* Unknown remote */
+"remote.device.model.unrecognized" = "알 수 없는 리모컨";
+/* Charging */
+"remote.device.power.charging" = "충전 중";
+/* Plugged in */
+"remote.device.power.external" = "전원에 연결됨";
+/* Remote 2 */
+"remote.device.short.rc001" = "리모컨 2";
+/* Remote 2 Pro */
+"remote.device.short.rc003" = "리모컨 2 Pro";
+/* Remote */
+"remote.device.short.unknown" = "리모컨";
+/* Unknown name */
+"remote.device.system_name_unknown" = "알 수 없는 이름";
+
+/* Clear Scroll Area */
+"scroll_region.clear" = "스크롤 영역 지우기";
+/* Click the part that should scroll (%1$d) */
+"scroll_region.countdown" = "스크롤할 부분을 클릭하십시오(%1$d)";
+/* Test Scroll to Bottom */
+"scroll_region.edge_bottom" = "맨 아래로 스크롤 테스트";
+/* Scrolled to the bottom. */
+"scroll_region.edge_bottom_done" = "맨 아래로 스크롤했습니다.";
+/* Could not scroll. Open a window in the app, then try again. */
+"scroll_region.edge_failed" = "스크롤할 수 없습니다. 앱에서 윈도우를 연 다음 다시 시도하십시오.";
+/* Test Scroll to Top */
+"scroll_region.edge_top" = "맨 위로 스크롤 테스트";
+/* Scrolled to the top. */
+"scroll_region.edge_top_done" = "맨 위로 스크롤했습니다.";
+/* “Page Up” and “Page Down” scroll this part of the app. */
+"scroll_region.help" = "‘한 페이지 위로’ 및 ‘한 페이지 아래로’ 동작은 앱의 이 부분을 스크롤합니다.";
+/* Learn Scroll Area */
+"scroll_region.learn" = "스크롤 영역 학습";
+/* Could not find a scroll area. Try again and click the content: messages, a document or a terminal. */
+"scroll_region.learn_failed" = "스크롤 영역을 찾을 수 없습니다. 다시 시도하여 메시지, 문서 또는 터미널과 같은 콘텐츠를 클릭하십시오.";
+/* Scroll area learned. Test it with the buttons above. */
+"scroll_region.learn_succeeded" = "스크롤 영역이 학습되었습니다. 위의 버튼으로 테스트해 보십시오.";
+/* Use Built-in Scroll Area */
+"scroll_region.reset" = "기본 제공 스크롤 영역 사용";
+/* Learned */
+"scroll_region.status_learned" = "학습됨";
+/* Not learned yet */
+"scroll_region.status_needs_calibration" = "아직 학습 안 됨";
+/* Built-in */
+"scroll_region.status_preset" = "기본 제공";
+/* Test Page Down */
+"scroll_region.test_down" = "한 페이지 아래로 테스트";
+/* Could not scroll. Open a window in the app, and check that %{accessibility} is allowed. */
+"scroll_region.test_failed" = "스크롤할 수 없습니다. 앱에서 윈도우를 열고 ‘%{accessibility}’ 권한이 허용되어 있는지 확인하십시오.";
+/* It works. The content moved. */
+"scroll_region.test_moved" = "작동합니다. 콘텐츠가 움직였습니다.";
+/* ClickMic does not know this app’s scroll area yet. Click “Learn Scroll Area” first. */
+"scroll_region.test_needs_calibration" = "ClickMic이 아직 이 앱의 스크롤 영역을 모릅니다. 먼저 ‘스크롤 영역 학습’을 클릭하십시오.";
+/* ClickMic scrolled. Check whether the content moved. */
+"scroll_region.test_sent" = "ClickMic이 스크롤했습니다. 콘텐츠가 움직였는지 확인하십시오.";
+/* The content did not move. It may already be at the top or bottom. If not, learn the scroll area again. */
+"scroll_region.test_unconfirmed" = "콘텐츠가 움직이지 않았습니다. 이미 맨 위나 맨 아래에 있을 수 있습니다. 그렇지 않으면 스크롤 영역을 다시 학습시키십시오.";
+/* Test Page Up */
+"scroll_region.test_up" = "한 페이지 위로 테스트";
+/* Scroll Area */
+"scroll_region.title" = "스크롤 영역";
+
+/* Always */
+"settings.general.action_feedback.all" = "항상";
+/* Only errors */
+"settings.general.action_feedback.failures" = "오류만";
+/* A small message appears when you press a button on the remote. */
+"settings.general.action_feedback.help" = "리모컨의 버튼을 누르면 작은 메시지가 나타납니다.";
+/* Never */
+"settings.general.action_feedback.off" = "안 함";
+/* Show if an action worked */
+"settings.general.action_feedback.title" = "동작 결과 표시";
+/* General */
+"settings.general.title" = "일반";
+/* virtual microphone */
+"settings.import_notice.item.audio_device" = "가상 마이크";
+/* button actions */
+"settings.import_notice.item.button_mapping" = "버튼 동작";
+/* app settings */
+"settings.import_notice.item.custom_application" = "앱 설정";
+/* other settings */
+"settings.import_notice.item.other" = "기타 설정";
+/* Not installed on this Mac: %1$@. Buttons that open these apps will work once you install them. */
+"settings.import_notice.missing_app" = "이 Mac에 설치되지 않음: %1$@. 앱을 설치하면 해당 앱을 여는 버튼이 작동합니다.";
+/* This message disappears when you quit ClickMic. */
+"settings.import_notice.next_step" = "이 메시지는 ClickMic을 종료하면 사라집니다.";
+/* Not imported: %1$@. Set these up again. */
+"settings.import_notice.rejected" = "가져오지 않음: %1$@. 이 항목을 다시 설정하십시오.";
+/* ,  */
+"settings.import_notice.separator" = ", ";
+/* Some settings need your attention */
+"settings.import_notice.title" = "확인이 필요한 설정이 있음";
+/* Action results, export and import, setup guide, logs */
+"settings.more.summary" = "동작 결과, 내보내기 및 가져오기, 설정 안내, 로그";
+/* More Settings */
+"settings.more.title" = "추가 설정";
+/* Permissions, language, icons and startup */
+"settings.page.subtitle" = "권한, 언어, 아이콘 및 시작 옵션";
+/* Settings */
+"settings.page.title" = "설정";
+/* All Permissions */
+"settings.permissions.all" = "모든 권한";
+/* ClickMic still needs these permissions */
+"settings.permissions.missing" = "ClickMic에 아직 다음 권한이 필요함";
+/* Other Permissions */
+"settings.permissions.others" = "기타 권한";
+/* ClickMic has all the permissions it needs */
+"settings.permissions.ready" = "ClickMic에 필요한 권한이 모두 허용됨";
+/* Apps */
+"settings.section.applications" = "앱";
+/* Apps */
+"settings.section.applications.sidebar" = "앱";
+/* Buttons */
+"settings.section.buttons" = "버튼";
+/* Connection */
+"settings.section.connection" = "연결";
+/* Permissions */
+"settings.section.permissions" = "권한";
+/* Settings */
+"settings.section.settings" = "설정";
+/* Statistics */
+"settings.section.statistics" = "통계";
+/* History */
+"settings.section.transcripts" = "기록";
+/* Voice Typing */
+"settings.section.voice_input" = "음성 입력";
+
+/* Let a friend scan this code, or send them the link. Both open ClickMic’s GitHub page. */
+"share.card.title" = "친구에게 이 코드를 스캔하게 하거나 링크를 보내십시오. 둘 다 ClickMic의 GitHub 페이지로 연결됩니다.";
+/* Copies the link that is also in the QR code. */
+"share.copy.accessibility_hint" = "QR 코드에 있는 것과 같은 링크를 복사합니다.";
+/* Copy Link */
+"share.copy_action" = "링크 복사";
+/* Could not copy the link. Try again. */
+"share.copy_failed" = "링크를 복사할 수 없습니다. 다시 시도하십시오.";
+/* Link copied */
+"share.copy_succeeded" = "링크 복사됨";
+/* Invite friends to try voice typing with a remote. */
+"share.description" = "리모컨으로 하는 음성 입력을 친구에게 소개하십시오.";
+/* Scan it with a phone to open the page. */
+"share.qr.accessibility_hint" = "휴대전화로 스캔하면 페이지가 열립니다.";
+/* QR code for ClickMic’s GitHub page */
+"share.qr.accessibility_label" = "ClickMic의 GitHub 페이지 QR 코드";
+/* Share ClickMic */
+"share.title" = "ClickMic 공유";
+
+/* Record Shortcut */
+"shortcut.action.record" = "단축키 입력";
+/* Record Again */
+"shortcut.action.record_again" = "다시 입력";
+/* Could not record the shortcut. Check that %{accessibility} and Input Monitoring are allowed, then try again. If that does not help, reopen ClickMic. */
+"shortcut.editor.capture_unavailable" = "단축키를 입력할 수 없습니다. ‘%{accessibility}’ 및 ‘입력 모니터링’ 권한이 허용되어 있는지 확인한 다음 다시 시도하십시오. 그래도 해결되지 않으면 ClickMic을 종료하고 다시 여십시오.";
+/* Choose a shortcut below, or record one by pressing it on your keyboard. */
+"shortcut.editor.click_first_help" = "아래에서 단축키를 선택하거나 키보드에서 직접 눌러 입력하십시오.";
+/* Not set */
+"shortcut.editor.not_recorded" = "설정 안 됨";
+/* To record a shortcut, ClickMic needs the %{accessibility} permission. Allow it in System Settings, then try again. */
+"shortcut.editor.permission_required" = "단축키를 입력하려면 ClickMic에 ‘%{accessibility}’ 권한이 필요합니다. 시스템 설정에서 허용한 다음 다시 시도하십시오.";
+/* Now press the shortcut: one key or several together. */
+"shortcut.editor.recording_prompt" = "이제 단축키를 누르십시오. 키 하나 또는 여러 키를 함께 누를 수 있습니다.";
+/* Shortcut recorded */
+"shortcut.editor.success" = "단축키 입력됨";
+/* Command */
+"shortcut.modifier.command" = "Command";
+/* Control */
+"shortcut.modifier.control" = "Control";
+/* Fn */
+"shortcut.modifier.function" = "Fn";
+/* Option */
+"shortcut.modifier.option" = "Option";
+/* Shift */
+"shortcut.modifier.shift" = "Shift";
+/* F13–F20 Keys */
+"shortcut.picker.keyboard.extended_functions" = "F13~F20 키";
+/* Choose shortcut %1$@ */
+"shortcut.picker.keyboard.key_accessibility" = "%1$@ 단축키 선택";
+/* Main Keyboard */
+"shortcut.picker.keyboard.main" = "기본 키보드";
+/* Arrow and Page Keys */
+"shortcut.picker.keyboard.navigation" = "화살표 및 페이지 키";
+/* Number Pad */
+"shortcut.picker.keyboard.number_pad" = "숫자 패드";
+/* On-Screen Keyboard */
+"shortcut.picker.mode.keyboard" = "화면상의 키보드";
+/* Common Shortcuts */
+"shortcut.picker.mode.presets" = "자주 사용하는 단축키";
+/* In order: Control, Option, Shift, Command and Fn. Click the ones your shortcut includes, then click one key below. */
+"shortcut.picker.modifiers.help" = "왼쪽부터 Control, Option, Shift, Command, Fn 키입니다. 단축키에 포함할 키를 클릭한 다음 아래에서 키 하나를 클릭하십시오.";
+/* Modifier Keys */
+"shortcut.picker.modifiers.title" = "보조 키";
+/* Click a shortcut to save it for this button. */
+"shortcut.picker.presets.help" = "단축키를 클릭하면 이 버튼에 저장됩니다.";
+/* How to choose the shortcut */
+"shortcut.picker.selection_method" = "단축키 선택 방법";
+/* For a shortcut that is just one of these keys. */
+"shortcut.picker.standalone_modifiers.help" = "다음 키 중 하나만 단축키로 사용합니다.";
+/* One Modifier Key Alone */
+"shortcut.picker.standalone_modifiers.title" = "보조 키 하나만 사용";
+/* Fn */
+"shortcut.standalone_modifier.function" = "Fn";
+/* Left Command */
+"shortcut.standalone_modifier.left_command" = "왼쪽 Command";
+/* Left Control */
+"shortcut.standalone_modifier.left_control" = "왼쪽 Control";
+/* Left Option */
+"shortcut.standalone_modifier.left_option" = "왼쪽 Option";
+/* Left Shift */
+"shortcut.standalone_modifier.left_shift" = "왼쪽 Shift";
+/* Right Command */
+"shortcut.standalone_modifier.right_command" = "오른쪽 Command";
+/* Right Control */
+"shortcut.standalone_modifier.right_control" = "오른쪽 Control";
+/* Right Option */
+"shortcut.standalone_modifier.right_option" = "오른쪽 Option";
+/* Right Shift */
+"shortcut.standalone_modifier.right_shift" = "오른쪽 Shift";
+
+/* Click a day to see its numbers. */
+"statistics.calendar.hint" = "날짜를 클릭하면 그날의 통계를 볼 수 있습니다.";
+/* Open History */
+"statistics.calendar.open_reflections" = "기록 페이지 열기";
+/* %1$@\nHistory entries: %2$@\nButton presses: %3$@\nSpeaking time: %4$@ */
+"statistics.calendar.summary" = "%1$@\n기록 항목: %2$@\n버튼 입력 횟수: %3$@\n말한 시간: %4$@";
+/* Usage Calendar */
+"statistics.calendar.title" = "사용 캘린더";
+/*  */
+"statistics.metric.count_unit" = "회";
+/* Longest speaking time */
+"statistics.metric.longest_voice" = "가장 오래 말한 시간";
+/* Total button presses */
+"statistics.metric.total_button_count" = "총 버튼 입력 횟수";
+/* Total speaking time */
+"statistics.metric.total_voice_duration" = "총 말한 시간";
+/* Button presses this week */
+"statistics.metric.week_button_count" = "이번 주 버튼 입력 횟수";
+/* Button presses and speaking time, saved only on this Mac */
+"statistics.page.subtitle" = "버튼 입력 횟수 및 말한 시간(이 Mac에만 저장됨)";
+/* Statistics */
+"statistics.page.title" = "통계";
+/* Most-Used Actions */
+"statistics.ranking.actions" = "가장 많이 사용한 동작";
+/* Most-Used Buttons */
+"statistics.ranking.buttons" = "가장 많이 사용한 버튼";
+/* No data yet. Press a button on the remote and it will appear here. */
+"statistics.ranking.empty" = "아직 데이터가 없습니다. 리모컨의 버튼을 누르면 여기에 나타납니다.";
+/* Show All */
+"statistics.ranking.show_all" = "모두 보기";
+/* Show Less */
+"statistics.ranking.show_less" = "간략히 보기";
+/* Rankings */
+"statistics.ranking.title" = "순위";
+/* Unknown app */
+"statistics.ranking.unknown_app" = "알 수 없는 앱";
+/* Open History */
+"statistics.ranking.view_all" = "기록 페이지 열기";
+/* Longest Speaking Times */
+"statistics.ranking.voice_sessions" = "가장 오래 말한 시간";
+/* Recording-%1$@.m4a */
+"statistics.recordings.export_filename" = "녹음-%1$@.m4a";
+/* All apps */
+"statistics.transcripts.all_applications" = "모든 앱";
+/* Last 7 Days */
+"statistics.transcripts.all_records" = "최근 7일";
+/* Add App… */
+"statistics.transcripts.allowed_apps.add" = "앱 추가…";
+/* Choose App… */
+"statistics.transcripts.allowed_apps.add_confirm.confirm" = "앱 선택…";
+/* ClickMic can only save text from ordinary text fields. Websites, some chat apps and some editors may not work. WeChat, QQ and other Tencent apps cannot be added. */
+"statistics.transcripts.allowed_apps.add_confirm.message" = "ClickMic은 일반적인 텍스트 필드의 텍스트만 저장할 수 있습니다. 웹사이트, 일부 채팅 앱 및 일부 편집기에서는 작동하지 않을 수 있습니다. WeChat, QQ 및 기타 Tencent 앱은 추가할 수 없습니다.";
+/* Some apps do not work with History */
+"statistics.transcripts.allowed_apps.add_confirm.title" = "일부 앱에서는 ‘기록’이 작동하지 않음";
+/* Add the apps where you use voice typing. History saves what you say there. */
+"statistics.transcripts.allowed_apps.empty_detail" = "음성 입력을 사용하는 앱을 추가하십시오. 해당 앱에서 말한 내용이 ‘기록’에 저장됩니다.";
+/* No apps added yet */
+"statistics.transcripts.allowed_apps.empty_title" = "아직 추가한 앱 없음";
+/* Only what you say in these apps is saved. */
+"statistics.transcripts.allowed_apps.note" = "이 앱에서 말한 내용만 저장됩니다.";
+/* Add */
+"statistics.transcripts.allowed_apps.picker_prompt" = "추가";
+/* Add Apps to History */
+"statistics.transcripts.allowed_apps.picker_title" = "기록에 앱 추가";
+/* Delete from History */
+"statistics.transcripts.allowed_apps.remove" = "기록에서 삭제";
+/* Delete %1$@ from History */
+"statistics.transcripts.allowed_apps.remove_app" = "기록에서 %1$@ 삭제";
+/* All text and recordings from this app go to the Trash. Nothing new is saved. The app itself stays on your Mac. */
+"statistics.transcripts.allowed_apps.remove_confirm.message" = "이 앱의 모든 텍스트와 녹음이 휴지통으로 이동합니다. 새로운 내용은 저장되지 않습니다. 앱 자체는 Mac에 그대로 남아 있습니다.";
+/* Delete %1$@ from History? */
+"statistics.transcripts.allowed_apps.remove_confirm.title" = "기록에서 ‘%1$@’을(를) 삭제하겠습니까?";
+/* Apps you added */
+"statistics.transcripts.allowed_apps.title" = "추가한 앱";
+/* Show entries from */
+"statistics.transcripts.application_filter" = "항목을 표시할 앱";
+/* Copy text */
+"statistics.transcripts.copy" = "텍스트 복사";
+/* Delete All */
+"statistics.transcripts.delete_all" = "모두 삭제";
+/* All entries and recordings from all apps go to the Trash, including those not shown now. */
+"statistics.transcripts.delete_all_confirm.message" = "지금 표시되지 않은 것을 포함하여 모든 앱의 모든 항목과 녹음이 휴지통으로 이동합니다.";
+/* Delete all entries and recordings? */
+"statistics.transcripts.delete_all_confirm.title" = "모든 항목과 녹음을 삭제하겠습니까?";
+/* Delete entry and recording */
+"statistics.transcripts.delete_entry" = "항목 및 녹음 삭제";
+/* Both go to the Trash. The text in the app stays as it is. */
+"statistics.transcripts.delete_entry_confirm.message" = "둘 다 휴지통으로 이동합니다. 앱에 있는 텍스트는 그대로 유지됩니다.";
+/* Delete this entry and its recording? */
+"statistics.transcripts.delete_entry_confirm.title" = "이 항목과 녹음을 삭제하겠습니까?";
+/* Delete entry */
+"statistics.transcripts.delete_record" = "항목 삭제";
+/* It goes to the Trash. The text in the app stays as it is. */
+"statistics.transcripts.delete_record_confirm.message" = "항목이 휴지통으로 이동합니다. 앱에 있는 텍스트는 그대로 유지됩니다.";
+/* Delete this entry? */
+"statistics.transcripts.delete_record_confirm.title" = "이 항목을 삭제하겠습니까?";
+/* Text and recordings stay on this Mac. */
+"statistics.transcripts.description" = "텍스트와 녹음은 이 Mac을 벗어나지 않습니다.";
+/* Turn it on, then add apps. */
+"statistics.transcripts.disabled_detail" = "‘기록’을 켠 다음 앱을 추가하십시오.";
+/* Entries you saved before are still on this Mac. Turn on History to see or delete them. */
+"statistics.transcripts.disabled_kept" = "이전에 저장한 항목이 아직 이 Mac에 있습니다. 항목을 보거나 삭제하려면 ‘기록’을 켜십시오.";
+/* History is off */
+"statistics.transcripts.disabled_title" = "기록이 꺼져 있음";
+/* The next time you speak in an app you added, the text will appear here. */
+"statistics.transcripts.empty" = "추가한 앱에서 말하면 텍스트가 여기에 나타납니다.";
+/* No entries yet */
+"statistics.transcripts.empty_title" = "아직 항목 없음";
+/* Save to History */
+"statistics.transcripts.enable" = "기록에 저장";
+/* %1$@ entries */
+"statistics.transcripts.entry_count" = "%1$@개 항목";
+/* %1$@ entry */
+"statistics.transcripts.entry_count_one" = "%1$@개 항목";
+/* Only what you say in apps you added is saved. */
+"statistics.transcripts.fact.apps" = "추가한 앱에서 말한 내용만 저장됩니다.";
+/* Text and recordings stay on this Mac. */
+"statistics.transcripts.fact.local" = "텍스트와 녹음은 이 Mac을 벗어나지 않습니다.";
+/* Deleted entries go to the Trash, and you can restore them from there. */
+"statistics.transcripts.fact.trash" = "삭제한 항목은 휴지통으로 이동하며, 휴지통에서 복원할 수 있습니다.";
+/* No entries in the last 7 days. Choose an app above to see older ones. */
+"statistics.transcripts.no_recent_records" = "최근 7일 동안의 항목이 없습니다. 이전 항목을 보려면 위에서 앱을 선택하십시오.";
+/* ,  */
+"statistics.transcripts.options.app_separator" = ", ";
+/* No apps added yet */
+"statistics.transcripts.options.no_apps" = "아직 추가한 앱 없음";
+/* Text and recordings */
+"statistics.transcripts.options.text_and_audio" = "텍스트 및 녹음";
+/* Text only */
+"statistics.transcripts.options.text_only" = "텍스트만";
+/* What Is Saved */
+"statistics.transcripts.options.title" = "저장되는 내용";
+/* History cannot save text without this permission. */
+"statistics.transcripts.permission_detail" = "이 권한이 없으면 ‘기록’에 텍스트를 저장할 수 없습니다.";
+/* Only what you say in apps you added is saved. Deleted entries go to the Trash. */
+"statistics.transcripts.privacy" = "추가한 앱에서 말한 내용만 저장됩니다. 삭제한 항목은 휴지통으로 이동합니다.";
+/* Delete recording */
+"statistics.transcripts.recording_delete" = "녹음 삭제";
+/* It goes to the Trash. The text in the app stays as it is. */
+"statistics.transcripts.recording_delete_confirm.message" = "녹음이 휴지통으로 이동합니다. 앱에 있는 텍스트는 그대로 유지됩니다.";
+/* Delete this recording? */
+"statistics.transcripts.recording_delete_confirm.title" = "이 녹음을 삭제하겠습니까?";
+/* %1$d sec */
+"statistics.transcripts.recording_duration" = "%1$d초";
+/* Save recordings */
+"statistics.transcripts.recording_enable" = "녹음 저장";
+/* Keeps your voice with the text, so you can listen to it again. */
+"statistics.transcripts.recording_enable.detail" = "텍스트와 함께 음성을 보관하여 다시 들을 수 있습니다.";
+/* Export recording */
+"statistics.transcripts.recording_export" = "녹음 내보내기";
+/* Pause playback */
+"statistics.transcripts.recording_pause" = "재생 일시 정지";
+/* Play recording */
+"statistics.transcripts.recording_play" = "녹음 재생";
+/* Could not play this recording. The file may be damaged. You can delete it. */
+"statistics.transcripts.recording_playback_error.invalid" = "이 녹음을 재생할 수 없습니다. 파일이 손상되었을 수 있습니다. 이 녹음은 삭제해도 됩니다.";
+/* Could not play this recording. The file may have been moved or deleted. Look in the Trash. */
+"statistics.transcripts.recording_playback_error.missing" = "이 녹음을 재생할 수 없습니다. 파일이 이동되었거나 삭제되었을 수 있습니다. 휴지통을 확인하십시오.";
+/* Could not play this recording. Try again later. */
+"statistics.transcripts.recording_playback_error.unavailable" = "이 녹음을 재생할 수 없습니다. 나중에 다시 시도하십시오.";
+/* Resume playback */
+"statistics.transcripts.recording_resume" = "재생 재개";
+/* Stop playback */
+"statistics.transcripts.recording_stop" = "재생 중단";
+/* Look back at what you said with voice typing */
+"statistics.transcripts.subtitle" = "음성 입력으로 말한 내용 다시 보기";
+/* History */
+"statistics.transcripts.title" = "기록";
+/* Turn On History */
+"statistics.transcripts.turn_on" = "기록 켜기";
+/* Unknown app */
+"statistics.transcripts.unknown_application" = "알 수 없는 앱";
+/* No data yet. Use voice typing once and it will appear here. */
+"statistics.voice_ranking.empty" = "아직 데이터가 없습니다. 음성 입력을 한 번 사용하면 여기에 나타납니다.";
+
+/* %1$@: remote connected */
+"status_item.state.connected" = "%1$@: 리모컨 연결됨";
+/* %1$@: remote not connected */
+"status_item.state.disconnected" = "%1$@: 리모컨 연결 안 됨";
+/* %1$@: listening… */
+"status_item.state.streaming" = "%1$@: 듣는 중…";
+
+/* Double Press */
+"trigger.double_click" = "두 번 누르기";
+/* Long Press */
+"trigger.long_press" = "길게 누르기";
+/* Single Press */
+"trigger.single_click" = "한 번 누르기";
+
+/* %1$@ h %2$@ min */
+"usage.duration.compact_hours_minutes" = "%1$@시간 %2$@분";
+/* %1$@ min %2$@ sec */
+"usage.duration.compact_minutes_seconds" = "%1$@분 %2$@초";
+/* %1$@ sec */
+"usage.duration.seconds" = "%1$@초";
+
+/* Holding the voice button is like holding Fn */
+"voice_button.status.fn_enabled" = "음성 버튼을 누르고 있으면 Fn 키가 눌림";
+/* Fn is held. Release the voice button to stop. */
+"voice_button.status.fn_pressed" = "Fn 키가 눌려 있습니다. 중단하려면 음성 버튼에서 손을 떼십시오.";
+/* Fn released */
+"voice_button.status.fn_released" = "Fn 키 해제됨";
+/* The text field is ready */
+"voice_button.status.input_ready" = "텍스트 필드 준비됨";
+/* Voice typing did not start because the text field was not ready. Click in the field, then speak again. */
+"voice_button.status.input_unavailable" = "텍스트 필드가 준비되지 않아 음성 입력이 시작되지 않았습니다. 필드를 클릭한 다음 다시 말하십시오.";
+/* Holding the voice button is like holding Left Command */
+"voice_button.status.left_command_enabled" = "음성 버튼을 누르고 있으면 왼쪽 Command 키가 눌림";
+/* Left Command is held. Release the voice button to stop. */
+"voice_button.status.left_command_pressed" = "왼쪽 Command 키가 눌려 있습니다. 중단하려면 음성 버튼에서 손을 떼십시오.";
+/* Left Command released */
+"voice_button.status.left_command_released" = "왼쪽 Command 키 해제됨";
+/* Holding the voice button is like holding Left Option */
+"voice_button.status.left_option_enabled" = "음성 버튼을 누르고 있으면 왼쪽 Option 키가 눌림";
+/* Left Option is held. Release the voice button to stop. */
+"voice_button.status.left_option_pressed" = "왼쪽 Option 키가 눌려 있습니다. 중단하려면 음성 버튼에서 손을 떼십시오.";
+/* Left Option released */
+"voice_button.status.left_option_released" = "왼쪽 Option 키 해제됨";
+/* Setting up the voice button… */
+"voice_button.status.preparing" = "음성 버튼 설정 중…";
+/* Holding the voice button is like holding Right Command */
+"voice_button.status.right_command_enabled" = "음성 버튼을 누르고 있으면 오른쪽 Command 키가 눌림";
+/* Right Command is held. Release the voice button to stop. */
+"voice_button.status.right_command_pressed" = "오른쪽 Command 키가 눌려 있습니다. 중단하려면 음성 버튼에서 손을 떼십시오.";
+/* Right Command released */
+"voice_button.status.right_command_released" = "오른쪽 Command 키 해제됨";
+/* Holding the voice button is like holding Right Option */
+"voice_button.status.right_option_enabled" = "음성 버튼을 누르고 있으면 오른쪽 Option 키가 눌림";
+/* Right Option is held. Release the voice button to stop. */
+"voice_button.status.right_option_pressed" = "오른쪽 Option 키가 눌려 있습니다. 중단하려면 음성 버튼에서 손을 떼십시오.";
+/* Right Option released */
+"voice_button.status.right_option_released" = "오른쪽 Option 키 해제됨";
+/* The voice button is not ready yet */
+"voice_button.status.waiting" = "음성 버튼이 아직 준비되지 않음";
+/* Waiting for the text field… */
+"voice_button.status.waiting_for_input" = "텍스트 필드를 기다리는 중…";
+
+/* Current input source */
+"voice_input.auto_switch.current" = "현재 입력 소스";
+/* Unknown */
+"voice_input.auto_switch.current_unknown" = "알 수 없음";
+/* No input sources to choose from */
+"voice_input.auto_switch.empty" = "선택할 수 있는 입력 소스 없음";
+/* Switch the input source when you speak */
+"voice_input.auto_switch.enable" = "말할 때 입력 소스 전환";
+/* Could not switch the input source. Try speaking again. */
+"voice_input.auto_switch.failed_hint_target_label" = "입력 소스를 전환할 수 없습니다. 다시 말해 보십시오.";
+/* No input source chosen yet */
+"voice_input.auto_switch.no_target" = "아직 선택한 입력 소스 없음";
+/* ClickMic does not switch the input source. */
+"voice_input.auto_switch.off_hint" = "ClickMic이 입력 소스를 전환하지 않습니다.";
+/* Choose Input Source */
+"voice_input.auto_switch.placeholder" = "입력 소스 선택";
+/* ClickMic switches the input source when you start to speak. */
+"voice_input.auto_switch.ready" = "말하기를 시작하면 ClickMic이 입력 소스를 전환합니다.";
+/* Switch back when you stop speaking */
+"voice_input.auto_switch.restore" = "말하기를 중단하면 이전 입력 소스로 전환";
+/* **%1$@** must use **%2$@** for “hold to talk”, and no other app may use **%3$@**. */
+"voice_input.auto_switch.shortcut_hint" = "**%1$@**: ‘누르고 말하기’에 **%2$@** 키를 사용해야 하며, 다른 앱에서는 **%3$@** 키를 사용하지 않아야 합니다.";
+/* The chosen input source */
+"voice_input.auto_switch.shortcut_hint_unavailable_target" = "선택한 입력 소스";
+/* Off */
+"voice_input.auto_switch.summary_off" = "꺼짐";
+/* Input source for voice typing */
+"voice_input.auto_switch.target_label" = "음성 입력용 입력 소스";
+/* Switch Input Source Automatically */
+"voice_input.auto_switch.title" = "입력 소스 자동 전환";
+/* Not available */
+"voice_input.auto_switch.unavailable" = "사용할 수 없음";
+/* The chosen input source is not available */
+"voice_input.auto_switch.unavailable_hint" = "선택한 입력 소스를 사용할 수 없음";
+/* Not available */
+"voice_input.auto_switch.unavailable_short" = "사용할 수 없음";
+/* Turn it on in the menu bar or on the Connection page, then press the voice key to speak. */
+"voice_input.capability.mac_microphone.detail" = "메뉴 막대 또는 ‘연결’ 페이지에서 마이크를 켠 다음 음성 키를 눌러 말하십시오.";
+/* This Mac’s microphone is off */
+"voice_input.capability.mac_microphone.title" = "이 Mac의 마이크가 꺼져 있음";
+/* Connect it, or turn on this Mac’s microphone. */
+"voice_input.capability.no_remote.detail" = "리모컨을 연결하거나 이 Mac의 마이크를 켜십시오.";
+/* Remote not connected */
+"voice_input.capability.no_remote.title" = "리모컨 연결 안 됨";
+/* %1$@ + Space */
+"voice_input.mode.ask.subtitle_key" = "%1$@ + 스페이스 바";
+/* Ask Anything */
+"voice_input.mode.ask.title" = "무엇이든 물어보기";
+/* The same shortcut starts and stops */
+"voice_input.mode.custom.subtitle" = "같은 단축키로 시작 및 중단";
+/* Custom */
+"voice_input.mode.custom.title" = "사용자 설정";
+/* %1$@ key */
+"voice_input.mode.dictation.subtitle_key" = "%1$@ 키";
+/* Voice typing */
+"voice_input.mode.dictation.title" = "음성 입력";
+/* Typeless mode */
+"voice_input.mode.title" = "Typeless 모드";
+/* %1$@ + Left Shift */
+"voice_input.mode.translate.subtitle_key" = "%1$@ + 왼쪽 Shift";
+/* Translate */
+"voice_input.mode.translate.title" = "번역";
+/* Open System Settings */
+"voice_input.permission.action" = "시스템 설정 열기";
+/* ClickMic needs it to press Command or Option for you. Some apps do not tell the left key from the right key. */
+"voice_input.permission.detail" = "ClickMic이 Command 또는 Option 키를 대신 누르려면 이 권한이 필요합니다. 일부 앱은 왼쪽 키와 오른쪽 키를 구별하지 않습니다.";
+/* ClickMic needs it to press Fn for you. Typeless works as soon as you allow it. */
+"voice_input.permission.fn_tap_detail" = "ClickMic이 Fn 키를 대신 누르려면 이 권한이 필요합니다. 허용하면 바로 Typeless가 작동합니다.";
+/* ClickMic needs the %{accessibility_name} permission */
+"voice_input.permission.title" = "ClickMic에 ‘%{accessibility_name}’ 권한이 필요함";
+/* Listening… */
+"voice_input.readiness.listening" = "듣는 중…";
+/* This Mac’s microphone is not working */
+"voice_input.readiness.mac_microphone_failed.title" = "이 Mac의 마이크가 작동하지 않음";
+/* Open Connection */
+"voice_input.readiness.open_connection" = "연결 페이지 열기";
+/* Choose one on the Connection page so that your voice typing app can hear you. */
+"voice_input.readiness.output_missing.detail" = "음성 입력 앱이 음성을 들을 수 있도록 ‘연결’ 페이지에서 가상 마이크를 선택하십시오.";
+/* The virtual microphone is not available */
+"voice_input.readiness.output_missing.title" = "가상 마이크를 사용할 수 없음";
+/* Hold the voice button on the remote, speak, then release it. */
+"voice_input.readiness.ready.detail" = "리모컨의 음성 버튼을 누른 채로 말한 다음 손을 떼십시오.";
+/* Using this Mac’s microphone. Press the voice key to speak. */
+"voice_input.readiness.ready.mac_microphone" = "이 Mac의 마이크를 사용 중입니다. 말하려면 음성 키를 누르십시오.";
+/* ClickMic is ready */
+"voice_input.readiness.ready.title" = "ClickMic 준비 완료";
+/* The Connection page shows what to do. */
+"voice_input.readiness.remote_voice.detail" = "‘연결’ 페이지에서 해결 방법을 확인하십시오.";
+/* The remote’s microphone is not working */
+"voice_input.readiness.remote_voice.title" = "리모컨의 마이크가 작동하지 않음";
+/* Open it before you speak. */
+"voice_input.readiness.tool_closed.detail" = "말하기 전에 앱을 여십시오.";
+/* %1$@ is not running */
+"voice_input.readiness.tool_closed.title" = "%1$@ 앱이 실행 중이 아님";
+/* Open %1$@’s settings from the menu bar. */
+"voice_input.settings.app_only_hint" = "메뉴 막대에서 %1$@의 설정을 여십시오.";
+/* Open %1$@ */
+"voice_input.settings.open_app" = "%1$@ 열기";
+/* If no text appears, check these steps */
+"voice_input.setup.summary" = "텍스트가 나타나지 않으면 이 단계를 확인하십시오";
+/* Setup Steps */
+"voice_input.setup.title" = "설정 단계";
+/* Set the **same shortcut** in **%1$@**. */
+"voice_input.steps.custom_shortcut" = "**%1$@** 앱에서 **같은 단축키**를 설정하십시오.";
+/* Set its voice key to **%1$@**, the same key as in ClickMic. */
+"voice_input.steps.hold_align_key" = "음성 키를 ClickMic과 같은 **%1$@** 키로 설정하십시오.";
+/* **%1$@**: choose “hold to talk”. */
+"voice_input.steps.hold_shortcut" = "**%1$@**: ‘누르고 말하기’를 선택하십시오.";
+/* In **%1$@**, choose the **virtual microphone** (BlackHole 2ch or ClickMic) as the microphone. */
+"voice_input.steps.microphone" = "**%1$@** 앱에서 마이크로 **가상 마이크**(BlackHole 2ch 또는 ClickMic)를 선택하십시오.";
+/* In your voice typing app, choose the **virtual microphone** (BlackHole 2ch or ClickMic) as the microphone. */
+"voice_input.steps.microphone.other" = "음성 입력 앱에서 마이크로 **가상 마이크**(BlackHole 2ch 또는 ClickMic)를 선택하십시오.";
+/* In **Typeless**, set the shortcut for “Ask Anything” to **%1$@ + Space**. */
+"voice_input.steps.typeless_ask_shortcut_key" = "**Typeless**에서 ‘무엇이든 물어보기’의 단축키를 **%1$@ + 스페이스 바**로 설정하십시오.";
+/* In **Typeless**, set the voice key to **%1$@**. */
+"voice_input.steps.typeless_keep_key" = "**Typeless**에서 음성 키를 **%1$@** 키로 설정하십시오.";
+/* In **Typeless**, set the shortcut for “Translate” to **%1$@ + Left Shift**. */
+"voice_input.steps.typeless_translate_shortcut_key" = "**Typeless**에서 ‘번역’의 단축키를 **%1$@ + 왼쪽 Shift**로 설정하십시오.";
+/* Speak instead of typing. The text appears where your cursor is. */
+"voice_input.subtitle" = "키보드로 입력하는 대신 말하십시오. 텍스트는 커서가 있는 곳에 나타납니다.";
+/* Close Message */
+"voice_input.switch_hint.close" = "메시지 닫기";
+/* Hide Steps */
+"voice_input.switch_hint.hide_steps" = "단계 가리기";
+/* Open the voice typing app that you used before. */
+"voice_input.switch_hint.other.step1" = "이전에 사용한 음성 입력 앱을 여십시오.";
+/* If the voice key there is %1$@, choose another key or turn it off. */
+"voice_input.switch_hint.other.step2" = "음성 키가 %1$@이면 다른 키를 선택하거나 음성 키를 끄십시오.";
+/* If your previous app also uses %1$@, both apps may listen at the same time. Choose another key in that app, or turn its voice key off. */
+"voice_input.switch_hint.other.text" = "이전 앱에서도 %1$@ 키를 사용하면 두 앱이 동시에 음성을 들을 수 있습니다. 이전 앱에서 다른 키를 선택하거나 음성 키를 끄십시오.";
+/* Check the voice key in your previous app */
+"voice_input.switch_hint.other.title" = "이전 앱의 음성 키 확인";
+/* Show Steps */
+"voice_input.switch_hint.show_steps" = "단계 보기";
+/* the previous input source */
+"voice_input.switch_hint.target.fallback_name" = "이전 입력 소스";
+/* Open the settings of %1$@. */
+"voice_input.switch_hint.target.step1" = "%1$@의 설정을 여십시오.";
+/* If the voice key there is %1$@, choose another key or turn it off. */
+"voice_input.switch_hint.target.step2" = "음성 키가 %1$@이면 다른 키를 선택하거나 음성 키를 끄십시오.";
+/* If %1$@ also uses %2$@, both input sources may listen at the same time. Choose another key in its settings, or turn its voice key off. */
+"voice_input.switch_hint.target.text" = "%1$@에서도 %2$@ 키를 사용하면 두 입력 소스가 동시에 음성을 들을 수 있습니다. 해당 설정에서 다른 키를 선택하거나 음성 키를 끄십시오.";
+/* Check the voice key in %1$@ */
+"voice_input.switch_hint.target.title" = "%1$@의 음성 키 확인";
+/* Open Typeless, then open its shortcut settings. */
+"voice_input.switch_hint.typeless.step1" = "Typeless를 연 다음 단축키 설정을 여십시오.";
+/* If the voice key there is %1$@, choose another key or turn it off. */
+"voice_input.switch_hint.typeless.step2" = "음성 키가 %1$@이면 다른 키를 선택하거나 음성 키를 끄십시오.";
+/* Do the same for the shortcuts of “Translate” and “Ask Anything”. */
+"voice_input.switch_hint.typeless.step3" = "‘번역’ 및 ‘무엇이든 물어보기’의 단축키도 같은 방법으로 변경하십시오.";
+/* If Typeless also uses %1$@, both apps may listen at the same time. Choose another key in Typeless, or turn its voice key off. Check “Translate” and “Ask Anything” too. */
+"voice_input.switch_hint.typeless.text" = "Typeless에서도 %1$@ 키를 사용하면 두 앱이 동시에 음성을 들을 수 있습니다. Typeless에서 다른 키를 선택하거나 음성 키를 끄십시오. ‘번역’ 및 ‘무엇이든 물어보기’도 확인하십시오.";
+/* Check the voice key in Typeless */
+"voice_input.switch_hint.typeless.title" = "Typeless의 음성 키 확인";
+/* Open Vokie, then open its settings from the menu bar. */
+"voice_input.switch_hint.vokie.step1" = "Vokie를 연 다음 메뉴 막대에서 Vokie의 설정을 여십시오.";
+/* If the voice key there is %1$@, choose another key or turn it off. */
+"voice_input.switch_hint.vokie.step2" = "음성 키가 %1$@이면 다른 키를 선택하거나 음성 키를 끄십시오.";
+/* If Vokie also uses %1$@, both apps may listen at the same time. Choose another key in Vokie, or turn its voice key off. */
+"voice_input.switch_hint.vokie.text" = "Vokie에서도 %1$@ 키를 사용하면 두 앱이 동시에 음성을 들을 수 있습니다. Vokie에서 다른 키를 선택하거나 음성 키를 끄십시오.";
+/* Check the voice key in Vokie */
+"voice_input.switch_hint.vokie.title" = "Vokie의 음성 키 확인";
+/* Clear */
+"voice_input.test.clear" = "지우기";
+/* Text field to try voice typing */
+"voice_input.test.field_label" = "음성 입력을 사용해 볼 수 있는 텍스트 필드";
+/* Try it here: say something and see if the text appears */
+"voice_input.test.placeholder" = "말을 해서 텍스트가 여기에 나타나는지 확인하십시오";
+/* Voice Typing */
+"voice_input.title" = "음성 입력";
+/* Could not open %1$@. Try again. */
+"voice_input.tool.activate.failed" = "%1$@ 앱을 열 수 없습니다. 다시 시도하십시오.";
+/* Could not find %1$@. Install it again. */
+"voice_input.tool.activate.unavailable" = "%1$@ 앱을 찾을 수 없습니다. 다시 설치하십시오.";
+/* Download */
+"voice_input.tool.install" = "다운로드";
+/* Any app with hold to talk */
+"voice_input.tool.other.detail" = "누르고 말하기를 지원하는 모든 앱";
+/* Your voice typing app */
+"voice_input.tool.other.in_text" = "음성 입력 앱";
+/* Other app */
+"voice_input.tool.other.title" = "다른 앱";
+/* Not installed */
+"voice_input.tool.status.not_installed" = "설치 안 됨";
+/* Not running */
+"voice_input.tool.status.not_opened" = "실행 중이 아님";
+/* Running */
+"voice_input.tool.status.opened" = "실행 중";
+/* Your voice typing app */
+"voice_input.tool.title" = "음성 입력 앱";
+/* Also translates and answers questions */
+"voice_input.tool.typeless.detail" = "번역하거나 질문에 답변할 수도 있음";
+/* Typeless */
+"voice_input.tool.typeless.title" = "Typeless";
+/* Install it, or choose another voice typing app below. */
+"voice_input.tool.unavailable.app_detail" = "앱을 설치하거나 아래에서 다른 음성 입력 앱을 선택하십시오.";
+/* %1$@ is not installed */
+"voice_input.tool.unavailable.title" = "%1$@ 앱이 설치되어 있지 않음";
+/* Text appears as you speak */
+"voice_input.tool.vokie.detail" = "말하는 동안 텍스트가 나타남";
+/* Vokie */
+"voice_input.tool.vokie.title" = "Vokie";
+/* Fn */
+"voice_input.trigger.key.short.fn" = "Fn";
+/* Left Command */
+"voice_input.trigger.key.short.left_command" = "왼쪽 Command";
+/* Left Option */
+"voice_input.trigger.key.short.left_option" = "왼쪽 Option";
+/* Right Command */
+"voice_input.trigger.key.short.right_command" = "오른쪽 Command";
+/* Right Option */
+"voice_input.trigger.key.short.right_option" = "오른쪽 Option";
+/* This key starts voice typing. Set the same key in your voice typing app. */
+"voice_input.voice_key.detail" = "이 키로 음성 입력을 시작합니다. 음성 입력 앱에도 같은 키를 설정하십시오.";
+/* Switch to Fn */
+"voice_input.voice_key.fn_required.action" = "Fn으로 전환";
+/* Switch the voice key to Fn to use Typeless. */
+"voice_input.voice_key.fn_required.detail" = "Typeless를 사용하려면 음성 키를 Fn으로 전환하십시오.";
+/* Typeless needs the Fn key */
+"voice_input.voice_key.fn_required.title" = "Typeless에는 Fn 키가 필요함";
+/* Voice key */
+"voice_input.voice_key.title" = "음성 키";
+/* Open Website */
+"voice_input.website" = "웹사이트 열기";

@@ -1,0 +1,14 @@
+/* ClickMic */
+"CFBundleDisplayName" = "ClickMic";
+
+/* ClickMic */
+"CFBundleName" = "ClickMic";
+
+/* ClickMic needs this to switch between light and dark mode. */
+"NSAppleEventsUsageDescription" = "ClickMic이 라이트 모드와 다크 모드를 전환하려면 이 권한이 필요합니다.";
+
+/* ClickMic connects to your remote to receive its button presses and your voice. */
+"NSBluetoothAlwaysUsageDescription" = "ClickMic은 리모컨에 연결하여 버튼 입력과 음성을 받습니다.";
+
+/* ClickMic uses the microphone you choose only when the backup microphone is on, so that you can speak without the remote. */
+"NSMicrophoneUsageDescription" = "ClickMic은 리모컨 없이도 말할 수 있도록, 예비 마이크가 켜져 있을 때만 사용자가 선택한 마이크를 사용합니다.";

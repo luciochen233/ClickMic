@@ -53,7 +53,7 @@ struct SettingsSection: RawRepresentable, Hashable, CaseIterable, Identifiable {
     }
 }
 
-enum SettingsPermissionKind {
+enum SettingsPermissionKind: CaseIterable {
     case bluetooth
     case inputMonitoring
     case accessibility
@@ -108,8 +108,7 @@ struct SettingsDiagnosticSnapshot: Equatable {
 enum SettingsPageBehavior {
     static let sidebarTopDragHeight: CGFloat = 5
 
-    /// 按键页设备区的固定卡片尺寸。三行设备卡的自然高度为 `72`，
-    /// 未连接空状态必须使用同一宽高，切换连接状态时页头才不会被撑高或压矮。
+    /// 三行设备卡的固定尺寸，自然高度为 `72`。
     static let mappingRemoteCardWidth: CGFloat = 232
     static let mappingRemoteCardHeight: CGFloat = 72
 
@@ -303,28 +302,6 @@ private enum BrandFont {
     }()
 }
 
-private enum PermissionVisualState {
-    case granted
-    case pending
-    case notNeeded
-
-    func title(using localization: LocalizationStore) -> String {
-        switch self {
-        case .granted: return localization.text("permission.status.enabled")
-        case .pending: return localization.text("permission.status.pending")
-        case .notNeeded: return localization.text("permission.status.not_needed")
-        }
-    }
-
-    var tint: Color {
-        switch self {
-        case .granted: return .green
-        case .pending: return .orange
-        case .notNeeded: return .secondary
-        }
-    }
-}
-
 private final class ScrollRegionLearningSession {
     var point: CGPoint?
     var monitor: Any?
@@ -393,16 +370,12 @@ private struct ConfigurationStatus {
 
 enum MappingActionFilter: String, CaseIterable, Identifiable {
     case all
-    /// 按住和按键速度不是动作分类：它们各自渲染一整块设置面板，
-    /// 因此不参与 `includes(_:)` 的候选过滤。
     case basicKeys
     case customShortcuts
     case systemAndMedia
     case custom
     case applications
     case mouse
-    case hold
-    case buttonSpeed
 
     var id: String { rawValue }
 
@@ -426,11 +399,11 @@ enum MappingActionFilter: String, CaseIterable, Identifiable {
         return MappingActionFilter(category: category)
     }
 
-    /// 自定义按键紧接基础按键，按键速度排在最后。
+    /// 自定义按键紧接基础按键。
     static func visibleCases() -> [Self] {
         [
             .all, .basicKeys, .customShortcuts, .systemAndMedia, .custom,
-            .applications, .mouse, .hold, .buttonSpeed,
+            .applications, .mouse,
         ]
     }
 
@@ -445,8 +418,6 @@ enum MappingActionFilter: String, CaseIterable, Identifiable {
         case .mouse: return "button_mapping.action_filter.mouse"
         case .custom: return "button_mapping.action_filter.custom"
         case .applications: return "button_mapping.action_filter.applications"
-        case .hold: return "button_mapping.action_filter.hold"
-        case .buttonSpeed: return "button_mapping.action_filter.button_speed"
         }
     }
 
@@ -454,9 +425,6 @@ enum MappingActionFilter: String, CaseIterable, Identifiable {
         switch self {
         case .all:
             return true
-        case .hold, .buttonSpeed:
-            // 这几块是整块设置面板，不是动作候选的过滤器。
-            return false
         case .basicKeys:
             return category == .basicKeys
         case .customShortcuts:
@@ -600,55 +568,6 @@ enum MappingPermissionPolicy {
     }
 }
 
-private struct StatisticsColumnsLayout: Layout {
-    private let spacing: CGFloat = 14
-
-    func sizeThatFits(
-        proposal: ProposedViewSize,
-        subviews: Subviews,
-        cache: inout ()
-    ) -> CGSize {
-        guard subviews.count == 2 else { return .zero }
-
-        let width = proposal.width ?? 0
-        let availableWidth = max(0, width - spacing)
-        let rankingWidth = max(360, availableWidth * 0.42)
-        let rightWidth = max(0, availableWidth - rankingWidth)
-        let leftSize = subviews[0].sizeThatFits(
-            ProposedViewSize(width: rankingWidth, height: nil)
-        )
-        let rightSize = subviews[1].sizeThatFits(
-            ProposedViewSize(width: rightWidth, height: nil)
-        )
-        return CGSize(width: width, height: max(leftSize.height, rightSize.height))
-    }
-
-    func placeSubviews(
-        in bounds: CGRect,
-        proposal: ProposedViewSize,
-        subviews: Subviews,
-        cache: inout ()
-    ) {
-        guard subviews.count == 2 else { return }
-
-        let availableWidth = max(0, bounds.width - spacing)
-        let rankingWidth = max(360, availableWidth * 0.42)
-        subviews[0].place(
-            at: CGPoint(x: bounds.minX, y: bounds.minY),
-            anchor: .topLeading,
-            proposal: ProposedViewSize(width: rankingWidth, height: bounds.height)
-        )
-        subviews[1].place(
-            at: CGPoint(x: bounds.minX + rankingWidth + spacing, y: bounds.minY),
-            anchor: .topLeading,
-            proposal: ProposedViewSize(
-                width: max(0, availableWidth - rankingWidth),
-                height: bounds.height
-            )
-        )
-    }
-}
-
 struct SettingsView: View {
     @ObservedObject var model: BridgeAppModel
     @ObservedObject var settings: AppSettings
@@ -662,6 +581,7 @@ struct SettingsView: View {
     @ObservedObject private var loginItemService: LoginItemService
     @EnvironmentObject private var localization: LocalizationStore
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private let setDockIconVisible: (Bool) -> Void
     private let setStatusBarIconVisible: (Bool) -> Void
@@ -670,9 +590,13 @@ struct SettingsView: View {
     private let minimumContentSize: CGSize
     private let initialShortcutPickerShowsKeyboard: Bool
     private let initialMappingScrollsToGestureTiming: Bool
+    private let opensShareCard: Bool
+    private let opensMoreOptions: Bool
+    /// Replaces the permissions of this Mac, so that a screenshot can show either state.
+    private let screenshotGrantedPermissions: Set<SettingsPermissionKind>?
 
     @State private var selectedSection: SettingsSection
-    @State private var selectedRemoteButton: RemoteButton = .ok
+    @State private var isMappingVoiceKeySelected: Bool
     @State private var selectedStatisticsDate: Date?
     @State private var mappingEditingTarget: ShortcutEditingTarget?
     /// 当前动作编辑状态属于哪台遥控器。跨型号切换会替换整个页面子树，
@@ -687,14 +611,11 @@ struct SettingsView: View {
     @State private var shortcutEditorNavigationID = UUID()
     /// 点胶囊后请求把内容区滚到视口顶部。
     @State private var mappingFilterScrollRequest = 0
-    /// 鼠标动作的按住引导请求把内容区滚到「按住」面板。
-    @State private var mappingHoldScrollRequest = 0
     /// 用户选择「保持单次」后，同一按键/触发器的引导不再反复出现。
     @State private var dismissedMouseHoldGuidance: Set<String> = []
     @State private var gestureTimingDraft = RemoteButtonGestureTiming()
     @State private var gestureTimingDraftModel: XiaomiRemoteModel?
     @State private var gestureTimingSaveConfirmed = false
-    @State private var isHoveringMacMicrophoneButton = false
     @State private var shortcutCaptureTarget: ShortcutEditingTarget?
     @State private var applicationShortcutCaptureProfileID: UUID?
     /// 「聚焦与翻页」页面当前展开的 App；与按键页的编辑对象完全分开，不写按键绑定。
@@ -716,8 +637,7 @@ struct SettingsView: View {
     @State private var isConfigurationDropTargeted = false
     @State private var isMappingPermissionAlertPresented = false
     @State private var isWaitingForMappingPermissions = false
-    @State private var expandedShareSection: SettingsSection?
-    @State private var showsPreviouslyConnectedDevices = true
+    @State private var showsFullRankings = false
     @State private var isNewDeviceRowHovered = false
 
     init(
@@ -735,8 +655,11 @@ struct SettingsView: View {
         initialShortcutPickerShowsKeyboard: Bool = false,
         initialMappingActionFilter: String? = nil,
         initialMappingScrollsToGestureTiming: Bool = false,
+        initialMappingVoiceKeySelected: Bool = false,
         initialConfigurationDropTargeted: Bool = false,
-        minimumContentSize: CGSize = CGSize(width: 980, height: 732)
+        initialMoreOptionsOpen: Bool = false,
+        screenshotGrantedPermissions: Set<SettingsPermissionKind>? = nil,
+        minimumContentSize: CGSize = LiquidGlass.minimumContentSize
     ) {
         self.model = model
         self.configurationImportRequests = configurationImportRequests
@@ -773,10 +696,20 @@ struct SettingsView: View {
         _selectedSection = State(initialValue: SettingsPageBehavior.initialSection(
             requestedSection: initialSection
         ))
-        _expandedShareSection = State(initialValue: initialShareSection)
-        _selectedRemoteButton = State(
-            initialValue: initialMappingHoldEditingButton ?? initialMappingEditingButton ?? .ok
+        opensShareCard = initialShareSection == .statistics
+        opensMoreOptions = initialMoreOptionsOpen
+        if initialMoreOptionsOpen {
+            _showsFullRankings = State(initialValue: true)
+            _selectedStatisticsDate = State(initialValue: StatisticsCalendarDay.recentDays(
+                settings: model.settings,
+                calendar: StatisticsCalendarDay.calendar
+            ).last?.date)
+        }
+        self.screenshotGrantedPermissions = screenshotGrantedPermissions
+        _applicationDetailProfileID = State(
+            initialValue: initialMoreOptionsOpen ? model.settings.customApplicationProfiles.first?.id : nil
         )
+        _isMappingVoiceKeySelected = State(initialValue: initialMappingVoiceKeySelected)
         _mappingEditingTarget = State(
             initialValue: initialMappingHoldEditingButton == nil ? initialMappingEditingButton.map {
                 ShortcutEditingTarget(button: $0, trigger: .singleClick)
@@ -787,12 +720,12 @@ struct SettingsView: View {
         _isConfigurationDropTargeted = State(initialValue: initialConfigurationDropTargeted)
     }
 
-    private var hideAllActionFeedback: Binding<Bool> {
+    private var actionFeedbackLevel: Binding<ActionFeedbackLevel> {
         Binding(
-            get: { !settings.showActionFeedback },
-            set: { isOff in
-                settings.showActionFeedback = !isOff
-                if isOff {
+            get: { settings.actionFeedbackLevel },
+            set: { level in
+                settings.actionFeedbackLevel = level
+                if level == .off {
                     Task { @MainActor in
                         ActionFeedbackCenter.shared.dismiss()
                     }
@@ -801,27 +734,24 @@ struct SettingsView: View {
         )
     }
 
-    private var hideActionSuccessFeedback: Binding<Bool> {
-        Binding(
-            get: { !settings.showActionSuccessFeedback },
-            set: { settings.showActionSuccessFeedback = !$0 }
-        )
-    }
-
     var body: some View {
         ZStack {
             HStack(spacing: 0) {
                 sidebar
+                    .padding(.top, LiquidGlass.titleBarHeight - LiquidGlass.layerInset)
                     .frame(width: sidebarWidth)
-                Color(nsColor: .separatorColor)
-                    .frame(width: 1)
-                    .frame(maxHeight: .infinity)
-                    .ignoresSafeArea(.container, edges: .top)
+                    .background { Color.clear.floatingGlass() }
+                    .padding([.top, .leading, .bottom], LiquidGlass.layerInset)
+                    // Above the page, so that nothing on the page covers its shadow.
+                    .zIndex(1)
                 selectedPage
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
+            // The same with and without a title bar, so that nothing moves in full screen.
+            .ignoresSafeArea(.container, edges: .top)
         }
         .background(Color(nsColor: .controlBackgroundColor).ignoresSafeArea())
-        .environment(\.locale, localization.locale)
+        .textLanguage(localization.locale)
         .frame(
             minWidth: minimumContentSize.width,
             minHeight: minimumContentSize.height
@@ -858,7 +788,10 @@ struct SettingsView: View {
             settingsNavigation.update(visible: sections)
         }
         .onChange(of: selectedSection) { section in
+            stopShortcutCapture()
             model.setMappingPageVisible(section == .mapping)
+            // The result of an export or import has been seen once the page is left.
+            if SettingsPageBehavior.visibleSection(for: section) != .about { configurationStatus = nil }
             // 只取消进行中的学习；已完成的结果要留着，否则离开页面就显示“未开始”。
             if section != .mapping, model.buttonGestureLearningStatus.isActive {
                 model.cancelButtonGestureLearning(reason: "left_mapping_page")
@@ -959,9 +892,9 @@ struct SettingsView: View {
                 .padding(.top, 6)
             }
             .padding(.horizontal, SettingsPageBehavior.sidebarRowInset)
-            .padding(.top, 11)
+            .padding(.top, 3)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .frame(height: 75, alignment: .topLeading)
+            .frame(height: 67, alignment: .topLeading)
             .accessibilityElement(children: .combine)
             ScrollView(.vertical, showsIndicators: false) {
                 VStack(spacing: 0) {
@@ -970,6 +903,9 @@ struct SettingsView: View {
                     }
                 }
             }
+            sidebarRemoteBox
+                .padding(.horizontal, 8)
+                .padding(.vertical, 8)
             if visibleSections.contains(.statistics) {
                 sidebarButton(.statistics)
                     .padding(.vertical, 6)
@@ -980,7 +916,6 @@ struct SettingsView: View {
                     }
             }
         }
-        .background(Color(nsColor: .controlBackgroundColor))
     }
 
     private var visibleSections: [SettingsSection] {
@@ -1029,7 +964,7 @@ struct SettingsView: View {
         case .applications:
             applicationsPage
         case .voiceInput:
-            VoiceInputSettingsView(model: model, settings: settings)
+            voiceInputPage
         case .mapping:
             mappingPage
         case .statistics:
@@ -1051,44 +986,31 @@ struct SettingsView: View {
         @ViewBuilder header: () -> Header,
         @ViewBuilder content: @escaping () -> Content
     ) -> some View {
-        VStack(spacing: 0) {
-            // 页头：上 8 / 下 8，标题 24、副标题 13。
+        ScrollView(.vertical, showsIndicators: false) {
+            content()
+                .padding(contentPadding)
+                .frame(maxWidth: .infinity, alignment: .topLeading)
+        }
+        .pageBar {
+            // 标题 24、副标题 13。
             header()
                 .padding(.horizontal, 22)
-                .padding(.top, 8)
+                .padding(.top, LiquidGlass.pageTop)
                 .padding(.bottom, 8)
                 .frame(maxWidth: .infinity, alignment: .leading)
-
-            Divider()
-
-            ScrollView(.vertical, showsIndicators: false) {
-                content()
-                    .padding(contentPadding)
-                    .frame(maxWidth: .infinity, alignment: .topLeading)
-            }
-            .compatibilityScrollEdgeEffect()
         }
     }
 
     private var connectionPage: some View {
         settingsPage {
-            PageHeader(title: localization.text("connection.page.title"))
+            PageHeader(
+                title: localization.text("connection.page.title"),
+                subtitle: localization.text("connection.page.subtitle")
+            )
         } content: {
-            if let warning = model.voiceKeyCompatibilityWarning {
-                voiceKeyCompatibilityWarningPanel(warning)
-            }
-            CompatibilityGlassContainer(spacing: 14) {
-                HStack(alignment: .top, spacing: 14) {
-                    VStack(spacing: 14) {
-                        connectionDevicePanel
-                        devicesPanel
-                    }
-                        .frame(width: SettingsPageBehavior.mappingRemoteCardWidth + 32, alignment: .top)
-                    VStack(spacing: 14) {
-                        audioSettingsPanel
-                    }
-                    .frame(maxWidth: .infinity, alignment: .topLeading)
-                }
+            VStack(spacing: 14) {
+                connectionDevicePanel
+                if !settings.isUsedWithoutRemote { devicesPanel }
             }
         }
         .onAppear {
@@ -1101,98 +1023,218 @@ struct SettingsView: View {
         }
     }
 
+    // MARK: The remote and its status
 
-    private func voiceKeyCompatibilityWarningPanel(
-        _ warning: VoiceKeyCompatibilityWarning
-    ) -> some View {
-        GlassPanel {
-            VStack(alignment: .leading, spacing: 10) {
-                Label {
-                    Text("connection.voice_key_compatibility.title")
-                        .font(.system(size: 13, weight: .semibold))
-                } icon: {
-                    Image(systemName: "exclamationmark.triangle.fill")
-                        .foregroundStyle(.orange)
-                }
-
-                Text(LocalizedMessage(warning.messageKey).text(using: localization))
-                    .font(.system(size: 12))
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                Button("connection.voice_key_compatibility.recheck") {
-                    model.recheckRemoteInput()
-                }
-                .compatibilityButtonStyle(.standard)
-            }
+    /// The remote this page is about. Nil until one has been connected.
+    private var connectionProfile: RemoteDeviceProfile? {
+        settings.selectedRemoteProfile.flatMap { profile in
+            profile.bluetoothIdentifier != nil || profile.hidFingerprint != nil ? profile : nil
         }
     }
 
     private var connectionDevicePanel: some View {
-        GlassPanel {
-            VStack(spacing: 16) {
-                if settings.remoteDeviceProfiles.contains(where: { model.isRemoteConnected($0.id) }) {
-                remoteDeviceSelector(vertical: true)
-
-                connectionRemotePhoto
-
-                if let profile = settings.selectedRemoteProfile,
-                   model.isRemoteConnected(profile.id) {
-                    VStack(alignment: .leading, spacing: 9) {
-                        connectionStatusLine(
-                            symbol: "antenna.radiowaves.left.and.right",
-                            text: model.connectionStatusText(using: localization),
-                            tint: connectionTint
-                        )
-                        connectionStatusLine(
-                            symbol: "waveform",
-                            text: localization.text(
-                                model.isStreaming
-                                    ? "connection.status.voice_streaming"
-                                    : "connection.status.voice_ready"
-                            ),
-                            tint: model.isStreaming ? .orange : .blue
-                        )
-                        connectionStatusLine(
-                            symbol: "mic.fill",
-                            text: model.voiceShortcutStatus.text(using: localization),
-                            tint: .blue
-                        )
-                    }
-                }
-
-                } else {
-                    Image(systemName: "appletvremote.gen4.fill")
-                        .font(.system(size: 30))
-                        .foregroundStyle(.secondary)
-                    Text("connection.history.empty")
-                        .font(.system(size: 14, weight: .semibold))
-                    Text(settings.isUsedWithoutRemote
-                        ? "connection.no_remote.detail" : "connection.history.keep_configuration")
-                        .font(.system(size: 12))
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-                    if settings.isUsedWithoutRemote {
-                        // A search alone would skip the permissions and tests that a remote needs.
-                        Button("connection.no_remote.add") {
-                            restartSetupForNewRemote(source: "no_remote_panel")
+        let profile = connectionProfile
+        let connected = profile.map { model.isRemoteConnected($0.id) } ?? false
+        return ContentCard {
+            HStack(alignment: .top, spacing: 26) {
+                connectionStage(profile, connected: connected)
+                    .frame(width: 212)
+                VStack(alignment: .leading, spacing: 16) {
+                    if let profile, connected {
+                        SettledRemoteStatus(
+                            observed: model.remoteCardStatus(for: profile),
+                            displayOverride: model.remoteCardStatusDisplayOverride(for: profile.id),
+                            settlesTransientStatus: !LiquidGlass.isDrawingPictures
+                        ) { display in
+                            connectionStatus(connectedSummary(profile, display: display))
                         }
-                        .compatibilityButtonStyle(.standard)
-                        .accessibilityIdentifier("connection-add-first-remote")
-                    } else if previouslyConnectedProfiles.isEmpty {
-                        Text(model.connectionStatusText(using: localization))
-                            .font(.system(size: 12))
-                            .fixedSize(horizontal: false, vertical: true)
-                        Button(model.remoteDiscoveryIsActive ? "connection.history.cancel" : "connection.history.find") {
-                            if model.remoteDiscoveryIsActive { model.cancelRemoteDiscovery() }
-                            else { model.findRemoteDevices() }
-                        }
-                        .compatibilityButtonStyle(.standard)
+                        .id(profile.id)
+                    } else {
+                        connectionStatus(disconnectedSummary(profile))
                     }
+                    if showsConnectedRemoteSelector { remoteDeviceSelector }
+                    Divider()
+                    connectionVoiceSettings
                 }
+                .frame(maxWidth: 640, alignment: .topLeading)
+                .padding(.top, 6)
             }
             .frame(maxWidth: .infinity)
+        }
+    }
+
+    /// Several remotes can be connected at the same time; the page shows one of them.
+    private var showsConnectedRemoteSelector: Bool {
+        let connected = settings.remoteDeviceProfiles.filter { model.isRemoteConnected($0.id) }
+        return connected.contains { $0.id != connectionProfile?.id }
+    }
+
+    private func connectionStage(_ profile: RemoteDeviceProfile?, connected: Bool) -> some View {
+        VStack(spacing: 10) {
+            connectionRemotePicture(profile, connected: connected)
+            if let profile {
+                VStack(spacing: 3) {
+                    // The placeholder of an unrecognized remote already says what it is.
+                    if !(connected && !VoiceRemoteCatalog.contains(profile.model)) {
+                        Text(remoteModelName(profile))
+                            .font(.system(size: 13, weight: .medium))
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    HStack(spacing: 8) {
+                        if let name = model.systemDeviceName(for: profile) {
+                            Text(name).lineLimit(1).truncationMode(.tail)
+                        }
+                        if connected, model.batteryLevel(for: profile.id) != nil || model.powerState(for: profile.id) != nil {
+                            RemoteBatteryLabel(
+                                level: model.batteryLevel(for: profile.id),
+                                powerState: model.powerState(for: profile.id)
+                            )
+                            .fixedSize()
+                        }
+                    }
+                    .font(.system(size: 12))
+                    .foregroundStyle(.secondary)
+                }
+            }
+        }
+    }
+
+    /// Only a model from the catalog has a picture. Any picture would claim that the remote is supported.
+    @ViewBuilder
+    private func connectionRemotePicture(_ profile: RemoteDeviceProfile?, connected: Bool) -> some View {
+        let isRecognized = profile.map { VoiceRemoteCatalog.contains($0.model) } ?? false
+        if isRecognized, let remote = RemoteModelLibrary.shared.remote(for: profile?.model) {
+            RemoteModelView(
+                remote: remote,
+                pressed: connected ? heldRemoteKeys : []
+            )
+            .frame(height: 360)
+            .opacity(connected ? 1 : 0.4)
+            .accessibilityHidden(true)
+        } else if connected, !isRecognized {
+            UnrecognizedRemotePhoto()
+                .frame(width: 116, height: 300)
+                .padding(.vertical, 12)
+        } else {
+            Image(systemName: settings.isUsedWithoutRemote ? "mic.fill" : "appletvremote.gen4.fill")
+                .font(.system(size: 46, weight: .regular))
+                .foregroundStyle(.secondary)
+                .frame(width: 132, height: 132)
+                .background(Color.primary.opacity(0.045), in: Circle())
+                .padding(.vertical, 40)
+                .accessibilityHidden(true)
+        }
+    }
+
+    /// The keys that are held down on the real remote right now.
+    private var heldRemoteKeys: Set<RemoteModelKey> {
+        var keys = Set(model.activeRemoteButtons.map { RemoteModelKey($0) })
+        if model.isStreaming { keys.insert(.voice) }
+        return keys
+    }
+
+    private func connectedSummary(
+        _ profile: RemoteDeviceProfile, display: RemoteDeviceCardStatusDisplay
+    ) -> ConnectionSummary {
+        .connected(
+            display,
+            isRecognized: VoiceRemoteCatalog.contains(profile.model),
+            isStreaming: model.isStreaming,
+            voiceButton: model.voiceShortcutStatus,
+            voiceKeyWarning: model.voiceKeyCompatibilityWarning,
+            hasPermissions: inputMonitoringGranted && accessibilityGranted,
+            outputHasProblem: outputDeviceHasProblem,
+            canRecoverVoice: model.remoteCardCanRecoverAudio(for: profile, status: display.status)
+        )
+    }
+
+    private func disconnectedSummary(_ profile: RemoteDeviceProfile?) -> ConnectionSummary {
+        .disconnected(
+            isUsedWithoutRemote: settings.isUsedWithoutRemote,
+            bluetoothBlock: model.bluetoothConnectionBlock,
+            connectionStatus: model.connectionStatus,
+            recovery: profile.map { model.remoteCardStatus(for: $0, history: true) },
+            isSearching: model.remoteDiscoveryIsActive
+        )
+    }
+
+    private func connectionStatus(_ summary: ConnectionSummary) -> some View {
+        HStack(alignment: .top, spacing: 10) {
+            Group {
+                switch summary.tone {
+                case .good: Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
+                case .problem: Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                case .neutral: Image(systemName: "circle.dashed").foregroundStyle(.secondary)
+                case .busy: ProgressView().controlSize(.small)
+                }
+            }
+            .font(.system(size: 17, weight: .medium))
+            .frame(width: 24, height: 20)
+            .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(summary.title.text(using: localization))
+                    .font(.system(size: 15, weight: .semibold))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                if let detail = summary.detail {
+                    Text(detail.text(using: localization))
+                        .font(.system(size: 13))
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if let fix = summary.fix {
+                    connectionFixButton(fix).padding(.top, 6)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    @ViewBuilder
+    private func connectionFixButton(_ fix: ConnectionSummary.Fix) -> some View {
+        switch fix {
+        case .addRemote:
+            // A search alone would skip the permissions and tests that a remote needs.
+            Button("connection.no_remote.add") {
+                restartSetupForNewRemote(source: "no_remote_panel")
+            }
+            .compatibilityButtonStyle(.standard)
+            .accessibilityIdentifier("connection-add-first-remote")
+        case .openBluetoothSettings:
+            Button("connection.history.open_bluetooth") { model.openBluetoothPrivacySettings() }
+                .compatibilityButtonStyle(.prominent)
+        case .connect:
+            Button("connection.history.connect") { model.reconnect() }
+                .compatibilityButtonStyle(.prominent)
+                .disabled(connectionProfile.map { !model.canConnectRemoteProfile($0.id) } ?? false)
+        case .cancelConnect:
+            Button("connection.history.cancel") {
+                if let profile = connectionProfile { model.cancelRemoteConnection(profile.id) }
+            }
+            .compatibilityButtonStyle(.standard)
+        case .find:
+            Button("connection.history.find") { model.findRemoteDevices() }
+                .compatibilityButtonStyle(.prominent)
+        case .cancelSearch:
+            Button("connection.history.cancel") { model.cancelRemoteDiscovery() }
+                .compatibilityButtonStyle(.standard)
+        case .recoverVoice:
+            Button("remote.card.recover_voice.help") { model.recoverRemoteVoiceAudio() }
+                .compatibilityButtonStyle(.prominent)
+                .disabled(model.isStreaming || model.isRemoteVoiceRecoveryInFlight)
+        case .recheckVoiceKey:
+            Button("connection.voice_key_compatibility.recheck") { model.recheckRemoteInput() }
+                .compatibilityButtonStyle(.prominent)
+        case .recheck:
+            Button("connection.summary.check_again") { model.recheckRemoteInput() }
+                .compatibilityButtonStyle(.prominent)
+        case .allowAccessibility:
+            Button("permission.action.open_settings") { model.requestAccessibilityPermission() }
+                .compatibilityButtonStyle(.prominent)
+        case .showPermissions:
+            Button("connection.summary.show_permissions") { selectedSection = .permissions }
+                .compatibilityButtonStyle(.prominent)
         }
     }
 
@@ -1211,28 +1253,24 @@ struct SettingsView: View {
         )
     }
 
+    /// Other remotes: one more to set up, and those that are not connected now.
     private var devicesPanel: some View {
-        let profiles = previouslyConnectedProfiles.filter { !model.isRemoteConnected($0.id) }
-        return GlassPanel {
-            VStack(alignment: .leading, spacing: 10) {
-                Text("connection.devices.title")
-                    .font(.system(size: 13, weight: .semibold))
-
+        let others = previouslyConnectedProfiles.filter {
+            !model.isRemoteConnected($0.id) && $0.id != connectionProfile?.id
+        }
+        return ContentCard {
+            VStack(alignment: .leading, spacing: 12) {
                 Button {
                     restartSetupForNewRemote(source: "connection_page")
                 } label: {
-                    HStack(spacing: 10) {
-                        Image(systemName: "plus")
-                            .font(.system(size: 13, weight: .semibold))
+                    HStack(spacing: 12) {
+                        Image(systemName: "plus.circle.fill")
+                            .font(.system(size: 17, weight: .medium))
                             .foregroundStyle(Color.accentColor)
-                            .frame(width: 28, height: 28)
-                            .background(
-                                Color.accentColor.opacity(0.12),
-                                in: Circle()
-                            )
+                            .frame(width: 24)
                         VStack(alignment: .leading, spacing: 2) {
                             Text("connection.devices.new.title")
-                                .font(.system(size: 13, weight: .semibold))
+                                .font(.system(size: 13, weight: .medium))
                             Text("connection.devices.new.detail")
                                 .font(.system(size: 12))
                                 .foregroundStyle(.secondary)
@@ -1243,358 +1281,355 @@ struct SettingsView: View {
                             .font(.system(size: 12, weight: .semibold))
                             .foregroundStyle(.secondary)
                     }
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 9)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 6)
                     .background(
                         isNewDeviceRowHovered ? Color.primary.opacity(0.045) : Color.clear,
-                        in: RoundedRectangle(cornerRadius: 9, style: .continuous)
+                        in: RoundedRectangle(cornerRadius: 10, style: .continuous)
                     )
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .padding(-6)
                 .onHover { isNewDeviceRowHovered = $0 }
                 .accessibilityIdentifier("connection-connect-new-device")
                 .accessibilityLabel(Text("connection.devices.new.title"))
                 .accessibilityHint(Text("connection.devices.new.detail"))
 
-                Divider()
-
-                if profiles.isEmpty {
-                    Text("connection.history.title")
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(.secondary)
-                    if previouslyConnectedProfiles.isEmpty {
-                        Text("connection.devices.history.empty")
-                            .font(.system(size: 12))
-                            .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    } else {
-                        Text("connection.history.all_connected")
-                            .font(.system(size: 12))
-                            .foregroundStyle(.secondary)
-                    }
-                } else {
-                    Button { showsPreviouslyConnectedDevices.toggle() } label: {
-                        HStack {
-                            Text("connection.history.title")
-                                .font(.system(size: 12, weight: .semibold))
-                                .foregroundStyle(.secondary)
-                            Spacer(minLength: 4)
-                            Image(systemName: showsPreviouslyConnectedDevices ? "chevron.down" : "chevron.right")
-                                .font(.system(size: 12))
-                        }
-                        .frame(maxWidth: .infinity, minHeight: 24, alignment: .leading)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityValue(
-                        localization.text(
-                            showsPreviouslyConnectedDevices
-                                ? "connection.history.expanded"
-                                : "connection.history.collapsed"
-                        )
-                    )
-                    if showsPreviouslyConnectedDevices {
-                        ForEach(profiles) { profile in
-                            remoteDeviceCard(profile, history: true)
+                if !others.isEmpty {
+                    let isDisconnected = model.connectedRemoteProfileIDs.isEmpty
+                    Divider()
+                    MoreOptions(
+                        localization.text("connection.history.title"),
+                        summary: "\(others.count)",
+                        // Without a connection, another remote may be the one in the user's hand.
+                        isOpen: isDisconnected || opensMoreOptions
+                    ) {
+                        LazyVGrid(
+                            columns: [GridItem(
+                                .adaptive(minimum: SettingsPageBehavior.mappingRemoteCardWidth), spacing: 10,
+                                alignment: .leading
+                            )],
+                            alignment: .leading, spacing: 10
+                        ) {
+                            ForEach(others) { profile in
+                                remoteDeviceCard(profile, history: true)
+                            }
                         }
                     }
+                    .id(isDisconnected)
                 }
+            }
+        }
+    }
 
-                if let block = model.bluetoothConnectionBlock {
-                    Text(block.text(using: localization)).font(.system(size: 12)).foregroundStyle(.orange)
-                    Button("connection.history.open_bluetooth") { model.openBluetoothPrivacySettings() }
+    // MARK: Microphone and output
+
+    /// The two choices that matter stay in sight, together with anything that is wrong. The rest opens on request.
+    private var connectionVoiceSettings: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            microphoneRow
+            microphoneProblems
+            outputDeviceRow
+            if !model.hasCompatibleVoiceOutputDevice {
+                connectionNotice(localization.text("audio.compatibility.missing_notice")) {
+                    virtualMicrophoneSteps(offersRefresh: true)
+                }
+            } else if outputDeviceHasProblem {
+                connectionNotice(model.audioStatus.text(using: localization)) {
+                    Button("audio.action.refresh_devices") { model.refreshAudioDevices() }
                         .compatibilityButtonStyle(.standard)
                 }
             }
+            Divider()
+            MoreOptions(
+                localization.text("connection.more.title"),
+                summary: String(
+                    format: localization.text("connection.more.summary"),
+                    localization.percent(Int(settings.outputVolumePercent.rounded())),
+                    localization.text(backupMicrophoneModeKey(settings.backupMicrophoneMode))
+                ),
+                isOpen: opensMoreOptions
+            ) {
+                moreVoiceSettings
+            }
         }
+    }
+
+    private var outputDeviceHasProblem: Bool {
+        let status = model.audioStatus.key
+        return status == "audio.output.none_selected" || status.contains("failed") || status.contains("unavailable")
+    }
+
+    private func connectionNotice<Fix: View>(_ text: String, @ViewBuilder fix: () -> Fix) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label {
+                Text(text).fixedSize(horizontal: false, vertical: true)
+            } icon: {
+                Image(systemName: "exclamationmark.triangle.fill")
+            }
+            .font(.system(size: 12, weight: .medium))
+            .foregroundStyle(.orange)
+            fix()
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.primary.opacity(0.045), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+    }
+
+    private var backupMicrophoneIsHeard: Bool {
+        model.macMicrophoneState == .recording || model.backupMicrophoneStatus == .live
     }
 
     @ViewBuilder
-    private var connectionRemotePhoto: some View {
-        if let model = settings.selectedRemoteProfile?.model,
-                  let resource = VoiceRemoteCatalog.photoResource(for: model) {
-            // 型号在目录里 → 用目录指定的那张图片。
-            RemoteCatalogPhoto(resourceName: resource)
-                .frame(width: 82, height: 166)
+    private var microphoneRow: some View {
+        if settings.isUsedWithoutRemote {
+            SettingRow(
+                localization.text("audio.mac_microphone.input"),
+                detail: localization.text("audio.mac_microphone.input.detail"), symbol: "mic.fill"
+            ) { macMicrophonePicker }
+            microphoneSpeakRow.padding(.leading, 36)
         } else {
-            // 型号目录里没有这个型号（.unknown、或还没选设备）：**不套用任何一款图片**。
-            // App 里每张图都对应一个验证过的型号，给未识别设备画上 RC003 等于界面声称
-            // 支持一台从未验证过的遥控器。
-            UnrecognizedRemotePhoto()
-                .frame(width: 82, height: 166)
-        }
-    }
-
-    private func connectionStatusLine(symbol: String, text: String, tint: Color) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Image(systemName: symbol)
-                .foregroundStyle(tint)
-                .frame(width: 18)
-            Text(text)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private var inputMethodHint: some View {
-        Label(localization.text("connection.voice_key_mode.input_method_hint"), systemImage: "info.circle")
-            .font(.system(size: 12, weight: .medium))
-            .fixedSize(horizontal: false, vertical: true)
-    }
-
-    private var virtualMicrophoneGuide: some View {
-        DisclosureGroup(localization.text("audio.virtual_mic.guide.title")) {
-            VStack(alignment: .leading, spacing: 8) {
-                Text("audio.virtual_mic.guide.install")
-                Link(destination: AppLinks.virtualMicrophoneGuide) {
-                    Label("audio.virtual_mic.guide.download", systemImage: "arrow.up.right.square")
+            let backup = model.macMicrophoneSelectedDevice?.name
+            SettingRow(
+                localization.text("audio.mac_microphone.input"), detail: backup.map(backupMicrophoneSummary),
+                symbol: "mic.fill"
+            ) {
+                HStack(spacing: 10) {
+                    Text(backupMicrophoneIsHeard
+                        ? backup ?? localization.text("audio.mac_microphone.fallback")
+                        : localization.text("audio.mac_microphone.current.remote"))
+                        .font(.system(size: 13))
+                        .foregroundStyle(
+                            backupMicrophoneIsHeard || !model.connectedRemoteProfileIDs.isEmpty
+                                ? Color.primary : Color.secondary
+                        )
+                        .lineLimit(1)
+                    if settings.backupMicrophoneMode == .manual, model.macMicrophoneEnabled {
+                        macMicrophoneButton(title: localization.text("audio.mac_microphone.stop.short"))
+                    }
                 }
-                Text("audio.virtual_mic.guide.refresh")
-                Text("audio.virtual_mic.guide.select")
             }
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.top, 6)
+        }
+    }
+
+    private func backupMicrophoneSummary(_ name: String) -> String {
+        let backup = String(format: localization.text("audio.mac_microphone.backup"), name)
+        guard let status = microphoneStatusKey else { return backup }
+        // While the backup is heard, the row already shows its name.
+        if backupMicrophoneIsHeard { return localization.text(status) }
+        return "\(backup) · \(localization.text(status))"
+    }
+
+    /// Nil while the microphone of this Mac is simply not in use.
+    private var microphoneStatusKey: String? {
+        guard settings.backupMicrophoneMode == .manual else { return model.backupMicrophoneStatus.statusKey }
+        let state = model.macMicrophoneState
+        return state == .armed || state.isActive ? state.statusKey : nil
+    }
+
+    private var macMicrophonePicker: some View {
+        Picker("audio.mac_microphone.input", selection: Binding(
+            get: { model.macMicrophoneSelectedDevice?.uid ?? model.macMicrophoneDevices.first?.uid ?? "" },
+            set: { model.selectMacMicrophoneInput($0) }
+        )) {
+            if model.macMicrophoneDevices.isEmpty {
+                Text("audio.mac_microphone.none").tag("")
+            } else {
+                ForEach(model.macMicrophoneDevices, id: \.uid) { device in
+                    Text(device.name).tag(device.uid)
+                }
+            }
+        }
+        .labelsHidden()
+        .frame(width: 214)
+        .disabled(model.macMicrophoneDevices.isEmpty || model.macMicrophoneEnabled)
+        .help(model.macMicrophoneSelectedDevice?.name ?? "")
+    }
+
+    /// Starts and stops the microphone of this Mac by hand, and says what it is doing.
+    @ViewBuilder
+    private var microphoneSpeakRow: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 12) {
+                if settings.backupMicrophoneMode == .manual, model.macMicrophoneSelectedDeviceIsReady {
+                    macMicrophoneButton(title: model.macMicrophoneButtonTitle(using: localization))
+                }
+                HStack(spacing: 5) {
+                    Circle()
+                        .fill(backupMicrophoneIsHeard ? Color.green : Color.secondary)
+                        .frame(width: 6, height: 6)
+                        .accessibilityHidden(true)
+                    Text(LocalizedStringKey(microphoneStatusKey ?? "audio.mac_microphone.idle"))
+                        .foregroundStyle(backupMicrophoneIsHeard ? Color.green : Color.secondary)
+                }
+                .fixedSize()
+            }
+            if settings.backupMicrophoneMode == .manual {
+                HStack(spacing: 8) {
+                    Text("audio.mac_microphone.voice_key")
+                    Text(LocalizedStringKey(settings.voiceKeyMode.localizationKey)).foregroundStyle(.primary)
+                    Text(model.macMicrophoneVoiceGesture == .hold
+                        ? "audio.mac_microphone.voice_hold" : "audio.mac_microphone.voice_toggle")
+                }
+                .foregroundStyle(.secondary)
+            }
         }
         .font(.system(size: 12))
     }
 
-    /// 音频输出面板：设备选择 + 唯一的用户音量（0–1000%）+ 状态与刷新。
-    private var audioSettingsPanel: some View {
-        GlassPanel {
-            VStack(alignment: .leading, spacing: 13) {
-                Text("audio.voice_output.section_title")
-                    .font(.headline)
+    private func macMicrophoneButton(title: String) -> some View {
+        Button {
+            model.toggleMacMicrophone(from: .connectionPage)
+        } label: {
+            Text(title)
+                .lineLimit(1)
+                .truncationMode(.tail)
+                .foregroundStyle(model.macMicrophoneEnabled ? Color.red : Color.primary)
+        }
+        .compatibilityButtonStyle(.standard)
+        .help(settings.isUsedWithoutRemote ? "" : localization.text("audio.mac_microphone.help"))
+        .accessibilityLabel(model.macMicrophoneButtonTitle(using: localization))
+        .accessibilityHint(Text("audio.mac_microphone.help"))
+        .disabled(model.macMicrophoneState == .stopping)
+    }
 
-                macMicrophoneControls
-                inputMethodHint
-                Divider()
+    @ViewBuilder
+    private var microphoneProblems: some View {
+        if case let .failed(failure) = model.backupMicrophoneStatus { microphoneNotice(failure) }
+        if case let .failed(failure) = model.macMicrophoneState { microphoneNotice(failure) }
+    }
 
-                HStack(spacing: 14) {
-                    Text("audio.output.title")
-                        .frame(width: 92, alignment: .leading)
-                    Picker("", selection: Binding(
-                        get: { settings.selectedAudioDeviceUID },
-                        set: { value in
-                            settings.selectedAudioDeviceUID = value
-                            model.applyAudioSettings()
-                        }
-                    )) {
-                        Text("audio.output.disabled").tag("")
-                        ForEach(model.audioDevices, id: \.uid) { device in
-                            Text(device.name).tag(device.uid)
-                        }
-                    }
-                    .labelsHidden()
-                    .frame(maxWidth: 270)
-                    .disabled(model.macMicrophoneState.isActive)
+    private func microphoneNotice(_ failure: MacMicrophoneFailure) -> some View {
+        let pane: String?
+        switch failure {
+        case .permission: pane = "Privacy_Microphone"
+        case .inputMonitoring: pane = "Privacy_ListenEvent"
+        case .accessibility: pane = "Privacy_Accessibility"
+        default: pane = nil
+        }
+        return connectionNotice(localization.text("audio.mac_microphone.error.\(failure.rawValue)")) {
+            if let pane {
+                Button("permission.action.open_settings") {
+                    openSettingsURL("x-apple.systempreferences:com.apple.preference.security?\(pane)")
                 }
-
-                if !model.hasCompatibleVoiceOutputDevice {
-                    HStack(alignment: .firstTextBaseline, spacing: 10) {
-                        Label {
-                            Text("audio.compatibility.missing_notice")
-                                .fixedSize(horizontal: false, vertical: true)
-                        } icon: {
-                            Image(systemName: "exclamationmark.triangle.fill")
-                        }
-                        .font(.system(size: 12))
-                        .foregroundStyle(.orange)
-                    }
-                }
-
-                virtualMicrophoneGuide
-
-                VStack(alignment: .leading, spacing: 5) {
-                    OutputVolumeSlider(settings: settings, model: model)
-
-                    Text("audio.volume.help")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .padding(.leading, 106)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-
-                HStack(alignment: .firstTextBaseline) {
-                    Text("audio.status.title")
-                        .frame(width: 92, alignment: .leading)
-                    Spacer(minLength: 10)
-                    Text(model.audioStatus.text(using: localization))
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.trailing)
-                }
-
-                HStack(spacing: 10) {
-                    Button {
-                        model.refreshAudioDevices()
-                    } label: {
-                        Text("audio.action.refresh_devices")
-                    }
-                        .compatibilityButtonStyle(.standard)
-                }
-
-                Text("audio.output.privacy_help")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                .compatibilityButtonStyle(.standard)
             }
         }
     }
 
-    private var macMicrophoneControls: some View {
-        VStack(alignment: .leading, spacing: 9) {
-            // 先说清楚当前用哪个麦克风，再谈备用麦克风，避免把「所选麦克风」误读成当前输入。
+    private var outputDeviceRow: some View {
+        SettingRow(
+            localization.text("audio.output.title"), detail: localization.text("audio.output.detail"),
+            symbol: "waveform"
+        ) {
+            Picker("audio.output.title", selection: Binding(
+                get: { settings.selectedAudioDeviceUID },
+                set: { value in
+                    settings.selectedAudioDeviceUID = value
+                    model.applyAudioSettings()
+                }
+            )) {
+                Text("audio.output.disabled").tag("")
+                ForEach(model.audioDevices, id: \.uid) { device in
+                    Text(device.name).tag(device.uid)
+                }
+            }
+            .labelsHidden()
+            .frame(width: 214)
+            .disabled(model.macMicrophoneState.isActive)
+        }
+    }
+
+    private func virtualMicrophoneSteps(offersRefresh: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("audio.virtual_mic.guide.install")
+                Text("audio.virtual_mic.guide.refresh")
+                Text("audio.virtual_mic.guide.select")
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 10) {
+                if offersRefresh {
+                    Button("audio.action.refresh_devices") { model.refreshAudioDevices() }
+                        .compatibilityButtonStyle(.standard)
+                }
+                Link(destination: AppLinks.virtualMicrophoneGuide) {
+                    Label("audio.virtual_mic.guide.download", systemImage: "arrow.up.right.square")
+                }
+            }
+        }
+        .font(.system(size: 12))
+    }
+
+    private var moreVoiceSettings: some View {
+        VStack(alignment: .leading, spacing: 10) {
             if !settings.isUsedWithoutRemote {
-                HStack(spacing: 6) {
-                    Text("audio.mac_microphone.current")
-                    Text(model.macMicrophoneState == .recording || model.backupMicrophoneStatus == .live
-                        ? "audio.mac_microphone.fallback" : "audio.mac_microphone.current.remote")
-                }
-                .font(.system(size: 12))
-                .foregroundStyle(.secondary)
+                SettingRow(
+                    localization.text("audio.mac_microphone.fallback"),
+                    detail: localization.text("audio.mac_microphone.input.detail")
+                ) { macMicrophonePicker }
+                microphoneSpeakRow
             }
-            HStack(spacing: 14) {
-                Text("audio.mac_microphone.fallback").frame(width: 92, alignment: .leading)
-                Group {
-                    Picker("audio.mac_microphone.input", selection: Binding(
-                        get: {
-                            model.macMicrophoneDevices.contains { $0.uid == settings.macMicrophoneInputUID }
-                                ? settings.macMicrophoneInputUID
-                                : (model.macMicrophoneDevices.first?.uid ?? "")
-                        },
-                        set: { model.selectMacMicrophoneInput($0) }
-                    )) {
-                        if model.macMicrophoneDevices.isEmpty {
-                            Text("audio.mac_microphone.none").tag("")
-                        } else {
-                            ForEach(model.macMicrophoneDevices, id: \.uid) { device in
-                                Text(device.name).tag(device.uid)
-                            }
-                        }
-                    }
-                    .labelsHidden()
-                    .disabled(model.macMicrophoneDevices.isEmpty || model.macMicrophoneEnabled)
-                }
-                .lineLimit(1)
-                .truncationMode(.tail)
-                .frame(minWidth: 50, maxWidth: .infinity, alignment: .leading)
-                .layoutPriority(-1)
-                .help(model.macMicrophoneDevices.first(where: { $0.uid == settings.macMicrophoneInputUID })?.name ?? "")
-                if settings.backupMicrophoneMode == .manual {
-                    HStack(spacing: 5) {
-                        Circle()
-                            .fill(model.macMicrophoneState == .recording ? Color.green : Color.secondary)
-                            .frame(width: 6, height: 6)
-                            .accessibilityHidden(true)
-                        Text(LocalizedStringKey(model.macMicrophoneState == .armed || model.macMicrophoneState.isActive
-                            ? model.macMicrophoneState.statusKey : "audio.mac_microphone.idle"))
-                            .font(.system(size: 12))
-                            .foregroundStyle(model.macMicrophoneState == .recording ? Color.green : Color.secondary)
-                    }
-                    .fixedSize()
-                } else {
-                    HStack(spacing: 5) {
-                        Circle()
-                            .fill(model.backupMicrophoneStatus == .live ? Color.green : Color.secondary)
-                            .frame(width: 6, height: 6)
-                            .accessibilityHidden(true)
-                        Text(LocalizedStringKey(backupMicrophoneStatusKey))
-                            .font(.system(size: 12))
-                            .foregroundStyle(model.backupMicrophoneStatus == .live ? Color.green : Color.secondary)
-                    }
-                    .fixedSize()
-                }
-                if settings.backupMicrophoneMode == .manual, model.macMicrophoneSelectedDeviceIsReady {
-                    Button {
-                        model.toggleMacMicrophone(from: .connectionPage)
-                    } label: {
-                        Text(model.macMicrophoneButtonTitle(using: localization))
-                            .lineLimit(1)
-                            .truncationMode(.tail)
-                            .foregroundStyle(model.macMicrophoneEnabled ? Color.red : Color.primary)
-                    }
-                    .compatibilityButtonStyle(.standard)
-                    .accessibilityHint(Text("audio.mac_microphone.help"))
-                    .onHover { isHoveringMacMicrophoneButton = $0 }
-                    .overlay(alignment: .bottom) {
-                        if isHoveringMacMicrophoneButton {
-                            Text("audio.mac_microphone.help")
-                                .font(.system(size: 12))
-                                .foregroundStyle(Color.primary)
-                                .padding(.horizontal, 9)
-                                .padding(.vertical, 6)
-                                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 6))
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 6)
-                                        .stroke(Color(nsColor: .separatorColor).opacity(0.55), lineWidth: 1)
-                                )
-                                .fixedSize()
-                                .offset(y: -34)
-                                .allowsHitTesting(false)
-                                .zIndex(1)
-                        }
-                    }
-                    .disabled(model.macMicrophoneState == .stopping)
-                }
-            }
-            HStack(spacing: 14) {
-                Text("audio.backup_microphone.mode").frame(width: 92, alignment: .leading)
+            SettingRow(
+                localization.text("audio.backup_microphone.mode"),
+                detail: localization.text(backupMicrophoneHelpKey)
+            ) {
                 Picker("audio.backup_microphone.mode", selection: Binding(
                     get: { settings.backupMicrophoneMode },
                     set: { model.setBackupMicrophoneMode($0) }
                 )) {
-                    Text("audio.backup_microphone.mode.manual").tag(BackupMicrophoneMode.manual)
-                    Text("audio.backup_microphone.mode.on_demand").tag(BackupMicrophoneMode.onDemand)
-                    Text("audio.backup_microphone.mode.always_on").tag(BackupMicrophoneMode.alwaysOn)
+                    ForEach(BackupMicrophoneMode.allCases, id: \.self) { mode in
+                        Text(LocalizedStringKey(backupMicrophoneModeKey(mode))).tag(mode)
+                    }
                 }
                 .labelsHidden()
-                .pickerStyle(.segmented)
-                .fixedSize()
-                Spacer(minLength: 0)
+                .frame(width: 214)
             }
-            Text(LocalizedStringKey(backupMicrophoneHelpKey))
-                .font(.system(size: 12))
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-            if model.backupMicrophoneStatus == .failed(.permission) {
-                Button("permission.action.open_settings") {
-                    if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone") {
-                        NSWorkspace.shared.open(url)
-                    }
-                }.compatibilityButtonStyle(.standard)
-            }
-            if case .failed = model.macMicrophoneState {
-                Text(LocalizedStringKey(model.macMicrophoneState.statusKey))
+            Divider()
+            VStack(alignment: .leading, spacing: 6) {
+                OutputVolumeSlider(settings: settings, model: model)
+                Text("audio.volume.help")
                     .font(.system(size: 12))
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            if model.macMicrophoneState == .failed(.permission) || model.macMicrophoneState == .failed(.accessibility) || model.macMicrophoneState == .failed(.inputMonitoring) {
-                Button("permission.action.open_settings") {
-                    let pane = model.macMicrophoneState == .failed(.permission) ? "Privacy_Microphone" :
-                        (model.macMicrophoneState == .failed(.inputMonitoring) ? "Privacy_ListenEvent" : "Privacy_Accessibility")
-                    if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?\(pane)") {
-                        NSWorkspace.shared.open(url)
-                    }
-                }.compatibilityButtonStyle(.standard)
-            }
-            if settings.backupMicrophoneMode == .manual {
-                HStack(spacing: 14) {
-                    Text("audio.mac_microphone.voice_key").font(.system(size: 12))
-                        .frame(width: 92, alignment: .leading)
-                    Text(LocalizedStringKey(settings.voiceKeyMode.localizationKey)).font(.system(size: 12))
-                    Text(model.macMicrophoneVoiceGesture == .hold
-                        ? "audio.mac_microphone.voice_hold" : "audio.mac_microphone.voice_toggle")
-                        .font(.system(size: 12)).foregroundStyle(.secondary)
+            Divider()
+            VStack(alignment: .leading, spacing: 0) {
+                if !settings.isUsedWithoutRemote {
+                    SettingRow(
+                        localization.text("connection.voice_button.title"),
+                        detail: model.voiceShortcutStatus.text(using: localization)
+                    ) { EmptyView() }
+                }
+                SettingRow(
+                    localization.text("audio.status.title"), detail: model.audioStatus.text(using: localization)
+                ) {
+                    Button("audio.action.refresh_devices") { model.refreshAudioDevices() }
+                        .compatibilityButtonStyle(.standard)
                 }
             }
+            if model.hasCompatibleVoiceOutputDevice {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("audio.virtual_mic.guide.title").font(.system(size: 13, weight: .medium))
+                    virtualMicrophoneSteps(offersRefresh: false)
+                }
+                .padding(12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Color.primary.opacity(0.045), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                Text("connection.voice_key_mode.input_method_hint")
+                Text("audio.output.privacy_help")
+            }
+            .font(.system(size: 12))
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
         }
     }
 
-    private var backupMicrophoneStatusKey: String {
-        model.backupMicrophoneStatus.statusKey
+    private func backupMicrophoneModeKey(_ mode: BackupMicrophoneMode) -> String {
+        "audio.backup_microphone.mode.\(mode.rawValue)"
     }
 
     private var backupMicrophoneHelpKey: String {
@@ -1650,7 +1685,20 @@ struct SettingsView: View {
         shortcutCaptureFeedback = nil
         gestureTimingSaveConfirmed = false
         mappingEditorScrollTarget = "mapping-action-editor"
-        selectedRemoteButton = .ok
+        isMappingVoiceKeySelected = false
+    }
+
+    private var voiceInputPage: some View {
+        settingsPage {
+            PageHeader(
+                title: localization.text("voice_input.title"),
+                subtitle: localization.text("voice_input.subtitle")
+            )
+        } content: {
+            VoiceInputSettingsView(model: model, settings: settings) {
+                selectedSection = .connection
+            }
+        }
     }
 
     private func openVoiceInputSettings() {
@@ -1715,221 +1763,457 @@ struct SettingsView: View {
         saveMappingBinding(configured, button: button, trigger: trigger)
     }
 
-    private var mappingPageHeader: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            PageHeader(title: localization.text("button_mapping.page.title"))
-            Text(localization.text("button_mapping.page.subtitle"))
+    /// Without a remote there are no actions to miss. Adding the first remote turns the switch on.
+    private var isMappingOffNoticeNeeded: Bool {
+        !settings.customMappingEnabled && !settings.isUsedWithoutRemote
+    }
+
+    /// The switch itself is on the Settings page.
+    private var mappingOffNotice: some View {
+        Button { selectSidebarSection(.about) } label: {
+            Label(localization.text("button_mapping.remote.off"), systemImage: "exclamationmark.circle")
                 .font(.system(size: 13))
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-            HStack(spacing: 12) {
-                mappingHeaderToggle
-                mappingRestoreDefaultsButton
-            }
+                .multilineTextAlignment(.leading)
         }
+        .buttonStyle(.link)
+    }
+
+    /// The key whose settings are shown. Nil while all buttons are shown.
+    private var selectedMappingKey: RemoteModelKey? {
+        guard mappingInteractionBelongsToSelectedRemote else { return nil }
+        if let button = mappingEditingTarget?.button ?? mappingHoldEditingButton { return RemoteModelKey(button) }
+        return isMappingVoiceKeySelected ? .voice : nil
+    }
+
+    private var selectedMappingSlot: MappingSlot? {
+        mappingEditingTarget.map { .press($0.trigger) } ?? (mappingHoldEditingButton == nil ? nil : .hold)
+    }
+
+    /// A click on a key of the remote opens its settings. A second click goes back to all buttons.
+    private func selectMappingKey(_ key: RemoteModelKey) {
+        if key == selectedMappingKey {
+            showAllMappingButtons()
+        } else if let button = key.button {
+            editMapping(button, trigger: .singleClick)
+        } else {
+            closeMappingEditor()
+            isMappingVoiceKeySelected = true
+        }
+    }
+
+    private func editMappingSlot(_ slot: MappingSlot, of button: RemoteButton) {
+        switch slot {
+        case let .press(trigger): editMapping(button, trigger: trigger)
+        case .hold: editMappingHold(button)
+        }
+    }
+
+    private func editMapping(_ button: RemoteButton, trigger: ButtonTrigger) {
+        mappingPageStateDeviceID = settings.selectedRemoteProfileID
+        isMappingVoiceKeySelected = false
+        mappingActionFilter = mappingFilterForConfiguredAction(button: button, trigger: trigger)
+        // 重复点同一颗键时 mappingEditingTarget 不变，光靠 onChange 不会再滚，
+        // 所以每次都单独发一次滚动请求。
+        mappingFilterScrollRequest &+= 1
+        // 点按键只打开它的动作编辑器；按住是独立分类，不能连带展开。
+        mappingHoldEditingButton = nil
+        mappingEditingTarget = ShortcutEditingTarget(button: button, trigger: trigger)
+        stopShortcutCapture()
+    }
+
+    /// A recorder keeps the keyboard to itself, so it must not outlive the place where it was started.
+    private func stopShortcutCapture() {
+        shortcutCaptureTarget = nil
+        applicationShortcutCaptureProfileID = nil
+    }
+
+    private func editMappingHold(_ button: RemoteButton) {
+        mappingPageStateDeviceID = settings.selectedRemoteProfileID
+        isMappingVoiceKeySelected = false
+        mappingEditingTarget = nil
+        stopShortcutCapture()
+        mappingHoldEditingButton = button
+        requestMappingEditorScroll()
+    }
+
+    private func closeMappingEditor() {
+        mappingPageStateDeviceID = settings.selectedRemoteProfileID
+        isMappingVoiceKeySelected = false
+        mappingEditingTarget = nil
+        mappingHoldEditingButton = nil
+        stopShortcutCapture()
+    }
+
+    private func showAllMappingButtons() {
+        closeMappingEditor()
+        settings.showsAllButtonSettings = true
+    }
+
+    /// Leaves the remote alone on the page.
+    private func closeMappingLayer() {
+        closeMappingEditor()
+        settings.showsAllButtonSettings = false
     }
 
     private var mappingPage: some View {
-        hardwareMappingPage {
-            RemoteMappingCanvas(
-                selectedButton: $selectedRemoteButton,
-                activeButtons: model.activeRemoteButtons,
-                voiceActive: model.isStreaming,
-                remoteModel: settings.selectedRemoteProfile?.model,
-                actionSummary: { button, trigger in mappingActionSummary(for: button, trigger: trigger) },
-                holdSummary: { button in mappingHoldSummary(for: button) },
-                actionConfigured: { button, trigger in
-                    mappingActionIsConfigured(for: button, trigger: trigger)
-                },
-                onEdit: { button, trigger in
-                    selectedRemoteButton = button
-                    mappingPageStateDeviceID = settings.selectedRemoteProfileID
-                    mappingActionFilter = mappingFilterForConfiguredAction(
-                        button: button,
-                        trigger: trigger
-                    )
-                    // 重复点同一颗键时 mappingEditingTarget 不变，光靠 onChange 不会再滚，
-                    // 所以每次都单独发一次滚动请求。
-                    mappingFilterScrollRequest &+= 1
-                    // 点按键只打开它的动作编辑器；按住是独立分类，不能连带展开。
-                    mappingHoldEditingButton = nil
-                    mappingEditingTarget = ShortcutEditingTarget(
-                        button: button,
-                        trigger: trigger
-                    )
-                },
-                onEditHold: { button in
-                    selectedRemoteButton = button
-                    mappingPageStateDeviceID = settings.selectedRemoteProfileID
-                    mappingEditingTarget = nil
-                    shortcutCaptureTarget = nil
-                    applicationShortcutCaptureProfileID = nil
-                    mappingHoldEditingButton = button
-                    requestMappingEditorScroll()
-                },
-                onVoiceSettings: openVoiceInputSettings
-            )
-            // 按下实体遥控器时只让对应卡片显示按下态（橙色），不移动选中项：
-            // 选中项决定高亮和编辑落点，跟着按键跳会把手里的编辑顶掉。
+        mappingRemoteAndSettings
+            .id(settings.selectedRemoteProfileID)
+        .onChange(of: settings.selectedRemoteProfile?.model) { _ in
+            model.cancelButtonGestureLearning(reason: "remote_model_changed")
+            loadGestureTimingDraft()
+        }
+        .onAppear { loadGestureTimingDraft() }
+        .onChange(of: mappingEditingTarget?.id) { _ in mappingActionSave = .init() }
+        .onChange(of: mappingHoldEditingButton?.rawValue) { _ in clearMappingHoldFeedbackForChangedButton() }
+        .onChange(of: model.buttonGestureLearningResult) { result in
+            guard let result,
+                  model.buttonGestureLearningStatus.model == gestureTimingDraftModel
+            else { return }
+            gestureTimingDraft = result.suggestedTiming
+            gestureTimingSaveConfirmed = false
+            if let learnedModel = gestureTimingDraftModel {
+                settings.setButtonGestureLearning(
+                    StoredButtonGestureLearning(
+                        singleClickMilliseconds: result.singleClickMilliseconds,
+                        doubleClickMilliseconds: result.doubleClickMilliseconds,
+                        longPressMilliseconds: result.longPressMilliseconds,
+                        suggestedDoubleClickMilliseconds:
+                            result.suggestedTiming.doubleClickMilliseconds,
+                        suggestedLongPressMilliseconds:
+                            result.suggestedTiming.longPressMilliseconds
+                    ),
+                    for: learnedModel
+                )
+            }
         }
     }
 
-    private func hardwareMappingPage<HardwareCanvas: View>(
-        @ViewBuilder hardwareCanvas: @escaping () -> HardwareCanvas
-    ) -> some View {
-        VStack(spacing: 0) {
-            // 控制器卡片按底边与页头对齐：卡片高度随控制器和连接状态变化，
-            // 只有底边固定在分隔线上，卡片到下方工具行的间距才不会跟着控制器变。
-            HStack(alignment: .bottom, spacing: 14) {
-                mappingPageHeader
-                    .fixedSize(horizontal: true, vertical: false)
-                remoteDeviceSelector()
-                    .frame(maxWidth: .infinity, alignment: .trailing)
+    // MARK: The remote, and what its buttons do
+
+    @ViewBuilder
+    private var mappingRemoteAndSettings: some View {
+        if let remote = RemoteModelLibrary.shared.remote(for: settings.selectedRemoteProfile?.model) {
+            mappingNextTo(remote)
+        } else {
+            mappingWithoutRemote
+        }
+    }
+
+    /// Without a 3D remote the settings have the whole page. There is nothing behind them, so they cannot be closed.
+    private var mappingWithoutRemote: some View {
+        let selected = selectedMappingKey
+        return VStack(alignment: .leading, spacing: 0) {
+            PageHeader(title: localization.text("button_mapping.page.title")) {
+                if isMappingOffNoticeNeeded { mappingOffNotice }
             }
+            .frame(minHeight: 48)
             .padding(.horizontal, 22)
-            .padding(.top, 8)
+            .padding(.top, LiquidGlass.pageTop)
             .padding(.bottom, 8)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            mappingLayer(selected, canClose: false)
+                .padding([.horizontal, .bottom], LiquidGlass.layerInset)
+        }
+        .onExitCommand {
+            guard shortcutCaptureTarget == nil, applicationShortcutCaptureProfileID == nil, selected != nil else { return }
+            showAllMappingButtons()
+        }
+    }
 
-            Divider()
-
-            ScrollViewReader { proxy in
-                Group {
-                    ScrollView(.vertical, showsIndicators: false) {
-                        VStack(spacing: 16) {
-                            configurationImportBanner
-
-                            hardwareCanvas()
-
-                            if mappingInteractionBelongsToSelectedRemote,
-                               let target = mappingEditingTarget {
-                                // 分类胶囊和语音键、按键速度两块全局面板都不属于某一颗按键，
-                                // 因此放在编辑面板外面：胶囊在上，全局面板在面板之后。
-                                VStack(alignment: .leading, spacing: 16) {
-                                    mappingActionFilterControl
-                                        .id("mapping-action-filter")
-                                    // 选中「按住」或「按键速度」时整块不显示动作编辑面板：
-                                    // 否则会同时出现两层边框和两个「主按键」标题。
-                                    if mappingActionFilter != .hold, mappingActionFilter != .buttonSpeed {
-                                        mappingEditorPanel(target)
-                                            .id("mapping-action-editor")
-                                    }
-                                    if mappingActionFilter == .all || mappingActionFilter == .hold {
-                                        mappingHoldEditorPanel(target.button)
-                                            .id("mapping-hold-tab")
-                                    }
-                                    if mappingActionFilter == .all || mappingActionFilter == .buttonSpeed {
-                                        mappingGestureTimingSection
-                                            .id("mapping-button-speed-tab")
-                                    }
-                                }
-                            } else if mappingInteractionBelongsToSelectedRemote,
-                                      let button = mappingHoldEditingButton {
-                                mappingHoldEditorPanel(button)
-                                    .id("mapping-hold-editor")
+    /// The remote is always there. The settings of one button, or of all of them, are a layer above the page.
+    private func mappingNextTo(_ remote: RemoteModelAsset) -> some View {
+        let selected = selectedMappingKey
+        let isLayerShown = selected != nil || settings.showsAllButtonSettings
+        return GeometryReader { geometry in
+            let remoteWidth = min(320, max(236, geometry.size.width * 0.26))
+            let layerWidth = geometry.size.width - remoteWidth
+            ZStack(alignment: .topLeading) {
+                VStack(alignment: .leading, spacing: 0) {
+                    PageHeader(title: localization.text("button_mapping.page.title")) {
+                        if !isLayerShown {
+                            Button(action: showAllMappingButtons) {
+                                Label(localization.text("button_mapping.all.title"), systemImage: "list.bullet")
                             }
+                            .compatibilityButtonStyle(.standard)
+                            .controlSize(.large)
+                            .accessibilityIdentifier("mapping-all-open")
+                            .transition(.opacity)
+                        }
+                    }
+                    // As tall as the headers that have a second line, so that nothing jumps between the pages.
+                    .frame(minHeight: 48)
+                    .padding(.horizontal, 22)
+                    .padding(.top, LiquidGlass.pageTop)
+                    .padding(.bottom, 8)
 
-                            // 「按键速度」已移进动作分类胶囊，只在「全部」或选中它时出现，
-                            // 不再常驻页面底部。
-                            Color.clear.frame(height: 1).id("mapping-page-bottom")
-                        }
-                        .padding(.horizontal, 22)
-                        .padding(.bottom, 22)
-                        .frame(maxWidth: .infinity, alignment: .topLeading)
-                        // 锚点直接落在内容本身：再放一个零高度占位会在它与首行之间多出一段会滚走的间距。
-                        .id("mapping-page-top")
-                    }
-                    .id(settings.selectedRemoteProfileID)
-                    .compatibilityScrollEdgeEffect()
-                }
-                .onChange(of: settings.selectedRemoteProfile?.model) { _ in
-                    model.cancelButtonGestureLearning(reason: "remote_model_changed")
-                    loadGestureTimingDraft()
-                }
-                .onAppear {
-                    loadGestureTimingDraft()
-                    if initialMappingScrollsToGestureTiming {
-                        DispatchQueue.main.async {
-                            proxy.scrollTo("mapping-gesture-timing", anchor: .top)
-                        }
-                    }
-                    // 只恢复属于当前遥控器的编辑区。跨型号切换时旧状态可能还没被父层清理，
-                    // 设备标识会先把它挡在布局和滚动之外，避免“先到顶部再滚下去”。
-                    guard mappingInteractionBelongsToSelectedRemote else { return }
-                    let wantsAction = mappingEditingTarget != nil
-                    let wantsHold = mappingHoldEditingButton != nil
-                    guard wantsAction || wantsHold else { return }
-                    let anchor = wantsAction ? "mapping-action-filter" : "mapping-hold-editor"
-                    DispatchQueue.main.async {
-                        proxy.scrollTo(anchor, anchor: .top)
-                    }
-                }
-                .onChange(of: mappingEditingTarget?.id) { targetID in
-                    mappingActionSave = .init()
-                    guard targetID != nil, mappingInteractionBelongsToSelectedRemote else { return }
-                    DispatchQueue.main.async {
-                        withAnimation(.easeInOut(duration: 0.25)) {
-                            // 滚到胶囊而不是面板：面板顶部对齐会让上面的胶囊被顶出视口。
-                            proxy.scrollTo("mapping-action-filter", anchor: .top)
-                        }
-                    }
-                }
-                .onChange(of: mappingHoldEditingButton?.rawValue) { buttonID in
-                    clearMappingHoldFeedbackForChangedButton()
-                    guard buttonID != nil, mappingInteractionBelongsToSelectedRemote else { return }
-                    DispatchQueue.main.async {
-                        withAnimation(.easeInOut(duration: 0.25)) {
-                            proxy.scrollTo("mapping-hold-editor", anchor: .top)
-                        }
-                    }
-                }
-                .onChange(of: mappingEditorScrollRequest) { _ in
-                    DispatchQueue.main.async {
-                        withAnimation(.easeInOut(duration: 0.25)) {
-                            proxy.scrollTo(mappingEditorScrollTarget, anchor: .top)
-                        }
-                    }
-                }
-                .onChange(of: mappingFilterScrollRequest) { _ in
-                    // 胶囊切换只改候选列表，滚到内容区顶部让整组内容完整露出。
-                    DispatchQueue.main.async {
-                        withAnimation(.easeInOut(duration: 0.25)) {
-                            proxy.scrollTo("mapping-action-filter", anchor: .top)
-                        }
-                    }
-                }
-                .onChange(of: mappingHoldScrollRequest) { _ in
-                    // 鼠标按住引导先切到按住胶囊；面板要等下一轮布局才存在。
-                    guard mappingInteractionBelongsToSelectedRemote else { return }
-                    DispatchQueue.main.async {
-                        withAnimation(.easeInOut(duration: 0.25)) {
-                            proxy.scrollTo("mapping-hold-tab", anchor: .top)
-                        }
-                    }
-                }
-                .onChange(of: model.buttonGestureLearningResult) { result in
-                    guard let result,
-                          model.buttonGestureLearningStatus.model == gestureTimingDraftModel
-                    else { return }
-                    gestureTimingDraft = result.suggestedTiming
-                    gestureTimingSaveConfirmed = false
-                    if let learnedModel = gestureTimingDraftModel {
-                        settings.setButtonGestureLearning(
-                            StoredButtonGestureLearning(
-                                singleClickMilliseconds: result.singleClickMilliseconds,
-                                doubleClickMilliseconds: result.doubleClickMilliseconds,
-                                longPressMilliseconds: result.longPressMilliseconds,
-                                suggestedDoubleClickMilliseconds:
-                                    result.suggestedTiming.doubleClickMilliseconds,
-                                suggestedLongPressMilliseconds:
-                                    result.suggestedTiming.longPressMilliseconds
-                            ),
-                            for: learnedModel
+                    VStack(spacing: 6) {
+                        RemoteModelView(
+                            remote: remote,
+                            selected: selected,
+                            pressed: pressedMappingKeys,
+                            label: mappingKeyLabel,
+                            onSelect: selectMappingKey
                         )
+                        .accessibilityIdentifier("remote-model")
+                        mappingRemoteCaption(isEditing: selected != nil)
                     }
+                    .padding(.bottom, 14)
+                    .frame(width: remoteWidth)
+                    // Its size stays the same, so it only has to move.
+                    .offset(x: isLayerShown ? 0 : (geometry.size.width - remoteWidth) / 2)
+                }
+                if isLayerShown {
+                    mappingLayer(selected, canClose: true)
+                        .padding([.trailing, .bottom], LiquidGlass.layerInset)
+                        .frame(width: layerWidth)
+                        .padding(.top, LiquidGlass.layerInset)
+                        .offset(x: remoteWidth)
+                        // Far enough to take its shadow along.
+                        .transition(reduceMotion ? .opacity : .offset(x: layerWidth + 40))
+                }
+            }
+            .animation(mappingMotion, value: isLayerShown)
+        }
+        .onExitCommand {
+            guard shortcutCaptureTarget == nil, applicationShortcutCaptureProfileID == nil else { return }
+            // One step back at a time.
+            if selected != nil { showAllMappingButtons() } else { closeMappingLayer() }
+        }
+    }
+
+    private var mappingMotion: Animation {
+        reduceMotion ? .easeOut(duration: 0.12) : .spring(response: 0.38, dampingFraction: 0.9)
+    }
+
+    /// One layer for one button and for all of them: the same place, the same header, the same way to close it.
+    private func mappingLayer(_ selected: RemoteModelKey?, canClose: Bool) -> some View {
+        // All buttons are one step to the left of a single one.
+        let step: CGFloat = reduceMotion ? 0 : 36
+        return VStack(spacing: 0) {
+            // Without a way to close it, the page title already says what the table is.
+            if canClose || selected != nil { mappingLayerHeader(selected, canClose: canClose) }
+            ZStack(alignment: .topLeading) {
+                if let selected {
+                    mappingKeyPanel(selected)
+                        .id(selected)
+                        .transition(.step(by: step))
+                } else {
+                    mappingOverview
+                        .transition(.step(by: -step))
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        }
+        .floatingGlass()
+        .animation(mappingMotion, value: selected)
+    }
+
+    private func mappingLayerHeader(_ selected: RemoteModelKey?, canClose: Bool) -> some View {
+        let title = selected.map { mappingKeyLabel($0).title } ?? localization.text("button_mapping.all.title")
+        return HStack(spacing: 10) {
+            if selected != nil {
+                LayerButton(
+                    title: localization.text("button_mapping.all.back"), symbol: "chevron.left",
+                    action: showAllMappingButtons
+                )
+                .accessibilityIdentifier("mapping-panel-back")
+                .transition(.opacity)
+            }
+            HStack(spacing: 8) {
+                Image(systemName: selected.map { $0.button?.systemImage ?? "mic.fill" } ?? "list.bullet")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(Color.accentColor)
+                    .frame(width: 24)
+                    .accessibilityHidden(true)
+                Text(title)
+                    .font(.system(size: 18, weight: .semibold))
+                    .lineLimit(1)
+                    .accessibilityAddTraits(.isHeader)
+            }
+            .id(title)
+            .transition(.step(by: 0))
+            Spacer(minLength: 8)
+            if canClose {
+                LayerButton(
+                    title: localization.text("button_mapping.panel.close"), symbol: "xmark", action: closeMappingLayer
+                )
+                .accessibilityIdentifier("mapping-panel-close")
+            }
+        }
+        .frame(height: 28)
+        .padding(.horizontal, mappingLayerPadding)
+        .padding(.top, 16)
+        .padding(.bottom, 4)
+    }
+
+    private var mappingLayerPadding: CGFloat { 18 }
+
+    /// 按下实体遥控器时只显示按下态（橙色），不移动选中项：
+    /// 选中项决定编辑落点，跟着按键跳会把手里的编辑顶掉。
+    private var pressedMappingKeys: Set<RemoteModelKey> {
+        Set(model.activeRemoteButtons.map(RemoteModelKey.init)).union(model.isStreaming ? [.voice] : [])
+    }
+
+    private func mappingKeyLabel(_ key: RemoteModelKey) -> (title: String, detail: String?) {
+        guard let button = key.button else {
+            return (
+                localization.text("button_mapping.voice_button.title"),
+                localization.text("button_mapping.voice_button.summary")
+            )
+        }
+        return (button.displayName(using: localization), mappingActionSummary(for: button, trigger: .singleClick))
+    }
+
+    private func mappingRemoteCaption(isEditing: Bool) -> some View {
+        let pressed = RemoteModelKey.allCases.first(where: pressedMappingKeys.contains).map(mappingKeyLabel)
+        return Group {
+            if let pressed {
+                Text([pressed.title, pressed.detail].compactMap { $0 }.joined(separator: " · "))
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(.orange)
+            } else if isMappingOffNoticeNeeded {
+                mappingOffNotice
+            } else {
+                Text(localization.text(isEditing ? "button_mapping.remote.hint.back" : "button_mapping.remote.hint"))
+                    .font(.system(size: 13))
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .multilineTextAlignment(.center)
+        // Some languages need three lines.
+        .lineLimit(3)
+        // The room is always there, so that the remote keeps its size when the text goes away.
+        .frame(maxWidth: .infinity, minHeight: 50, maxHeight: 50, alignment: .top)
+        .padding(.horizontal, 14)
+    }
+
+    private func mappingKeyPanel(_ key: RemoteModelKey) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if let button = key.button {
+                MappingSlotTiles(
+                    selected: selectedMappingSlot,
+                    summary: { mappingSlotSummary(for: button, slot: $0) },
+                    onSelect: { editMappingSlot($0, of: button) }
+                )
+                .padding(.horizontal, mappingLayerPadding)
+                .padding(.top, 10)
+                mappingScrollArea(anchor: selectedMappingSlot == .hold ? "mapping-hold-editor" : "mapping-action-filter") {
+                    mappingSlotEditor(button)
+                }
+            } else {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("button_mapping.voice_button.detail")
+                        .font(.system(size: 13))
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button("button_mapping.voice_button.open", action: openVoiceInputSettings)
+                        .compatibilityButtonStyle(.standard)
+                }
+                .padding(.horizontal, mappingLayerPadding)
+                .padding(.top, 10)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    /// All buttons in a table, and what applies to all of them.
+    private var mappingOverview: some View {
+        mappingScrollArea(anchor: "mapping-page-top") {
+            VStack(alignment: .leading, spacing: 14) {
+                configurationImportBanner
+                MappingOverviewTable(
+                    pressed: model.activeRemoteButtons,
+                    voicePressed: model.isStreaming,
+                    voiceSummary: localization.text("button_mapping.voice_button.summary"),
+                    summary: mappingSlotSummary,
+                    onSelect: { button, slot in editMappingSlot(slot, of: button) },
+                    onVoiceSettings: openVoiceInputSettings
+                )
+                mappingGestureTimingPanel(isOpen: initialMappingScrollsToGestureTiming)
+                HStack {
+                    Spacer()
+                    mappingRestoreDefaultsButton
+                }
+                Color.clear.frame(height: 1).id("mapping-page-bottom")
+            }
+            // 锚点直接落在内容本身：再放一个零高度占位会在它与首行之间多出一段会滚走的间距。
+            .id("mapping-page-top")
+        }
+    }
+
+    /// Scrolls to what was just opened, and to the tips that an action can bring up.
+    private func mappingScrollArea<Content: View>(
+        anchor: String,
+        @ViewBuilder content: @escaping () -> Content
+    ) -> some View {
+        ScrollViewReader { proxy in
+            ScrollView(.vertical, showsIndicators: false) {
+                content()
+                    .padding(.horizontal, mappingLayerPadding)
+                    .padding(.vertical, 12)
+                    .frame(maxWidth: .infinity, alignment: .topLeading)
+            }
+            .fadedScrollEdges(12)
+            .onAppear {
+                if initialMappingScrollsToGestureTiming {
+                    DispatchQueue.main.async { proxy.scrollTo("mapping-gesture-timing", anchor: .top) }
+                } else if selectedMappingKey != nil {
+                    DispatchQueue.main.async { proxy.scrollTo(anchor, anchor: .top) }
+                }
+            }
+            .onChange(of: mappingFilterScrollRequest) { _ in scrollMapping(proxy, to: anchor) }
+            .onChange(of: mappingEditorScrollRequest) { _ in scrollMapping(proxy, to: mappingEditorScrollTarget) }
+        }
+    }
+
+    private func scrollMapping(_ proxy: ScrollViewProxy, to anchor: String) {
+        // The new content has to be laid out before it can be scrolled to.
+        DispatchQueue.main.async {
+            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
+                proxy.scrollTo(anchor, anchor: .top)
+            }
+        }
+    }
+
+    /// The settings of the chosen press, or of holding the button.
+    @ViewBuilder
+    private func mappingSlotEditor(_ button: RemoteButton) -> some View {
+        if mappingInteractionBelongsToSelectedRemote {
+            VStack(alignment: .leading, spacing: 14) {
+                if let target = mappingEditingTarget, target.button == button {
+                    mappingActionFilterControl
+                        .id("mapping-action-filter")
+                    mappingEditorPanel(target)
+                        .id("mapping-action-editor")
+                } else if mappingHoldEditingButton == button {
+                    mappingHoldEditorPanel(button)
+                        .id("mapping-hold-editor")
+                }
+                // How fast a double press is and how long a long press takes only matter for these.
+                if selectedMappingSlot != .press(.singleClick) {
+                    mappingGestureTimingPanel()
                 }
             }
         }
+    }
+
+    private func mappingGestureTimingPanel(isOpen: Bool = false) -> some View {
+        let timing = settings.selectedRemoteProfile.map { settings.buttonGestureTiming(for: $0.model) }
+            ?? RemoteButtonGestureTiming()
+        return ContentCard {
+            MoreOptions(
+                localization.text("button_mapping.gesture.title"),
+                summary: String(
+                    format: localization.text("button_mapping.gesture.summary"), locale: localization.locale,
+                    timing.doubleClickMilliseconds, timing.longPressMilliseconds
+                ),
+                isOpen: isOpen
+            ) {
+                mappingGestureTimingSection
+                    // While it learns, the remote's buttons do nothing else. That must end with the section.
+                    .onDisappear { model.cancelButtonGestureLearning(reason: "section_closed") }
+            }
+        }
+        .id("mapping-gesture-timing")
     }
 
     /// Inline on purpose: an import that quietly dropped an entry must leave a trace the user
@@ -1947,7 +2231,7 @@ struct SettingsView: View {
                 for: notice.applicationsMissingOnThisMac,
                 localize: localization.text
             )
-            GlassPanel {
+            ContentCard {
                 HStack(alignment: .top, spacing: 11) {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .font(.system(size: 15, weight: .semibold))
@@ -1975,20 +2259,9 @@ struct SettingsView: View {
         }
     }
 
-    private var mappingHeaderToggle: some View {
-        Toggle("button_mapping.toggle.enabled", isOn: Binding(
-            get: { settings.customMappingEnabled },
-            set: setCustomMappingEnabled
-        ))
-        .font(.system(size: 13, weight: .medium))
-        .toggleStyle(.switch)
-        .fixedSize(horizontal: true, vertical: false)
-    }
-
     private var mappingRestoreDefaultsButton: some View {
         Button("common.action.restore_defaults") {
             settings.resetBindings()
-            selectedRemoteButton = .ok
         }
         .compatibilityButtonStyle(.standard)
         .controlSize(.small)
@@ -2129,65 +2402,41 @@ struct SettingsView: View {
     }
 
     private func mappingEditorPanel(_ target: ShortcutEditingTarget) -> some View {
-        GlassPanel {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    // 与按键页卡片同一套图标：同一颗键在画布和编辑面板上长得一样。
-                    // 图标和按键名先按视觉居中成组：不同 SF Symbol 的字形高度不同，
-                    // 直接用基线偏移对齐会让菜单键、上下键看起来忽高忽低。
-                    HStack(spacing: 6) {
-                        Image(systemName: target.button.systemImage)
-                            .font(.system(size: 16, weight: .semibold))
-                            .foregroundStyle(Color.accentColor)
-                        Text(target.button.displayName(using: localization))
-                            .font(.system(size: 18, weight: .semibold))
-                    }
-                    Text(target.trigger.displayName(using: localization))
-                        .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(Color.accentColor)
-                        .padding(.horizontal, 9)
-                        .padding(.vertical, 4)
-                        .background(Color.accentColor.opacity(0.12), in: Capsule())
-                    Spacer()
-                    mappingSaveStatus(button: target.button, trigger: target.trigger)
-                    Toggle(isOn: Binding(
-                            get: {
-                                mappingConfiguration(for: target.button, trigger: target.trigger).action == .disabled
-                            },
-                            set: { disabled in
-                                var value = mappingConfiguration(for: target.button, trigger: target.trigger)
-                                value.action = disabled ? .disabled : .escape
-                                saveMappingBinding(value,
-                                    button: target.button, trigger: target.trigger)
-                                shortcutCaptureTarget = nil
-                                applicationShortcutCaptureProfileID = nil
-                            }
-                        )
-                    ) {
-                        Text(localization.text("button_mapping.action.disable_switch"))
-                    }
-                    .font(.system(size: 15, weight: .semibold))
-                    .toggleStyle(.switch)
-                    .controlSize(.large)
-                    .tint(.red)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 6)
-                    .background(Color.red.opacity(0.09), in: RoundedRectangle(cornerRadius: 10))
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 10) {
+                mappingSaveStatus(button: target.button, trigger: target.trigger)
+                Spacer(minLength: 8)
+                Toggle(isOn: Binding(
+                        get: {
+                            mappingConfiguration(for: target.button, trigger: target.trigger).action == .disabled
+                        },
+                        set: { disabled in
+                            var value = mappingConfiguration(for: target.button, trigger: target.trigger)
+                            value.action = disabled ? .disabled : .escape
+                            saveMappingBinding(value,
+                                button: target.button, trigger: target.trigger)
+                            shortcutCaptureTarget = nil
+                            applicationShortcutCaptureProfileID = nil
+                        }
+                    )
+                ) {
+                    Text(localization.text("button_mapping.action.disable_switch"))
                 }
-
-                VStack(alignment: .leading, spacing: 10) {
-                    mouseCursorIndicatorSetting(for: target.button, trigger: target.trigger)
-                    mouseClickOnOKSetting(for: target.button, trigger: target.trigger)
-                }
-                mappingTriggerEditor(target.button, trigger: target.trigger)
+                .font(.system(size: 13, weight: .medium))
+                .toggleStyle(.switch)
+                .tint(.red)
             }
+
+            mouseCursorIndicatorSetting(for: target.button, trigger: target.trigger)
+            mouseClickOnOKSetting(for: target.button, trigger: target.trigger)
+            mappingTriggerEditor(target.button, trigger: target.trigger)
         }
     }
 
 
-    @ViewBuilder
-    private func remoteDeviceSelector(vertical: Bool = false) -> some View {
-        let visibleProfiles = RemoteDeviceNamePolicy.cardsWithoutRepeatedSerial(
+    /// Every remote that is connected right now, each one once.
+    private var connectedRemoteProfiles: [RemoteDeviceProfile] {
+        RemoteDeviceNamePolicy.cardsWithoutRepeatedSerial(
             RemoteDeviceNamePolicy.sortedForCards(
                 settings.remoteDeviceProfiles.filter { profile in
                     model.isRemoteConnected(profile.id)
@@ -2199,113 +2448,66 @@ struct SettingsView: View {
             isConnected: { model.isRemoteConnected($0.id) },
             systemName: { model.systemDeviceName(for: $0) }
         )
-        if visibleProfiles.isEmpty {
-            remoteDeviceEmptyState
-        } else if vertical {
-            VStack(spacing: 8) {
-                ForEach(visibleProfiles) { profile in
-                    remoteDeviceCard(profile)
-                }
-            }
-        } else {
-            let cards = HStack(spacing: 8) {
-                ForEach(visibleProfiles) { profile in
-                    remoteDeviceCard(profile)
-                        .id(profile.id)
-                }
-            }
-            ViewThatFits(in: .horizontal) {
-                cards.fixedSize(horizontal: true, vertical: false)
-                ScrollViewReader { proxy in
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        cards
-                            .padding(.horizontal, 2)
-                    }
-                    // 多台遥控器同时在线时卡片行可能放不下，必须把当前选中的那张滚进视野。
-                    .onAppear { revealSelectedRemoteCard(using: proxy) }
-                    .onChange(of: settings.selectedRemoteProfileID) { _ in
-                        revealSelectedRemoteCard(using: proxy, animated: true)
-                    }
-                    .onChange(of: visibleProfiles.map(\.id)) { _ in
-                        revealSelectedRemoteCard(using: proxy)
-                    }
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .trailing)
-        }
     }
 
-    /// 把当前选中的遥控器卡片滚进设备选择器的可见范围。
-    private func revealSelectedRemoteCard(
-        using proxy: ScrollViewProxy,
-        animated: Bool = false
-    ) {
-        guard let selectedProfileID = settings.selectedRemoteProfileID,
-              settings.remoteDeviceProfiles.contains(where: { $0.id == selectedProfileID })
-        else { return }
-        // 首帧的布局还没完成，立刻 scrollTo 会被丢弃；等一次主队列再滚。
-        DispatchQueue.main.async {
-            if animated {
-                withAnimation(.easeInOut(duration: 0.18)) {
-                    proxy.scrollTo(selectedProfileID, anchor: .center)
-                }
-            } else {
-                proxy.scrollTo(selectedProfileID, anchor: .center)
+    private var remoteDeviceSelector: some View {
+        VStack(spacing: 8) {
+            ForEach(connectedRemoteProfiles) { profile in
+                remoteDeviceCard(profile)
             }
         }
     }
 
-    /// 按键页的空状态必须和已连接设备卡保持同一宽高。
-    ///
-    /// 页头 HStack 按最高子视图底边对齐：空状态比设备卡高的话，遥控器连上后它会塌成
-    /// 卡片高度，把分隔线和整页内容一起往上顶。因此使用和三行设备卡相同的固定尺寸并靠右排列。
-    private var remoteDeviceEmptyState: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Image(systemName: "appletvremote.gen4.fill")
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(.secondary)
-
-                Text(model.connectionStatusText(using: localization))
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(.secondary)
-                    .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .layoutPriority(1)
-            }
-
-            Spacer(minLength: 0)
-
-            Group {
+    /// The remotes at the foot of the sidebar, on every page.
+    private var sidebarRemoteBox: some View {
+        let profiles = connectedRemoteProfiles
+        return SidebarRemoteBox(
+            remotes: profiles.map { profile in
+                let status = model.remoteCardStatus(for: profile, history: false)
+                let level = model.batteryLevel(for: profile.id), power = model.powerState(for: profile.id)
+                let name = remoteShortName(profile)
+                return .init(
+                    id: profile.id, name: name,
+                    systemName: profiles.filter { remoteShortName($0) == name }.count > 1 ? remoteSystemName(profile) : nil,
+                    help: "\(remoteModelName(profile)) · \(remoteSystemName(profile))",
+                    status: status, statusDetail: localization.text("remote.card.detail.\(status.rawValue)"),
+                    statusDisplayOverride: model.remoteCardStatusDisplayOverride(for: profile.id),
+                    batteryLevel: level, powerState: power,
+                    showsBattery: level != nil || power == .charging || power == .externalPower,
+                    isSelected: settings.selectedRemoteProfileID == profile.id,
+                    canRecoverVoice: model.remoteCardCanRecoverAudio(for: profile, status: status, history: false)
+                )
+            },
+            settlesTransientStatus: !LiquidGlass.isDrawingPictures,
+            emptyText: model.connectionStatusText(using: localization),
+            emptyActionTitle: localization.text(
+                settings.isUsedWithoutRemote ? "connection.no_remote.add" : "connection.action.reconnect"
+            ),
+            recoverVoiceTitle: localization.text("remote.card.recover_voice"),
+            recoverVoiceHelp: localization.text("remote.card.recover_voice.help"),
+            isRecoverVoiceDisabled: model.isStreaming || model.isRemoteVoiceRecoveryInFlight,
+            onSelect: { id in
+                model.noteManualRemoteProfileSelection()
+                model.selectRemoteProfile(id)
+                // A single remote leaves nothing to choose, so the click shows more about it.
+                if profiles.count == 1 { selectSidebarSection(.connection) }
+            },
+            onRecoverVoice: { model.recoverRemoteVoiceAudio() },
+            onEmptyAction: {
                 if settings.isUsedWithoutRemote {
-                    Button("connection.no_remote.add") {
-                        restartSetupForNewRemote(source: "buttons_page")
-                    }
+                    restartSetupForNewRemote(source: "sidebar")
                 } else {
-                    Button("connection.action.reconnect") {
-                        model.reconnect()
-                    }
+                    model.reconnect()
                 }
             }
-            .compatibilityButtonStyle(.standard)
-            .controlSize(.regular)
-            .font(.system(size: 12))
-            .fixedSize()
-        }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 8)
-        .frame(
-            width: SettingsPageBehavior.mappingRemoteCardWidth,
-            height: SettingsPageBehavior.mappingRemoteCardHeight,
-            alignment: .leading
         )
-        .background(
-            Color.primary.opacity(0.045),
-            in: RoundedRectangle(cornerRadius: 10, style: .continuous)
-        )
-        .overlay {
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .stroke(Color.secondary.opacity(0.18))
+    }
+
+    private func remoteShortName(_ profile: RemoteDeviceProfile) -> String {
+        switch profile.model {
+        case .rc001: return localization.text("remote.device.short.rc001")
+        case .rc003: return localization.text("remote.device.short.rc003")
+        default: return localization.text("remote.device.short.unknown")
         }
     }
 
@@ -2328,7 +2530,7 @@ struct SettingsView: View {
             status: status,
             statusDetail: localization.text("remote.card.detail.\(status.rawValue)"),
             statusDisplayOverride: model.remoteCardStatusDisplayOverride(for: profile.id),
-            settlesTransientStatus: !history && !SettingsVisualRenderingPolicy.isScreenshotHarness,
+            settlesTransientStatus: !history && !LiquidGlass.isDrawingPictures,
             selected: !history && settings.selectedRemoteProfileID == profile.id,
             batteryLevel: level, powerState: power,
             showsBattery: connected && (level != nil || power == .charging || power == .externalPower),
@@ -2551,30 +2753,35 @@ struct SettingsView: View {
     ) {
         _ = setMappingHoldMode(mode, for: button)
         // 即使写入失败也把用户带到按住面板，让冲突原因和可恢复选项可见。
-        mappingActionFilter = .hold
-        mappingHoldScrollRequest &+= 1
+        editMappingHold(button)
     }
 
     private func mappingHoldMode(for button: RemoteButton) -> RemoteButtonHoldMode {
         return settings.interactionSettings.mode(for: button) ?? .once
     }
 
-    /// 按住方式的摘要文案。
-    private func mappingHoldSummary(for button: RemoteButton) -> String {
-        guard let mode = settings.interactionSettings.mode(for: button), mode != .once else {
-            return localization.text("button_mapping.hold.entry")
+    private func mappingSlotSummary(for button: RemoteButton, slot: MappingSlot) -> MappingSlotSummary {
+        switch slot {
+        case let .press(trigger):
+            return MappingSlotSummary(
+                text: mappingActionSummary(for: button, trigger: trigger),
+                isConfigured: mappingActionIsConfigured(for: button, trigger: trigger)
+            )
+        case .hold:
+            let mode = mappingHoldMode(for: button)
+            guard mode != .once else {
+                return MappingSlotSummary(text: localization.text("button_mapping.action.not_set"), isConfigured: false)
+            }
+            let trigger: ButtonTrigger = mode == .repeatLong || mode == .longHold ? .longPress : .singleClick
+            let key = mode.isHoldDown ? "button_mapping.hold.summary.hold" : "button_mapping.hold.summary.repeat"
+            return MappingSlotSummary(
+                text: String(
+                    format: localization.text(key), locale: localization.locale,
+                    mappingHoldActionSummary(for: button, trigger: trigger)
+                ),
+                isConfigured: true
+            )
         }
-        let trigger: ButtonTrigger = (mode == .repeatLong || mode == .longHold)
-            ? .longPress
-            : .singleClick
-        let prefixKey: String = switch mode {
-        case .singleHold: "button_mapping.hold.single_hold.prefix"
-        case .longHold: "button_mapping.hold.long_hold.prefix"
-        case .repeatLong: "button_mapping.hold.repeat_long.prefix"
-        case .repeatSingle, .once: "button_mapping.hold.repeat_prefix"
-        }
-        return localization.text(prefixKey) +
-            mappingHoldActionSummary(for: button, trigger: trigger)
     }
 
     /// 按住提示里的动作摘要：方向类动作统一用符号，不再随宽度在「方向左 / ←」之间摇摆。
@@ -2714,69 +2921,53 @@ struct SettingsView: View {
 
     private func mappingHoldEditorPanel(_ button: RemoteButton) -> some View {
         let snapshot = mappingHoldSnapshot(for: button)
-        return GlassPanel {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    HStack(spacing: 6) {
-                        Image(systemName: button.systemImage)
-                            .font(.system(size: 16, weight: .semibold))
-                            .foregroundStyle(Color.accentColor)
-                        Text(button.displayName(using: localization))
-                            .font(.system(size: 18, weight: .semibold))
-                    }
-                    Text("button_mapping.hold.entry")
-                        .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(Color.accentColor)
-                        .padding(.horizontal, 9)
-                        .padding(.vertical, 4)
-                        .background(Color.accentColor.opacity(0.12), in: Capsule())
-                    Spacer()
-                    mappingSaveStatus(button: button, trigger: nil, holdOnly: true)
-                    Button("button_mapping.hold.clear") {
-                        setMappingHoldMode(.once, for: button)
-                    }
-                    .compatibilityButtonStyle(.standard)
-                    .disabled(snapshot.mode == .once)
-                    .help(localization.text("button_mapping.hold.clear.help"))
-                }
-
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
                 Text("button_mapping.hold.target")
                     .font(.system(size: 13, weight: .semibold))
-
-                LazyVGrid(
-                    columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)],
-                    alignment: .leading,
-                    spacing: 8
-                ) {
-                    ForEach(availableHoldModes(snapshot: snapshot)) { mode in
-                        mappingHoldOptionColumn(mode, button: button, snapshot: snapshot)
-                    }
+                Spacer(minLength: 8)
+                mappingSaveStatus(button: button, trigger: nil, holdOnly: true)
+                Button("button_mapping.hold.clear") {
+                    setMappingHoldMode(.once, for: button)
                 }
+                .compatibilityButtonStyle(.standard)
+                .disabled(snapshot.mode == .once)
+                .help(localization.text("button_mapping.hold.clear.help"))
+            }
 
-                if let mode = snapshot.mode {
-                    let blockers = snapshot.blockers(for: mode)
-                    if !blockers.isEmpty {
-                        Text(blockers.map(holdBlockerText).joined(separator: " "))
-                            .foregroundStyle(Color.accentColor)
-                            .font(.system(size: 12))
-                            .fixedSize(horizontal: false, vertical: true)
-                    } else if let reason = snapshot.unavailableReason {
-                        Text(localization.text(reason))
-                            .foregroundStyle(Color.accentColor)
-                            .font(.system(size: 12))
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
+            LazyVGrid(
+                columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)],
+                alignment: .leading,
+                spacing: 8
+            ) {
+                ForEach(availableHoldModes(snapshot: snapshot)) { mode in
+                    mappingHoldOptionColumn(mode, button: button, snapshot: snapshot)
                 }
+            }
 
-                if snapshot.single.action != .disabled, !snapshot.single.action.allowsRepeat {
-                    Divider().padding(.top, 2)
-                    mappingRapidPressControl(button: button)
-                } else if snapshot.single.action != .disabled {
-                    Divider().padding(.top, 2)
-                    Text("button_mapping.single_click.help")
+            if let mode = snapshot.mode {
+                let blockers = snapshot.blockers(for: mode)
+                if !blockers.isEmpty {
+                    Text(blockers.map(holdBlockerText).joined(separator: " "))
+                        .foregroundStyle(Color.accentColor)
                         .font(.system(size: 12))
-                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else if let reason = snapshot.unavailableReason {
+                    Text(localization.text(reason))
+                        .foregroundStyle(Color.accentColor)
+                        .font(.system(size: 12))
+                        .fixedSize(horizontal: false, vertical: true)
                 }
+            }
+
+            if snapshot.single.action != .disabled, !snapshot.single.action.allowsRepeat {
+                Divider().padding(.top, 2)
+                mappingRapidPressControl(button: button)
+            } else if snapshot.single.action != .disabled {
+                Divider().padding(.top, 2)
+                Text("button_mapping.single_click.help")
+                    .font(.system(size: 12))
+                    .foregroundStyle(.secondary)
             }
         }
     }
@@ -2791,8 +2982,10 @@ struct SettingsView: View {
 
     private func mappingHoldOptionTitle(_ mode: RemoteButtonHoldMode, button: RemoteButton) -> String {
         let trigger: ButtonTrigger = mode == .repeatLong || mode == .longHold ? .longPress : .singleClick
-        return localization.text(mode.localizationKey) + " " +
-            mappingHoldActionSummary(for: button, trigger: trigger)
+        return LocalizedMessage("button_mapping.hold_mode.with_action", arguments: [
+            localization.text(mode.localizationKey),
+            mappingHoldActionSummary(for: button, trigger: trigger),
+        ]).text(using: localization)
     }
 
     private func mappingHoldOptionDescription(_ mode: RemoteButtonHoldMode, button: RemoteButton) -> String {
@@ -2907,149 +3100,142 @@ struct SettingsView: View {
         )
         let persistedTiming = selectedModel.map { settings.buttonGestureTiming(for: $0) }
             ?? RemoteButtonGestureTiming()
-        return GlassPanel {
+        return VStack(alignment: .leading, spacing: 12) {
+            Text("button_mapping.gesture.subtitle")
+                .font(.system(size: 12))
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+
             VStack(alignment: .leading, spacing: 12) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("button_mapping.gesture.title")
-                        .font(.system(size: 20, weight: .bold))
-                    Text("button_mapping.gesture.subtitle")
-                        .font(.system(size: 13))
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
+                Text("button_mapping.timing_title")
+                    .font(.system(size: 13, weight: .semibold))
+                HStack(alignment: .top, spacing: 18) {
+                    gestureTimingSlider(
+                        titleKey: "button_mapping.timing_double",
+                        value: Binding(
+                            get: { gestureTimingDraft.doubleClickMilliseconds },
+                            set: {
+                                gestureTimingDraft.doubleClickMilliseconds = $0
+                                gestureTimingSaveConfirmed = false
+                            }
+                        ),
+                        range: 50...500
+                    )
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    gestureTimingSlider(
+                        titleKey: "button_mapping.timing_long",
+                        value: Binding(
+                            get: { gestureTimingDraft.longPressMilliseconds },
+                            set: {
+                                gestureTimingDraft.longPressMilliseconds = $0
+                                gestureTimingSaveConfirmed = false
+                            }
+                        ),
+                        range: 300...1000
+                    )
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-
-                VStack(alignment: .leading, spacing: 12) {
-                    Text("button_mapping.timing_title")
-                        .font(.system(size: 16, weight: .semibold))
-                    HStack(alignment: .top, spacing: 18) {
-                        gestureTimingSlider(
-                            titleKey: "button_mapping.timing_double",
-                            value: Binding(
-                                get: { gestureTimingDraft.doubleClickMilliseconds },
-                                set: {
-                                    gestureTimingDraft.doubleClickMilliseconds = $0
-                                    gestureTimingSaveConfirmed = false
-                                }
-                            ),
-                            range: 50...500
-                        )
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        gestureTimingSlider(
-                            titleKey: "button_mapping.timing_long",
-                            value: Binding(
-                                get: { gestureTimingDraft.longPressMilliseconds },
-                                set: {
-                                    gestureTimingDraft.longPressMilliseconds = $0
-                                    gestureTimingSaveConfirmed = false
-                                }
-                            ),
-                            range: 300...1000
-                        )
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                    HStack(spacing: 12) {
-                        Text(gestureTimingSaveConfirmed
-                            ? localization.text("button_mapping.timing_saved")
-                            : localization.text("button_mapping.timing_save_hint"))
-                            .font(.system(size: 12))
-                            .foregroundStyle(gestureTimingSaveConfirmed ? Color.green : Color.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Spacer()
-                        Button("common.action.save") {
-                            guard let selectedModel, selectedModel != .unknown else { return }
-                            settings.setButtonGestureTiming(gestureTimingDraft, for: selectedModel)
-                            gestureTimingSaveConfirmed = true
-                        }
-                        .buttonStyle(.borderedProminent)
-                        .disabled(!availability.canSaveTiming || !gestureTimingDraft.isValid ||
-                            (gestureTimingDraft == persistedTiming &&
-                                (model.buttonGestureLearningResult == nil || gestureTimingSaveConfirmed)))
-                    }
-                    .padding(10)
-                    .background(Color.primary.opacity(0.035), in: RoundedRectangle(cornerRadius: 9))
-                }
-
-                // 不用 Divider 分隔：下面那块自带描边和底色的卡片已经说明了边界，
-                // 中间再横一条线就是「灰条 / 线 / 灰卡片」三道边挤在 12pt 里。
-                VStack(alignment: .leading, spacing: 10) {
-                    HStack(alignment: .firstTextBaseline) {
-                        Text("button_mapping.learning.title")
-                            .font(.system(size: 16, weight: .semibold))
-                        Spacer()
-                        Text(learningStatusText(
-                            status: learningStatus,
-                            matchesModel: learningMatchesModel
-                        ))
-                        .font(.system(size: 12, weight: .medium))
-                        .foregroundStyle(Color.accentColor)
-                    }
-                    Text("button_mapping.learning.subtitle")
+                HStack(spacing: 12) {
+                    Text(gestureTimingSaveConfirmed
+                        ? localization.text("button_mapping.timing_saved")
+                        : localization.text("button_mapping.timing_save_hint"))
                         .font(.system(size: 12))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(gestureTimingSaveConfirmed ? Color.green : Color.secondary)
                         .fixedSize(horizontal: false, vertical: true)
-
-                    HStack(alignment: .top, spacing: 8) {
-                        learningMeasurementCard(
-                            number: 1,
-                            total: 3,
-                            titleKey: "button_mapping.learning.single",
-                            detailKey: "button_mapping.learning.single_hint",
-                            value: learningMatchesModel ? learningStatus.singleClickMilliseconds : nil,
-                            isCurrent: learningMatchesModel && learningStatus.step == .singleClick
-                        )
-                        learningMeasurementCard(
-                            number: 2,
-                            total: 3,
-                            titleKey: "button_mapping.learning.double",
-                            detailKey: "button_mapping.learning.double_hint",
-                            value: learningMatchesModel ? learningStatus.doubleClickMilliseconds : nil,
-                            isCurrent: learningMatchesModel && learningStatus.step == .doubleClick
-                        )
-                        learningMeasurementCard(
-                            number: 3,
-                            total: 3,
-                            titleKey: "button_mapping.learning.long",
-                            detailKey: "button_mapping.learning.long_hint",
-                            value: learningMatchesModel ? learningStatus.longPressMilliseconds : nil,
-                            isCurrent: learningMatchesModel && learningStatus.step == .longPress
-                        )
+                    Spacer()
+                    Button("common.action.save") {
+                        guard let selectedModel, selectedModel != .unknown else { return }
+                        settings.setButtonGestureTiming(gestureTimingDraft, for: selectedModel)
+                        gestureTimingSaveConfirmed = true
                     }
-
-                    if !availability.canLearn {
-                        Text(localization.text(availability.canSaveTiming
-                            ? "button_mapping.learning.disconnected"
-                            : "button_mapping.learning.unavailable"))
-                            .font(.system(size: 12))
-                            .foregroundStyle(Color.accentColor)
-                    }
-
-                    HStack(spacing: 8) {
-                        Spacer()
-                        Button("button_mapping.learning.restart") {
-                            gestureTimingSaveConfirmed = false
-                            _ = model.startButtonGestureLearning()
-                        }
-                        .buttonStyle(.bordered)
-                        .disabled(!availability.canLearn ||
-                            (!learningMatchesModel || learningStatus.step == .idle))
-                        Button("button_mapping.learning.start") {
-                            gestureTimingSaveConfirmed = false
-                            _ = model.startButtonGestureLearning()
-                        }
-                        .buttonStyle(.borderedProminent)
-                        .disabled(!availability.canLearn ||
-                            (learningMatchesModel && learningStatus.isActive))
-                    }
+                    .buttonStyle(.borderedProminent)
+                    .disabled(!availability.canSaveTiming || !gestureTimingDraft.isValid ||
+                        (gestureTimingDraft == persistedTiming &&
+                            (model.buttonGestureLearningResult == nil || gestureTimingSaveConfirmed)))
                 }
-                .padding(12)
-                .background(Color.primary.opacity(0.035), in: RoundedRectangle(cornerRadius: 12))
-                .overlay {
-                    RoundedRectangle(cornerRadius: 12)
-                        .stroke(Color.secondary.opacity(0.16), lineWidth: 1)
+                .padding(10)
+                .background(Color.primary.opacity(0.035), in: RoundedRectangle(cornerRadius: 9))
+            }
+
+            // 不用 Divider 分隔：下面那块自带描边和底色的卡片已经说明了边界，
+            // 中间再横一条线就是「灰条 / 线 / 灰卡片」三道边挤在 12pt 里。
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text("button_mapping.learning.title")
+                        .font(.system(size: 13, weight: .semibold))
+                    Spacer()
+                    Text(learningStatusText(
+                        status: learningStatus,
+                        matchesModel: learningMatchesModel
+                    ))
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(Color.accentColor)
+                }
+                Text("button_mapping.learning.subtitle")
+                    .font(.system(size: 12))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                HStack(alignment: .top, spacing: 8) {
+                    learningMeasurementCard(
+                        number: 1,
+                        total: 3,
+                        titleKey: "button_mapping.learning.single",
+                        detailKey: "button_mapping.learning.single_hint",
+                        value: learningMatchesModel ? learningStatus.singleClickMilliseconds : nil,
+                        isCurrent: learningMatchesModel && learningStatus.step == .singleClick
+                    )
+                    learningMeasurementCard(
+                        number: 2,
+                        total: 3,
+                        titleKey: "button_mapping.learning.double",
+                        detailKey: "button_mapping.learning.double_hint",
+                        value: learningMatchesModel ? learningStatus.doubleClickMilliseconds : nil,
+                        isCurrent: learningMatchesModel && learningStatus.step == .doubleClick
+                    )
+                    learningMeasurementCard(
+                        number: 3,
+                        total: 3,
+                        titleKey: "button_mapping.learning.long",
+                        detailKey: "button_mapping.learning.long_hint",
+                        value: learningMatchesModel ? learningStatus.longPressMilliseconds : nil,
+                        isCurrent: learningMatchesModel && learningStatus.step == .longPress
+                    )
+                }
+
+                if !availability.canLearn {
+                    Text(localization.text(availability.canSaveTiming
+                        ? "button_mapping.learning.disconnected"
+                        : "button_mapping.learning.unavailable"))
+                        .font(.system(size: 12))
+                        .foregroundStyle(Color.accentColor)
+                }
+
+                HStack(spacing: 8) {
+                    Spacer()
+                    Button("button_mapping.learning.restart") {
+                        gestureTimingSaveConfirmed = false
+                        _ = model.startButtonGestureLearning()
+                    }
+                    .buttonStyle(.bordered)
+                    .disabled(!availability.canLearn ||
+                        (!learningMatchesModel || learningStatus.step == .idle))
+                    Button("button_mapping.learning.start") {
+                        gestureTimingSaveConfirmed = false
+                        _ = model.startButtonGestureLearning()
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .disabled(!availability.canLearn ||
+                        (learningMatchesModel && learningStatus.isActive))
                 }
             }
+            .padding(12)
+            .background(Color.primary.opacity(0.035), in: RoundedRectangle(cornerRadius: 12))
+            .overlay {
+                RoundedRectangle(cornerRadius: 12)
+                    .stroke(Color.secondary.opacity(0.16), lineWidth: 1)
+            }
         }
-        .id("mapping-gesture-timing")
     }
 
     private func gestureTimingSlider(
@@ -3062,7 +3248,7 @@ struct SettingsView: View {
                 Text(localization.text(titleKey))
                     .font(.system(size: 14, weight: .semibold))
                 Spacer()
-                Text("\(value.wrappedValue) ms")
+                Text(verbatim: milliseconds(value.wrappedValue))
                     .font(.system(size: 14, design: .monospaced))
             }
             HStack(spacing: 10) {
@@ -3084,6 +3270,10 @@ struct SettingsView: View {
         }
     }
 
+    private func milliseconds(_ value: Int) -> String {
+        LocalizedMessage("button_mapping.learning.milliseconds", arguments: [String(value)]).text(using: localization)
+    }
+
     private func learningMeasurementCard(
         number: Int,
         total: Int,
@@ -3103,7 +3293,7 @@ struct SettingsView: View {
                 .font(.system(size: 12))
                 .foregroundStyle(.secondary)
             Spacer(minLength: 2)
-            Text(value.map { "\($0) ms" } ?? localization.text("button_mapping.learning.waiting"))
+            Text(value.map(milliseconds) ?? localization.text("button_mapping.learning.waiting"))
                 .font(.system(size: 12, design: .monospaced))
                 .foregroundStyle(value == nil ? Color.secondary : Color.primary)
         }
@@ -3247,7 +3437,7 @@ struct SettingsView: View {
         return VStack(alignment: .leading, spacing: 8) {
             if !gridActions.isEmpty {
                 LazyVGrid(
-                    columns: [GridItem(.adaptive(minimum: 148), spacing: 8)],
+                    columns: [GridItem(.adaptive(minimum: Self.actionTileWidth), spacing: 8)],
                     alignment: .leading,
                     spacing: 8
                 ) {
@@ -3302,23 +3492,21 @@ struct SettingsView: View {
                 )
             }
             .buttonStyle(.plain)
-            .frame(width: 148)
+            .frame(width: Self.actionTileWidth)
             .accessibilityIdentifier("focus-input-action")
 
-            HStack(spacing: 4) {
-                Text(localization.text("button_mapping.focus_input.app_adaptation_hint.prefix"))
-                    .font(.system(size: 12))
-                    .foregroundStyle(.secondary)
-                Button(localization.text("button_mapping.focus_input.app_adaptation_hint.action")) {
-                    selectedSection = .applications
-                }
-                .buttonStyle(.plain)
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(Color.accentColor)
-                .accessibilityIdentifier("focus-input-app-adaptation-link")
+            LinkedText(localization.text("button_mapping.focus_input.app_adaptation_hint")) {
+                selectedSection = .applications
             }
+            .font(.system(size: 12))
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityIdentifier("focus-input-app-adaptation-link")
         }
     }
+
+    /// Wide enough for the longest action names, three in a row.
+    private static let actionTileWidth: CGFloat = 196
 
     private func mappingActionLabel(
         title: String,
@@ -3329,7 +3517,7 @@ struct SettingsView: View {
         HStack(spacing: 7) {
             Image(systemName: systemImage)
                 .foregroundStyle(isSelected ? Color.accentColor : Color.secondary)
-            Text(title).lineLimit(1).truncationMode(.tail)
+            Text(title).lineLimit(2).fixedSize(horizontal: false, vertical: true)
             if let shortcutHint {
                 Spacer(minLength: 6)
                 Text(shortcutHint)
@@ -3344,7 +3532,8 @@ struct SettingsView: View {
         }
         .font(.system(size: 13, weight: isSelected ? .semibold : .regular))
         .padding(.horizontal, 10)
-        .frame(maxWidth: .infinity, minHeight: 34, alignment: .leading)
+        .padding(.vertical, 4)
+        .frame(maxWidth: .infinity, minHeight: 34, maxHeight: .infinity, alignment: .leading)
         .background(
             isSelected ? Color.accentColor.opacity(0.13) : Color.primary.opacity(0.045),
             in: RoundedRectangle(cornerRadius: 8, style: .continuous)
@@ -3531,94 +3720,127 @@ struct SettingsView: View {
     }
 
     private var applicationsPage: some View {
-        settingsPage {
-            VStack(alignment: .leading, spacing: 6) {
-                PageHeader(title: localization.text("settings.section.applications"))
-                Text("custom_application.page.subtitle")
-                    .font(.system(size: 13))
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        } content: {
-            if settings.customApplicationProfiles.isEmpty {
-                applicationEmptyPanel
-            } else {
-                HStack(alignment: .top, spacing: 14) {
-                    applicationListPanel
-                        .frame(width: 246)
-                    applicationDetailPanel
-                        .frame(maxWidth: .infinity, alignment: .topLeading)
+        ScrollViewReader { proxy in
+            settingsPage {
+                PageHeader(
+                    title: localization.text("settings.section.applications"),
+                    subtitle: localization.text("custom_application.page.subtitle")
+                ) {
+                    if !settings.customApplicationProfiles.isEmpty {
+                        addApplicationButton(.standard) { id in
+                            withAnimation(applicationAnimation) { proxy.scrollTo(id, anchor: .top) }
+                        }
+                    }
                 }
+            } content: {
+                if settings.customApplicationProfiles.isEmpty {
+                    applicationEmptyPanel
+                } else {
+                    applicationListPanel
+                }
+            }
+            .onAppear {
+                // The Buttons page can open this page for one app.
+                guard let id = applicationDetailProfileID else { return }
+                // 首帧的布局还没完成，立刻 scrollTo 会被丢弃；等一次主队列再滚。
+                DispatchQueue.main.async { proxy.scrollTo(id, anchor: .top) }
             }
         }
     }
 
-    private var resolvedApplicationProfileID: UUID? {
-        applicationDetailProfileID ?? settings.customApplicationProfiles.first?.id
+    private var applicationAnimation: Animation? {
+        NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? nil : .easeInOut(duration: 0.2)
+    }
+
+    private func addApplicationButton(
+        _ style: CompatibilityButtonStyle, onAdd: @escaping (UUID) -> Void = { _ in }
+    ) -> some View {
+        Button {
+            guard let id = pickCustomApplicationProfile() else { return }
+            applicationDetailProfileID = id
+            applicationShortcutCaptureProfileID = nil
+            DispatchQueue.main.async { onAdd(id) }
+        } label: {
+            Label("custom_application.add", systemImage: "plus")
+        }
+        .compatibilityButtonStyle(style)
+    }
+
+    private var applicationEmptyPanel: some View {
+        ContentCard {
+            VStack(spacing: 12) {
+                Image(systemName: "macwindow")
+                    .font(.system(size: 34, weight: .regular))
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+                CardHeading(title: localization.text("custom_application.empty_title"))
+                Text("custom_application.empty_hint")
+                    .font(.system(size: 13))
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: 420)
+                addApplicationButton(.prominent)
+                    .padding(.top, 4)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 44)
+        }
     }
 
     private var applicationListPanel: some View {
-        GlassPanel {
+        ContentCard {
             VStack(alignment: .leading, spacing: 10) {
-                Text("custom_application.list.title")
-                    .font(.system(size: 20, weight: .bold))
-
-                VStack(spacing: 6) {
-                    ForEach(settings.customApplicationProfiles) { profile in
+                ForEach(settings.customApplicationProfiles) { profile in
+                    if profile.id != settings.customApplicationProfiles.first?.id { Divider() }
+                    VStack(alignment: .leading, spacing: 12) {
                         applicationListRow(profile)
+                        if applicationDetailProfileID == profile.id { applicationDetail(profile) }
                     }
+                    .id(profile.id)
                 }
-
-                Button {
-                    guard let id = pickCustomApplicationProfile() else { return }
-                    applicationDetailProfileID = id
-                    applicationShortcutCaptureProfileID = nil
-                } label: {
-                    Label("custom_application.add", systemImage: "plus")
-                        .font(.system(size: 12, weight: .semibold))
-                }
-                .compatibilityButtonStyle(.standard)
             }
         }
     }
 
-    /// 左侧列表的一行：图标、名称、聚焦与翻页状态，选中项用强调底色。
+    /// One app and what is set for it. A click opens its details below the row.
     private func applicationListRow(_ profile: CustomApplicationProfile) -> some View {
-        let isSelected = resolvedApplicationProfileID == profile.id
+        let isOpen = applicationDetailProfileID == profile.id
         return Button {
-            applicationDetailProfileID = profile.id
+            withAnimation(applicationAnimation) {
+                applicationDetailProfileID = isOpen ? nil : profile.id
+            }
             applicationShortcutCaptureProfileID = nil
         } label: {
-            HStack(spacing: 9) {
+            HStack(spacing: 12) {
                 Image(nsImage: applicationIcon(for: profile))
                     .resizable()
-                    .frame(width: 22, height: 22)
+                    .frame(width: 30, height: 30)
+                    .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(profile.displayName)
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.system(size: 13, weight: .medium))
                         .lineLimit(1)
                         .truncationMode(.middle)
                     Text(applicationCompactStatus(profile))
-                        .font(.system(size: 10))
-                        .foregroundStyle(isSelected ? Color.accentColor.opacity(0.75) : .secondary)
+                        .font(.system(size: 12))
+                        .foregroundStyle(.secondary)
                         .lineLimit(1)
                         .truncationMode(.tail)
                 }
-                Spacer(minLength: 0)
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                    .rotationEffect(.degrees(isOpen ? 90 : 0))
+                    .accessibilityHidden(true)
             }
-            .padding(.horizontal, 9)
-            .padding(.vertical, 7)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
-                isSelected ? Color.accentColor.opacity(0.12) : Color.primary.opacity(0.04),
-                in: RoundedRectangle(cornerRadius: 8)
-            )
-            .overlay {
-                RoundedRectangle(cornerRadius: 8)
-                    .stroke(isSelected ? Color.accentColor.opacity(0.5) : Color.clear)
-            }
+            .padding(.vertical, 4)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .help(profile.applicationPath)
+        .accessibilityAddTraits(isOpen ? .isSelected : [])
     }
 
     /// 导入的档案可能没有 applicationPath，旧路径也可能在当前 Mac 上不存在。
@@ -3632,129 +3854,74 @@ struct SettingsView: View {
         return NSWorkspace.shared.icon(forFile: path)
     }
 
-    private var applicationEmptyPanel: some View {
-        GlassPanel {
-            VStack(alignment: .leading, spacing: 12) {
-                Text("custom_application.empty_title")
-                    .font(.system(size: 20, weight: .bold))
-                Text("custom_application.empty_hint")
-                    .font(.system(size: 12))
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                Button {
-                    guard let id = pickCustomApplicationProfile() else { return }
-                    applicationDetailProfileID = id
-                    applicationShortcutCaptureProfileID = nil
-                } label: {
-                    Label("custom_application.add", systemImage: "plus")
+    private func applicationDetail(_ profile: CustomApplicationProfile) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("custom_application.focus.scope_note")
+                .font(.system(size: 12))
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            applicationSectionCard {
+                HStack(spacing: 10) {
+                    Text("custom_application.focus_strategy")
                         .font(.system(size: 13, weight: .semibold))
+                    Spacer(minLength: 8)
+                    Button("custom_application.test") {
+                        _ = KeyboardInjector.send(
+                            .openCustomApplication,
+                            applicationProfile: profile
+                        )
+                    }
+                    .compatibilityButtonStyle(.standard)
                 }
-                .compatibilityButtonStyle(.prominent)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-    }
 
-    @ViewBuilder
-    private var applicationDetailPanel: some View {
-        if let profile = settings.customApplicationProfile(id: resolvedApplicationProfileID) {
-            GlassPanel {
-                VStack(alignment: .leading, spacing: 14) {
-                    HStack(alignment: .firstTextBaseline, spacing: 10) {
-                        Text(profile.displayName)
-                            .font(.system(size: 18, weight: .semibold))
-                        Text(profile.applicationPath)
-                            .font(.system(size: 11))
+                // 顺序固定：① 只打开 APP ② 打开后自动聚焦；快捷键是兜底，不再并列。
+                HStack(spacing: 8) {
+                    applicationFocusOption(profile, .none, key: "custom_application.focus.none")
+                    applicationFocusOption(
+                        profile,
+                        .recordedAccessibility,
+                        key: "custom_application.focus.recorded"
+                    )
+                }
+
+                if profile.focusStrategy == .recordedAccessibility {
+                    accessibilityLearningEditor(profile)
+                }
+
+                if profile.focusStrategy == .keyboardShortcut {
+                    inlineApplicationShortcutEditor(profile)
+                    Button("custom_application.focus.shortcut_back") {
+                        var updated = profile
+                        updated.focusStrategy = .recordedAccessibility
+                        settings.updateCustomApplicationProfile(updated)
+                        applicationShortcutCaptureProfileID = nil
+                    }
+                    .compatibilityButtonStyle(.standard)
+                } else {
+                    HStack(spacing: 10) {
+                        Text("custom_application.focus.shortcut_hint")
+                            .font(.system(size: 12))
                             .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                            .truncationMode(.middle)
-                        Spacer(minLength: 0)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 8)
+                        Button("custom_application.focus.shortcut_use") {
+                            var updated = profile
+                            updated.focusStrategy = .keyboardShortcut
+                            settings.updateCustomApplicationProfile(updated)
+                        }
+                        .compatibilityButtonStyle(.standard)
                     }
-
-                    Text("custom_application.focus.scope_note")
-                        .font(.system(size: 12))
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-
-                    applicationSectionCard {
-                        Text("custom_application.focus_strategy")
-                            .font(.system(size: 14, weight: .semibold))
-
-                        // 顺序固定：① 只打开 APP ② 打开后自动聚焦；快捷键是兜底，不再并列。
-                        HStack(spacing: 8) {
-                            applicationFocusOption(profile, .none, key: "custom_application.focus.none")
-                            applicationFocusOption(
-                                profile,
-                                .recordedAccessibility,
-                                key: "custom_application.focus.recorded"
-                            )
-                        }
-
-                        if profile.focusStrategy == .recordedAccessibility {
-                            accessibilityLearningEditor(profile)
-                            if profile.accessibilityTarget == nil {
-                                Text("custom_application.focus.learn_hint")
-                                    .font(.system(size: 12))
-                                    .foregroundStyle(.secondary)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                        }
-
-                        if profile.focusStrategy == .keyboardShortcut {
-                            inlineApplicationShortcutEditor(profile)
-                            HStack(spacing: 8) {
-                                Spacer()
-                                Button("custom_application.focus.shortcut_back") {
-                                    var updated = profile
-                                    updated.focusStrategy = .recordedAccessibility
-                                    settings.updateCustomApplicationProfile(updated)
-                                    applicationShortcutCaptureProfileID = nil
-                                }
-                                .compatibilityButtonStyle(.standard)
-                            }
-                        } else {
-                            VStack(alignment: .leading, spacing: 8) {
-                                Text("custom_application.focus.shortcut_hint")
-                                    .font(.system(size: 12))
-                                    .foregroundStyle(.secondary)
-                                    .fixedSize(horizontal: false, vertical: true)
-                                Button("custom_application.focus.shortcut_use") {
-                                    var updated = profile
-                                    updated.focusStrategy = .keyboardShortcut
-                                    settings.updateCustomApplicationProfile(updated)
-                                }
-                                .compatibilityButtonStyle(.standard)
-                            }
-                            .padding(.top, 2)
-                        }
-
-                        HStack {
-                            Spacer()
-                            Button("custom_application.test") {
-                                _ = KeyboardInjector.send(
-                                    .openCustomApplication,
-                                    applicationProfile: profile
-                                )
-                            }
-                            .compatibilityButtonStyle(.prominent)
-                        }
-                    }
-
-                    applicationSectionCard { scrollRegionEditor(profile) }
-
-                    applicationSectionCard { applicationBindingSection(profile) }
                 }
             }
-        } else {
-            GlassPanel {
-                Text("custom_application.not_configured")
-                    .font(.system(size: 12))
-                    .foregroundStyle(Color.accentColor)
-            }
+
+            applicationSectionCard { scrollRegionEditor(profile) }
+
+            applicationSectionCard { applicationBindingSection(profile) }
         }
     }
 
-    /// 详情里的三个分区用同一张内嵌卡片，避免只有一条细分隔线导致下面被发现不了。
+    /// One part of an app's details.
     private func applicationSectionCard<Content: View>(
         @ViewBuilder _ content: () -> Content
     ) -> some View {
@@ -3765,11 +3932,7 @@ struct SettingsView: View {
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.primary.opacity(0.04), in: RoundedRectangle(cornerRadius: 12))
-        .overlay {
-            RoundedRectangle(cornerRadius: 12)
-                .stroke(Color.secondary.opacity(0.14))
-        }
+        .background(Color.primary.opacity(0.045), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 
     private func applicationFocusOption(
@@ -3799,10 +3962,7 @@ struct SettingsView: View {
             isSelected ? Color.accentColor.opacity(0.12) : Color.primary.opacity(0.04),
             in: RoundedRectangle(cornerRadius: 8)
         )
-        .overlay {
-            RoundedRectangle(cornerRadius: 8)
-                .stroke(isSelected ? Color.accentColor.opacity(0.5) : Color.secondary.opacity(0.16))
-        }
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     private func applicationStatusSummary(_ profile: CustomApplicationProfile) -> String {
@@ -3813,17 +3973,11 @@ struct SettingsView: View {
         )
     }
 
-    /// 列表一行的状态很短，用短标签；详情与按键页仍用全名。
+    /// 列表一行的状态很短，用短标签；按键页仍用全名。
     private func applicationCompactStatus(_ profile: CustomApplicationProfile) -> String {
-        let focusKey: String
-        switch profile.focusStrategy {
-        case .none: focusKey = "custom_application.focus.short.none"
-        case .keyboardShortcut: focusKey = "custom_application.focus.short.shortcut"
-        case .recordedAccessibility: focusKey = "custom_application.focus.short.recorded"
-        }
-        return String(
+        String(
             format: localization.text("custom_application.status.compact"),
-            localization.text(focusKey),
+            localization.text(profile.focusSummaryKey),
             applicationScrollStatusText(profile)
         )
     }
@@ -3866,7 +4020,7 @@ struct SettingsView: View {
         let bindings = applicationBindings(for: profile)
         VStack(alignment: .leading, spacing: 8) {
             Text("custom_application.bindings.title")
-                .font(.system(size: 14, weight: .semibold))
+                .font(.system(size: 13, weight: .semibold))
 
             if bindings.isEmpty {
                 Text("custom_application.bindings.empty")
@@ -3878,6 +4032,7 @@ struct SettingsView: View {
                     Button {
                         preservesMappingContextOnNavigation = true
                         mappingHoldEditingButton = nil
+                        isMappingVoiceKeySelected = false
                         mappingActionFilter = .all
                         mappingEditingTarget = ShortcutEditingTarget(
                             button: binding.button,
@@ -3925,7 +4080,7 @@ struct SettingsView: View {
                     format: localization.text("custom_application.remove_blocked"),
                     bindings.count
                 ))
-                .font(.system(size: 11))
+                .font(.system(size: 12))
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             }
@@ -4120,18 +4275,19 @@ struct SettingsView: View {
                 Button("custom_application.accessibility.learn") {
                     recordCustomApplicationInput(profileID: profile.id)
                 }
-                .compatibilityButtonStyle(.prominent)
+                .compatibilityButtonStyle(profile.accessibilityTarget == nil ? .prominent : .standard)
                 .disabled(customApplicationLearningStates[profile.id] == .recording)
 
-                Button(localization.text("custom_application.accessibility.test")) {
-                    KeyboardInjector.testCustomApplicationInput(profile) { success in
-                        DispatchQueue.main.async {
-                            customApplicationLearningStates[profile.id] = success ? .succeeded : .failed
+                if profile.accessibilityTarget != nil {
+                    Button(localization.text("custom_application.accessibility.test")) {
+                        KeyboardInjector.testCustomApplicationInput(profile) { success in
+                            DispatchQueue.main.async {
+                                customApplicationLearningStates[profile.id] = success ? .succeeded : .failed
+                            }
                         }
                     }
+                    .compatibilityButtonStyle(.standard)
                 }
-                .compatibilityButtonStyle(.standard)
-                .disabled(profile.accessibilityTarget == nil)
                 Text(
                     profile.accessibilityTarget == nil
                         ? localization.text("custom_application.accessibility.not_recorded")
@@ -4158,43 +4314,16 @@ struct SettingsView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
                 Text("scroll_region.title")
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.system(size: 13, weight: .semibold))
                 Text(scrollRegionStatusKey(profile))
                     .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(scrollRegionStatusTint(profile))
-                Spacer()
-            }
-
-            Text("scroll_region.help")
-                .font(.system(size: 12))
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-
-            HStack(spacing: 10) {
-                Button("scroll_region.learn") {
-                    learnScrollRegion(profile)
-                }
-                .compatibilityButtonStyle(.prominent)
-                .disabled(scrollRegionCountdowns[profile.id] != nil)
-
+                Spacer(minLength: 8)
                 if let remaining = scrollRegionCountdowns[profile.id] {
                     Text(String(format: localization.text("scroll_region.countdown"), remaining))
                         .font(.system(size: 12, weight: .medium))
                         .foregroundStyle(.secondary)
                 }
-
-                Spacer()
-
-                Button("scroll_region.test_up") {
-                    testScrollRegion(profile, direction: .up)
-                }
-                .compatibilityButtonStyle(.standard)
-
-                Button("scroll_region.test_down") {
-                    testScrollRegion(profile, direction: .down)
-                }
-                .compatibilityButtonStyle(.standard)
-
                 if profile.scrollRegionTarget != nil {
                     // 没有内置预设的 APP 里，「恢复预置」等于直接清空，文案必须说清楚。
                     let hasPreset = ScrollRegionPreset.rule(for: profile.bundleIdentifier) != nil
@@ -4203,23 +4332,33 @@ struct SettingsView: View {
                     }
                     .compatibilityButtonStyle(.standard)
                 }
+                Button("scroll_region.learn") {
+                    learnScrollRegion(profile)
+                }
+                .compatibilityButtonStyle(canScroll(profile) ? .standard : .prominent)
+                .disabled(scrollRegionCountdowns[profile.id] != nil)
             }
 
-            // 到边缘是绝对位置语义，和翻页不是一回事，单独一行避免挤压上面的测试按钮。
-            HStack(spacing: 10) {
-                Text("scroll_region.edge_title")
-                    .font(.system(size: 12))
-                    .foregroundStyle(.secondary)
+            Text("scroll_region.help")
+                .font(.system(size: 12))
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            HStack(spacing: 8) {
+                Button("scroll_region.test_up") {
+                    testScrollRegion(profile, direction: .up)
+                }
+                Button("scroll_region.test_down") {
+                    testScrollRegion(profile, direction: .down)
+                }
                 Button("scroll_region.edge_top") {
                     testScrollEdge(profile, edge: .top)
                 }
-                .compatibilityButtonStyle(.standard)
                 Button("scroll_region.edge_bottom") {
                     testScrollEdge(profile, edge: .bottom)
                 }
-                .compatibilityButtonStyle(.standard)
-                Spacer()
             }
+            .compatibilityButtonStyle(.standard)
 
             if let messageKey = scrollRegionMessages[profile.id] {
                 Text(LocalizedStringKey(messageKey))
@@ -4244,8 +4383,11 @@ struct SettingsView: View {
     }
 
     private func scrollRegionStatusTint(_ profile: CustomApplicationProfile) -> Color {
-        profile.scrollRegionTarget != nil ||
-            ScrollRegionPreset.rule(for: profile.bundleIdentifier) != nil ? .green : .orange
+        canScroll(profile) ? .green : .orange
+    }
+
+    private func canScroll(_ profile: CustomApplicationProfile) -> Bool {
+        profile.scrollRegionTarget != nil || ScrollRegionPreset.rule(for: profile.bundleIdentifier) != nil
     }
 
     private func learnScrollRegion(_ profile: CustomApplicationProfile) {
@@ -4529,37 +4671,25 @@ struct SettingsView: View {
 
     private var statisticsPage: some View {
         settingsPage {
-            PageHeader(title: localization.text("statistics.page.title"))
+            PageHeader(
+                title: localization.text("statistics.page.title"),
+                subtitle: localization.text("statistics.page.subtitle")
+            )
         } content: {
             VStack(spacing: 14) {
-                sharePanel(for: .statistics)
                 statisticsSummaryGrid
-                StatisticsColumnsLayout {
-                    statisticsRankingPanel
-                    VStack(spacing: 14) {
-                        statisticsCalendarPanel
-                        statisticsVoiceSessionRankingPanel
-                    }
-                }
+                statisticsCalendarPanel
+                statisticsRankingPanel
+                sharePanel
             }
         }
     }
 
     private var statisticsSummaryGrid: some View {
-        // Keep the approved layout as one row at the default width; only the narrowest windows wrap.
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 12) {
+        ContentCard {
+            HStack(alignment: .top, spacing: 16) {
                 ForEach(statisticsMetrics) { metric in
-                    ProfileMetricCard(metric: metric)
-                        .frame(minWidth: 170, maxWidth: .infinity)
-                }
-            }
-            LazyVGrid(
-                columns: [GridItem(.flexible()), GridItem(.flexible())],
-                spacing: 12
-            ) {
-                ForEach(statisticsMetrics) { metric in
-                    ProfileMetricCard(metric: metric)
+                    ProfileMetricView(metric: metric)
                 }
             }
         }
@@ -4569,28 +4699,24 @@ struct SettingsView: View {
         [
             ProfileMetric(
                 id: "total-buttons",
-                systemImage: "keyboard",
                 title: localization.text("statistics.metric.total_button_count"),
                 value: localizedNumber(settings.usageStatistics(for: .total).buttonPressCount),
                 unit: countUnit
             ),
             ProfileMetric(
-                id: "total-voice",
-                systemImage: "waveform",
-                title: localization.text("statistics.metric.total_voice_duration"),
-                value: voiceDurationText(for: .total),
-                unit: nil
-            ),
-            ProfileMetric(
                 id: "week-buttons",
-                systemImage: "chart.line.uptrend.xyaxis",
                 title: localization.text("statistics.metric.week_button_count"),
                 value: localizedNumber(settings.usageStatistics(for: .thisWeek).buttonPressCount),
                 unit: countUnit
             ),
             ProfileMetric(
+                id: "total-voice",
+                title: localization.text("statistics.metric.total_voice_duration"),
+                value: voiceDurationText(for: .total),
+                unit: nil
+            ),
+            ProfileMetric(
                 id: "longest-voice",
-                systemImage: "clock",
                 title: localization.text("statistics.metric.longest_voice"),
                 value: chartDurationText(
                     seconds: UsageStatisticsPresentation.wholeSeconds(
@@ -4609,130 +4735,30 @@ struct SettingsView: View {
         return unit.isEmpty ? nil : unit
     }
 
-    private var statisticsRankingPanel: some View {
-        ProfilePanel {
-            VStack(alignment: .leading, spacing: 12) {
-                Text("statistics.ranking.title")
-                    .font(.title3.weight(.semibold))
-
-                statisticsRankingSection(
-                    title: localization.text("statistics.ranking.actions"),
-                    systemImage: "keyboard",
-                    entries: statisticsActionRanking
-                ) { entry in
-                    HStack(spacing: 8) {
-                        Text(entry.title).lineLimit(1)
-                        Spacer(minLength: 4)
-                        Text(localizedNumber(entry.count))
-                            .foregroundStyle(.secondary)
-                            .monospacedDigit()
-                        if let countUnit {
-                            Text(countUnit)
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                }
-
-                statisticsRankingSection(
-                    title: localization.text("statistics.ranking.buttons"),
-                    systemImage: "rectangle.grid.1x2",
-                    entries: statisticsButtonRanking
-                ) { entry in
-                    HStack(spacing: 8) {
-                        Text(entry.title)
-                        Spacer(minLength: 4)
-                        Text(localizedNumber(entry.count))
-                            .foregroundStyle(.secondary)
-                            .monospacedDigit()
-                        if let countUnit {
-                            Text(countUnit)
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                }
-
-            }
-        }
-    }
-
-    private func statisticsRankingSection<Row: View>(
-        title: String,
-        systemImage: String,
-        entries: [StatisticsRankingEntry],
-        @ViewBuilder row: @escaping (StatisticsRankingEntry) -> Row
-    ) -> some View {
-        VStack(alignment: .leading, spacing: 7) {
-            Label(title, systemImage: systemImage)
-                .font(.subheadline.weight(.semibold))
-            if entries.isEmpty {
-                Text("statistics.ranking.empty")
-                    .font(.system(size: 12))
-                    .foregroundStyle(.secondary)
-            } else {
-                ForEach(Array(entries.prefix(10).enumerated()), id: \.element.id) { index, entry in
-                    HStack(spacing: 7) {
-                        Text("\(index + 1)")
-                            .font(.system(size: 12, weight: .semibold))
-                            .foregroundStyle(index < 3 ? Color.accentColor : Color.secondary)
-                            .frame(width: 18, alignment: .leading)
-                        row(entry)
-                    }
-                    .padding(.vertical, 3)
-                    if index < min(entries.count, 10) - 1 { Divider() }
-                }
-            }
-        }
-    }
-
     private var statisticsCalendarPanel: some View {
-        ProfilePanel {
+        ContentCard {
             VStack(alignment: .leading, spacing: 12) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text("statistics.calendar.title")
-                        .font(.title3.weight(.semibold))
-                    Spacer(minLength: 8)
-                    Text("statistics.calendar.hint")
-                        .font(.system(size: 12))
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.trailing)
-                        .lineLimit(2)
-                        .frame(maxWidth: 160, alignment: .trailing)
-                }
+                CardHeading(
+                    title: localization.text("statistics.calendar.title"),
+                    detail: localization.text("statistics.calendar.hint")
+                )
 
                 TimelineView(.everyMinute) { context in
-                    StatisticsHeatmap(
-                        days: statisticsCalendarDays(endingAt: context.date),
+                    let days = statisticsCalendarDays(endingAt: context.date)
+                    let heatmap = StatisticsHeatmap(
+                        days: days,
                         selectedDate: $selectedStatisticsDate,
                         localization: localization
                     )
-                }
-
-                if let selectedStatisticsDate {
-                    HStack {
-                        Spacer()
-                        VStack(alignment: .trailing, spacing: 7) {
-                            Text(calendarDateText(selectedStatisticsDate))
-                                .font(.subheadline.weight(.semibold))
-                            Button {
-                                selectedSection = .transcripts
-                            } label: {
-                                Label(
-                                    "statistics.calendar.open_reflections",
-                                    systemImage: "arrow.up.right"
-                                )
-                            }
-                            .buttonStyle(.plain)
-                            .foregroundStyle(Color.accentColor)
+                    VStack(alignment: .leading, spacing: 12) {
+                        heatmap
+                        if let day = days.first(where: { $0.date == selectedStatisticsDate }) {
+                            selectedDayRow(heatmap.summary(for: day))
                         }
-                        .padding(10)
-                        .background(
-                            Color(nsColor: .controlBackgroundColor),
-                            in: RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        )
                     }
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .top)
+            .frame(maxWidth: .infinity, alignment: .topLeading)
         }
         .onAppear {
             model.refreshTranscriptRecords()
@@ -4740,233 +4766,383 @@ struct SettingsView: View {
         }
     }
 
-    private var statisticsVoiceSessionRankingPanel: some View {
-        ProfilePanel {
-            VStack(alignment: .leading, spacing: 7) {
-                Label(
-                    localization.text("statistics.ranking.voice_sessions"),
-                    systemImage: "waveform"
-                )
-                .font(.title3.weight(.semibold))
-                .foregroundStyle(Color.accentColor)
+    private func selectedDayRow(_ summary: String) -> some View {
+        HStack(spacing: 12) {
+            Text(summary.replacingOccurrences(of: "\n", with: "   "))
+                .font(.system(size: 13))
+                .monospacedDigit()
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Button("statistics.calendar.open_reflections") {
+                selectedSection = .transcripts
+            }
+            .compatibilityButtonStyle(.standard)
+            .fixedSize()
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .background(
+            Color.primary.opacity(0.045),
+            in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+        )
+    }
 
-                if settings.voiceSessionRanking.isEmpty {
-                    Text("statistics.voice_ranking.empty")
-                        .font(.system(size: 12))
-                        .foregroundStyle(.secondary)
-                } else {
-                    ForEach(Array(settings.voiceSessionRanking.prefix(10).enumerated()), id: \.element.id) {
-                        index, record in
-                        Button {
-                            selectedSection = .transcripts
-                        } label: {
-                            HStack(spacing: 7) {
-                                Text("\(index + 1)")
-                                    .foregroundStyle(Color.accentColor)
-                                    .frame(width: 18, alignment: .leading)
-                                Text(chartDurationText(
-                                    seconds: UsageStatisticsPresentation.wholeSeconds(record.duration)
-                                ))
-                                .monospacedDigit()
-                                Text("·").foregroundStyle(.secondary)
-                                Text(record.applicationName ?? localization.text(
-                                    "statistics.ranking.unknown_app"
-                                )).lineLimit(1)
-                                Spacer(minLength: 3)
-                                Text(voiceSessionDateText(record.endedAt))
-                                    .font(.system(size: 12))
-                                    .foregroundStyle(.secondary)
-                                    .lineLimit(1)
-                                Image(systemName: "chevron.right")
-                                    .font(.caption2.weight(.semibold))
-                                    .foregroundStyle(.secondary)
-                            }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .contentShape(Rectangle())
+    private var statisticsRankingPanel: some View {
+        let actions = statisticsActionRanking
+        let buttons = statisticsButtonRanking
+        let longest = max(actions.count, buttons.count, settings.voiceSessionRanking.count)
+
+        return ContentCard {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(spacing: 12) {
+                    CardHeading(title: localization.text("statistics.ranking.title"))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    if longest > StatisticsRankingLimit.short {
+                        Button(showsFullRankings ? "statistics.ranking.show_less" : "statistics.ranking.show_all") {
+                            showsFullRankings.toggle()
                         }
-                        .buttonStyle(.plain)
-                        .padding(.vertical, 5)
-                        if index < min(settings.voiceSessionRanking.count, 10) - 1 {
-                            Divider()
-                        }
+                        .compatibilityButtonStyle(.standard)
+                        .fixedSize()
                     }
                 }
 
+                HStack(alignment: .top, spacing: 12) {
+                    statisticsRankingSection(
+                        title: localization.text("statistics.ranking.actions"),
+                        emptyText: localization.text("statistics.ranking.empty"),
+                        entries: actions
+                    )
+                    statisticsRankingSection(
+                        title: localization.text("statistics.ranking.buttons"),
+                        emptyText: localization.text("statistics.ranking.empty"),
+                        entries: buttons
+                    )
+                    statisticsVoiceSessionRankingPanel
+                        // Its rows also hold a date.
+                        .frame(minWidth: 290)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private var visibleRankingCount: Int {
+        showsFullRankings ? StatisticsRankingLimit.full : StatisticsRankingLimit.short
+    }
+
+    private func statisticsRankingTile<Rows: View>(
+        title: String,
+        emptyText: String?,
+        @ViewBuilder rows: () -> Rows
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 9) {
+            Text(title)
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            if let emptyText {
+                Text(emptyText)
+                    .font(.system(size: 12))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                rows()
+            }
+        }
+        .font(.system(size: 13))
+        .padding(12)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(
+            Color.primary.opacity(0.045),
+            in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+        )
+    }
+
+    private func rankingPosition(_ index: Int) -> some View {
+        Text("\(index + 1)")
+            .monospacedDigit()
+            .foregroundStyle(.secondary)
+            .frame(width: 18, alignment: .leading)
+    }
+
+    private func statisticsRankingSection(
+        title: String,
+        emptyText: String,
+        entries: [StatisticsRankingEntry]
+    ) -> some View {
+        statisticsRankingTile(title: title, emptyText: entries.isEmpty ? emptyText : nil) {
+            ForEach(Array(entries.prefix(visibleRankingCount).enumerated()), id: \.element.id) { index, entry in
+                HStack(spacing: 6) {
+                    rankingPosition(index)
+                    Text(entry.title)
+                        .lineLimit(1)
+                        .help(entry.title)
+                    Spacer(minLength: 4)
+                    Text([localizedNumber(entry.count), countUnit].compactMap { $0 }.joined(separator: " "))
+                        .monospacedDigit()
+                        .foregroundStyle(.secondary)
+                        .fixedSize()
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+    }
+
+    private var statisticsVoiceSessionRankingPanel: some View {
+        let sessions = settings.voiceSessionRanking.prefix(visibleRankingCount)
+
+        return statisticsRankingTile(
+            title: localization.text("statistics.ranking.voice_sessions"),
+            emptyText: sessions.isEmpty ? localization.text("statistics.voice_ranking.empty") : nil
+        ) {
+            ForEach(Array(sessions.enumerated()), id: \.element.id) { index, record in
                 Button {
                     selectedSection = .transcripts
                 } label: {
-                    HStack(spacing: 4) {
-                        Spacer()
-                        Text("statistics.ranking.view_all")
-                        Image(systemName: "chevron.right")
+                    HStack(spacing: 6) {
+                        rankingPosition(index)
+                        Text(record.applicationName ?? localization.text("statistics.ranking.unknown_app"))
+                            .lineLimit(1)
+                        Spacer(minLength: 4)
+                        Text(voiceSessionDateText(record.endedAt))
+                            .font(.system(size: 12))
+                            .foregroundStyle(.secondary)
+                            .fixedSize()
+                        Text(chartDurationText(
+                            seconds: UsageStatisticsPresentation.wholeSeconds(record.duration)
+                        ))
+                        .monospacedDigit()
+                        .foregroundStyle(.secondary)
+                        .fixedSize()
                     }
-                    .font(.system(size: 13, weight: .medium))
-                    .foregroundStyle(Color.accentColor)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .padding(.top, 2)
+                .help(voiceSessionDateText(record.endedAt, timeStyle: .short))
+            }
+            if showsFullRankings {
+                Button("statistics.ranking.view_all") {
+                    selectedSection = .transcripts
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(Color.accentColor)
+            }
+        }
+    }
+
+    private var sharePanel: some View {
+        let shareURL = AppShareLink.url
+
+        return ContentCard {
+            MoreOptions(
+                localization.text("share.title"),
+                summary: localization.text("share.description"),
+                isOpen: opensShareCard
+            ) {
+                ShareCard(url: shareURL)
+                    .id(shareURL)
             }
         }
     }
 
     private var transcriptHistoryPage: some View {
-        settingsPage {
-            HStack(alignment: .center, spacing: 14) {
-                PageHeader(title: localization.text("statistics.transcripts.title"))
-                    .fixedSize(horizontal: true, vertical: false)
-                    .layoutPriority(2)
-                Text(localization.text("statistics.transcripts.privacy"))
-                    .font(.system(size: 13))
-                    .foregroundStyle(.secondary)
-                    .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .layoutPriority(1)
-                Spacer(minLength: 16)
-                Toggle(
-                    "statistics.transcripts.enable",
-                    isOn: $settings.localTranscriptHistoryEnabled
-                )
-                .toggleStyle(.switch)
-                .font(.system(size: 13, weight: .medium))
-                .fixedSize()
-                Toggle(
-                    "statistics.transcripts.recording_enable",
-                    isOn: $settings.localOriginalAudioRecordingEnabled
-                )
-                .toggleStyle(.switch)
-                .font(.system(size: 13, weight: .medium))
-                .fixedSize()
-                .disabled(!settings.localTranscriptHistoryEnabled)
-                .opacity(settings.localTranscriptHistoryEnabled ? 1 : 0.55)
+        let isOn = settings.localTranscriptHistoryEnabled
+        return settingsPage {
+            PageHeader(
+                title: localization.text("statistics.transcripts.title"),
+                subtitle: localization.text(isOn
+                    ? "statistics.transcripts.privacy"
+                    : "statistics.transcripts.subtitle")
+            ) {
+                if isOn {
+                    Toggle(
+                        "statistics.transcripts.enable",
+                        isOn: $settings.localTranscriptHistoryEnabled
+                    )
+                    .toggleStyle(.switch)
+                    .font(.system(size: 13, weight: .medium))
+                    .fixedSize()
+                }
             }
         } content: {
-            CompatibilityGlassContainer(spacing: 14) {
-                TranscriptHistorySection(model: model, settings: settings)
+            TranscriptHistorySection(model: model, settings: settings)
+        }
+    }
+
+    private var aboutPage: some View {
+        settingsPage {
+            VStack(alignment: .leading, spacing: 10) {
+                PageHeader(
+                    title: localization.text("settings.page.title"),
+                    subtitle: localization.text("settings.page.subtitle")
+                )
+                // An import can start from a dropped file or from Finder, so its result
+                // stays above the scrolling part of the page.
+                if let configurationStatus {
+                    NoticeInline(
+                        tier: configurationStatus.tier,
+                        title: configurationStatus.message.text(using: localization)
+                    )
+                }
+            }
+        } content: {
+            VStack(spacing: 14) {
+                inlinePermissionsSection
+                generalSettingsPanel
+                moreSettingsPanel
+                appInformationPanel
             }
         }
+    }
+
+    private var permissionOverview: SettingsPermissionOverview {
+        SettingsPermissionOverview(
+            bluetooth: bluetoothPermissionState,
+            inputMonitoring: inputMonitoringGranted ? .granted : .pending,
+            accessibility: accessibilityGranted ? .granted : settings.needsAccessibility ? .pending : .notNeeded,
+            automation: automationPermission == .granted ? .granted : settings.needsAutomation ? .pending : .notNeeded
+        )
     }
 
     private var inlinePermissionsSection: some View {
-        let bluetoothAction = SettingsPageBehavior.permissionAction(
-            for: .bluetooth,
-            isGranted: bluetoothPermissionState == .granted
-        )
-        let inputMonitoringAction = SettingsPageBehavior.permissionAction(
-            for: .inputMonitoring,
-            isGranted: inputMonitoringGranted
-        )
-        let accessibilityAction = SettingsPageBehavior.permissionAction(
-            for: .accessibility,
-            isGranted: accessibilityGranted
-        )
-        let automationAction = SettingsPageBehavior.permissionAction(
-            for: .automation,
-            isGranted: automationPermission == .granted
-        )
+        let overview = permissionOverview
 
-        return VStack(alignment: .leading, spacing: 0) {
-            Text("settings.permissions.title")
-                .font(.title3.weight(.semibold))
-
-            permissionRow(
-                symbol: "antenna.radiowaves.left.and.right",
-                title: localization.text("permission.bluetooth.title"),
-                detail: localization.text("permission.bluetooth.description"),
-                state: bluetoothPermissionState,
-                actionTitle: localization.text("permission.bluetooth.open_connection"),
-                secondaryActionTitle: localization.text("permission.bluetooth.open_privacy"),
-                secondaryAction: {
-                    performPermissionAction(SettingsPageBehavior.bluetoothPrivacyAction) {}
+        return ContentCard {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 8) {
+                    Image(systemName: overview.isReady ? "checkmark.circle.fill" : "exclamationmark.circle.fill")
+                        .font(.system(size: 16))
+                        .foregroundStyle(overview.isReady ? Color.green : Color.orange)
+                        .accessibilityHidden(true)
+                    CardHeading(title: localization.text(
+                        overview.isReady ? "settings.permissions.ready" : "settings.permissions.missing"
+                    ))
                 }
-            ) {
-                performPermissionAction(bluetoothAction) {}
-            }
 
-            Divider().padding(.leading, 48)
+                if !overview.isReady {
+                    VStack(alignment: .leading, spacing: 0) {
+                        ForEach(overview.missing, id: \.self) { permission in
+                            permissionRow(permission, state: .pending, isNextStep: permission == overview.missing.first)
+                        }
+                        if settings.isOnboardingComplete, overview.mayNeedToBeGrantedAgain {
+                            Text("permissions.upgrade_identity_help")
+                                .font(.system(size: 12))
+                                .foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .padding(.top, 4)
+                        }
+                    }
+                }
 
-            permissionRow(
-                symbol: "keyboard",
-                title: localization.text("permission.input_monitoring.title"),
-                detail: localization.text("permission.input_monitoring.description"),
-                state: inputMonitoringGranted ? .granted : .pending,
-                actionTitle: localization.text(inputMonitoringAction.titleKey)
-            ) {
-                performPermissionAction(inputMonitoringAction) {
-                    model.requestInputMonitoringPermission()
+                if !overview.others.isEmpty {
+                    MoreOptions(
+                        localization.text(
+                            overview.isReady ? "settings.permissions.all" : "settings.permissions.others"
+                        ),
+                        isOpen: opensMoreOptions
+                    ) {
+                        VStack(spacing: 0) {
+                            ForEach(overview.others, id: \.self) { permission in
+                                permissionRow(permission, state: overview.state(of: permission))
+                            }
+                        }
+                    }
                 }
             }
-
-            Divider().padding(.leading, 48)
-
-            permissionRow(
-                symbol: "accessibility",
-                title: localization.text("permission.accessibility.title"),
-                detail: localization.text("permission.accessibility.description"),
-                state: accessibilityGranted ? .granted : settings.needsAccessibility ? .pending : .notNeeded,
-                actionTitle: localization.text(accessibilityAction.titleKey)
-            ) {
-                performPermissionAction(accessibilityAction) {
-                    model.requestAccessibilityPermission()
-                }
-            }
-
-            Divider().padding(.leading, 48)
-
-            permissionRow(
-                symbol: "gearshape.2",
-                title: localization.text("permission.automation.title"),
-                detail: localization.text("permission.automation.description"),
-                state: automationPermission == .granted ? .granted : .pending,
-                actionTitle: localization.text(automationAction.titleKey)
-            ) {
-                performPermissionAction(automationAction) {
-                    requestAutomationPermission()
-                }
-            }
-
-            if settings.isOnboardingComplete,
-               !inputMonitoringGranted ||
-                (!accessibilityGranted && settings.needsAccessibility) {
-                Divider().padding(.leading, 48)
-                Text("permissions.upgrade_identity_help")
-                    .font(.system(size: 12))
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.vertical, 9)
-            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.vertical, 12)
-        .overlay(alignment: .bottom) { Divider() }
     }
 
-    private var inlineDiagnosticsSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("settings.diagnostics.title")
-                .font(.title3.weight(.semibold))
-            Text("diagnostics.logs.privacy")
-                .font(.system(size: 12))
-                .foregroundStyle(.secondary)
+    private func settingToggle(_ titleKey: String, detail: String? = nil, isOn: Binding<Bool>) -> some View {
+        SettingRow(localization.text(titleKey), detail: detail) {
+            Toggle(localization.text(titleKey), isOn: isOn)
+                .labelsHidden()
+                .toggleStyle(.switch)
+        }
+    }
 
-            HStack(spacing: 12) {
-                SettingsRowHeader(systemName: "doc.text", spacing: 12, title: {
-                    Text("diagnostics.logs.title")
-                        .font(.subheadline.weight(.semibold))
-                }, detail: {
-                    Text("diagnostics.logs.last_entry")
-                        .font(.system(size: 12))
-                        .foregroundStyle(.secondary)
-                })
-                Spacer()
-                VStack(alignment: .trailing, spacing: 8) {
-                    Button("diagnostics.logs.show_in_finder") { model.openLogFolder() }
-                        .compatibilityButtonStyle(.standard)
-                    Button("diagnostics.logs.copy_summary") { copySettingsDiagnosticSummary() }
-                        .compatibilityButtonStyle(.standard)
+    private var generalSettingsPanel: some View {
+        ContentCard {
+            VStack(alignment: .leading, spacing: 0) {
+                CardHeading(title: localization.text("settings.general.title"))
+                    .padding(.bottom, 4)
+
+                SettingRow(localization.text("about.preferences.language")) {
+                    Picker("about.preferences.language", selection: Binding(
+                        get: { localization.language },
+                        set: { localization.select($0) }
+                    )) {
+                        ForEach(AppLanguage.allCases) { language in
+                            Text(languageTitle(language)).tag(language)
+                        }
+                    }
+                    .labelsHidden()
+                    .pickerStyle(.menu)
+                    .fixedSize()
                 }
+
+                settingToggle(
+                    "button_mapping.toggle.enabled",
+                    detail: localization.text("button_mapping.toggle.detail"),
+                    isOn: Binding(get: { settings.customMappingEnabled }, set: setCustomMappingEnabled)
+                )
+
+                appIconPreferenceRow
+
+                settingToggle("about.preferences.show_status_bar_icon", isOn: Binding(
+                    get: { settings.showStatusBarIcon },
+                    set: { setStatusBarIconVisible($0) }
+                ))
+                settingToggle(
+                    "about.preferences.show_dock_icon",
+                    detail: settings.showStatusBarIcon && settings.showDockIcon
+                        ? nil
+                        : localization.text("about.preferences.icons_hidden_help"),
+                    isOn: Binding(
+                        get: { settings.showDockIcon },
+                        set: { setDockIconVisible($0) }
+                    )
+                )
+
+                settingToggle("about.preferences.launch_at_login", isOn: Binding(
+                    get: { loginItemService.isEnabled },
+                    set: { loginItemService.setEnabled($0) }
+                ))
+                loginItemProblem
+
+                settingToggle(
+                    "about.preferences.open_main_window_at_launch",
+                    isOn: $settings.openMainWindowAtLaunch
+                )
             }
         }
-        .padding(.vertical, 12)
-        .overlay(alignment: .bottom) { Divider() }
+    }
+
+    @ViewBuilder
+    private var loginItemProblem: some View {
+        if loginItemService.requiresApproval {
+            HStack(spacing: 12) {
+                Label("about.preferences.launch_at_login_requires_approval", systemImage: "exclamationmark.circle.fill")
+                    .font(.system(size: 12))
+                    .foregroundStyle(.orange)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Button(
+                    "about.preferences.launch_at_login_open_system_settings",
+                    action: loginItemService.openLoginItemsSettings
+                )
+                .compatibilityButtonStyle(.standard)
+                .fixedSize()
+            }
+            .padding(.bottom, 8)
+        } else if loginItemService.didFailToUpdate {
+            Label("about.preferences.launch_at_login_update_failed", systemImage: "exclamationmark.circle.fill")
+                .font(.system(size: 12))
+                .foregroundStyle(.orange)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.bottom, 8)
+        }
     }
 
     private var appIconPreferenceRow: some View {
@@ -4974,410 +5150,134 @@ struct SettingsView: View {
             for: settings.appIconIdentifier
         )
 
-        return HStack(alignment: .center, spacing: 14) {
-            SettingsRowHeader(systemName: "app.badge", title: {
-                Text("about.preferences.app_icon")
-                    .font(.subheadline.weight(.semibold))
-            }, detail: {
-                Text("about.preferences.app_icon_help")
-                    .font(.system(size: 12))
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            })
-            Spacer(minLength: 16)
+        return SettingRow(localization.text("about.preferences.app_icon")) {
             HStack(spacing: 8) {
                 ForEach(appIconCatalog.options) { option in
+                    let isSelected = selectedIdentifier == option.id
                     Button {
                         settings.appIconIdentifier = option.id
                     } label: {
-                        ZStack(alignment: .bottomTrailing) {
-                            Image(nsImage: option.image)
-                                .resizable()
-                                .frame(width: 38, height: 38)
-                            if selectedIdentifier == option.id {
-                                Image(systemName: "checkmark.circle.fill")
-                                    .font(.system(size: 13, weight: .semibold))
-                                    .symbolRenderingMode(.palette)
-                                    .foregroundStyle(.white, Color.accentColor)
-                                    .background(Circle().fill(.background))
+                        Image(nsImage: option.image)
+                            .resizable()
+                            .frame(width: 34, height: 34)
+                            .padding(4)
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                    .strokeBorder(isSelected ? Color.accentColor : Color.clear, lineWidth: 2)
                             }
-                        }
-                        .padding(7)
-                        .background(
-                            selectedIdentifier == option.id
-                                ? Color.accentColor.opacity(0.10)
-                                : Color.clear,
-                            in: RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        )
-                        .overlay {
-                            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                .stroke(
-                                    selectedIdentifier == option.id
-                                        ? Color.accentColor.opacity(0.55)
-                                        : Color.secondary.opacity(0.18),
-                                    lineWidth: 1
-                                )
-                        }
                     }
                     .buttonStyle(.plain)
+                    .help(Text(LocalizedStringKey(option.titleKey)))
                     .accessibilityLabel(Text(LocalizedStringKey(option.titleKey)))
-                    .accessibilityAddTraits(
-                        selectedIdentifier == option.id ? .isSelected : []
-                    )
+                    .accessibilityAddTraits(isSelected ? .isSelected : [])
                 }
             }
         }
-        .padding(.vertical, 8)
     }
 
-    private var aboutPage: some View {
-        settingsPage(contentPadding: 28) {
-            PageHeader(title: localization.text("settings.page.title"))
-        } content: {
-            CompatibilityGlassContainer(spacing: 0) {
+    /// Settings that are rarely changed after setup.
+    private var moreSettingsPanel: some View {
+        ContentCard {
+            MoreOptions(
+                localization.text("settings.more.title"),
+                summary: localization.text("settings.more.summary"),
+                isOpen: opensMoreOptions
+            ) {
                 VStack(spacing: 0) {
-                    Group {
-                        HStack(alignment: .top, spacing: 28) {
-                            VStack(alignment: .leading, spacing: 8) {
-                                Image(nsImage: appIconCatalog.image(
-                                    for: settings.appIconIdentifier
-                                ))
-                                    .resizable()
-                                    .frame(width: 72, height: 72)
-                                    .shadow(color: .black.opacity(0.12), radius: 6, y: 3)
-                                Text("app.name")
-                                    .font(BrandFont.font)
-                                Text("settings.application.tagline")
-                                    .font(.system(size: 12))
-                                    .foregroundStyle(.secondary)
-                                    .lineLimit(2)
-                            }
-                            .frame(minWidth: 190, maxWidth: 230, alignment: .leading)
-
-                            Divider()
-
-                            VStack(alignment: .leading, spacing: 12) {
-                                HStack(spacing: 8) {
-                                    Text("about.version.current")
-                                        .font(.system(size: 12))
-                                        .foregroundStyle(.secondary)
-                                    Text(currentVersionWithBuild)
-                                            .font(.system(size: 13, weight: .medium))
-                                            .monospacedDigit()
-                                    Spacer(minLength: 8)
-                                }
-
-                                Text("about.version.manual_updates")
-                                    .font(.system(size: 12))
-                                    .foregroundStyle(.secondary)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        }
-                        .padding(.top, 4)
-                        .padding(.bottom, 16)
-                        .overlay(alignment: .bottom) { Divider() }
-                    }
-
-                    inlinePermissionsSection
-
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("settings.general.title")
-                            .font(.title3.weight(.semibold))
-                            .frame(maxWidth: .infinity, alignment: .leading)
-
-                        Group {
-                            VStack(spacing: 0) {
-                            HStack(spacing: 14) {
-                                SettingsRowHeader(systemName: "arrow.up.arrow.down", title: {
-                                    Text("about.configuration.title")
-                                        .font(.subheadline.weight(.semibold))
-                                }, detail: {
-                                    Text(LocalizedStringKey("about.configuration.export_description"))
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                })
-                                Spacer(minLength: 16)
-                                Button("about.configuration.export", action: exportConfiguration)
-                                    .compatibilityButtonStyle(.standard)
-                                    .frame(width: 92)
-                                Button("about.configuration.import", action: importConfiguration)
-                                    .compatibilityButtonStyle(.standard)
-                                    .frame(width: 92)
-                            }
-                            .padding(.vertical, 8)
-
-                            if let configurationStatus {
-                                Divider()
-                                NoticeInline(
-                                    tier: configurationStatus.tier,
-                                    title: configurationStatus.message.text(using: localization)
-                                )
-                                .padding(.vertical, 8)
-                            }
-
-                            Divider()
-
-                            appIconPreferenceRow
-
-                            Divider()
-
-                            HStack(spacing: 24) {
-                                HStack(spacing: 10) {
-                                    SettingsRowHeader(systemName: "menubar.rectangle", spacing: 10, title: {
-                                        Text("about.preferences.show_status_bar_icon")
-                                            .font(.subheadline.weight(.semibold))
-                                    }, detail: {
-                                        Text("about.preferences.show_status_bar_icon_help")
-                                            .font(.system(size: 12))
-                                            .foregroundStyle(.secondary)
-                                            .fixedSize(horizontal: false, vertical: true)
-                                    })
-                                    .frame(maxWidth: .infinity, alignment: .leading)
-                                    Toggle("", isOn: Binding(
-                                        get: { settings.showStatusBarIcon },
-                                        set: { setStatusBarIconVisible($0) }
-                                    ))
-                                    .labelsHidden()
-                                    .toggleStyle(.switch)
-                                }
-                                .frame(maxWidth: .infinity)
-                                HStack(spacing: 10) {
-                                    SettingsRowHeader(systemName: "dock.rectangle", spacing: 10, title: {
-                                        Text("about.preferences.show_dock_icon")
-                                            .font(.subheadline.weight(.semibold))
-                                    }, detail: {
-                                        Text("about.preferences.show_dock_icon_help")
-                                            .font(.system(size: 12))
-                                            .foregroundStyle(.secondary)
-                                            .fixedSize(horizontal: false, vertical: true)
-                                    })
-                                    .frame(maxWidth: .infinity, alignment: .leading)
-                                    Toggle("about.preferences.show_dock_icon", isOn: Binding(
-                                        get: { settings.showDockIcon },
-                                        set: { setDockIconVisible($0) }
-                                    ))
-                                    .labelsHidden()
-                                    .toggleStyle(.switch)
-                                }
-                                .frame(maxWidth: .infinity)
-                            }
-                            .padding(.vertical, 8)
-
-                            Divider()
-
-                            HStack(spacing: 14) {
-                                SettingsRowHeader(systemName: "power", detailSpacing: 3, title: {
-                                    Text("settings.general.launch_behavior")
-                                        .font(.subheadline.weight(.semibold))
-                                }, detail: {
-                                    Text("settings.general.launch_behavior_help")
-                                        .font(.system(size: 12))
-                                        .foregroundStyle(.secondary)
-                                        .fixedSize(horizontal: false, vertical: true)
-                                })
-                                Spacer(minLength: 12)
-                                HStack(spacing: 10) {
-                                    VStack(alignment: .trailing, spacing: 4) {
-                                        Text("about.preferences.launch_at_login")
-                                            .font(.system(size: 12, weight: .medium))
-                                        Toggle("", isOn: Binding(
-                                            get: { loginItemService.isEnabled },
-                                            set: { loginItemService.setEnabled($0) }
-                                        ))
-                                        .labelsHidden()
-                                        .toggleStyle(.switch)
-                                    }
-
-                                    Divider()
-                                        .frame(height: 34)
-
-                                    VStack(alignment: .trailing, spacing: 4) {
-                                        Text("about.preferences.open_main_window_at_launch")
-                                            .font(.system(size: 12, weight: .medium))
-                                        Toggle("", isOn: $settings.openMainWindowAtLaunch)
-                                            .labelsHidden()
-                                            .toggleStyle(.switch)
-                                    }
-                                }
-                            }
-                            .padding(.vertical, 8)
-
-                            if loginItemService.requiresApproval {
-                                Text("about.preferences.launch_at_login_requires_approval")
-                                    .font(.system(size: 12))
-                                    .foregroundStyle(.orange)
-                                    .fixedSize(horizontal: false, vertical: true)
-                                    .frame(maxWidth: .infinity, alignment: .trailing)
-                                    .padding(.bottom, 8)
-                                Button(
-                                    "about.preferences.launch_at_login_open_system_settings",
-                                    action: loginItemService.openLoginItemsSettings
-                                )
-                                .compatibilityButtonStyle(.standard)
-                                .frame(maxWidth: .infinity, alignment: .trailing)
-                            } else if loginItemService.didFailToUpdate {
-                                Text("about.preferences.launch_at_login_update_failed")
-                                    .font(.system(size: 12))
-                                    .foregroundStyle(.red)
-                                    .fixedSize(horizontal: false, vertical: true)
-                                    .frame(maxWidth: .infinity, alignment: .trailing)
-                                    .padding(.bottom, 8)
-                            }
-
-                                            Divider()
-
-                            HStack(spacing: 14) {
-                                SettingsRowHeader(systemName: "bell", title: {
-                                    Text(localization.text(
-                                        "settings.general.action_feedback.title"
-                                    ))
-                                    .font(.subheadline.weight(.semibold))
-                                }, detail: {
-                                    Text(localization.text(
-                                        "settings.general.action_feedback.help"
-                                    ))
-                                    .font(.system(size: 12))
-                                    .foregroundStyle(.secondary)
-                                    .fixedSize(horizontal: false, vertical: true)
-                                })
-                                Spacer(minLength: 12)
-                                Toggle(isOn: hideAllActionFeedback) {
-                                    Text(localization.text(
-                                        "settings.general.hide_all_action_feedback"
-                                    ))
-                                    .font(.system(size: 12))
-                                }
-                                .toggleStyle(.switch)
-                                Toggle(isOn: hideActionSuccessFeedback) {
-                                    Text(localization.text(
-                                        "settings.general.hide_action_success_feedback"
-                                    ))
-                                    .font(.system(size: 12))
-                                }
-                                .toggleStyle(.switch)
-                                .disabled(!settings.showActionFeedback)
-                            }
-                            .padding(.vertical, 8)
-
-                            Divider()
-
-                            HStack(spacing: 14) {
-                                SettingsRowHeader(systemName: "globe", title: {
-                                    Text("about.preferences.language")
-                                        .font(.subheadline.weight(.semibold))
-                                }, detail: {
-                                    Text("about.preferences.language_description")
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                })
-                                Spacer(minLength: 20)
-                                Picker("about.preferences.language", selection: Binding(
-                                    get: { localization.language },
-                                    set: { localization.select($0) }
-                                )) {
-                                    ForEach(AppLanguage.allCases) { language in
-                                        Text(languageTitle(language)).tag(language)
-                                    }
-                                }
-                                .labelsHidden()
-                                .pickerStyle(.segmented)
-                                .frame(width: 300)
-                            }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.vertical, 8)
-
-                            Divider()
-
-                            HStack(spacing: 14) {
-                                SettingsRowHeader(systemName: "arrow.counterclockwise.circle", title: {
-                                    Text("about.preferences.restart_onboarding")
-                                        .font(.subheadline.weight(.semibold))
-                                }, detail: {
-                                    Text("about.preferences.restart_onboarding_help")
-                                        .font(.system(size: 12))
-                                        .foregroundStyle(.secondary)
-                                        .fixedSize(horizontal: false, vertical: true)
-                                })
-                                Spacer(minLength: 20)
-                                Button("about.preferences.restart_onboarding_action") {
-                                    settings.restartOnboarding(returnDestination: .settings)
-                                }
-                                .compatibilityButtonStyle(.standard)
-                            }
-                            .padding(.vertical, 8)
+                    SettingRow(
+                        localization.text("settings.general.action_feedback.title"),
+                        detail: localization.text("settings.general.action_feedback.help")
+                    ) {
+                        Picker("settings.general.action_feedback.title", selection: actionFeedbackLevel) {
+                            ForEach(ActionFeedbackLevel.allCases) { level in
+                                Text(localization.text(level.titleKey)).tag(level)
                             }
                         }
+                        .labelsHidden()
+                        .pickerStyle(.segmented)
+                        .fixedSize()
                     }
-                    .padding(.vertical, 12)
-                    .overlay(alignment: .bottom) { Divider() }
 
-                    inlineDiagnosticsSection
+                    SettingRow(
+                        localization.text("about.configuration.title"),
+                        detail: localization.text("about.configuration.description")
+                    ) {
+                        HStack(spacing: 8) {
+                            Button("about.configuration.export", action: exportConfiguration)
+                                .compatibilityButtonStyle(.standard)
+                            Button("about.configuration.import", action: importConfiguration)
+                                .compatibilityButtonStyle(.standard)
+                        }
+                        .fixedSize()
+                    }
 
-                    settingsSupportSection
+                    SettingRow(
+                        localization.text("about.preferences.restart_onboarding"),
+                        detail: localization.text("about.preferences.restart_onboarding_help")
+                    ) {
+                        Button("about.preferences.restart_onboarding_action") {
+                            settings.restartOnboarding(returnDestination: .settings)
+                        }
+                        .compatibilityButtonStyle(.standard)
+                        .fixedSize()
+                    }
+
+                    SettingRow(
+                        localization.text("diagnostics.logs.title"),
+                        detail: localization.text("diagnostics.logs.privacy")
+                    ) {
+                        HStack(spacing: 8) {
+                            Button("diagnostics.logs.show_in_finder") { model.openLogFolder() }
+                                .compatibilityButtonStyle(.standard)
+                            Button("diagnostics.logs.copy_summary") { copySettingsDiagnosticSummary() }
+                                .compatibilityButtonStyle(.standard)
+                        }
+                        .fixedSize()
+                    }
                 }
             }
         }
     }
 
-    private var settingsSupportSection: some View {
-        VStack(spacing: 0) {
-            creditRow
-        }
-        .overlay(alignment: .bottom) { Divider() }
-    }
-
-    private var creditRow: some View {
-        HStack(spacing: 12) {
-            SettingsRowHeader(systemName: "info.circle", spacing: 12, title: {
-                Text("about.support.credit")
-                    .font(.subheadline.weight(.semibold))
-            }, detail: {
-                Text("about.support.credit_description")
-                    .font(.system(size: 12))
-                    .foregroundStyle(.secondary)
-            })
-            Spacer(minLength: 16)
-            Link(destination: AppLinks.githubRepository) {
-                Label("about.support.github", systemImage: "link")
-            }
-            .compatibilityButtonStyle(.standard)
-        }
-        .padding(.vertical, 12)
-    }
-
-    private func sharePanel(for section: SettingsSection) -> some View {
-        let isExpanded = expandedShareSection == section
-        let shareURL = AppShareLink.url
-
-        return ProfilePanel {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack(spacing: 14) {
-                    SettingsRowHeader(systemName: "square.and.arrow.up", detailSpacing: 3, title: {
-                        Text("share.title")
-                            .font(.subheadline.weight(.semibold))
-                    }, detail: {
-                        Text("share.description")
+    /// Version, licence, credit and source stay visible without opening anything.
+    private var appInformationPanel: some View {
+        ContentCard {
+            HStack(alignment: .top, spacing: 12) {
+                Image(nsImage: appIconCatalog.image(for: settings.appIconIdentifier))
+                    .resizable()
+                    .frame(width: 40, height: 40)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            Text("app.name")
+                                .font(.system(size: 15, weight: .semibold))
+                            Text(currentVersionWithBuild)
+                                .font(.system(size: 13))
+                                .monospacedDigit()
+                                .foregroundStyle(.secondary)
+                                .textSelection(.enabled)
+                        }
+                        Text("about.version.manual_updates")
                             .font(.system(size: 12))
                             .foregroundStyle(.secondary)
-                    })
-                    Spacer(minLength: 20)
-                    Button {
-                        expandedShareSection = isExpanded ? nil : section
-                    } label: {
-                        Label(
-                            isExpanded ? "share.hide_action" : "share.show_action",
-                            systemImage: isExpanded ? "chevron.up" : "qrcode"
-                        )
+                            .fixedSize(horizontal: false, vertical: true)
                     }
-                    .buttonStyle(.bordered)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("about.support.credit")
+                            .font(.system(size: 13, weight: .medium))
+                        Text("about.support.credit_description")
+                            .font(.system(size: 12))
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
-
-                if isExpanded {
-                    Divider()
-                    ShareCard(url: shareURL)
-                        .id(shareURL)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Link(destination: AppLinks.githubRepository) {
+                    Label("about.support.github", systemImage: "link")
                 }
+                .compatibilityButtonStyle(.standard)
+                .fixedSize()
             }
         }
     }
@@ -5413,8 +5313,7 @@ struct SettingsView: View {
         let hours = totalSeconds / 3_600
         let minutes = totalSeconds % 3_600 / 60
         let seconds = totalSeconds % 60
-        // The four KPI cards share one row, so hour-scale totals must use the compact
-        // wording to stay complete inside the narrowest card.
+        // The four numbers share one row, so hour-scale totals must use the compact wording.
         if hours > 0 {
             return String(
                 format: localization.text("usage.duration.compact_hours_minutes"),
@@ -5457,18 +5356,11 @@ struct SettingsView: View {
         )
     }
 
-    private func voiceSessionDateText(_ date: Date) -> String {
+    private func voiceSessionDateText(_ date: Date, timeStyle: DateFormatter.Style = .none) -> String {
         let formatter = DateFormatter()
         formatter.locale = localization.locale
         formatter.dateStyle = .medium
-        formatter.timeStyle = .short
-        return formatter.string(from: date)
-    }
-
-    private func calendarDateText(_ date: Date) -> String {
-        let formatter = DateFormatter()
-        formatter.locale = localization.locale
-        formatter.setLocalizedDateFormatFromTemplate("yMMMd")
+        formatter.timeStyle = timeStyle
         return formatter.string(from: date)
     }
 
@@ -5501,8 +5393,7 @@ struct SettingsView: View {
     }
 
     private func statisticsCalendarDays(endingAt date: Date) -> [StatisticsCalendarDay] {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(identifier: "Asia/Shanghai") ?? .current
+        var calendar = StatisticsCalendarDay.calendar
         calendar.locale = localization.locale
         let policy = settings.transcriptAccessPolicy
         let records = policy.isEnabled
@@ -5704,49 +5595,54 @@ struct SettingsView: View {
     }
 
     private func permissionRow(
-        symbol: String,
-        title: String,
-        detail: String,
+        _ permission: SettingsPermissionKind,
         state: PermissionVisualState,
-        actionTitle: String,
-        secondaryActionTitle: String? = nil,
-        secondaryAction: (() -> Void)? = nil,
-        action: @escaping () -> Void
+        isNextStep: Bool = false
     ) -> some View {
-        HStack(spacing: 12) {
-            SettingsRowHeader(systemName: symbol, spacing: 12, detailSpacing: 3, title: {
-                Text(title)
-                    .font(.subheadline.weight(.semibold))
-            }, detail: {
-                Text(detail)
-                    .font(.system(size: 12))
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            })
+        let action = SettingsPageBehavior.permissionAction(for: permission, isGranted: state == .granted)
+        let mainStyle: CompatibilityButtonStyle = isNextStep ? .prominent : .standard
 
-            Spacer(minLength: 16)
-            HStack(spacing: 7) {
-                Circle()
-                    .fill(state.tint)
-                    .frame(width: 8, height: 8)
-                Text(state.title(using: localization))
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundStyle(.secondary)
-                    .fixedSize()
-            }
-            .frame(minWidth: 78, alignment: .leading)
-            HStack(spacing: 7) {
-                Button(actionTitle, action: action)
-                    .compatibilityButtonStyle(.standard)
-                    .frame(minWidth: 126)
-                if let secondaryActionTitle, let secondaryAction {
-                    Button(secondaryActionTitle, action: secondaryAction)
+        return SettingRow(
+            localization.text(permission.titleKey),
+            detail: localization.text(permission.detailKey),
+            symbol: permission.symbol
+        ) {
+            HStack(spacing: 8) {
+                if state != .pending {
+                    Circle()
+                        .fill(state.tint)
+                        .frame(width: 8, height: 8)
+                        .accessibilityHidden(true)
+                    Text(state.title(using: localization))
+                        .font(.system(size: 12))
+                        .foregroundStyle(.secondary)
+                        .padding(.trailing, 4)
+                }
+                if permission == .bluetooth {
+                    Button("permission.bluetooth.open_connection") { performPermissionAction(action) {} }
                         .compatibilityButtonStyle(.standard)
-                        .frame(minWidth: 126)
+                    Button("permission.bluetooth.open_privacy") {
+                        performPermissionAction(SettingsPageBehavior.bluetoothPrivacyAction) {}
+                    }
+                    .compatibilityButtonStyle(mainStyle)
+                } else {
+                    Button(localization.text(action.titleKey)) {
+                        performPermissionAction(action) { requestPermission(permission) }
+                    }
+                    .compatibilityButtonStyle(mainStyle)
                 }
             }
+            .fixedSize()
         }
-        .padding(.vertical, 8)
+    }
+
+    private func requestPermission(_ permission: SettingsPermissionKind) {
+        switch permission {
+        case .bluetooth: break
+        case .inputMonitoring: model.requestInputMonitoringPermission()
+        case .accessibility: model.requestAccessibilityPermission()
+        case .automation: requestAutomationPermission()
+        }
     }
 
     private func openSettingsURL(_ string: String) {
@@ -5783,16 +5679,19 @@ struct SettingsView: View {
         )
     }
 
-    private var connectionTint: Color {
-        model.isConnected ? .green : .orange
-    }
-
     private var bluetoothPermissionState: PermissionVisualState {
         if bluetoothAuthorization == .allowedAlways { return .granted }
         return settings.isUsedWithoutRemote ? .notNeeded : .pending
     }
 
     private func refreshPermissionStates() {
+        if let granted = screenshotGrantedPermissions {
+            bluetoothAuthorization = granted.contains(.bluetooth) ? .allowedAlways : .notDetermined
+            inputMonitoringGranted = granted.contains(.inputMonitoring)
+            accessibilityGranted = granted.contains(.accessibility)
+            automationPermission = granted.contains(.automation) ? .granted : .notDetermined
+            return
+        }
         bluetoothAuthorization = CBManager.authorization
         inputMonitoringGranted = HIDRemoteMonitor.isInputMonitoringGranted
         accessibilityGranted = KeyboardInjector.isAccessibilityTrusted
@@ -5952,74 +5851,6 @@ struct ShortcutCaptureView: NSViewRepresentable {
     }
 }
 
-enum CompatibilityButtonStyle {
-    case standard
-    case prominent
-}
-
-private enum SettingsVisualRenderingPolicy {
-    static let isScreenshotHarness = ProcessInfo.processInfo.environment[
-        "REMOTE_MIC_SETTINGS_SCREENSHOT_DIR"
-    ] != nil
-
-    static var usesNativeGlass: Bool { !isScreenshotHarness }
-}
-
-private struct CompatibilityGlassContainer<Content: View>: View {
-    let spacing: CGFloat
-    private let content: Content
-
-    init(spacing: CGFloat, @ViewBuilder content: () -> Content) {
-        self.spacing = spacing
-        self.content = content()
-    }
-
-    @ViewBuilder
-    var body: some View {
-        if #available(macOS 26.0, *), SettingsVisualRenderingPolicy.usesNativeGlass {
-            GlassEffectContainer(spacing: spacing) {
-                content
-            }
-        } else {
-            content
-        }
-    }
-}
-
-struct CompatibilityButtonStyleModifier: ViewModifier {
-    let style: CompatibilityButtonStyle
-
-    @ViewBuilder
-    func body(content: Content) -> some View {
-        if #available(macOS 26.0, *), SettingsVisualRenderingPolicy.usesNativeGlass {
-            switch style {
-            case .standard:
-                content.buttonStyle(.glass)
-            case .prominent:
-                content.buttonStyle(.glassProminent)
-            }
-        } else {
-            switch style {
-            case .standard:
-                content.buttonStyle(.bordered)
-            case .prominent:
-                content.buttonStyle(.borderedProminent)
-            }
-        }
-    }
-}
-
-private struct CompatibilityScrollEdgeEffectModifier: ViewModifier {
-    @ViewBuilder
-    func body(content: Content) -> some View {
-        if #available(macOS 26.0, *), SettingsVisualRenderingPolicy.usesNativeGlass {
-            content.scrollEdgeEffectStyle(.soft, for: .top)
-        } else {
-            content
-        }
-    }
-}
-
 struct CompatibilityFocusEffectDisabledModifier: ViewModifier {
     @ViewBuilder
     func body(content: Content) -> some View {
@@ -6031,80 +5862,9 @@ struct CompatibilityFocusEffectDisabledModifier: ViewModifier {
     }
 }
 
-extension View {
-    func compatibilityButtonStyle(_ style: CompatibilityButtonStyle) -> some View {
-        modifier(CompatibilityButtonStyleModifier(style: style))
-    }
-}
-
 private extension View {
-    func compatibilityScrollEdgeEffect() -> some View {
-        modifier(CompatibilityScrollEdgeEffectModifier())
-    }
-
     func compatibilityFocusEffectDisabled() -> some View {
         modifier(CompatibilityFocusEffectDisabledModifier())
-    }
-}
-
-private struct PageHeader: View {
-    let title: String
-
-    var body: some View {
-        Text(title)
-            // 设置窗口页头标题的唯一字号。
-            .font(.system(size: 24, weight: .semibold))
-    }
-}
-
-struct GlassPanel<Content: View>: View {
-    private let content: Content
-
-    init(@ViewBuilder content: () -> Content) {
-        self.content = content()
-    }
-
-    var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
-        if #available(macOS 26.0, *), SettingsVisualRenderingPolicy.usesNativeGlass {
-            content
-                .padding(16)
-                .glassEffect(.regular, in: shape)
-        } else if SettingsVisualRenderingPolicy.isScreenshotHarness {
-            content
-                .padding(16)
-                .background(Color(nsColor: .controlBackgroundColor), in: shape)
-                .overlay(
-                    shape.stroke(
-                        Color(nsColor: .separatorColor).opacity(0.45),
-                        lineWidth: 1
-                    )
-                )
-        } else {
-            content
-                .padding(16)
-                .background(.regularMaterial, in: shape)
-                .overlay(
-                    shape.stroke(
-                        Color(nsColor: .separatorColor).opacity(0.45),
-                        lineWidth: 1
-                    )
-                )
-        }
-    }
-}
-
-private struct ProfilePanel<Content: View>: View {
-    @ViewBuilder let content: Content
-
-    var body: some View {
-        content
-            .padding(16)
-            .background(Color.primary.opacity(0.045), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .stroke(Color.secondary.opacity(0.18))
-            }
     }
 }
 
@@ -6117,12 +5877,8 @@ private struct ShareCard: View {
             QRCodeImageFrame(image: AppShareQRCode.image(for: url))
 
             VStack(alignment: .leading, spacing: 10) {
-                QRCodeBadge()
                 Text("share.card.title")
-                    .font(.system(size: 15, weight: .semibold))
-                Text("share.card.description")
-                    .font(.system(size: 13))
-                    .foregroundStyle(.secondary)
+                    .font(.system(size: 13, weight: .medium))
                     .fixedSize(horizontal: false, vertical: true)
                 Text(url.absoluteString)
                     .font(.system(size: 12, design: .monospaced))
@@ -6134,7 +5890,7 @@ private struct ShareCard: View {
                 } label: {
                     Label("share.copy_action", systemImage: "doc.on.doc")
                 }
-                .buttonStyle(.borderedProminent)
+                .compatibilityButtonStyle(.standard)
                 .accessibilityHint(Text("share.copy.accessibility_hint"))
 
                 if let copySucceeded {
@@ -6145,12 +5901,17 @@ private struct ShareCard: View {
                             : "exclamationmark.triangle.fill"
                     )
                     .font(.system(size: 12, weight: .medium))
-                    .foregroundStyle(copySucceeded ? Color.green : Color.red)
+                    .foregroundStyle(copySucceeded ? Color.green : Color.orange)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
+}
+
+private enum StatisticsRankingLimit {
+    static let short = 3
+    static let full = 10
 }
 
 private struct StatisticsRankingEntry: Identifiable {
@@ -6165,6 +5926,13 @@ struct StatisticsCalendarDay: Identifiable {
     let buttonPressCount: UInt64
     let voiceDuration: TimeInterval
     let reflectionCount: Int
+
+    static var calendar: Calendar {
+        // Presses and voice inputs are saved under the day it is on this Mac, so they are shown that way too.
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .current
+        return calendar
+    }
 
     static func recentDays(
         settings: AppSettings,
@@ -6218,65 +5986,39 @@ struct StatisticsCalendarDay: Identifiable {
     }
 }
 
-private struct ProfileMetricCard: View {
-    let systemImage: String
-    let title: String
-    let value: String
-    let unit: String?
-    let tint: Color
-
-    init(metric: ProfileMetric) {
-        systemImage = metric.systemImage
-        title = metric.title
-        value = metric.value
-        unit = metric.unit
-        tint = .accentColor
-    }
-
-    var body: some View {
-        HStack(spacing: 10) {
-            Image(systemName: systemImage)
-                .font(.system(size: 20, weight: .semibold))
-                .foregroundStyle(tint)
-                .frame(width: 42, height: 42)
-                .background(tint.opacity(0.10), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-            VStack(alignment: .leading, spacing: 4) {
-                Text(title)
-                    .font(.system(size: 12))
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                HStack(alignment: .firstTextBaseline, spacing: 5) {
-                    Text(value)
-                        .font(.system(size: 22, weight: .semibold, design: .rounded))
-                        .monospacedDigit()
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                        .allowsTightening(true)
-                    if let unit, !unit.isEmpty {
-                        Text(unit)
-                            .font(.system(size: 12, weight: .medium))
-                            .foregroundStyle(tint)
-                    }
-                }
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(12)
-        .frame(maxWidth: .infinity, minHeight: 88, alignment: .leading)
-        .background(Color.primary.opacity(0.045), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .stroke(Color.secondary.opacity(0.18))
-        }
-    }
-}
-
 private struct ProfileMetric: Identifiable {
     let id: String
-    let systemImage: String
     let title: String
     let value: String
     let unit: String?
+}
+
+/// One of the main numbers: what it counts, with the number below.
+private struct ProfileMetricView: View {
+    let metric: ProfileMetric
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(metric.title)
+                .font(.system(size: 12))
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+            HStack(alignment: .firstTextBaseline, spacing: 5) {
+                Text(metric.value)
+                    .font(.system(size: 24, weight: .semibold))
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                if let unit = metric.unit {
+                    Text(unit)
+                        .font(.system(size: 12))
+                        .foregroundStyle(.secondary)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
 }
 
 struct StatisticsHeatmapMetrics {
@@ -6319,8 +6061,7 @@ private struct StatisticsHeatmap: View {
     private let weekdayLabelWidth = StatisticsHeatmapMetrics.weekdayLabelWidth
 
     private var calendar: Calendar {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(identifier: "Asia/Shanghai") ?? .current
+        var calendar = StatisticsCalendarDay.calendar
         calendar.locale = localization.locale
         return calendar
     }
@@ -6402,7 +6143,10 @@ private struct StatisticsHeatmap: View {
                                                     RoundedRectangle(cornerRadius: 2, style: .continuous)
                                                         .fill(fillColor(for: day))
                                                         .overlay {
-                                                            if calendar.isDateInToday(day.date) {
+                                                            if selectedDate == day.date {
+                                                                RoundedRectangle(cornerRadius: 2, style: .continuous)
+                                                                    .strokeBorder(Color.primary, lineWidth: 2)
+                                                            } else if calendar.isDateInToday(day.date) {
                                                                 RoundedRectangle(cornerRadius: 2, style: .continuous)
                                                                     .stroke(Color.accentColor, lineWidth: 1)
                                                             }
@@ -6412,6 +6156,7 @@ private struct StatisticsHeatmap: View {
                                                 .buttonStyle(.plain)
                                                 .help(summary(for: day))
                                                 .accessibilityLabel(summary(for: day))
+                                                .accessibilityAddTraits(selectedDate == day.date ? .isSelected : [])
                                             }
                                         }
                                     }
@@ -6435,7 +6180,7 @@ private struct StatisticsHeatmap: View {
         }
     }
 
-    private func summary(for day: StatisticsCalendarDay) -> String {
+    func summary(for day: StatisticsCalendarDay) -> String {
         let seconds = UsageStatisticsPresentation.wholeSeconds(day.voiceDuration)
         let duration = String(format: "%d:%02d:%02d", seconds / 3600, (seconds / 60) % 60, seconds % 60)
         return String(
@@ -6445,7 +6190,7 @@ private struct StatisticsHeatmap: View {
     }
 
     private func fillColor(for day: StatisticsCalendarDay) -> Color {
-        if day.intensity == 0 { return Color(nsColor: .separatorColor).opacity(0.28) }
+        if day.intensity == 0 { return Color.primary.opacity(0.06) }
         return Color.accentColor.opacity(0.22 + day.intensity * 0.78)
     }
 
@@ -6483,30 +6228,6 @@ private enum ConfigurationFilePanel {
     }
 }
 
-/// 按型号目录给出的资源名加载图片。资源名来自 `VoiceRemoteCatalog`，不在这里硬编码。
-private struct RemoteCatalogPhoto: View {
-    let resourceName: String
-
-    var body: some View {
-        Group {
-            if let url = Bundle.main.url(forResource: resourceName, withExtension: "png"),
-               let photo = NSImage(contentsOf: url) {
-                Image(nsImage: photo)
-                    .resizable()
-                    .aspectRatio(contentMode: .fill)
-            } else {
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(.quaternary)
-                    .overlay {
-                        Text("remote.photo.missing")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-            }
-        }
-    }
-}
-
 /// 型号目录里没有这个型号时的占位。
 ///
 /// 关键：这里**不显示任何遥控器图片**。App 内置每款遥控器的图片与按键页，给未识别设备套上
@@ -6514,17 +6235,16 @@ private struct RemoteCatalogPhoto: View {
 private struct UnrecognizedRemotePhoto: View {
     var body: some View {
         RoundedRectangle(cornerRadius: 14, style: .continuous)
-            .fill(.quaternary)
+            .fill(Color.primary.opacity(0.045))
             .overlay {
-                VStack(spacing: 6) {
+                VStack(spacing: 8) {
                     Image(systemName: "questionmark.circle")
-                        .font(.title3)
-                        .foregroundStyle(.secondary)
+                        .font(.system(size: 24))
                     Text("remote.device.model.unrecognized")
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
+                        .font(.system(size: 12))
                         .multilineTextAlignment(.center)
                 }
+                .foregroundStyle(.secondary)
                 .padding(8)
             }
     }

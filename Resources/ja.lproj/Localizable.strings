@@ -1,0 +1,2314 @@
+/* Version %1$@\nUse a Xiaomi Bluetooth remote as a wireless microphone and controller for your Mac. */
+"about.alert.description_with_version" = "バージョン%1$@\nXiaomiのBluetoothリモコンを、Macのワイヤレスマイク兼コントローラとして使えます。";
+/* Save your settings to a file. To use a saved file, click “Import” or drop it on this window. */
+"about.configuration.description" = "設定をファイルに保存できます。保存したファイルを使うには、「読み込む」をクリックするか、このウインドウにドロップします。";
+/* Export… */
+"about.configuration.export" = "書き出す…";
+/* Import… */
+"about.configuration.import" = "読み込む…";
+/* Settings file */
+"about.configuration.title" = "設定ファイル";
+/* App icon */
+"about.preferences.app_icon" = "アプリのアイコン";
+/* Dark icon */
+"about.preferences.app_icon_dark" = "ダークアイコン";
+/* Light icon */
+"about.preferences.app_icon_standard" = "ライトアイコン";
+/* If you hide both icons, open ClickMic again to get back to this window. */
+"about.preferences.icons_hidden_help" = "両方のアイコンを非表示にした場合は、ClickMicをもう一度開くと、このウインドウが表示されます。";
+/* App language */
+"about.preferences.language" = "アプリの言語";
+/* Open ClickMic at login */
+"about.preferences.launch_at_login" = "ログイン時にClickMicを開く";
+/* Open Login Items */
+"about.preferences.launch_at_login_open_system_settings" = "「ログイン項目」を開く";
+/* Allow ClickMic in Login Items, so that it can open at login. */
+"about.preferences.launch_at_login_requires_approval" = "ログイン時に開くには、「ログイン項目」でClickMicを許可してください。";
+/* Could not change “Open ClickMic at login”. Try again. */
+"about.preferences.launch_at_login_update_failed" = "「ログイン時にClickMicを開く」を変更できませんでした。やり直してください。";
+/* Show the main window when ClickMic opens */
+"about.preferences.open_main_window_at_launch" = "ClickMicを開いたときにメインウインドウを表示";
+/* Setup guide */
+"about.preferences.restart_onboarding" = "設定ガイド";
+/* Run Again */
+"about.preferences.restart_onboarding_action" = "もう一度実行";
+/* Checks permissions, the remote, the virtual microphone and voice typing again. Your settings stay as they are. */
+"about.preferences.restart_onboarding_help" = "権限、リモコン、仮想マイク、音声入力をもう一度確認します。現在の設定は変わりません。";
+/* Show the icon in the Dock */
+"about.preferences.show_dock_icon" = "Dockにアイコンを表示";
+/* Show the icon in the menu bar */
+"about.preferences.show_status_bar_icon" = "メニューバーにアイコンを表示";
+/* Based on SayAll */
+"about.support.credit" = "SayAllをもとに開発";
+/* ClickMic is based on SayAll by HD838A and is released under the GPL-3.0 license. */
+"about.support.credit_description" = "ClickMicは、HD838AのSayAllをもとに開発され、GPL-3.0ライセンスで公開されています。";
+/* Open GitHub Page */
+"about.support.github" = "GitHubページを開く";
+/* Version %1$@ (Build %2$@) */
+"about.version.current_with_build" = "バージョン%1$@（ビルド%2$@）";
+/* To update ClickMic, get the latest source code from GitHub and build the app again. */
+"about.version.manual_updates" = "ClickMicをアップデートするには、GitHubから最新のソースコードを入手して、アプリをもう一度ビルドしてください。";
+
+/* Switch App */
+"action.app_switcher" = "アプリを切り替える";
+/* Application Windows */
+"action.application_windows" = "アプリのウインドウ";
+/* ↓ */
+"action.arrow_down" = "↓";
+/* Down Arrow */
+"action.arrow_down_detail" = "下矢印";
+/* ← */
+"action.arrow_left" = "←";
+/* Left Arrow */
+"action.arrow_left_detail" = "左矢印";
+/* → */
+"action.arrow_right" = "→";
+/* Right Arrow */
+"action.arrow_right_detail" = "右矢印";
+/* ↑ */
+"action.arrow_up" = "↑";
+/* Up Arrow */
+"action.arrow_up_detail" = "上矢印";
+/* Close Window */
+"action.command_close" = "ウインドウを閉じる";
+/* Copy */
+"action.command_copy" = "コピー";
+/* Cut */
+"action.command_cut" = "カット";
+/* Delete to Line Start */
+"action.command_delete" = "行頭まで削除";
+/* Find */
+"action.command_find" = "検索";
+/* Hide App */
+"action.command_hide" = "アプリを非表示";
+/* Minimize Window */
+"action.command_minimize" = "ウインドウをしまう";
+/* New Window */
+"action.command_new" = "新規ウインドウ";
+/* New Tab */
+"action.command_new_tab" = "新規タブ";
+/* Next Tab */
+"action.command_next_tab" = "次のタブ";
+/* Next Window */
+"action.command_next_window" = "次のウインドウ";
+/* Paste */
+"action.command_paste" = "ペースト";
+/* Previous Tab */
+"action.command_previous_tab" = "前のタブ";
+/* Quit App */
+"action.command_quit" = "アプリを終了";
+/* Redo */
+"action.command_redo" = "やり直す";
+/* ⌘ Return */
+"action.command_return" = "⌘ Return";
+/* Save */
+"action.command_save" = "保存";
+/* Select All */
+"action.command_select_all" = "すべてを選択";
+/* Undo */
+"action.command_undo" = "取り消す";
+/* Context Menu */
+"action.context_menu" = "右クリックメニュー";
+/* Custom Shortcut */
+"action.custom_shortcut" = "ショートカットキー";
+/* Delete */
+"action.delete_backspace" = "Delete";
+/* Do Nothing */
+"action.disabled" = "何もしない";
+/* Escape */
+"action.escape" = "Esc";
+/* Go to Text Field */
+"action.focus_input" = "入力欄に移動";
+/* Lock Screen */
+"action.lock_screen" = "画面をロック";
+/* Mission Control */
+"action.mission_control" = "Mission Control";
+/* ↓ Mouse Down */
+"action.mouse_move_down" = "↓ ポインタを下へ";
+/* ← Mouse Left */
+"action.mouse_move_left" = "← ポインタを左へ";
+/* → Mouse Right */
+"action.mouse_move_right" = "→ ポインタを右へ";
+/* ↑ Mouse Up */
+"action.mouse_move_up" = "↑ ポインタを上へ";
+/* Next Track */
+"action.next_command_right" = "次のトラック";
+/* Open Chrome */
+"action.open_chrome" = "Chromeを開く";
+/* Open Claude */
+"action.open_claude" = "Claudeを開く";
+/* Open cmux */
+"action.open_cmux" = "cmuxを開く";
+/* Open Codex */
+"action.open_codex" = "Codexを開く";
+/* Open Cursor */
+"action.open_cursor" = "Cursorを開く";
+/* Open Another App */
+"action.open_custom_application" = "ほかのアプリを開く";
+/* Open DimAgent */
+"action.open_dim_agent" = "DimAgentを開く";
+/* Open NetEase Cloud Music */
+"action.open_netease_music" = "NetEase Cloud Musicを開く";
+/* Open ClickMic */
+"action.open_remote_mic" = "ClickMicを開く";
+/* Open Safari */
+"action.open_safari" = "Safariを開く";
+/* Open Slack */
+"action.open_slack" = "Slackを開く";
+/* Open WeChat */
+"action.open_wechat" = "WeChatを開く";
+/* Open WeCom */
+"action.open_wecom" = "WeComを開く";
+/* Open WorkBuddy */
+"action.open_workbuddy" = "WorkBuddyを開く";
+/* Open Xcode */
+"action.open_xcode" = "Xcodeを開く";
+/* Open Zed */
+"action.open_zed" = "Zedを開く";
+/* Page Down */
+"action.page_down" = "1ページ下へ";
+/* Half Page Down */
+"action.page_down_half" = "半ページ下へ";
+/* Page Up */
+"action.page_up" = "1ページ上へ";
+/* Half Page Up */
+"action.page_up_half" = "半ページ上へ";
+/* Play/Pause */
+"action.play_pause" = "再生/一時停止";
+/* Previous Track */
+"action.previous_command_left" = "前のトラック";
+/* Return */
+"action.return_key" = "Return";
+/* Take Screenshot */
+"action.screenshot" = "スクリーンショット";
+/* Scroll Down */
+"action.scroll_down" = "下にスクロール";
+/* Scroll to Bottom */
+"action.scroll_to_bottom" = "一番下へ移動";
+/* Scroll to Top */
+"action.scroll_to_top" = "一番上へ移動";
+/* Scroll Up */
+"action.scroll_up" = "上にスクロール";
+/* ⇧ Return */
+"action.shift_return" = "⇧ Return";
+/* Show Desktop */
+"action.show_desktop" = "デスクトップを表示";
+/* Move Left a Space */
+"action.space_left" = "左の操作スペースに移動";
+/* Move Right a Space */
+"action.space_right" = "右の操作スペースに移動";
+/* Mute */
+"action.system_mute" = "消音";
+/* Volume Down */
+"action.system_volume_down" = "音量を下げる";
+/* Volume Up */
+"action.system_volume_up" = "音量を上げる";
+/* Toggle Dark Mode */
+"action.toggle_dark_mode" = "ダークモード切替";
+/* Toggle Full Screen */
+"action.toggle_full_screen" = "フルスクリーン切替";
+
+/* Copied */
+"action_feedback.action.copied" = "コピーしました";
+/* Copy Problem Report */
+"action_feedback.action.copy_diagnostics" = "問題レポートをコピー";
+/* Open App */
+"action_feedback.action.open_application" = "アプリを開く";
+/* Choose Action */
+"action_feedback.action.reselect" = "アクションを選択";
+/* Your shortcuts and what you typed or said are left out of this report. */
+"action_feedback.diagnostics.note" = "ショートカット、入力した内容、話した内容は、このレポートに含まれません。";
+/* Automation permission is missing */
+"action_feedback.failure.automation_permission_denied.context" = "「オートメーション」の権限がありません";
+/* ClickMic needs it to switch between light and dark mode. In System Settings, turn on “System Events” for ClickMic, then press the button again. */
+"action_feedback.failure.automation_permission_denied.detail" = "ライトモードとダークモードの切り替えに必要です。システム設定でClickMicの「システムイベント」をオンにしてから、ボタンをもう一度押してください。";
+/* No app chosen */
+"action_feedback.failure.configuration_unavailable.context" = "アプリ未選択";
+/* Choose which app this button opens. */
+"action_feedback.failure.configuration_unavailable.detail" = "このボタンで開くアプリを選択してください。";
+/* The action did not finish */
+"action_feedback.failure.execution_failed.context" = "アクションを完了できませんでした";
+/* Try again. If it still does not work, check whether the app in front is stuck. */
+"action_feedback.failure.execution_failed.detail" = "やり直してください。解決しない場合は、使用中のアプリが応答しているか確認してください。";
+/* %{accessibility} permission is missing */
+"action_feedback.failure.permission_denied.context" = "「%{accessibility}」の権限がありません";
+/* ClickMic needs it to press keys in other apps. Allow it in System Settings, then press the button again. */
+"action_feedback.failure.permission_denied.detail" = "ほかのアプリでキーを押すために必要です。システム設定で許可してから、ボタンをもう一度押してください。";
+/* macOS did not respond */
+"action_feedback.failure.shortcut_not_delivered.context" = "macOSが応答しませんでした";
+/* Try again. If it still does not work, check whether another app uses the same shortcut. */
+"action_feedback.failure.shortcut_not_delivered.detail" = "やり直してください。解決しない場合は、ほかのアプリが同じショートカットを使っていないか確認してください。";
+/* App not found */
+"action_feedback.failure.target_missing.context" = "アプリが見つかりません";
+/* It may have been moved or deleted. Choose a new action for this button. */
+"action_feedback.failure.target_missing.detail" = "移動または削除された可能性があります。このボタンのアクションを選び直してください。";
+/* The app did not open */
+"action_feedback.failure.target_unavailable.context" = "アプリが開きませんでした";
+/* Open the app first, then press the button again. */
+"action_feedback.failure.target_unavailable.detail" = "先にアプリを開いてから、ボタンをもう一度押してください。";
+/* “%1$@” did not run */
+"action_feedback.failure.title" = "「%1$@」を実行できませんでした";
+/* Open %1$@ */
+"action_feedback.open_application_name" = "%1$@を開く";
+/* Ran %1$@ actions */
+"action_feedback.success.multiple" = "%1$@個のアクションを実行しました";
+/* Ran “%1$@” ×%2$@ */
+"action_feedback.success.repeat" = "「%1$@」を%2$@回実行しました";
+/* Ran “%1$@” */
+"action_feedback.success.title" = "「%1$@」を実行しました";
+/* No answer within 10 seconds */
+"action_feedback.timeout.context" = "10秒以内に応答がありませんでした";
+/* Press the button again. If it still does not work, check whether the app in front is stuck. */
+"action_feedback.timeout.detail" = "ボタンをもう一度押してください。解決しない場合は、使用中のアプリが応答しているか確認してください。";
+/* “%1$@” took too long */
+"action_feedback.timeout.title" = "「%1$@」に時間がかかりすぎました";
+
+/* ClickMic */
+"app.name" = "ClickMic";
+/* Version %1$@ */
+"app.version" = "バージョン%1$@";
+/* Version %1$@ (Build %2$@) */
+"app.version_with_build" = "バージョン%1$@（ビルド%2$@）";
+
+/* NetEase Cloud Music */
+"application.netease_music" = "NetEase Cloud Music";
+/* WeChat */
+"application.wechat" = "WeChat";
+/* WeCom */
+"application.wecom" = "WeCom";
+
+/* Refresh Devices */
+"audio.action.refresh_devices" = "デバイスを再検索";
+/* The backup microphone is always on, and apps hear it through the virtual microphone. When you hold the remote’s voice button, they hear the remote instead. */
+"audio.backup_microphone.help.always_on" = "予備マイクは常にオンで、アプリは仮想マイクを通してその音を聞き取ります。リモコンの音声ボタンを押している間は、リモコンのマイクに切り替わります。";
+/* The backup microphone turns on only while an app listens to the virtual microphone. When you hold the remote’s voice button, the app hears the remote instead. */
+"audio.backup_microphone.help.on_demand" = "アプリが仮想マイクで聞き取っている間だけ、予備マイクがオンになります。リモコンの音声ボタンを押している間は、リモコンのマイクに切り替わります。";
+/* Backup mode */
+"audio.backup_microphone.mode" = "予備マイクのモード";
+/* Always on */
+"audio.backup_microphone.mode.always_on" = "常にオン";
+/* Manual */
+"audio.backup_microphone.mode.manual" = "手動";
+/* When an app listens */
+"audio.backup_microphone.mode.on_demand" = "アプリが聞き取り中のとき";
+/* Listening… */
+"audio.backup_microphone.status.live" = "聞き取り中…";
+/* Off */
+"audio.backup_microphone.status.off" = "オフ";
+/* Paused: the remote is in use */
+"audio.backup_microphone.status.remote" = "一時停止中: リモコンを使用中";
+/* Starting… */
+"audio.backup_microphone.status.starting" = "準備中…";
+/* Needs a newer macOS version */
+"audio.backup_microphone.status.unsupported" = "新しいバージョンのmacOSが必要です";
+/* Waiting for an app to listen… */
+"audio.backup_microphone.status.waiting" = "アプリが聞き取りを始めるのを待っています…";
+/* No virtual microphone found. Without it, your voice typing app cannot hear you. */
+"audio.compatibility.missing_notice" = "仮想マイクが見つかりません。仮想マイクがないと、音声入力アプリに声が届きません。";
+/* Waiting for the voice key… */
+"audio.mac_microphone.armed" = "音声キーが押されるのを待っています…";
+/* Backup: %1$@ */
+"audio.mac_microphone.backup" = "予備マイク: %1$@";
+/* Remote microphone */
+"audio.mac_microphone.current.remote" = "リモコンのマイク";
+/* ClickMic cannot use the voice key. Allow %{accessibility} in System Settings. */
+"audio.mac_microphone.error.accessibility" = "音声キーを使用できません。システム設定で「%{accessibility}」を許可してください。";
+/* You are still speaking with the remote. Release the voice button, then try again. */
+"audio.mac_microphone.error.busy" = "まだリモコンで話しています。音声ボタンを放してから、やり直してください。";
+/* The microphone is not working. Try again, or choose another one. */
+"audio.mac_microphone.error.capture" = "マイクが動作していません。やり直すか、別のマイクを選択してください。";
+/* ClickMic cannot notice the voice key. Allow Input Monitoring in System Settings. */
+"audio.mac_microphone.error.input_monitoring" = "音声キーを検知できません。システム設定で「入力監視」を許可してください。";
+/* The microphone is not available. Connect it, or choose another one. */
+"audio.mac_microphone.error.input_unavailable" = "マイクを使用できません。マイクを接続するか、別のマイクを選択してください。";
+/* The microphone was interrupted. Try again. */
+"audio.mac_microphone.error.interrupted" = "マイクが中断されました。やり直してください。";
+/* No sound comes from the microphone. Check that it is connected, or choose another one. */
+"audio.mac_microphone.error.no_audio" = "マイクから音が届いていません。接続を確認するか、別のマイクを選択してください。";
+/* The virtual microphone is not available. Choose BlackHole 2ch or ClickMic. */
+"audio.mac_microphone.error.output_unavailable" = "仮想マイクを使用できません。BlackHole 2chまたはClickMicを選択してください。";
+/* ClickMic is not allowed to use the microphone. Allow it in System Settings. */
+"audio.mac_microphone.error.permission" = "ClickMicにマイクの使用が許可されていません。システム設定で許可してください。";
+/* The cursor left the text field. Click the text field, then try again. */
+"audio.mac_microphone.error.target_unavailable" = "カーソルが入力欄から外れました。入力欄をクリックしてから、やり直してください。";
+/* The microphone took too long to start. Try again. */
+"audio.mac_microphone.error.timed_out" = "マイクの準備に時間がかかりすぎました。やり直してください。";
+/* Backup microphone */
+"audio.mac_microphone.fallback" = "予備マイク";
+/* You turn the backup microphone on and off yourself, here or in the menu bar. */
+"audio.mac_microphone.fallback_help" = "予備マイクのオンとオフは、ここかメニューバーから自分で切り替えます。";
+/* Speak with this microphone when you are not using the remote. */
+"audio.mac_microphone.help" = "リモコンを使わないときは、このマイクで話せます。";
+/* Not listening */
+"audio.mac_microphone.idle" = "聞き取っていません";
+/* Microphone */
+"audio.mac_microphone.input" = "マイク";
+/* The microphone you choose also becomes the Mac’s default microphone. */
+"audio.mac_microphone.input.detail" = "選択したマイクは、Macのデフォルトのマイクにもなります。";
+/* No microphone found */
+"audio.mac_microphone.none" = "マイクが見つかりません";
+/* Starting… */
+"audio.mac_microphone.preparing" = "準備中…";
+/* Listening… */
+"audio.mac_microphone.recording" = "聞き取り中…";
+/* Turn On %1$@ */
+"audio.mac_microphone.start" = "%1$@をオンにする";
+/* Turn Off %1$@ */
+"audio.mac_microphone.stop" = "%1$@をオフにする";
+/* Turn Off */
+"audio.mac_microphone.stop.short" = "オフにする";
+/* Stopping… */
+"audio.mac_microphone.stopping" = "停止中…";
+/* Hold to talk, release to stop */
+"audio.mac_microphone.voice_hold" = "押しながら話し、放すと停止";
+/* Voice key */
+"audio.mac_microphone.voice_key" = "音声キー";
+/* Press to start, press again to stop */
+"audio.mac_microphone.voice_toggle" = "押して開始、もう一度押して停止";
+/* Could not use the virtual microphone. Choose it again. */
+"audio.output.core_audio_open_failed" = "仮想マイクを使用できませんでした。もう一度選択してください。";
+/* Your voice goes to %1$@ */
+"audio.output.current_format" = "音声の送り先: %1$@";
+/* Choose BlackHole 2ch or ClickMic here, and the same microphone in your voice typing app. */
+"audio.output.detail" = "ここでBlackHole 2chまたはClickMicを選択し、音声入力アプリでも同じマイクを選択します。";
+/* None */
+"audio.output.disabled" = "なし";
+/* No virtual microphone chosen */
+"audio.output.none_selected" = "仮想マイク未選択";
+/* ClickMic sends your voice to the virtual microphone you chose. If that is also the Mac’s default microphone, ClickMic changes the default to another microphone when the last remote disconnects. It changes it back when a remote connects again, unless you chose another default microphone yourself. */
+"audio.output.privacy_help" = "ClickMicは、選択した仮想マイクに音声を送ります。その仮想マイクがMacのデフォルトのマイクにもなっている場合は、最後のリモコンの接続が切れたときに、デフォルトを別のマイクに変更します。リモコンが再び接続されると元に戻しますが、その間に自分で別のデフォルトのマイクを選んでいた場合は戻しません。";
+/* Could not use the virtual microphone. Choose it again. Error: %1$@ */
+"audio.output.select_failed" = "仮想マイクを使用できませんでした。もう一度選択してください。エラー: %1$@";
+/* The virtual microphone is not available. Choose another one. */
+"audio.output.selected_unavailable" = "仮想マイクを使用できません。別の仮想マイクを選択してください。";
+/* Could not use the virtual microphone. Choose it again. Error: %1$@ */
+"audio.output.start_failed" = "仮想マイクを使用できませんでした。もう一度選択してください。エラー: %1$@";
+/* Virtual microphone */
+"audio.output.title" = "仮想マイク";
+/* Virtual microphone status */
+"audio.status.title" = "仮想マイクの状態";
+/* Open Install Instructions */
+"audio.virtual_mic.guide.download" = "インストール方法を開く";
+/* 1. Install a virtual microphone: BlackHole 2ch (free), or the ClickMic driver, which you build from ClickMic’s source code. */
+"audio.virtual_mic.guide.install" = "1. 仮想マイクをインストールします。BlackHole 2ch（無料）、またはClickMicのソースコードからビルドするClickMicドライバを使えます。";
+/* 2. Click “Refresh Devices”, then choose BlackHole 2ch or ClickMic under “Virtual microphone”. */
+"audio.virtual_mic.guide.refresh" = "2. 「デバイスを再検索」をクリックし、「仮想マイク」でBlackHole 2chまたはClickMicを選択します。";
+/* 3. In your voice typing app, choose the same microphone. */
+"audio.virtual_mic.guide.select" = "3. 音声入力アプリで同じマイクを選択します。";
+/* Set Up a Virtual Microphone */
+"audio.virtual_mic.guide.title" = "仮想マイクを設定";
+/* How loud your voice typing app hears you. 100% is the original volume. A higher volume also makes background noise louder, so try 200–400% first. */
+"audio.volume.help" = "音声入力アプリに届く声の大きさです。100%が元の音量です。上げると周囲の雑音も大きくなるため、まず200〜400%を試してください。";
+/* Volume */
+"audio.volume.title" = "音量";
+
+/* Starting Bluetooth… */
+"bluetooth.status.initializing" = "Bluetoothを準備中…";
+/* Bluetooth is off */
+"bluetooth.status.off" = "Bluetoothがオフです";
+/* Bluetooth is not allowed */
+"bluetooth.status.permission_denied" = "Bluetoothが許可されていません";
+/* Restarting Bluetooth… */
+"bluetooth.status.resetting" = "Bluetoothを再起動中…";
+/* Bluetooth is not available */
+"bluetooth.status.unavailable" = "Bluetoothを使用できません";
+/* This Mac’s Bluetooth is not supported */
+"bluetooth.status.unsupported" = "このMacのBluetoothには対応していません";
+
+/* Do nothing */
+"button_mapping.action.disable_switch" = "何もしない";
+/* Do Nothing */
+"button_mapping.action.no_action" = "何もしない";
+/* Not set */
+"button_mapping.action.not_set" = "未設定";
+/* Press the button again. The other buttons still work. */
+"button_mapping.action_failed.detail" = "ボタンをもう一度押してください。ほかのボタンは使えます。";
+/* The action did not run */
+"button_mapping.action_failed.title" = "アクションを実行できませんでした";
+/* All */
+"button_mapping.action_filter.all" = "すべて";
+/* Open App */
+"button_mapping.action_filter.applications" = "アプリを開く";
+/* Keyboard */
+"button_mapping.action_filter.basic_keys" = "キーボード";
+/* Text Field */
+"button_mapping.action_filter.custom" = "入力欄";
+/* Custom Shortcut */
+"button_mapping.action_filter.custom_shortcuts" = "ショートカットキー";
+/* Mouse */
+"button_mapping.action_filter.mouse" = "マウス";
+/* System & Media */
+"button_mapping.action_filter.system_and_media" = "システムとメディア";
+/* Open App */
+"button_mapping.action_group.applications" = "アプリを開く";
+/* Keyboard */
+"button_mapping.action_group.basic_keys" = "キーボード";
+/* Text Field */
+"button_mapping.action_group.custom" = "入力欄";
+/* Mouse */
+"button_mapping.action_group.mouse" = "マウス";
+/* System & Media */
+"button_mapping.action_group.system_and_media" = "システムとメディア";
+/* Back to All Buttons */
+"button_mapping.all.back" = "すべてのボタンに戻る";
+/* All Buttons */
+"button_mapping.all.title" = "すべてのボタン";
+/* The single press now runs a moment later, because ClickMic first waits for a second press. */
+"button_mapping.double_click.effect" = "もう一度押されるかどうかを待つため、1回押しのアクションは少し遅れて実行されます。";
+/* The remote’s buttons are not working. Reconnect the remote. */
+"button_mapping.error.device_open_failed" = "リモコンのボタンが動作していません。リモコンを再接続してください。";
+/* The remote’s buttons are not working (error %1$@). Reconnect the remote. */
+"button_mapping.error.device_read_failed" = "リモコンのボタンが動作していません（エラー%1$@）。リモコンを再接続してください。";
+/* Another keyboard or mouse tool is blocking the remote. Quit or pause it (for example BetterTouchTool, USB Overdrive or SteerMouse), then check again on the Connection page. */
+"button_mapping.error.exclusive_access" = "キーボードやマウス用のほかのツールが、リモコンをブロックしています。そのツール（BetterTouchTool、USB Overdrive、SteerMouseなど）を終了または一時停止してから、「接続」ページでもう一度確認してください。";
+/* Karabiner-Elements or another keyboard or mouse tool is blocking the remote. In Karabiner-Elements, open “Devices”, find your remote, for example “小米蓝牙语音遥控器”, and turn off “Modify events” or set it to “Ignore”. Then check again on the Connection page. */
+"button_mapping.error.exclusive_access.karabiner" = "Karabiner-Elementsか、キーボードやマウス用のほかのツールが、リモコンをブロックしています。Karabiner-Elementsで「Devices」を開いてリモコン（「小米蓝牙语音遥控器」など）を探し、「Modify events」をオフにするか、「Ignore」に設定してください。そのあと、「接続」ページでもう一度確認してください。";
+/* ClickMic could not take over the remote’s buttons. Reconnect the remote. */
+"button_mapping.error.native_mapping_failed" = "ClickMicがリモコンのボタンを制御できませんでした。リモコンを再接続してください。";
+/* The remote’s buttons are not working, because ClickMic could not take over the Power button. Reconnect the remote. */
+"button_mapping.error.power_suppression_failed" = "ClickMicが電源ボタンを制御できなかったため、リモコンのボタンが動作していません。リモコンを再接続してください。";
+/* The remote’s buttons are not working (error %1$@). Reopen ClickMic. */
+"button_mapping.error.remote_read_failed" = "リモコンのボタンが動作していません（エラー%1$@）。ClickMicを開き直してください。";
+/* This works in the app in front. To open another app and go straight to its text field, set that up on the [Apps] page. */
+"button_mapping.focus_input.app_adaptation_hint" = "使用中のアプリで動作します。別のアプリを開いてそのまま入力欄に移動するには、[アプリ]ページで設定してください。";
+/* These times are for all regular buttons of this remote model. */
+"button_mapping.gesture.subtitle" = "この時間は、同じ機種のリモコンの、音声ボタン以外のすべてのボタンに適用されます。";
+/* Double press %1$d ms · Long press %2$d ms */
+"button_mapping.gesture.summary" = "2回押し %1$dミリ秒 · 長押し %2$dミリ秒";
+/* Button Speed */
+"button_mapping.gesture.title" = "ボタンを押す速さ";
+/* “%1$@” cannot be held, only arrow keys can. Choose an arrow key as the action, or choose a repeat option. */
+"button_mapping.hold.blocker.action_not_holdable" = "「%1$@」は押し続けられません。押し続けられるのは矢印キーだけです。アクションを矢印キーにするか、繰り返しを選択してください。";
+/* “%1$@” cannot be repeated. Choose a different action first. */
+"button_mapping.hold.blocker.action_not_repeatable" = "「%1$@」は繰り返せません。先に別のアクションを選択してください。";
+/* There is no action yet. Choose one for this kind of press first. */
+"button_mapping.hold.blocker.action_unset" = "アクションがまだありません。先にこの押し方のアクションを選択してください。";
+/* The long press is set to “%1$@”. Clear the long press action, or choose “Repeat long press”. */
+"button_mapping.hold.blocker.long_configured" = "長押しに「%1$@」が設定されています。長押しのアクションを消去するか、「長押しのアクションを繰り返す」を選択してください。";
+/* ClickMic cannot tell when you hold the button. Set the times again under “Button Speed”. */
+"button_mapping.hold.blocker.timing_invalid" = "ボタンが押し続けられているかどうかを判断できません。「ボタンを押す速さ」で時間を設定し直してください。";
+/* Clear */
+"button_mapping.hold.clear" = "消去";
+/* Holding the button then does nothing extra. The single, double and long press actions stay. */
+"button_mapping.hold.clear.help" = "ボタンを押し続けても、追加の動作はしなくなります。1回押し、2回押し、長押しのアクションはそのまま残ります。";
+/* Action saved, but “While Held” was not cleared */
+"button_mapping.hold.clear_failed_by_action" = "保存しましたが、「押している間」を消去できませんでした";
+/* Clear Long Press Action */
+"button_mapping.hold.clear_long_to_enable" = "長押しのアクションを消去";
+/* Action saved, “While Held” was cleared */
+"button_mapping.hold.cleared_by_action" = "アクションを保存し、「押している間」を消去しました";
+/* While Held */
+"button_mapping.hold.entry" = "押している間";
+/* Uses the key set for “Long Press”. */
+"button_mapping.hold.long_action" = "「長押し」に設定したキーを使います。";
+/* After the long press time, ClickMic holds %1$@. It releases %2$@ when you release the button. */
+"button_mapping.hold.long_hold.description" = "長押しの時間が過ぎると、ClickMicが%1$@を押し続けます。ボタンを放すと、%2$@も放されます。";
+/* When this is off, the action runs again only after you release the button for a moment. */
+"button_mapping.hold.rapid_press_description" = "オフのときは、ボタンを放して少し待ってから押すと、もう一度実行されます。";
+/* Repeats the long press action after the long press time, until you release the button. */
+"button_mapping.hold.repeat_long.description" = "長押しの時間が過ぎると、ボタンを放すまで長押しのアクションを繰り返します。";
+/* Moves the pointer after the long press time, until you release the button. */
+"button_mapping.hold.repeat_long.mouse_move_description" = "長押しの時間が過ぎると、ボタンを放すまでポインタを動かし続けます。";
+/* Repeats the single press action until you release the button. */
+"button_mapping.hold.repeat_single.description" = "ボタンを放すまで、1回押しのアクションを繰り返します。";
+/* Moves the pointer until you release the button. */
+"button_mapping.hold.repeat_single.mouse_move_description" = "ボタンを放すまで、ポインタを動かし続けます。";
+/* Uses the key set for “Single Press”. */
+"button_mapping.hold.single_action" = "「1回押し」に設定したキーを使います。";
+/* Like holding %1$@ on the keyboard until you release the button. */
+"button_mapping.hold.single_hold.description" = "ボタンを放すまで、キーボードの%1$@を押し続けるのと同じ動作をします。";
+/* Holds %1$@ */
+"button_mapping.hold.summary.hold" = "押し続け %1$@";
+/* Repeats %1$@ */
+"button_mapping.hold.summary.repeat" = "繰り返し %1$@";
+/* Choose What Happens While Held */
+"button_mapping.hold.target" = "押している間の動作を選択";
+/* You can change the long press time under “Button Speed”. */
+"button_mapping.hold.timing_help" = "長押しの時間は「ボタンを押す速さ」で変更できます。";
+/* Starts a moment later, because this button also has a double press action. */
+"button_mapping.hold.wait_double" = "このボタンには2回押しのアクションもあるため、少し遅れて始まります。";
+/* Only the Left button and the Right button can hold a key. Choose a repeat option or click “Clear”. */
+"button_mapping.hold_button_unavailable" = "キーを押し続けられるのは、左ボタンと右ボタンだけです。繰り返しを選択するか、「消去」をクリックしてください。";
+/* “While Held” is not working. Choose an option again, or set the times again under “Button Speed”. The other actions still work. */
+"button_mapping.hold_invalid" = "「押している間」の設定が動作していません。選び直すか、「ボタンを押す速さ」で時間を設定し直してください。ほかのアクションは使えます。";
+/* The long press action is not an arrow key, so it cannot be held. The other actions still work. */
+"button_mapping.hold_long_hold_unavailable" = "長押しのアクションが矢印キーではないため、押し続けられません。ほかのアクションは使えます。";
+/* Long press, then hold the key */
+"button_mapping.hold_mode.longhold" = "長押しのあと、キーを押し続ける";
+/* Not set */
+"button_mapping.hold_mode.once" = "未設定";
+/* Repeat long press */
+"button_mapping.hold_mode.repeatlong" = "長押しのアクションを繰り返す";
+/* Repeat single press */
+"button_mapping.hold_mode.repeatsingle" = "1回押しのアクションを繰り返す";
+/* Hold the key */
+"button_mapping.hold_mode.singlehold" = "キーを押し続ける";
+/* %1$@: %2$@ */
+"button_mapping.hold_mode.with_action" = "%1$@: %2$@";
+/* The long press action cannot be repeated. The other actions still work. */
+"button_mapping.hold_repeat_long_unavailable" = "長押しのアクションは繰り返せません。ほかのアクションは使えます。";
+/* The single press action cannot be repeated. The other actions still work. */
+"button_mapping.hold_repeat_single_unavailable" = "1回押しのアクションは繰り返せません。ほかのアクションは使えます。";
+/* The single press action is not an arrow key, so it cannot be held. The other actions still work. */
+"button_mapping.hold_single_hold_unavailable" = "1回押しのアクションが矢印キーではないため、押し続けられません。ほかのアクションは使えます。";
+/* Learned */
+"button_mapping.learning.complete" = "学習済み";
+/* Connect the remote to learn your speed. You can still set the times yourself. */
+"button_mapping.learning.disconnected" = "押す速さを学習させるには、リモコンを接続してください。時間を自分で設定することもできます。";
+/* Double press */
+"button_mapping.learning.double" = "2回押し";
+/* Press the button twice quickly. */
+"button_mapping.learning.double_hint" = "ボタンをすばやく2回押します。";
+/* Long press */
+"button_mapping.learning.long" = "長押し";
+/* Hold the button for a moment, then release it. */
+"button_mapping.learning.long_hint" = "ボタンを少しの間押し続けてから、放します。";
+/* %1$@ ms */
+"button_mapping.learning.milliseconds" = "%1$@ミリ秒";
+/* Not learned yet */
+"button_mapping.learning.not_started" = "未学習";
+/* Learning step %1$d of %2$d… */
+"button_mapping.learning.progress" = "学習中: ステップ%1$d/%2$d…";
+/* Learn Again */
+"button_mapping.learning.restart" = "もう一度学習";
+/* Single press */
+"button_mapping.learning.single" = "1回押し";
+/* Press the button once. */
+"button_mapping.learning.single_hint" = "ボタンを1回押します。";
+/* Start Learning */
+"button_mapping.learning.start" = "学習を開始";
+/* Step %1$d of %2$d */
+"button_mapping.learning.step_of" = "ステップ%1$d/%2$d";
+/* On the remote, do these 3 steps with the same button, but not with the voice button. ClickMic then fills in the times above. */
+"button_mapping.learning.subtitle" = "リモコンの同じボタンで、次の3つのステップを行います（音声ボタンは使えません）。上の時間は自動的に入力されます。";
+/* Let ClickMic Learn Your Speed */
+"button_mapping.learning.title" = "押す速さをClickMicに学習させる";
+/* You can change the button speed as soon as ClickMic knows the model of your remote. */
+"button_mapping.learning.unavailable" = "リモコンの機種がわかると、ボタンを押す速さを変更できるようになります。";
+/* Not learned yet */
+"button_mapping.learning.waiting" = "未学習";
+/* Button */
+"button_mapping.list.button" = "ボタン";
+/* Holding this button can no longer repeat its single press action. */
+"button_mapping.long_press.effect" = "このボタンを押し続けて1回押しのアクションを繰り返すことは、できなくなります。";
+/* For 5 seconds after the pointer moves, the OK button clicks. */
+"button_mapping.mouse_click_on_ok.hint" = "ポインタが動いてから5秒間は、OKボタンでクリックできます。";
+/* Click with the OK button after moving the pointer */
+"button_mapping.mouse_click_on_ok.label" = "ポインタを動かしたあと、OKボタンでクリック";
+/* It appears while the remote moves the pointer, and fades when the pointer stops. */
+"button_mapping.mouse_cursor_indicator.hint" = "リモコンでポインタを動かしている間に表示され、止まると消えます。";
+/* Show a ring around the pointer */
+"button_mapping.mouse_cursor_indicator.label" = "ポインタのまわりに円を表示";
+/* The longer you hold the button, the faster the pointer moves, up to 5 times its first speed. */
+"button_mapping.mouse_distance.acceleration_hint" = "ボタンを長く押し続けるほど、ポインタが速く動きます（最大で最初の5倍）。";
+/* Enter a whole number from 1 to 100. */
+"button_mapping.mouse_distance.error" = "1〜100の整数を入力してください。";
+/* 1–100, default 20 */
+"button_mapping.mouse_distance.hint" = "1〜100、デフォルトは20";
+/* Move by */
+"button_mapping.mouse_distance.label" = "移動距離";
+/* points */
+"button_mapping.mouse_distance.unit" = "ポイント";
+/* At the moment, each press moves the pointer only once. You can change this later under “While Held”. */
+"button_mapping.mouse_hold_guidance.detail" = "現在は、ボタンを押すたびにポインタが1回だけ動きます。あとで「押している間」で変更できます。";
+/* Move Once */
+"button_mapping.mouse_hold_guidance.keep" = "1回だけ動かす";
+/* Keep Moving */
+"button_mapping.mouse_hold_guidance.set" = "動かし続ける";
+/* Keep the pointer moving while you hold the button? */
+"button_mapping.mouse_hold_guidance.title" = "ボタンを押している間、ポインタを動かし続けますか?";
+/* Buttons */
+"button_mapping.page.title" = "ボタン";
+/* Close */
+"button_mapping.panel.close" = "閉じる";
+/* Allow %{accessibility} to use the remote’s buttons. */
+"button_mapping.permission.accessibility_required" = "リモコンのボタンを使うには、「%{accessibility}」を許可してください。";
+/* Allow Input Monitoring to use the remote’s buttons. */
+"button_mapping.permission.input_monitoring_required" = "リモコンのボタンを使うには、「入力監視」を許可してください。";
+/* The remote’s buttons stopped working, because a permission was turned off. Allow it again in System Settings. */
+"button_mapping.permission.system_expired" = "権限がオフになったため、リモコンのボタンが動作しなくなりました。システム設定でもう一度許可してください。";
+/* Allow Input Monitoring and %{accessibility}, so that the remote’s buttons can run your actions. */
+"button_mapping.permission_prompt.message" = "リモコンのボタンでアクションを実行できるように、「入力監視」と「%{accessibility}」を許可してください。";
+/* Open Settings */
+"button_mapping.permission_prompt.open" = "「設定」を開く";
+/* Custom buttons need permissions */
+"button_mapping.permission_prompt.title" = "ボタンのカスタマイズには権限が必要です";
+/* Run the action on every quick press */
+"button_mapping.rapid_press" = "すばやく押すたびにアクションを実行";
+/* Useful for an action that you run many times in a row. When it is on, holding the button may repeat the action. */
+"button_mapping.rapid_press_help" = "同じアクションを何度も続けて実行するときに便利です。オンにすると、ボタンを押し続けている間にアクションが繰り返されることがあります。";
+/* Click a button to change it. Drag the remote to turn it. */
+"button_mapping.remote.hint" = "クリックでボタンを変更、ドラッグでリモコンを回転できます。";
+/* Click the button again to go back to all buttons. */
+"button_mapping.remote.hint.back" = "もう一度クリックすると、すべてのボタンに戻ります。";
+/* “Custom buttons” is off. Turn it on in Settings. */
+"button_mapping.remote.off" = "「ボタンのカスタマイズ」はオフです。設定でオンにできます。";
+/* Saves automatically */
+"button_mapping.save.automatic" = "自動的に保存されます";
+/* Could not save */
+"button_mapping.save.failed" = "保存できませんでした";
+/* Could not save */
+"button_mapping.save.hold_failed" = "保存できませんでした";
+/* Try Again */
+"button_mapping.save.retry" = "やり直す";
+/* Saved */
+"button_mapping.save.success" = "保存しました";
+/* Maybe not saved. Reopen ClickMic to check. */
+"button_mapping.save.unknown" = "未保存かもしれません。ClickMicを開き直して確認してください。";
+/* The single press action runs as soon as you press. If the button also has a double press or long press action, it runs a moment later. */
+"button_mapping.single_click.help" = "1回押しのアクションは、押すとすぐに実行されます。ボタンに2回押しや長押しのアクションもある場合は、少し遅れて実行されます。";
+/* Buttons ready */
+"button_mapping.status.connected" = "ボタンの準備完了";
+/* Buttons ready */
+"button_mapping.status.connected_fallback" = "ボタンの準備完了";
+/* Buttons ready, but some may also do what they usually do */
+"button_mapping.status.connected_system_actions_may_remain" = "ボタンの準備完了（一部のボタンは本来の動作もする場合があります）";
+/* Custom buttons are off */
+"button_mapping.status.disabled" = "ボタンのカスタマイズ: オフ";
+/* Buttons not connected */
+"button_mapping.status.disconnected" = "ボタン未接続";
+/* Custom buttons are off */
+"button_mapping.status.system_managed" = "ボタンのカスタマイズ: オフ";
+/* Waiting for the remote’s buttons… */
+"button_mapping.status.waiting_for_device" = "リモコンのボタンを待っています…";
+/* Double press time */
+"button_mapping.timing_double" = "2回押しの間隔";
+/* Long press time */
+"button_mapping.timing_long" = "長押しの時間";
+/* Click “Save” to use the new times. */
+"button_mapping.timing_save_hint" = "新しい時間を使うには、「保存」をクリックしてください。";
+/* Saved. The new times apply from your next press. */
+"button_mapping.timing_saved" = "保存しました。次に押したときから新しい時間が適用されます。";
+/* Set the Times Yourself */
+"button_mapping.timing_title" = "時間を自分で設定";
+/* The remote’s buttons run the actions you chose on the Buttons page. */
+"button_mapping.toggle.detail" = "リモコンのボタンで、「ボタン」ページで選択したアクションを実行します。";
+/* Custom buttons */
+"button_mapping.toggle.enabled" = "ボタンのカスタマイズ";
+/* Hold it while you speak. It presses the voice key on your Mac, which you choose on the Voice Typing page. */
+"button_mapping.voice_button.detail" = "このボタンを押しながら話します。押している間、「音声入力」ページで選択したMacの音声キーが押されます。";
+/* Open Voice Typing */
+"button_mapping.voice_button.open" = "「音声入力」を開く";
+/* Hold to talk */
+"button_mapping.voice_button.summary" = "押しながら話す";
+/* Voice button */
+"button_mapping.voice_button.title" = "音声ボタン";
+
+/* Cancel */
+"common.action.cancel" = "キャンセル";
+/* Choose */
+"common.action.choose" = "選択";
+/* Clear */
+"common.action.clear" = "消去";
+/* Close */
+"common.action.close" = "閉じる";
+/* Copy */
+"common.action.copy" = "コピー";
+/* Cut */
+"common.action.cut" = "カット";
+/* Delete */
+"common.action.delete" = "削除";
+/* Hide ClickMic */
+"common.action.hide" = "ClickMicを非表示";
+/* Hide Others */
+"common.action.hide_others" = "ほかを非表示";
+/* Minimize */
+"common.action.minimize" = "しまう";
+/* OK */
+"common.action.ok" = "OK";
+/* Paste */
+"common.action.paste" = "ペースト";
+/* Quit ClickMic */
+"common.action.quit" = "ClickMicを終了";
+/* Redo */
+"common.action.redo" = "やり直す";
+/* Restore Defaults */
+"common.action.restore_defaults" = "デフォルトに戻す";
+/* Save */
+"common.action.save" = "保存";
+/* Select All */
+"common.action.select_all" = "すべてを選択";
+/* Show All */
+"common.action.show_all" = "すべてを表示";
+/* Undo */
+"common.action.undo" = "取り消す";
+/* Collapsed */
+"common.state.collapsed" = "折りたたまれています";
+/* Expanded */
+"common.state.expanded" = "展開されています";
+/* Connected */
+"common.status.connected" = "接続済み";
+/* Not connected */
+"common.status.stopped" = "未接続";
+/*  (not installed) */
+"common.suffix.not_installed" = "（未インストール）";
+/* Unknown */
+"common.value.unknown" = "不明";
+
+/* Export Settings */
+"configuration.export.panel_title" = "設定を書き出す";
+/* Export */
+"configuration.export.prompt" = "書き出す";
+/* Settings exported */
+"configuration.export.success" = "設定を書き出しました";
+/* Could not export. Choose another folder and try again. */
+"configuration.export.write_failed" = "書き出せませんでした。別のフォルダを選択して、やり直してください。";
+/* Cancel */
+"configuration.import.cancel" = "キャンセル";
+/* Works with .clickmic and .json files */
+"configuration.import.drop_detail" = ".clickmicと.jsonのファイルに対応";
+/* Could not import. Drop one file at a time. */
+"configuration.import.drop_multiple" = "読み込めませんでした。ファイルは1つずつドロップしてください。";
+/* Drop the file to import your settings */
+"configuration.import.drop_title" = "ドロップして設定を読み込む";
+/* Could not import. Drop a settings file that ends in .clickmic or .json. */
+"configuration.import.drop_unsupported" = "読み込めませんでした。拡張子が.clickmicまたは.jsonの設定ファイルをドロップしてください。";
+/* Could not import. Choose a file that you exported from ClickMic. */
+"configuration.import.invalid_file" = "読み込めませんでした。ClickMicから書き出したファイルを選択してください。";
+/* Import Settings */
+"configuration.import.panel_title" = "設定を読み込む";
+/* Settings imported, but some need your attention. See the Buttons page. */
+"configuration.import.partial" = "設定を読み込みましたが、確認が必要なものがあります。「ボタン」ページをご覧ください。";
+/* Import */
+"configuration.import.prompt" = "読み込む";
+/* They replace all your current settings. Your permissions and the entries in History stay as they are.\nThe file does not contain learned text fields and scroll areas. Learn them again afterwards. */
+"configuration.import.restore_detail" = "現在の設定はすべて置き換えられます。権限と、「履歴」の項目は変わりません。\nこのファイルには、学習した入力欄とスクロール領域は含まれていません。読み込んだあとに、もう一度学習させてください。";
+/* Import these settings? */
+"configuration.import.restore_title" = "この設定を読み込みますか?";
+/* Settings imported */
+"configuration.import.success" = "設定を読み込みました";
+/* Could not import. The file is from another version of ClickMic. Update ClickMic on this Mac, then try again. */
+"configuration.import.unsupported_version" = "読み込めませんでした。このファイルは別のバージョンのClickMicで作成されています。このMacのClickMicをアップデートしてから、やり直してください。";
+/* Could not import while you are speaking. Stop voice typing, then try again. */
+"configuration.import.voice_key_busy" = "話している間は読み込めません。音声入力を停止してから、やり直してください。";
+
+/* Reconnect */
+"connection.action.reconnect" = "再接続";
+/* Opens the setup guide to pair a new remote. */
+"connection.devices.new.detail" = "設定ガイドを開いて、新しいリモコンをペアリングします。";
+/* Add a Remote */
+"connection.devices.new.title" = "リモコンを追加";
+/* The remote’s microphone is not working. Reconnect the remote. */
+"connection.error.invalid_voice_response" = "リモコンのマイクが動作していません。リモコンを再接続してください。";
+/* ClickMic cannot use the sound from this remote. Reconnect the remote. */
+"connection.error.unsupported_16khz_codec" = "ClickMicはこのリモコンの音声を使用できません。リモコンを再接続してください。";
+/* ClickMic cannot use the sound from this remote. Reconnect the remote. */
+"connection.error.unsupported_8khz_codec" = "ClickMicはこのリモコンの音声を使用できません。リモコンを再接続してください。";
+/* Could not find the remote’s microphone. Reconnect the remote. Reason: %1$@ */
+"connection.error.voice_channel_discovery_failed" = "リモコンのマイクが見つかりませんでした。リモコンを再接続してください。理由: %1$@";
+/* The remote’s microphone is not working. Reconnect the remote. */
+"connection.error.voice_channel_incomplete" = "リモコンのマイクが動作していません。リモコンを再接続してください。";
+/* The remote’s microphone is not working. Reconnect the remote. Reason: %1$@ */
+"connection.error.voice_channel_subscription_failed" = "リモコンのマイクが動作していません。リモコンを再接続してください。理由: %1$@";
+/* The remote’s microphone is not working. Reconnect the remote. */
+"connection.error.voice_channel_subscription_inactive" = "リモコンのマイクが動作していません。リモコンを再接続してください。";
+/* Could not find the remote’s microphone. Reconnect the remote. Reason: %1$@ */
+"connection.error.voice_service_discovery_failed" = "リモコンのマイクが見つかりませんでした。リモコンを再接続してください。理由: %1$@";
+/* Could not find the remote’s microphone. Reconnect the remote. */
+"connection.error.voice_service_missing" = "リモコンのマイクが見つかりませんでした。リモコンを再接続してください。";
+/* The remote’s microphone took too long to start. Reconnect the remote. */
+"connection.error.voice_service_timeout" = "リモコンのマイクの準備に時間がかかりすぎました。リモコンを再接続してください。";
+/* Cancel */
+"connection.history.cancel" = "キャンセル";
+/* Connect */
+"connection.history.connect" = "接続";
+/* Remote not connected */
+"connection.history.empty" = "リモコン未接続";
+/* Find a Remote */
+"connection.history.find" = "リモコンを検索";
+/* Open Bluetooth Settings */
+"connection.history.open_bluetooth" = "Bluetooth設定を開く";
+/* Connection canceled */
+"connection.history.status.cancelled" = "接続をキャンセルしました";
+/* Remote not found */
+"connection.history.status.not_found" = "リモコンが見つかりません";
+/* Stopped trying */
+"connection.history.status.paused" = "再試行を停止しました";
+/* Connected */
+"connection.history.status.ready" = "接続済み";
+/* Connecting… */
+"connection.history.status.recovering" = "接続中…";
+/* Remote not connected */
+"connection.history.status.waiting" = "リモコン未接続";
+/* Other Remotes */
+"connection.history.title" = "その他のリモコン";
+/* Holding the voice button is like holding Fn */
+"connection.history.voice_key_ready" = "音声ボタンがFnキーの代わりになります";
+/* Volume %1$@ · Backup mode: %2$@ */
+"connection.more.summary" = "音量 %1$@ · 予備マイクのモード: %2$@";
+/* More Voice Settings */
+"connection.more.title" = "その他の音声設定";
+/* Add a Remote */
+"connection.no_remote.add" = "リモコンを追加";
+/* ClickMic uses this Mac’s microphone for now. You can add a remote at any time. */
+"connection.no_remote.detail" = "現在は、このMacのマイクを使用しています。リモコンはいつでも追加できます。";
+/* Your remote and the microphones that ClickMic uses */
+"connection.page.subtitle" = "リモコンと、ClickMicが使用するマイク";
+/* Connection */
+"connection.page.title" = "接続";
+/* Remote connected */
+"connection.status.connected_to_device" = "リモコン接続済み";
+/* Connecting to your remote… */
+"connection.status.connecting" = "リモコンに接続中…";
+/* Starting the remote’s microphone… */
+"connection.status.initializing_voice" = "リモコンのマイクを準備中…";
+/* Reconnecting to your remote… */
+"connection.status.reconnecting" = "リモコンに再接続中…";
+/* Looking for a remote… */
+"connection.status.searching" = "リモコンを検索中…";
+/* Looking for %1$@… */
+"connection.status.searching_for_device" = "%1$@を検索中…";
+/* Listening… */
+"connection.status.voice_active" = "聞き取り中…";
+/* Hold the voice button and speak. */
+"connection.status.voice_ready" = "音声ボタンを押しながら話してください。";
+/* Listening… */
+"connection.status.voice_streaming" = "聞き取り中…";
+/* Allow ClickMic to use Bluetooth in System Settings. */
+"connection.summary.bluetooth_denied" = "システム設定で、ClickMicにBluetoothの使用を許可してください。";
+/* Turn on Bluetooth so that ClickMic can reach your remote. */
+"connection.summary.bluetooth_off" = "リモコンに接続するには、Bluetoothをオンにしてください。";
+/* The remote’s buttons are not working */
+"connection.summary.buttons_failed" = "リモコンのボタンが動作していません";
+/* Check Again */
+"connection.summary.check_again" = "もう一度確認";
+/* Checking the buttons and the microphone… */
+"connection.summary.checking" = "ボタンとマイクを確認中…";
+/* The remote’s buttons and microphone are not working */
+"connection.summary.device_failed" = "リモコンのボタンとマイクが動作していません";
+/* Could not connect to your remote */
+"connection.summary.failed" = "リモコンに接続できませんでした";
+/* No remote yet */
+"connection.summary.no_remote" = "リモコンはまだありません";
+/* Remote not found */
+"connection.summary.not_found" = "リモコンが見つかりません";
+/* Remote not connected */
+"connection.summary.offline" = "リモコン未接続";
+/* Choose a virtual microphone below. */
+"connection.summary.output" = "下で仮想マイクを選択してください。";
+/* ClickMic needs the Input Monitoring and %{accessibility} permissions. */
+"connection.summary.permissions" = "ClickMicには「入力監視」と「%{accessibility}」の権限が必要です。";
+/* Connected and ready */
+"connection.summary.ready" = "接続済み、すぐに使えます";
+/* Press any button on the remote, then click “Check Again”. */
+"connection.summary.recheck" = "リモコンのいずれかのボタンを押してから、「もう一度確認」をクリックしてください。";
+/* Looking for your remote… */
+"connection.summary.searching" = "リモコンを検索中…";
+/* Open Settings */
+"connection.summary.show_permissions" = "「設定」を開く";
+/* Connected, but the model is unknown */
+"connection.summary.unrecognized" = "接続済みですが、機種が不明です";
+/* Its buttons and microphone may not work with ClickMic. */
+"connection.summary.unrecognized.detail" = "ボタンやマイクがClickMicで動作しない可能性があります。";
+/* The remote’s microphone is not working */
+"connection.summary.voice_failed" = "リモコンのマイクが動作していません";
+/* Press any button on the remote to wake it. */
+"connection.summary.wake" = "リモコンのいずれかのボタンを押して、スリープを解除してください。";
+/* Press any button on the remote, then click “Connect”. */
+"connection.summary.wake_and_connect" = "リモコンのいずれかのボタンを押してから、「接続」をクリックしてください。";
+/* Voice button */
+"connection.voice_button.title" = "音声ボタン";
+/* Fn */
+"connection.voice_key.mode.fn" = "Fn";
+/* Left Command (⌘) */
+"connection.voice_key.mode.left_command" = "左Command（⌘）";
+/* Left Option (⌥) */
+"connection.voice_key.mode.left_option" = "左Option（⌥）";
+/* Right Command (⌘) */
+"connection.voice_key.mode.right_command" = "右Command（⌘）";
+/* Right Option (⌥) */
+"connection.voice_key.mode.right_option" = "右Option（⌥）";
+/* Karabiner-Elements may be using the remote. Open “Devices” there and find your remote, for example “小米蓝牙语音遥控器”. Turn off “Modify events” or set it to “Ignore”, then click “Check Voice Button Again”. */
+"connection.voice_key_compatibility.karabiner_detail" = "Karabiner-Elementsがリモコンを使用している可能性があります。Karabiner-Elementsで「Devices」を開き、リモコン（「小米蓝牙语音遥控器」など）を探します。「Modify events」をオフにするか「Ignore」に設定してから、「音声ボタンをもう一度確認」をクリックしてください。";
+/* Another keyboard or mouse tool may be using the remote. Quit or pause it, then click “Check Voice Button Again”. */
+"connection.voice_key_compatibility.other_detail" = "キーボードやマウス用のほかのツールが、リモコンを使用している可能性があります。そのツールを終了または一時停止してから、「音声ボタンをもう一度確認」をクリックしてください。";
+/* Check Voice Button Again */
+"connection.voice_key_compatibility.recheck" = "音声ボタンをもう一度確認";
+/* The voice button is not working */
+"connection.voice_key_compatibility.title" = "音声ボタンが動作していません";
+/* The voice button needs the %{accessibility} permission */
+"connection.voice_key_mode.command_permission" = "音声ボタンには「%{accessibility}」の権限が必要です";
+/* Is your voice typing part of an input source? Switch to it before you speak, or turn on “global shortcut” or “global voice activation” in its settings. */
+"connection.voice_key_mode.input_method_hint" = "入力ソースの機能で音声入力をする場合は、話す前にその入力ソースに切り替えるか、入力ソースの設定で「グローバルショートカット」または「グローバル音声起動」をオンにしてください。";
+
+/* Learn Text Field */
+"custom_application.accessibility.learn" = "入力欄を学習";
+/* Could not find the text field. Learn it again and click where you type. Also check that %{accessibility} is allowed. */
+"custom_application.accessibility.learn_failed" = "入力欄が見つかりませんでした。もう一度学習させて、文字を入力する場所をクリックしてください。「%{accessibility}」が許可されていることも確認してください。";
+/* When you click “Learn Text Field”, the app opens. Click its text field within 3 seconds. ClickMic remembers only where it is. */
+"custom_application.accessibility.learn_help" = "「入力欄を学習」をクリックすると、アプリが開きます。3秒以内に入力欄をクリックしてください。ClickMicが記憶するのは、入力欄の場所だけです。";
+/* ClickMic can find the text field. */
+"custom_application.accessibility.learn_succeeded" = "ClickMicが入力欄を見つけました。";
+/* Waiting for you to click the text field… */
+"custom_application.accessibility.learning" = "入力欄がクリックされるのを待っています…";
+/* Not learned yet */
+"custom_application.accessibility.not_recorded" = "未学習";
+/* Learned */
+"custom_application.accessibility.recorded" = "学習済み";
+/* Test Text Field */
+"custom_application.accessibility.test" = "入力欄をテスト";
+/* Add App… */
+"custom_application.add" = "アプリを追加…";
+/* No button opens this app yet. On the Buttons page, choose it under “Open App”. */
+"custom_application.bindings.empty" = "このアプリを開くボタンはまだありません。「ボタン」ページの「アプリを開く」で、このアプリを選択してください。";
+/* Open Buttons */
+"custom_application.bindings.go_mapping" = "「ボタン」を開く";
+/* Buttons That Open This App */
+"custom_application.bindings.title" = "このアプリを開くボタン";
+/* Add an app and show ClickMic its text field and scroll area. Then your buttons can use them. */
+"custom_application.empty_hint" = "アプリを追加して、入力欄とスクロール領域をClickMicに学習させてください。リモコンのボタンで使えるようになります。";
+/* No apps added yet */
+"custom_application.empty_title" = "アプリはまだ追加されていません";
+/* Could not find the app. Install it, or add it again. */
+"custom_application.error.not_installed" = "アプリが見つかりませんでした。アプリをインストールするか、もう一度追加してください。";
+/* Could not open the app. Open it yourself, then try again. */
+"custom_application.error.open_failed" = "アプリを開けませんでした。自分でアプリを開いてから、やり直してください。";
+/* Only open the app */
+"custom_application.focus.none" = "アプリを開くだけ";
+/* Go to the text field */
+"custom_application.focus.recorded" = "入力欄に移動";
+/* The text field is used when a button opens this app. The scroll area is used whenever this app is in front. */
+"custom_application.focus.scope_note" = "入力欄は、ボタンでこのアプリを開いたときに使われます。スクロール領域は、このアプリの使用中に使われます。";
+/* Not learned yet */
+"custom_application.focus.short.needs_learning" = "未学習";
+/* Not set */
+"custom_application.focus.short.none" = "未設定";
+/* Learned */
+"custom_application.focus.short.recorded" = "学習済み";
+/* Shortcut */
+"custom_application.focus.short.shortcut" = "ショートカット";
+/* Go to the text field with a shortcut */
+"custom_application.focus.shortcut" = "ショートカットで入力欄に移動";
+/* Learn the Text Field Instead */
+"custom_application.focus.shortcut_back" = "代わりに入力欄を学習";
+/* Some apps have their own shortcut for going to the text field. */
+"custom_application.focus.shortcut_hint" = "入力欄に移動するショートカットが用意されているアプリもあります。";
+/* Use a Shortcut Instead */
+"custom_application.focus.shortcut_use" = "代わりにショートカットを使用";
+/* When a Button Opens This App */
+"custom_application.focus_strategy" = "ボタンでこのアプリを開いたとき";
+/* Set Up */
+"custom_application.go_configure" = "設定する";
+/* No app chosen */
+"custom_application.not_configured" = "アプリ未選択";
+/* Teach ClickMic where each app’s text field and scroll area are. */
+"custom_application.page.subtitle" = "各アプリの入力欄とスクロール領域の場所をClickMicに学習させます。";
+/* Choose an App */
+"custom_application.picker.title" = "アプリを選択";
+/* Delete This App’s Settings */
+"custom_application.remove" = "このアプリの設定を削除";
+/* To delete this app’s settings, first choose another action for the buttons above (%1$d). */
+"custom_application.remove_blocked" = "このアプリの設定を削除するには、先に上のボタン（%1$d件）に別のアクションを選択してください。";
+/* Delete Settings */
+"custom_application.remove_confirm_action" = "設定を削除";
+/* This deletes what ClickMic saved for this app: its text field, its shortcut and its scroll area. The app itself stays on your Mac. If buttons of your other remotes open this app, they will show “No app chosen”. */
+"custom_application.remove_confirm_message" = "ClickMicがこのアプリ用に保存した入力欄、ショートカット、スクロール領域が削除されます。アプリ自体はMacに残ります。ほかのリモコンのボタンでこのアプリを開くように設定している場合、そのボタンには「アプリ未選択」と表示されます。";
+/* Delete the settings for “%1$@”? */
+"custom_application.remove_confirm_title" = "「%1$@」の設定を削除しますか?";
+/* Click “Record Shortcut”, then press the shortcut that goes to the text field in this app. ClickMic will open the app first, then press it for you. */
+"custom_application.shortcut.editor_instructions" = "「ショートカットを登録」をクリックしてから、このアプリで入力欄に移動するショートカットを押してください。ClickMicは、アプリを開いてから、このショートカットを代わりに押します。";
+/* Text field: %1$@ · Scroll area: %2$@ */
+"custom_application.status.compact" = "入力欄: %1$@ · スクロール領域: %2$@";
+/* When opened: %1$@ · Scroll area: %2$@ */
+"custom_application.status.line" = "開いたとき: %1$@ · スクロール領域: %2$@";
+/* App to Open */
+"custom_application.target" = "開くアプリ";
+/* Test Opening the App */
+"custom_application.test" = "アプリを開いてテスト";
+
+/* Copy Problem Report */
+"diagnostics.logs.copy_summary" = "問題レポートをコピー";
+/* Logs are plain text files that stay on this Mac. The problem report has no personal details. */
+"diagnostics.logs.privacy" = "ログは、標準テキストファイルとしてこのMacに保存されます。問題レポートに個人情報は含まれません。";
+/* Show Logs in Finder */
+"diagnostics.logs.show_in_finder" = "Finderでログを表示";
+/* Logs and problem report */
+"diagnostics.logs.title" = "ログと問題レポート";
+
+/* Clear */
+"keyboard.key.clear" = "clear";
+/* Delete */
+"keyboard.key.delete" = "Delete";
+/* Down Arrow */
+"keyboard.key.down" = "下矢印";
+/* End */
+"keyboard.key.end" = "end";
+/* Enter */
+"keyboard.key.enter" = "enter";
+/* Escape */
+"keyboard.key.escape" = "Esc";
+/* Help */
+"keyboard.key.help" = "help";
+/* Home */
+"keyboard.key.home" = "home";
+/* Left Arrow */
+"keyboard.key.left" = "左矢印";
+/* Page Down */
+"keyboard.key.page_down" = "page down";
+/* Page Up */
+"keyboard.key.page_up" = "page up";
+/* Return */
+"keyboard.key.return" = "Return";
+/* Right Arrow */
+"keyboard.key.right" = "右矢印";
+/* Space */
+"keyboard.key.space" = "スペースバー";
+/* Tab */
+"keyboard.key.tab" = "Tab";
+/* Up Arrow */
+"keyboard.key.up" = "上矢印";
+/* Key %1$@ */
+"keyboard.key_code" = "キー%1$@";
+/* L */
+"keyboard.modifier.left" = "左";
+/* R */
+"keyboard.modifier.right" = "右";
+
+/* System Default */
+"language.system" = "システムデフォルト";
+
+/* About ClickMic */
+"menu.about" = "ClickMicについて";
+/* Edit */
+"menu.edit" = "編集";
+/* File */
+"menu.file" = "ファイル";
+/* Go */
+"menu.go" = "移動";
+/* Language */
+"menu.language" = "言語";
+/* %1$@ battery: %2$@ */
+"menu.named_remote_battery" = "%1$@のバッテリー: %2$@";
+/* Show Logs in Finder */
+"menu.open_log_folder" = "Finderでログを表示";
+/* Open Main Window */
+"menu.open_settings" = "メインウインドウを開く";
+/* Remote battery: %1$@ */
+"menu.remote_battery" = "リモコンのバッテリー: %1$@";
+/* Show Logs in Finder */
+"menu.show_logs" = "Finderでログを表示";
+/* Window */
+"menu.window" = "ウインドウ";
+
+/* Close Message */
+"notice.accessibility.dismiss" = "メッセージを閉じる";
+/* Error:  */
+"notice.accessibility.error_prefix" = "エラー: ";
+/* Warning:  */
+"notice.accessibility.warning_prefix" = "警告: ";
+/* Open System Settings */
+"notice.action.open_system_settings" = "システム設定を開く";
+/* Try Again */
+"notice.action.retry" = "やり直す";
+
+/* Back */
+"onboarding.action.back" = "戻る";
+/* Continue */
+"onboarding.action.continue" = "続ける";
+/* Open ClickMic */
+"onboarding.action.open_app" = "ClickMicを開く";
+/* Start Setup */
+"onboarding.action.start" = "設定を開始";
+/* ClickMic sends your voice to it. Your voice typing app listens to it. */
+"onboarding.audio.detail" = "ClickMicが仮想マイクに音声を送り、音声入力アプリがそれを聞き取ります。";
+/* Only BlackHole 2ch and ClickMic work here. */
+"onboarding.audio.help" = "ここで使えるのは、BlackHole 2chとClickMicだけです。";
+/* Open Install Instructions */
+"onboarding.audio.install_instructions" = "インストール方法を開く";
+/* Choose a virtual microphone. */
+"onboarding.audio.select_required" = "仮想マイクを選択してください。";
+/* Choose a Virtual Microphone */
+"onboarding.audio.title" = "仮想マイクを選択";
+/* The remote is connected and its buttons work */
+"onboarding.complete.controls" = "リモコンは接続済みで、ボタンも使えます";
+/* Hold the voice button and speak. You can change all settings later. */
+"onboarding.complete.detail" = "音声ボタンを押しながら話してください。設定はすべて、あとで変更できます。";
+/* Could not find a microphone. Connect one, then choose it on the Connection page. */
+"onboarding.complete.no_microphone.detail" = "マイクが見つかりませんでした。マイクを接続してから、「接続」ページで選択してください。";
+/* Setup is done, but there is no microphone */
+"onboarding.complete.no_microphone.title" = "設定は完了しましたが、マイクがありません";
+/* When you get a remote, add it on the Connection page. */
+"onboarding.complete.no_remote.add_remote" = "リモコンを手に入れたら、「接続」ページで追加してください。";
+/* The microphone turns on by itself. You can change this on the Connection page. */
+"onboarding.complete.no_remote.automatic" = "マイクは自動的にオンになります。この設定は「接続」ページで変更できます。";
+/* You can now speak with this Mac’s microphone. The first time, macOS asks for permission to use it. */
+"onboarding.complete.no_remote.detail" = "このMacのマイクで話せるようになりました。最初に使うときに、macOSがマイクの使用許可を求めます。";
+/* Click “%1$@” in the menu bar or on the Connection page. */
+"onboarding.complete.no_remote.turn_on" = "メニューバーまたは「接続」ページで、「%1$@」をクリックします。";
+/* In your voice typing app, choose %1$@ as the microphone. */
+"onboarding.complete.no_remote.voice_app" = "音声入力アプリのマイクに、%1$@を選択します。";
+/* Hold %1$@ while you speak. Your voice typing app must use the same key. */
+"onboarding.complete.no_remote.voice_key.hold" = "%1$@を押しながら話します。音声入力アプリにも同じキーを設定してください。";
+/* Press %1$@ to start, press it again to stop. Your voice typing app must use the same key. */
+"onboarding.complete.no_remote.voice_key.toggle" = "%1$@を押して開始し、もう一度押して停止します。音声入力アプリにも同じキーを設定してください。";
+/* ClickMic is ready */
+"onboarding.complete.title" = "ClickMicの準備ができました";
+/* Almost ready */
+"onboarding.complete.unfinished.title" = "あと少しで完了です";
+/* Voice typing works */
+"onboarding.complete.voice" = "音声入力が使えます";
+/* Connected to %1$@ */
+"onboarding.control_source.connected_model" = "%1$@に接続しました";
+/* ClickMic works with these 2 Xiaomi Bluetooth remotes. */
+"onboarding.control_source.detail" = "ClickMicは、次の2種類のXiaomi Bluetoothリモコンに対応しています。";
+/* Checking %1$@… */
+"onboarding.control_source.identifying_model" = "%1$@を確認中…";
+/* Press a button again, so that ClickMic can check the model. Use any button except the voice button. */
+"onboarding.control_source.identifying_model_detail" = "機種を確認するために、音声ボタン以外のボタンをもう一度押してください。";
+/* Use this Mac’s microphone now and add a remote later. */
+"onboarding.control_source.no_remote.detail" = "今はこのMacのマイクを使い、あとでリモコンを追加できます。";
+/* No remote yet */
+"onboarding.control_source.no_remote.title" = "リモコンはまだありません";
+/* Looking for %1$@… */
+"onboarding.control_source.searching_model" = "%1$@を検索中…";
+/* Choose Your Remote */
+"onboarding.control_source.title" = "リモコンを選択";
+/* It has a white light at the bottom. */
+"onboarding.control_source.xiaomi_remote.with_light" = "下部に白いランプがあります。";
+/* It has no light at the bottom. */
+"onboarding.control_source.xiaomi_remote.without_light" = "下部にランプはありません。";
+/* The buttons work */
+"onboarding.controls.ready" = "ボタンが使えます";
+/* Try 3 Buttons */
+"onboarding.controls.title" = "3つのボタンを試す";
+/* %1$@ more to go */
+"onboarding.controls.waiting" = "あと%1$@個";
+/* Press any 3 different buttons on the remote, except the voice button. */
+"onboarding.controls.xiaomi.detail" = "音声ボタン以外で、リモコンの違うボタンを3つ押してください。";
+/* Copy Problem Report */
+"onboarding.diagnostics.copy" = "問題レポートをコピー";
+/* Having trouble? */
+"onboarding.help.title" = "うまくいかないときは";
+/* To start voice typing for you and run the actions of your buttons */
+"onboarding.permissions.accessibility.detail" = "音声入力を開始し、ボタンのアクションを実行するため";
+/* Allow */
+"onboarding.permissions.allow" = "許可";
+/* To find and connect your remote */
+"onboarding.permissions.bluetooth.detail" = "リモコンを見つけて接続するため";
+/* Your remote works only when all of them are allowed. */
+"onboarding.permissions.detail" = "すべて許可すると、リモコンを使えるようになります。";
+/* Nothing happens? Go to System Settings > Privacy & Security, choose the permission and turn on ClickMic. Then come back here. */
+"onboarding.permissions.help" = "何も起きない場合は、「システム設定」>「プライバシーとセキュリティ」で権限を選択し、ClickMicをオンにしてください。そのあと、ここに戻ってください。";
+/* To notice when you press a button on the remote */
+"onboarding.permissions.input.detail" = "リモコンのボタンが押されたことを検知するため";
+/* To notice the key that starts voice typing */
+"onboarding.permissions.input.no_remote.detail" = "音声入力を開始するキーを検知するため";
+/* macOS asks for the microphone later, when you first use it. */
+"onboarding.permissions.no_remote.detail" = "マイクの使用許可は、最初に使うときにmacOSが求めます。";
+/* Allow One Permission */
+"onboarding.permissions.no_remote.title" = "1つの権限を許可";
+/* Allow 3 Permissions */
+"onboarding.permissions.title" = "3つの権限を許可";
+/* Prepare */
+"onboarding.phase.prepare" = "準備";
+/* Set Up */
+"onboarding.phase.setup" = "設定";
+/* Try It */
+"onboarding.phase.try_it" = "試してみる";
+/* Step %1$@ of %2$@: %3$@ */
+"onboarding.progress" = "ステップ%1$@ / %2$@: %3$@";
+/* Check Again */
+"onboarding.recovery.audio.no_output_device.action" = "もう一度確認";
+/* Install the free BlackHole 2ch, or build the ClickMic driver from the source code. Then click “Check Again”. */
+"onboarding.recovery.audio.no_output_device.detail" = "無料のBlackHole 2chをインストールするか、ソースコードからClickMicドライバをビルドしてください。そのあと、「もう一度確認」をクリックしてください。";
+/* Virtual microphone not found */
+"onboarding.recovery.audio.no_output_device.title" = "仮想マイクが見つかりません";
+/* Try Again */
+"onboarding.recovery.audio.output_not_ready.action" = "やり直す";
+/* Click “Try Again”, or choose another one in the list above. */
+"onboarding.recovery.audio.output_not_ready.detail" = "「やり直す」をクリックするか、上のリストで別の仮想マイクを選択してください。";
+/* The virtual microphone is not working */
+"onboarding.recovery.audio.output_not_ready.title" = "仮想マイクが動作していません";
+/* Check Again */
+"onboarding.recovery.audio.selected_device_missing.action" = "もう一度確認";
+/* Choose another one in the list above. */
+"onboarding.recovery.audio.selected_device_missing.detail" = "上のリストで別の仮想マイクを選択してください。";
+/* The virtual microphone you chose is not available */
+"onboarding.recovery.audio.selected_device_missing.title" = "選択した仮想マイクを使用できません";
+/* Go to That Step */
+"onboarding.recovery.complete.runtime_regressed.action" = "そのステップに戻る";
+/* Something has changed since you finished it. Go back and fix it before you open ClickMic. */
+"onboarding.recovery.complete.runtime_regressed.detail" = "ステップの完了後に、状態が変わりました。ClickMicを開く前に、戻って修正してください。";
+/* One step needs to be fixed */
+"onboarding.recovery.complete.runtime_regressed.title" = "修正が必要なステップがあります";
+/* Check Again */
+"onboarding.recovery.controls.not_confirmed.action" = "もう一度確認";
+/* Press 3 different buttons, except the voice button. Nothing happens? Reconnect the remote and press them again. */
+"onboarding.recovery.controls.not_confirmed.detail" = "音声ボタン以外で、違うボタンを3つ押してください。反応がない場合は、リモコンを再接続して、もう一度押してください。";
+/* Check Again */
+"onboarding.recovery.remote.button_not_ready.action" = "もう一度確認";
+/* Nothing happens? Reconnect the remote, then press any button except the voice button. */
+"onboarding.recovery.remote.button_not_ready.detail" = "反応がない場合は、リモコンを再接続してから、音声ボタン以外のボタンを押してください。";
+/* Try Again */
+"onboarding.recovery.voice.audio_delivery_failed.action" = "やり直す";
+/* ClickMic heard you, but could not pass everything on. Click “Try Again”, then speak again. */
+"onboarding.recovery.voice.audio_delivery_failed.detail" = "声は聞き取れましたが、すべてを送ることはできませんでした。「やり直す」をクリックしてから、もう一度話してください。";
+/* Your voice did not fully reach the virtual microphone */
+"onboarding.recovery.voice.audio_delivery_failed.title" = "声の一部が仮想マイクに届きませんでした";
+/* Try Again */
+"onboarding.recovery.voice.external_tool_no_commit.action" = "やり直す";
+/* ClickMic heard you, but no text appeared */
+"onboarding.recovery.voice.external_tool_no_commit.title" = "声は聞き取れましたが、テキストが表示されませんでした";
+/* Try Again */
+"onboarding.recovery.voice.input_target_focus_lost.action" = "やり直す";
+/* Click “Try Again”, then speak again. Stay in this window until the text appears. */
+"onboarding.recovery.voice.input_target_focus_lost.detail" = "「やり直す」をクリックしてから、もう一度話してください。テキストが表示されるまで、このウインドウのままお待ちください。";
+/* The cursor left the text field */
+"onboarding.recovery.voice.input_target_focus_lost.title" = "カーソルが入力欄から外れました";
+/* Try Again */
+"onboarding.recovery.voice.input_target_not_ready.action" = "やり直す";
+/* Click “Try Again”. When the cursor is in the text field, speak again. */
+"onboarding.recovery.voice.input_target_not_ready.detail" = "「やり直す」をクリックしてください。カーソルが入力欄に表示されたら、もう一度話してください。";
+/* The text field was not ready */
+"onboarding.recovery.voice.input_target_not_ready.title" = "入力欄の準備ができていませんでした";
+/* Try Again */
+"onboarding.recovery.voice.manual_input.action" = "やり直す";
+/* Click “Try Again”, then use only the voice button on the remote. */
+"onboarding.recovery.voice.manual_input.detail" = "「やり直す」をクリックしてから、リモコンの音声ボタンだけを使ってください。";
+/* The text was typed on the keyboard */
+"onboarding.recovery.voice.manual_input.title" = "キーボードで入力されました";
+/* Try Again */
+"onboarding.recovery.voice.no_samples.action" = "やり直す";
+/* Click “Try Again”, then hold the voice button while you speak. */
+"onboarding.recovery.voice.no_samples.detail" = "「やり直す」をクリックしてから、音声ボタンを押しながら話してください。";
+/* No sound came from the remote */
+"onboarding.recovery.voice.no_samples.title" = "リモコンから音が届きませんでした";
+/* Button press received */
+"onboarding.remote.button_received" = "ボタンの操作を確認しました";
+/* Waiting for a button press… */
+"onboarding.remote.button_waiting" = "ボタンが押されるのを待っています…";
+/* Press the OK button in the center or an arrow button. */
+"onboarding.remote.button_waiting_detail" = "中央のOKボタンか、上下左右のボタンを押してください。";
+/* Connected to your remote */
+"onboarding.remote.connected" = "リモコンに接続しました";
+/* Pair it, then press one button to check that it works. */
+"onboarding.remote.detail" = "ペアリングしてから、ボタンを1つ押して動作を確認します。";
+/* Hold the Home and Menu buttons together to start pairing. */
+"onboarding.remote.first_pairing.pair" = "ホームボタンとメニューボタンを同時に押し続けて、ペアリングを開始します。";
+/* First time? Pair it like this */
+"onboarding.remote.first_pairing.title" = "初めて使うときのペアリング方法";
+/* Hold the TV button for about 2 seconds until the white light at the bottom starts flashing. */
+"onboarding.remote.first_pairing.wake" = "下部の白いランプが点滅し始めるまで、TVボタンを約2秒間押し続けます。";
+/* Hold the TV button for about 2 seconds. */
+"onboarding.remote.first_pairing.wake_without_light" = "TVボタンを約2秒間押し続けます。";
+/* Quit or pause other keyboard or mouse tools, then click “Check Again”. */
+"onboarding.remote.hid_busy.detail" = "キーボードやマウス用のほかのツールを終了または一時停止してから、「もう一度確認」をクリックしてください。";
+/* In Karabiner-Elements, open “Devices”. Turn off “Modify events” for this remote or set it to “Ignore”, then click “Check Again”. */
+"onboarding.remote.hid_busy.karabiner_detail" = "Karabiner-Elementsで「Devices」を開きます。このリモコンの「Modify events」をオフにするか「Ignore」に設定してから、「もう一度確認」をクリックしてください。";
+/* Another app is using the remote */
+"onboarding.remote.hid_busy.title" = "ほかのアプリがリモコンを使用しています";
+/* Open Bluetooth Settings */
+"onboarding.remote.open_bluetooth" = "Bluetooth設定を開く";
+/* Step 2: hold the 2 lit buttons, Home and Menu, together */
+"onboarding.remote.picture.pair" = "ステップ2: 光っている2つのボタン（ホームとメニュー）を同時に押し続けます";
+/* Looking for your remote… */
+"onboarding.remote.searching" = "リモコンを検索中…";
+/* Keep it near your Mac. Already paired? Press any button to wake it. */
+"onboarding.remote.searching_detail" = "リモコンをMacの近くに置いてください。ペアリング済みの場合は、いずれかのボタンを押してスリープを解除してください。";
+/* Connect Your Remote */
+"onboarding.remote.title" = "リモコンを接続";
+/* This step checks the other buttons. Press the OK button in the center or an arrow button. */
+"onboarding.remote.voice_button_mistake.detail" = "このステップでは、ほかのボタンを確認します。中央のOKボタンか、上下左右のボタンを押してください。";
+/* That was the voice button */
+"onboarding.remote.voice_button_mistake.title" = "今押したのは音声ボタンです";
+/* Choose your remote on the left */
+"onboarding.remote_availability.illustration" = "左側でリモコンを選択してください";
+/* Quit apps that are asking for a password or use “Secure Keyboard Entry”, then click “Check Again”. */
+"onboarding.secure_input.detail" = "パスワードの入力を求めているアプリや、「キーボード入力のセキュリティを保護」を使用しているアプリを終了してから、「もう一度確認」をクリックしてください。";
+/* Still not working? Lock your Mac, unlock it with your password, then click “Check Again”. */
+"onboarding.secure_input.help" = "それでも動作しない場合は、Macをロックし、パスワードでロックを解除してから、「もう一度確認」をクリックしてください。";
+/* Check Again */
+"onboarding.secure_input.recheck" = "もう一度確認";
+/* macOS may be blocking the remote’s buttons */
+"onboarding.secure_input.title" = "macOSがリモコンのボタンをブロックしている可能性があります";
+/* The virtual microphone is not working */
+"onboarding.voice_test.configuration.app_audio_output" = "仮想マイクが動作していません";
+/* Chosen: %1$@ */
+"onboarding.voice_test.configuration.audio_output_not_ready" = "選択中: %1$@";
+/* Check all the boxes above to continue. */
+"onboarding.voice_test.configuration.detail" = "続けるには、上の項目をすべてチェックしてください。";
+/* Keep this setting. ClickMic presses Fn for you when you start and when you stop. */
+"onboarding.voice_test.configuration.gesture_bridged_hint" = "この設定は変えないでください。話し始めと話し終わりに、ClickMicが代わりにFnキーを押します。";
+/* Its voice key is Fn, set to “hold to talk” */
+"onboarding.voice_test.configuration.gesture_checkbox.hold" = "音声キーがFnで、「押しながら話す」に設定されている";
+/* Its voice key is Fn, set to “press to start, press again to stop” */
+"onboarding.voice_test.configuration.gesture_checkbox.toggle" = "音声キーがFnで、「押して開始、もう一度押して停止」に設定されている";
+/* It is ready to use, and ClickMic switches to its input source for you */
+"onboarding.voice_test.configuration.input_method_auto_switch_checkbox" = "アプリがすぐに使える状態になっている（入力ソースはClickMicが自動的に切り替えます）";
+/* If it is an input source: it is active, or its “global shortcut” or “global voice activation” is on */
+"onboarding.voice_test.configuration.input_method_checkbox" = "入力ソースの場合: 現在使用中か、「グローバルショートカット」または「グローバル音声起動」がオンになっている";
+/* %1$@: check that it is open with voice typing turned on, that its voice key is set as described above, and that its microphone is “%2$@”. */
+"onboarding.voice_test.configuration.no_commit.no_global" = "%1$@: アプリが開いていて音声入力がオンになっていること、音声キーが上の説明どおりに設定されていること、マイクが「%2$@」になっていることを確認してください。";
+/* Its voice key is Fn, set to “Hold to Talk” or “Long Press Mode” */
+"onboarding.voice_test.configuration.other_hold_checkbox" = "音声キーがFnで、「押しながら話す」または「長押しモード」に設定されている";
+/* %1$@: check these settings first */
+"onboarding.voice_test.configuration.title" = "%1$@: 先に次の設定を確認してください";
+/* Hold the voice button while you speak, then release it. */
+"onboarding.voice_test.gesture" = "音声ボタンを押しながら話し、話し終わったら放します。";
+/* This text was typed on the keyboard. Hold the voice button and speak. */
+"onboarding.voice_test.manual_input" = "このテキストはキーボードで入力されました。音声ボタンを押しながら話してください。";
+/* Its microphone is “%1$@” */
+"onboarding.voice_test.microphone_confirmation.checkbox" = "マイクが「%1$@」になっている";
+/* Try saying: ClickMic is connected */
+"onboarding.voice_test.placeholder" = "こう話してみましょう: ClickMicに接続しました";
+/* Listening… */
+"onboarding.voice_test.receiving" = "聞き取り中…";
+/* Voice typing works */
+"onboarding.voice_test.success" = "音声入力が使えます";
+/* Test Voice Typing */
+"onboarding.voice_test.title" = "音声入力をテスト";
+/* Open your voice typing app first */
+"onboarding.voice_test.tool_not_running" = "先に音声入力アプリを開いてください";
+/* If the app misses quiet speech, try 200–400%. Background noise gets louder, too. */
+"onboarding.voice_test.volume.detail" = "小さな声がうまく認識されない場合は、200〜400%を試してください。周囲の雑音も大きくなります。";
+/* Adjust the Volume */
+"onboarding.voice_test.volume.title" = "音量を調整";
+/* Voice received. Waiting for the text… */
+"onboarding.voice_test.waiting_text" = "音声を受信しました。テキストを待っています…";
+/* Waiting for you to speak… */
+"onboarding.voice_test.waiting_voice" = "話し始めるのを待っています…";
+/* You can change this later on the Voice Typing page. */
+"onboarding.voice_tool.detail" = "この設定は、あとで「音声入力」ページで変更できます。";
+/* Set the Voice Key to Fn */
+"onboarding.voice_tool.guide.configure_other" = "音声キーをFnに設定";
+/* In the app’s shortcut settings, set “Hold to Talk” or “Long Press Mode” to Fn. */
+"onboarding.voice_tool.guide.configure_other.detail" = "アプリのショートカット設定で、「押しながら話す」または「長押しモード」をFnに設定します。";
+/* Set the Voice Key to Fn */
+"onboarding.voice_tool.guide.configure_typeless" = "音声キーをFnに設定";
+/* In Typeless, set the voice key to Fn: press to start, press again to stop. */
+"onboarding.voice_tool.guide.configure_typeless.detail" = "Typelessで、音声キーをFnに設定します。押して開始、もう一度押して停止します。";
+/* Choose the Virtual Microphone in Vokie */
+"onboarding.voice_tool.guide.configure_vokie" = "Vokieで仮想マイクを選択";
+/* First open every step on the right. */
+"onboarding.voice_tool.guide.continue_hint" = "先に右側のステップをすべて開いてください。";
+/* Click each step and follow it. */
+"onboarding.voice_tool.guide.detail" = "各ステップをクリックして、説明に従ってください。";
+/* Could not show the picture. Reopen ClickMic. */
+"onboarding.voice_tool.guide.image_missing" = "画像を表示できませんでした。ClickMicを開き直してください。";
+/* First choose an available input source. */
+"onboarding.voice_tool.guide.input_source_hint" = "先に、使用できる入力ソースを選択してください。";
+/* Open Your App and Choose Its Microphone */
+"onboarding.voice_tool.guide.open_other" = "アプリを開いてマイクを選択";
+/* In the app’s audio settings, choose the virtual microphone (BlackHole 2ch or ClickMic). */
+"onboarding.voice_tool.guide.open_other.detail" = "アプリのオーディオ設定で、仮想マイク（BlackHole 2chまたはClickMic）を選択します。";
+/* Open Typeless and Choose Its Microphone */
+"onboarding.voice_tool.guide.open_typeless" = "Typelessを開いてマイクを選択";
+/* In Typeless’s settings, choose the virtual microphone (BlackHole 2ch or ClickMic). Keep Typeless running in the background. */
+"onboarding.voice_tool.guide.open_typeless.detail" = "Typelessの設定で、仮想マイク（BlackHole 2chまたはClickMic）を選択します。Typelessは、バックグラウンドで起動したままにしてください。";
+/* Open Vokie and Set Its Voice Key to Fn */
+"onboarding.voice_tool.guide.open_vokie" = "Vokieを開いて音声キーをFnに設定";
+/* Opened */
+"onboarding.voice_tool.guide.opened" = "確認済み";
+/* Stop macOS From Using the Fn Key */
+"onboarding.voice_tool.guide.release_system_fn" = "macOSがFnキーを使わないようにする";
+/* Clear the Fn Shortcuts in WeChat and Feishu */
+"onboarding.voice_tool.guide.release_wechat_feishu_fn" = "WeChatとFeishuのFnショートカットを消去";
+/* Feishu */
+"onboarding.voice_tool.guide.screenshot.feishu_app" = "Feishu";
+/* In Feishu’s shortcut settings (“快捷键设置”), click “语音输入” and clear its Fn shortcut. */
+"onboarding.voice_tool.guide.screenshot.feishu_settings_remove_shortcuts" = "Feishuのショートカット設定（「快捷键设置」）で「语音输入」をクリックし、Fnのショートカットを消去します。";
+/* In System Settings > Keyboard (“键盘”), set “Press 🌐 key to” (“按下🌐键时”) to “Do Nothing” (“不执行任何操作”). */
+"onboarding.voice_tool.guide.screenshot.system_fn" = "「システム設定」>「キーボード」（「键盘」）で、「🌐キーを押して」（「按下🌐键时」）を「何もしない」（「不执行任何操作」）に設定します。";
+/* On Vokie’s home page (“首页”), set the voice key (“普通输入”) to Fn. */
+"onboarding.voice_tool.guide.screenshot.vokie_step_1" = "Vokieのホーム画面（「首页」）で、音声キー（「普通输入」）をFnに設定します。";
+/* In Vokie’s General settings (“通用”), choose the microphone (“麦克风”) that you chose in ClickMic. The name in the picture is only an example. */
+"onboarding.voice_tool.guide.screenshot.vokie_step_2" = "Vokieの一般設定（「通用」）のマイク（「麦克风」）で、ClickMicで選択したものと同じマイクを選択します。画像に表示されている名前は一例です。";
+/* WeChat */
+"onboarding.voice_tool.guide.screenshot.wechat_app" = "WeChat";
+/* In WeChat’s settings, open Shortcuts (“快捷键”). If Fn is in one of the 2 fields next to “语音输入文字”, clear it. */
+"onboarding.voice_tool.guide.screenshot.wechat_app_shortcuts" = "WeChatの設定で、ショートカット（「快捷键」）を開きます。「语音输入文字」の横にある2つの欄のどちらかにFnが入っている場合は、消去します。";
+/* Set Up Your Voice Typing App */
+"onboarding.voice_tool.guide.title" = "音声入力アプリを設定";
+/* Click to enlarge */
+"onboarding.voice_tool.guide.zoom" = "クリックして拡大";
+/* Current input source */
+"onboarding.voice_tool.input_source.current" = "現在の入力ソース";
+/* Unknown */
+"onboarding.voice_tool.input_source.unknown" = "不明";
+/* Your app is not listed? Choose “Other app”. */
+"onboarding.voice_tool.none_detected" = "使っているアプリが表示されていない場合は、「その他のアプリ」を選択してください。";
+/* Any app or input source that is not listed below */
+"onboarding.voice_tool.other.detail" = "下の一覧にないアプリや入力ソース";
+/* Other app */
+"onboarding.voice_tool.other.title" = "その他のアプリ";
+/* %1$@ is not running. Click “Open App”, then test again. */
+"onboarding.voice_tool.runtime.not_running" = "%1$@が起動していません。「アプリを開く」をクリックしてから、もう一度テストしてください。";
+/* Open App */
+"onboarding.voice_tool.runtime.reopen" = "アプリを開く";
+/* %1$@ may not be running. Click “Open App”, then test again. */
+"onboarding.voice_tool.runtime.unknown" = "%1$@が起動していない可能性があります。「アプリを開く」をクリックしてから、もう一度テストしてください。";
+/* Not installed */
+"onboarding.voice_tool.status.not_installed" = "未インストール";
+/* macOS still uses the Fn key */
+"onboarding.voice_tool.system_fn.conflict" = "macOSがまだFnキーを使用しています";
+/* In System Settings > Keyboard, set “Press 🌐 key to” or “Press fn key to” to “Do Nothing”. */
+"onboarding.voice_tool.system_fn.detail" = "「システム設定」>「キーボード」で、「🌐キーを押して」または「fnキーを押して」を「何もしない」に設定してください。";
+/* Open Keyboard Settings */
+"onboarding.voice_tool.system_fn.open_settings" = "キーボード設定を開く";
+/* macOS does not use the Fn key */
+"onboarding.voice_tool.system_fn.ready" = "macOSはFnキーを使用していません";
+/* Which app do you use for voice typing? */
+"onboarding.voice_tool.title" = "どの音声入力アプリを使いますか?";
+/* Also translates and answers questions */
+"onboarding.voice_tool.typeless.detail" = "翻訳や質問への回答もできます";
+/* Typeless */
+"onboarding.voice_tool.typeless.title" = "Typeless";
+/* Shows the text as you speak and tidies it up */
+"onboarding.voice_tool.vokie.detail" = "話しながらテキストが表示され、自動で整えられます";
+/* Vokie */
+"onboarding.voice_tool.vokie.title" = "Vokie";
+/* vokie.com */
+"onboarding.voice_tool.vokie.website" = "vokie.com";
+/* Only a few steps, and each one is checked right away. */
+"onboarding.welcome.detail" = "ほんの数ステップです。どのステップもその場で確認されます。";
+/* Change the volume, scroll and open apps with the remote. */
+"onboarding.welcome.feature.controls" = "リモコンで音量を変えたり、スクロールしたり、アプリを開いたりできます。";
+/* No remote yet? This Mac’s microphone works too. */
+"onboarding.welcome.feature.no_remote" = "リモコンがまだなくても、このMacのマイクで使えます。";
+/* Speak instead of typing, in the apps you already use. */
+"onboarding.welcome.feature.voice" = "いつものアプリで、キーボードの代わりに声で入力できます。";
+/* Turn Your Remote Into a Microphone */
+"onboarding.welcome.title" = "リモコンをマイクに";
+
+/* Lets ClickMic press keys in the app in front, find its text fields and scroll areas, and read what you said for History. */
+"permission.accessibility.description" = "ClickMicが、使用中のアプリでキーを押し、入力欄とスクロール領域を見つけ、「履歴」のために話した内容を読み取れるようにします。";
+/* Accessibility */
+"permission.accessibility.name.accessibility" = "アクセシビリティ";
+/* Device Control and Data Access */
+"permission.accessibility.name.device_control" = "デバイスの制御とデータへのアクセス";
+/* System & App Protection Override */
+"permission.accessibility.name.protection_override" = "システムとアプリの保護の上書き";
+/* Accessibility (new name: %1$@) */
+"permission.accessibility.renamed" = "アクセシビリティ（新しい名称: %1$@）";
+/* %{accessibility} */
+"permission.accessibility.title" = "%{accessibility}";
+/* Open System Settings */
+"permission.action.open_settings" = "システム設定を開く";
+/* Allow */
+"permission.action.request" = "許可";
+/* In System Settings, under Automation, turn on “System Events” for ClickMic. Then you can switch between light and dark mode. */
+"permission.automation.denied_notice" = "システム設定の「オートメーション」で、ClickMicの「システムイベント」をオンにしてください。ライトモードとダークモードを切り替えられるようになります。";
+/* Lets ClickMic switch between light and dark mode. macOS calls this controlling “System Events”. */
+"permission.automation.description" = "ClickMicがライトモードとダークモードを切り替えられるようにします。macOSでは、「システムイベント」の制御と呼ばれます。";
+/* Automation */
+"permission.automation.title" = "オートメーション";
+/* Lets ClickMic connect to your remote and receive its button presses and your voice. */
+"permission.bluetooth.description" = "ClickMicがリモコンに接続し、ボタンの操作と音声を受信できるようにします。";
+/* Open Bluetooth Settings */
+"permission.bluetooth.open_connection" = "Bluetooth設定を開く";
+/* Open Bluetooth Permission */
+"permission.bluetooth.open_privacy" = "Bluetoothの権限を開く";
+/* Bluetooth */
+"permission.bluetooth.title" = "Bluetooth";
+/* Steps to allow ClickMic to override system protections in System Settings */
+"permission.guide.accessibility_label" = "システム設定で、ClickMicにシステム保護の上書きを許可する手順";
+/* When you use the remote or a shortcut you set, ClickMic runs the action in the app in front and finds its text fields and scroll areas. With History on, it also reads the text field you speak into, in the apps you add.\nmacOS shows these warnings for every app that can control the whole Mac. */
+"permission.guide.scope.body" = "リモコンまたは自分で設定したショートカットを使うと、ClickMicが使用中のアプリでアクションを実行し、入力欄とスクロール領域を探します。「履歴」をオンにすると、追加したアプリで、話した内容が入る入力欄も読み取ります。\nmacOSは、Mac全体を制御できるすべてのアプリに対して、これらの警告を表示します。";
+/* How ClickMic Uses This Permission */
+"permission.guide.scope.title" = "この権限の使いみち";
+/* Allowed */
+"permission.guide.status.added" = "許可済み";
+/* ClickMic checks when you are done */
+"permission.guide.status.idle" = "完了すると自動的に確認されます";
+/* Click “+” below the list of apps. */
+"permission.guide.step.add" = "アプリのリストの下にある「+」をクリックします。";
+/* Confirm with Touch ID or your password. */
+"permission.guide.step.authenticate" = "Touch IDまたはパスワードで確認します。";
+/* Choose “ClickMic” under “Recently Requested”. */
+"permission.guide.step.choose_app" = "「最近の要求」で「ClickMic」を選択します。";
+/* Click “OK” for each warning, then click “Allow System & App Protection Override”. */
+"permission.guide.step.confirm" = "警告ごとに「OK」をクリックしてから、「システムとアプリの保護の上書きを許可」をクリックします。";
+/* Click “Override System Protections”. */
+"permission.guide.step.override" = "「システム保護を上書き」をクリックします。";
+/* %{accessibility_name} */
+"permission.guide.title" = "%{accessibility_name}";
+/* Drag ClickMic to the permission list */
+"permission.helper.accessibility_label" = "ClickMicを権限のリストにドラッグ";
+/* Allowed */
+"permission.helper.added" = "許可済み";
+/* Added. Checking… */
+"permission.helper.checking" = "追加しました。確認中…";
+/* Drag this */
+"permission.helper.drag" = "これをドラッグ";
+/* Could not add it. Click “+”. */
+"permission.helper.drag_failed" = "追加できませんでした。「+」をクリック";
+/* Drag to the list or click “+” */
+"permission.helper.hint" = "リストに入れるか、「+」をクリック";
+/* ClickMic checks after you drop it */
+"permission.helper.idle" = "追加すると自動的に確認されます";
+/* ClickMic */
+"permission.helper.product" = "ClickMic";
+/* Open System Settings */
+"permission.helper.reopen" = "システム設定を開く";
+/* Waiting for permission… */
+"permission.helper.waiting" = "許可を待っています…";
+/* Lets ClickMic notice when you press the remote’s buttons or your voice key. */
+"permission.input_monitoring.description" = "リモコンのボタンや音声キーが押されたことを、ClickMicが検知できるようにします。";
+/* Input Monitoring */
+"permission.input_monitoring.title" = "入力監視";
+/* Allowed */
+"permission.status.enabled" = "許可済み";
+/* Not needed */
+"permission.status.not_needed" = "不要";
+/* Not allowed */
+"permission.status.pending" = "未許可";
+
+/* Already allowed in System Settings? Remove ClickMic from the list there, then allow it again. */
+"permissions.upgrade_identity_help" = "システム設定ですでに許可している場合は、リストからClickMicを削除してから、もう一度許可してください。";
+
+/* Back button */
+"remote.button.full.back" = "戻るボタン";
+/* Down button */
+"remote.button.full.down" = "下ボタン";
+/* Home button */
+"remote.button.full.home" = "ホームボタン";
+/* Left button */
+"remote.button.full.left" = "左ボタン";
+/* Menu button */
+"remote.button.full.menu" = "メニュー";
+/* OK button */
+"remote.button.full.ok" = "OKボタン";
+/* Power button */
+"remote.button.full.power" = "電源ボタン";
+/* Right button */
+"remote.button.full.right" = "右ボタン";
+/* TV button */
+"remote.button.full.tv" = "TVボタン";
+/* Up button */
+"remote.button.full.up" = "上ボタン";
+/* Volume − */
+"remote.button.full.volume_down" = "音量 −";
+/* Volume + */
+"remote.button.full.volume_up" = "音量 +";
+/* Connected, but the buttons are not working. */
+"remote.card.detail.buttons_failed" = "接続済みですが、ボタンが動作していません。";
+/* Canceled. Click “Connect” to try again. */
+"remote.card.detail.cancelled" = "キャンセルしました。やり直すには「接続」をクリックしてください。";
+/* Connected. Checking the buttons and the microphone… */
+"remote.card.detail.checking" = "接続済みです。ボタンとマイクを確認中…";
+/* Connected. Checking the buttons and the microphone… */
+"remote.card.detail.confirming" = "接続済みです。ボタンとマイクを確認中…";
+/* Connected and ready. */
+"remote.card.detail.connected" = "接続済みです。すぐに使えます。";
+/* Connecting… Click “Cancel” to stop. */
+"remote.card.detail.connecting" = "接続中… 停止するには「キャンセル」をクリックしてください。";
+/* Connected, but the buttons and the microphone are not working. */
+"remote.card.detail.device_failed" = "接続済みですが、ボタンとマイクが動作していません。";
+/* Not connected. */
+"remote.card.detail.disconnected" = "未接続です。";
+/* Not found. Press any button on the remote, then click “Connect”. */
+"remote.card.detail.not_found" = "見つかりません。リモコンのいずれかのボタンを押してから、「接続」をクリックしてください。";
+/* Stopped trying to connect. Press any button on the remote, then click “Connect”. */
+"remote.card.detail.paused" = "接続の再試行を停止しました。リモコンのいずれかのボタンを押してから、「接続」をクリックしてください。";
+/* Connected, but the microphone is not working. */
+"remote.card.detail.voice_failed" = "接続済みですが、マイクが動作していません。";
+/* Fix */
+"remote.card.recover_voice" = "修復";
+/* Fix Microphone */
+"remote.card.recover_voice.help" = "マイクを修復";
+/* Buttons not working */
+"remote.card.status.buttons_failed" = "ボタンが動作していません";
+/* Canceled */
+"remote.card.status.cancelled" = "キャンセル済み";
+/* Checking… */
+"remote.card.status.checking" = "確認中…";
+/* Checking… */
+"remote.card.status.confirming" = "確認中…";
+/* Connected */
+"remote.card.status.connected" = "接続済み";
+/* Connecting… */
+"remote.card.status.connecting" = "接続中…";
+/* Not working */
+"remote.card.status.device_failed" = "動作していません";
+/* Not connected */
+"remote.card.status.disconnected" = "未接続";
+/* Not found */
+"remote.card.status.not_found" = "見つかりません";
+/* Stopped trying */
+"remote.card.status.paused" = "再試行を停止しました";
+/* Microphone not working */
+"remote.card.status.voice_failed" = "マイクが動作していません";
+/* Xiaomi Bluetooth Remote 2 */
+"remote.device.model.rc001" = "Xiaomi Bluetoothリモコン 2";
+/* Xiaomi Bluetooth Remote 2 Pro */
+"remote.device.model.rc003" = "Xiaomi Bluetoothリモコン 2 Pro";
+/* Unknown remote */
+"remote.device.model.unknown" = "不明なリモコン";
+/* Unknown remote */
+"remote.device.model.unrecognized" = "不明なリモコン";
+/* Charging */
+"remote.device.power.charging" = "充電中";
+/* Plugged in */
+"remote.device.power.external" = "電源に接続済み";
+/* Remote 2 */
+"remote.device.short.rc001" = "リモコン 2";
+/* Remote 2 Pro */
+"remote.device.short.rc003" = "リモコン 2 Pro";
+/* Remote */
+"remote.device.short.unknown" = "リモコン";
+/* Unknown name */
+"remote.device.system_name_unknown" = "不明な名前";
+
+/* Clear Scroll Area */
+"scroll_region.clear" = "スクロール領域を消去";
+/* Click the part that should scroll (%1$d) */
+"scroll_region.countdown" = "スクロールさせる部分をクリックしてください（%1$d）";
+/* Test Scroll to Bottom */
+"scroll_region.edge_bottom" = "「一番下へ移動」をテスト";
+/* Scrolled to the bottom. */
+"scroll_region.edge_bottom_done" = "一番下へ移動しました。";
+/* Could not scroll. Open a window in the app, then try again. */
+"scroll_region.edge_failed" = "スクロールできませんでした。アプリのウインドウを開いてから、やり直してください。";
+/* Test Scroll to Top */
+"scroll_region.edge_top" = "「一番上へ移動」をテスト";
+/* Scrolled to the top. */
+"scroll_region.edge_top_done" = "一番上へ移動しました。";
+/* “Page Up” and “Page Down” scroll this part of the app. */
+"scroll_region.help" = "「1ページ上へ」と「1ページ下へ」で、アプリのこの部分がスクロールします。";
+/* Learn Scroll Area */
+"scroll_region.learn" = "スクロール領域を学習";
+/* Could not find a scroll area. Try again and click the content: messages, a document or a terminal. */
+"scroll_region.learn_failed" = "スクロール領域が見つかりませんでした。やり直して、メッセージ、書類、ターミナルなどの内容の部分をクリックしてください。";
+/* Scroll area learned. Test it with the buttons above. */
+"scroll_region.learn_succeeded" = "スクロール領域を学習しました。上のボタンでテストできます。";
+/* Use Built-in Scroll Area */
+"scroll_region.reset" = "標準のスクロール領域を使用";
+/* Learned */
+"scroll_region.status_learned" = "学習済み";
+/* Not learned yet */
+"scroll_region.status_needs_calibration" = "未学習";
+/* Built-in */
+"scroll_region.status_preset" = "標準";
+/* Test Page Down */
+"scroll_region.test_down" = "「1ページ下へ」をテスト";
+/* Could not scroll. Open a window in the app, and check that %{accessibility} is allowed. */
+"scroll_region.test_failed" = "スクロールできませんでした。アプリのウインドウを開き、「%{accessibility}」が許可されていることを確認してください。";
+/* It works. The content moved. */
+"scroll_region.test_moved" = "正しく動作しました。内容がスクロールしました。";
+/* ClickMic does not know this app’s scroll area yet. Click “Learn Scroll Area” first. */
+"scroll_region.test_needs_calibration" = "このアプリのスクロール領域はまだわかりません。先に「スクロール領域を学習」をクリックしてください。";
+/* ClickMic scrolled. Check whether the content moved. */
+"scroll_region.test_sent" = "スクロールしました。内容が動いたか確認してください。";
+/* The content did not move. It may already be at the top or bottom. If not, learn the scroll area again. */
+"scroll_region.test_unconfirmed" = "内容が動きませんでした。すでに一番上または一番下にある可能性があります。そうでない場合は、スクロール領域をもう一度学習させてください。";
+/* Test Page Up */
+"scroll_region.test_up" = "「1ページ上へ」をテスト";
+/* Scroll Area */
+"scroll_region.title" = "スクロール領域";
+
+/* Always */
+"settings.general.action_feedback.all" = "常に";
+/* Only errors */
+"settings.general.action_feedback.failures" = "エラー時のみ";
+/* A small message appears when you press a button on the remote. */
+"settings.general.action_feedback.help" = "リモコンのボタンを押すと、小さなメッセージが表示されます。";
+/* Never */
+"settings.general.action_feedback.off" = "しない";
+/* Show if an action worked */
+"settings.general.action_feedback.title" = "アクションの結果を表示";
+/* General */
+"settings.general.title" = "一般";
+/* virtual microphone */
+"settings.import_notice.item.audio_device" = "仮想マイク";
+/* button actions */
+"settings.import_notice.item.button_mapping" = "ボタンのアクション";
+/* app settings */
+"settings.import_notice.item.custom_application" = "アプリの設定";
+/* other settings */
+"settings.import_notice.item.other" = "その他の設定";
+/* Not installed on this Mac: %1$@. Buttons that open these apps will work once you install them. */
+"settings.import_notice.missing_app" = "このMacにインストールされていないアプリ: %1$@。インストールすると、これらのアプリを開くボタンが使えるようになります。";
+/* This message disappears when you quit ClickMic. */
+"settings.import_notice.next_step" = "このメッセージは、ClickMicを終了すると消えます。";
+/* Not imported: %1$@. Set these up again. */
+"settings.import_notice.rejected" = "読み込まれなかった設定: %1$@。もう一度設定してください。";
+/* ,  */
+"settings.import_notice.separator" = "、";
+/* Some settings need your attention */
+"settings.import_notice.title" = "確認が必要な設定があります";
+/* Action results, export and import, setup guide, logs */
+"settings.more.summary" = "アクションの結果、書き出しと読み込み、設定ガイド、ログ";
+/* More Settings */
+"settings.more.title" = "その他の設定";
+/* Permissions, language, icons and startup */
+"settings.page.subtitle" = "権限、言語、アイコン、起動";
+/* Settings */
+"settings.page.title" = "設定";
+/* All Permissions */
+"settings.permissions.all" = "すべての権限";
+/* ClickMic still needs these permissions */
+"settings.permissions.missing" = "ClickMicにはまだ次の権限が必要です";
+/* Other Permissions */
+"settings.permissions.others" = "その他の権限";
+/* ClickMic has all the permissions it needs */
+"settings.permissions.ready" = "ClickMicに必要な権限はすべて許可されています";
+/* Apps */
+"settings.section.applications" = "アプリ";
+/* Apps */
+"settings.section.applications.sidebar" = "アプリ";
+/* Buttons */
+"settings.section.buttons" = "ボタン";
+/* Connection */
+"settings.section.connection" = "接続";
+/* Permissions */
+"settings.section.permissions" = "権限";
+/* Settings */
+"settings.section.settings" = "設定";
+/* Statistics */
+"settings.section.statistics" = "統計";
+/* History */
+"settings.section.transcripts" = "履歴";
+/* Voice Typing */
+"settings.section.voice_input" = "音声入力";
+
+/* Let a friend scan this code, or send them the link. Both open ClickMic’s GitHub page. */
+"share.card.title" = "友達にこのコードをスキャンしてもらうか、リンクを送りましょう。どちらでもClickMicのGitHubページが開きます。";
+/* Copies the link that is also in the QR code. */
+"share.copy.accessibility_hint" = "QRコードと同じリンクをコピーします。";
+/* Copy Link */
+"share.copy_action" = "リンクをコピー";
+/* Could not copy the link. Try again. */
+"share.copy_failed" = "リンクをコピーできませんでした。やり直してください。";
+/* Link copied */
+"share.copy_succeeded" = "リンクをコピーしました";
+/* Invite friends to try voice typing with a remote. */
+"share.description" = "リモコンでの音声入力を友達に紹介しましょう。";
+/* Scan it with a phone to open the page. */
+"share.qr.accessibility_hint" = "スマートフォンでスキャンすると、ページが開きます。";
+/* QR code for ClickMic’s GitHub page */
+"share.qr.accessibility_label" = "ClickMicのGitHubページのQRコード";
+/* Share ClickMic */
+"share.title" = "ClickMicを共有";
+
+/* Record Shortcut */
+"shortcut.action.record" = "ショートカットを登録";
+/* Record Again */
+"shortcut.action.record_again" = "登録し直す";
+/* Could not record the shortcut. Check that %{accessibility} and Input Monitoring are allowed, then try again. If that does not help, reopen ClickMic. */
+"shortcut.editor.capture_unavailable" = "ショートカットを登録できませんでした。「%{accessibility}」と「入力監視」が許可されていることを確認してから、やり直してください。解決しない場合は、ClickMicを開き直してください。";
+/* Choose a shortcut below, or record one by pressing it on your keyboard. */
+"shortcut.editor.click_first_help" = "下からショートカットを選択するか、キーボードで実際に押して登録します。";
+/* Not set */
+"shortcut.editor.not_recorded" = "未設定";
+/* To record a shortcut, ClickMic needs the %{accessibility} permission. Allow it in System Settings, then try again. */
+"shortcut.editor.permission_required" = "ショートカットを登録するには、「%{accessibility}」の権限が必要です。システム設定で許可してから、やり直してください。";
+/* Now press the shortcut: one key or several together. */
+"shortcut.editor.recording_prompt" = "ショートカットを押してください。1つのキーでも、複数のキーの組み合わせでもかまいません。";
+/* Shortcut recorded */
+"shortcut.editor.success" = "ショートカットを登録しました";
+/* Command */
+"shortcut.modifier.command" = "Command";
+/* Control */
+"shortcut.modifier.control" = "Control";
+/* Fn */
+"shortcut.modifier.function" = "Fn";
+/* Option */
+"shortcut.modifier.option" = "Option";
+/* Shift */
+"shortcut.modifier.shift" = "Shift";
+/* F13–F20 Keys */
+"shortcut.picker.keyboard.extended_functions" = "F13〜F20キー";
+/* Choose shortcut %1$@ */
+"shortcut.picker.keyboard.key_accessibility" = "ショートカット「%1$@」を選択";
+/* Main Keyboard */
+"shortcut.picker.keyboard.main" = "メインキーボード";
+/* Arrow and Page Keys */
+"shortcut.picker.keyboard.navigation" = "矢印キーとページ移動キー";
+/* Number Pad */
+"shortcut.picker.keyboard.number_pad" = "テンキー";
+/* On-Screen Keyboard */
+"shortcut.picker.mode.keyboard" = "画面上のキーボード";
+/* Common Shortcuts */
+"shortcut.picker.mode.presets" = "よく使うショートカット";
+/* In order: Control, Option, Shift, Command and Fn. Click the ones your shortcut includes, then click one key below. */
+"shortcut.picker.modifiers.help" = "左から順に、Control、Option、Shift、Command、Fnです。ショートカットに含めるキーをクリックしてから、下のキーを1つクリックします。";
+/* Modifier Keys */
+"shortcut.picker.modifiers.title" = "修飾キー";
+/* Click a shortcut to save it for this button. */
+"shortcut.picker.presets.help" = "ショートカットをクリックすると、このボタンに保存されます。";
+/* How to choose the shortcut */
+"shortcut.picker.selection_method" = "ショートカットの選択方法";
+/* For a shortcut that is just one of these keys. */
+"shortcut.picker.standalone_modifiers.help" = "これらのキー1つだけをショートカットにする場合に選びます。";
+/* One Modifier Key Alone */
+"shortcut.picker.standalone_modifiers.title" = "修飾キー1つだけ";
+/* Fn */
+"shortcut.standalone_modifier.function" = "Fn";
+/* Left Command */
+"shortcut.standalone_modifier.left_command" = "左Command";
+/* Left Control */
+"shortcut.standalone_modifier.left_control" = "左Control";
+/* Left Option */
+"shortcut.standalone_modifier.left_option" = "左Option";
+/* Left Shift */
+"shortcut.standalone_modifier.left_shift" = "左Shift";
+/* Right Command */
+"shortcut.standalone_modifier.right_command" = "右Command";
+/* Right Control */
+"shortcut.standalone_modifier.right_control" = "右Control";
+/* Right Option */
+"shortcut.standalone_modifier.right_option" = "右Option";
+/* Right Shift */
+"shortcut.standalone_modifier.right_shift" = "右Shift";
+
+/* Click a day to see its numbers. */
+"statistics.calendar.hint" = "日付をクリックすると、その日の数値が表示されます。";
+/* Open History */
+"statistics.calendar.open_reflections" = "「履歴」を開く";
+/* %1$@\nHistory entries: %2$@\nButton presses: %3$@\nSpeaking time: %4$@ */
+"statistics.calendar.summary" = "%1$@\n履歴の項目: %2$@件\nボタンを押した回数: %3$@回\n話した時間: %4$@";
+/* Usage Calendar */
+"statistics.calendar.title" = "使用状況カレンダー";
+/*  */
+"statistics.metric.count_unit" = "回";
+/* Longest speaking time */
+"statistics.metric.longest_voice" = "1回に話した最長時間";
+/* Total button presses */
+"statistics.metric.total_button_count" = "ボタンを押した回数の合計";
+/* Total speaking time */
+"statistics.metric.total_voice_duration" = "話した時間の合計";
+/* Button presses this week */
+"statistics.metric.week_button_count" = "今週ボタンを押した回数";
+/* Button presses and speaking time, saved only on this Mac */
+"statistics.page.subtitle" = "ボタンを押した回数と話した時間（このMacだけに保存されます）";
+/* Statistics */
+"statistics.page.title" = "統計";
+/* Most-Used Actions */
+"statistics.ranking.actions" = "よく使うアクション";
+/* Most-Used Buttons */
+"statistics.ranking.buttons" = "よく使うボタン";
+/* No data yet. Press a button on the remote and it will appear here. */
+"statistics.ranking.empty" = "データはまだありません。リモコンのボタンを押すと、ここに表示されます。";
+/* Show All */
+"statistics.ranking.show_all" = "すべてを表示";
+/* Show Less */
+"statistics.ranking.show_less" = "表示を減らす";
+/* Rankings */
+"statistics.ranking.title" = "ランキング";
+/* Unknown app */
+"statistics.ranking.unknown_app" = "不明なアプリ";
+/* Open History */
+"statistics.ranking.view_all" = "「履歴」を開く";
+/* Longest Speaking Times */
+"statistics.ranking.voice_sessions" = "話した時間の長い順";
+/* Recording-%1$@.m4a */
+"statistics.recordings.export_filename" = "録音-%1$@.m4a";
+/* All apps */
+"statistics.transcripts.all_applications" = "すべてのアプリ";
+/* Last 7 Days */
+"statistics.transcripts.all_records" = "過去7日間";
+/* Add App… */
+"statistics.transcripts.allowed_apps.add" = "アプリを追加…";
+/* Choose App… */
+"statistics.transcripts.allowed_apps.add_confirm.confirm" = "アプリを選択…";
+/* ClickMic can only save text from ordinary text fields. Websites, some chat apps and some editors may not work. WeChat, QQ and other Tencent apps cannot be added. */
+"statistics.transcripts.allowed_apps.add_confirm.message" = "ClickMicが保存できるのは、通常の入力欄のテキストだけです。ウェブサイト、一部のチャットアプリ、一部のエディタでは使えないことがあります。WeChatやQQなど、Tencentのアプリは追加できません。";
+/* Some apps do not work with History */
+"statistics.transcripts.allowed_apps.add_confirm.title" = "履歴に対応していないアプリもあります";
+/* Add the apps where you use voice typing. History saves what you say there. */
+"statistics.transcripts.allowed_apps.empty_detail" = "音声入力を使うアプリを追加してください。そのアプリで話した内容が履歴に保存されます。";
+/* No apps added yet */
+"statistics.transcripts.allowed_apps.empty_title" = "アプリはまだ追加されていません";
+/* Only what you say in these apps is saved. */
+"statistics.transcripts.allowed_apps.note" = "これらのアプリで話した内容だけが保存されます。";
+/* Add */
+"statistics.transcripts.allowed_apps.picker_prompt" = "追加";
+/* Add Apps to History */
+"statistics.transcripts.allowed_apps.picker_title" = "履歴にアプリを追加";
+/* Delete from History */
+"statistics.transcripts.allowed_apps.remove" = "履歴から削除";
+/* Delete %1$@ from History */
+"statistics.transcripts.allowed_apps.remove_app" = "%1$@を履歴から削除";
+/* All text and recordings from this app go to the Trash. Nothing new is saved. The app itself stays on your Mac. */
+"statistics.transcripts.allowed_apps.remove_confirm.message" = "このアプリのテキストと録音はすべてゴミ箱に入ります。新しい内容は保存されなくなります。アプリ自体はMacに残ります。";
+/* Delete %1$@ from History? */
+"statistics.transcripts.allowed_apps.remove_confirm.title" = "%1$@を履歴から削除しますか?";
+/* Apps you added */
+"statistics.transcripts.allowed_apps.title" = "追加したアプリ";
+/* Show entries from */
+"statistics.transcripts.application_filter" = "項目を表示するアプリ";
+/* Copy text */
+"statistics.transcripts.copy" = "テキストをコピー";
+/* Delete All */
+"statistics.transcripts.delete_all" = "すべて削除";
+/* All entries and recordings from all apps go to the Trash, including those not shown now. */
+"statistics.transcripts.delete_all_confirm.message" = "すべてのアプリの項目と録音がゴミ箱に入ります。現在表示されていないものも含まれます。";
+/* Delete all entries and recordings? */
+"statistics.transcripts.delete_all_confirm.title" = "すべての項目と録音を削除しますか?";
+/* Delete entry and recording */
+"statistics.transcripts.delete_entry" = "項目と録音を削除";
+/* Both go to the Trash. The text in the app stays as it is. */
+"statistics.transcripts.delete_entry_confirm.message" = "どちらもゴミ箱に入ります。アプリ内のテキストはそのまま残ります。";
+/* Delete this entry and its recording? */
+"statistics.transcripts.delete_entry_confirm.title" = "この項目と録音を削除しますか?";
+/* Delete entry */
+"statistics.transcripts.delete_record" = "項目を削除";
+/* It goes to the Trash. The text in the app stays as it is. */
+"statistics.transcripts.delete_record_confirm.message" = "項目はゴミ箱に入ります。アプリ内のテキストはそのまま残ります。";
+/* Delete this entry? */
+"statistics.transcripts.delete_record_confirm.title" = "この項目を削除しますか?";
+/* Text and recordings stay on this Mac. */
+"statistics.transcripts.description" = "テキストと録音は、このMacの外に出ることはありません。";
+/* Turn it on, then add apps. */
+"statistics.transcripts.disabled_detail" = "オンにしてから、アプリを追加してください。";
+/* Entries you saved before are still on this Mac. Turn on History to see or delete them. */
+"statistics.transcripts.disabled_kept" = "以前に保存した項目は、このMacに残っています。表示または削除するには、履歴をオンにしてください。";
+/* History is off */
+"statistics.transcripts.disabled_title" = "履歴はオフです";
+/* The next time you speak in an app you added, the text will appear here. */
+"statistics.transcripts.empty" = "追加したアプリで次に話すと、ここにテキストが表示されます。";
+/* No entries yet */
+"statistics.transcripts.empty_title" = "項目はまだありません";
+/* Save to History */
+"statistics.transcripts.enable" = "履歴に保存";
+/* %1$@ entries */
+"statistics.transcripts.entry_count" = "%1$@件";
+/* %1$@ entry */
+"statistics.transcripts.entry_count_one" = "%1$@件";
+/* Only what you say in apps you added is saved. */
+"statistics.transcripts.fact.apps" = "追加したアプリで話した内容だけが保存されます。";
+/* Text and recordings stay on this Mac. */
+"statistics.transcripts.fact.local" = "テキストと録音は、このMacの外に出ることはありません。";
+/* Deleted entries go to the Trash, and you can restore them from there. */
+"statistics.transcripts.fact.trash" = "削除した項目はゴミ箱に入り、そこから戻すことができます。";
+/* No entries in the last 7 days. Choose an app above to see older ones. */
+"statistics.transcripts.no_recent_records" = "過去7日間の項目はありません。それより前の項目を表示するには、上でアプリを選択してください。";
+/* ,  */
+"statistics.transcripts.options.app_separator" = "、";
+/* No apps added yet */
+"statistics.transcripts.options.no_apps" = "アプリはまだ追加されていません";
+/* Text and recordings */
+"statistics.transcripts.options.text_and_audio" = "テキストと録音";
+/* Text only */
+"statistics.transcripts.options.text_only" = "テキストのみ";
+/* What Is Saved */
+"statistics.transcripts.options.title" = "保存する内容";
+/* History cannot save text without this permission. */
+"statistics.transcripts.permission_detail" = "この権限がないと、履歴にテキストを保存できません。";
+/* Only what you say in apps you added is saved. Deleted entries go to the Trash. */
+"statistics.transcripts.privacy" = "追加したアプリで話した内容だけが保存されます。削除した項目はゴミ箱に入ります。";
+/* Delete recording */
+"statistics.transcripts.recording_delete" = "録音を削除";
+/* It goes to the Trash. The text in the app stays as it is. */
+"statistics.transcripts.recording_delete_confirm.message" = "録音はゴミ箱に入ります。アプリ内のテキストはそのまま残ります。";
+/* Delete this recording? */
+"statistics.transcripts.recording_delete_confirm.title" = "この録音を削除しますか?";
+/* %1$d sec */
+"statistics.transcripts.recording_duration" = "%1$d秒";
+/* Save recordings */
+"statistics.transcripts.recording_enable" = "録音を保存";
+/* Keeps your voice with the text, so you can listen to it again. */
+"statistics.transcripts.recording_enable.detail" = "テキストと一緒に声も保存されるので、あとで聞き直せます。";
+/* Export recording */
+"statistics.transcripts.recording_export" = "録音を書き出す";
+/* Pause playback */
+"statistics.transcripts.recording_pause" = "再生を一時停止";
+/* Play recording */
+"statistics.transcripts.recording_play" = "録音を再生";
+/* Could not play this recording. The file may be damaged. You can delete it. */
+"statistics.transcripts.recording_playback_error.invalid" = "この録音を再生できませんでした。ファイルが壊れている可能性があります。録音は削除できます。";
+/* Could not play this recording. The file may have been moved or deleted. Look in the Trash. */
+"statistics.transcripts.recording_playback_error.missing" = "この録音を再生できませんでした。ファイルが移動または削除された可能性があります。ゴミ箱を確認してください。";
+/* Could not play this recording. Try again later. */
+"statistics.transcripts.recording_playback_error.unavailable" = "この録音を再生できませんでした。あとでやり直してください。";
+/* Resume playback */
+"statistics.transcripts.recording_resume" = "再生を再開";
+/* Stop playback */
+"statistics.transcripts.recording_stop" = "再生を停止";
+/* Look back at what you said with voice typing */
+"statistics.transcripts.subtitle" = "音声入力で話した内容を振り返る";
+/* History */
+"statistics.transcripts.title" = "履歴";
+/* Turn On History */
+"statistics.transcripts.turn_on" = "履歴をオンにする";
+/* Unknown app */
+"statistics.transcripts.unknown_application" = "不明なアプリ";
+/* No data yet. Use voice typing once and it will appear here. */
+"statistics.voice_ranking.empty" = "データはまだありません。音声入力を使うと、ここに表示されます。";
+
+/* %1$@: remote connected */
+"status_item.state.connected" = "%1$@: リモコン接続済み";
+/* %1$@: remote not connected */
+"status_item.state.disconnected" = "%1$@: リモコン未接続";
+/* %1$@: listening… */
+"status_item.state.streaming" = "%1$@: 聞き取り中…";
+
+/* Double Press */
+"trigger.double_click" = "2回押し";
+/* Long Press */
+"trigger.long_press" = "長押し";
+/* Single Press */
+"trigger.single_click" = "1回押し";
+
+/* %1$@ h %2$@ min */
+"usage.duration.compact_hours_minutes" = "%1$@時間%2$@分";
+/* %1$@ min %2$@ sec */
+"usage.duration.compact_minutes_seconds" = "%1$@分%2$@秒";
+/* %1$@ sec */
+"usage.duration.seconds" = "%1$@秒";
+
+/* Holding the voice button is like holding Fn */
+"voice_button.status.fn_enabled" = "音声ボタンがFnキーの代わりになります";
+/* Fn is held. Release the voice button to stop. */
+"voice_button.status.fn_pressed" = "Fnキーが押されています。停止するには音声ボタンを放してください。";
+/* Fn released */
+"voice_button.status.fn_released" = "Fnキーが放されました";
+/* The text field is ready */
+"voice_button.status.input_ready" = "入力欄の準備ができました";
+/* Voice typing did not start because the text field was not ready. Click in the field, then speak again. */
+"voice_button.status.input_unavailable" = "入力欄の準備ができていなかったため、音声入力は開始されませんでした。入力欄をクリックしてから、もう一度話してください。";
+/* Holding the voice button is like holding Left Command */
+"voice_button.status.left_command_enabled" = "音声ボタンが左Commandキーの代わりになります";
+/* Left Command is held. Release the voice button to stop. */
+"voice_button.status.left_command_pressed" = "左Commandキーが押されています。停止するには音声ボタンを放してください。";
+/* Left Command released */
+"voice_button.status.left_command_released" = "左Commandキーが放されました";
+/* Holding the voice button is like holding Left Option */
+"voice_button.status.left_option_enabled" = "音声ボタンが左Optionキーの代わりになります";
+/* Left Option is held. Release the voice button to stop. */
+"voice_button.status.left_option_pressed" = "左Optionキーが押されています。停止するには音声ボタンを放してください。";
+/* Left Option released */
+"voice_button.status.left_option_released" = "左Optionキーが放されました";
+/* Setting up the voice button… */
+"voice_button.status.preparing" = "音声ボタンを設定中…";
+/* Holding the voice button is like holding Right Command */
+"voice_button.status.right_command_enabled" = "音声ボタンが右Commandキーの代わりになります";
+/* Right Command is held. Release the voice button to stop. */
+"voice_button.status.right_command_pressed" = "右Commandキーが押されています。停止するには音声ボタンを放してください。";
+/* Right Command released */
+"voice_button.status.right_command_released" = "右Commandキーが放されました";
+/* Holding the voice button is like holding Right Option */
+"voice_button.status.right_option_enabled" = "音声ボタンが右Optionキーの代わりになります";
+/* Right Option is held. Release the voice button to stop. */
+"voice_button.status.right_option_pressed" = "右Optionキーが押されています。停止するには音声ボタンを放してください。";
+/* Right Option released */
+"voice_button.status.right_option_released" = "右Optionキーが放されました";
+/* The voice button is not ready yet */
+"voice_button.status.waiting" = "音声ボタンはまだ使えません";
+/* Waiting for the text field… */
+"voice_button.status.waiting_for_input" = "入力欄を待っています…";
+
+/* Current input source */
+"voice_input.auto_switch.current" = "現在の入力ソース";
+/* Unknown */
+"voice_input.auto_switch.current_unknown" = "不明";
+/* No input sources to choose from */
+"voice_input.auto_switch.empty" = "選択できる入力ソースがありません";
+/* Switch the input source when you speak */
+"voice_input.auto_switch.enable" = "話すときに入力ソースを切り替える";
+/* Could not switch the input source. Try speaking again. */
+"voice_input.auto_switch.failed_hint_target_label" = "入力ソースを切り替えられませんでした。もう一度話してください。";
+/* No input source chosen yet */
+"voice_input.auto_switch.no_target" = "入力ソースがまだ選択されていません";
+/* ClickMic does not switch the input source. */
+"voice_input.auto_switch.off_hint" = "ClickMicは入力ソースを切り替えません。";
+/* Choose Input Source */
+"voice_input.auto_switch.placeholder" = "入力ソースを選択";
+/* ClickMic switches the input source when you start to speak. */
+"voice_input.auto_switch.ready" = "話し始めると、ClickMicが入力ソースを切り替えます。";
+/* Switch back when you stop speaking */
+"voice_input.auto_switch.restore" = "話し終わったら元に戻す";
+/* **%1$@** must use **%2$@** for “hold to talk”, and no other app may use **%3$@**. */
+"voice_input.auto_switch.shortcut_hint" = "**%1$@**の「押しながら話す」には**%2$@**を設定してください。ほかのアプリでは**%3$@**を使わないでください。";
+/* The chosen input source */
+"voice_input.auto_switch.shortcut_hint_unavailable_target" = "選択した入力ソース";
+/* Off */
+"voice_input.auto_switch.summary_off" = "オフ";
+/* Input source for voice typing */
+"voice_input.auto_switch.target_label" = "音声入力用の入力ソース";
+/* Switch Input Source Automatically */
+"voice_input.auto_switch.title" = "入力ソースを自動的に切り替える";
+/* Not available */
+"voice_input.auto_switch.unavailable" = "使用できません";
+/* The chosen input source is not available */
+"voice_input.auto_switch.unavailable_hint" = "選択した入力ソースは使用できません";
+/* Not available */
+"voice_input.auto_switch.unavailable_short" = "使用できません";
+/* Turn it on in the menu bar or on the Connection page, then press the voice key to speak. */
+"voice_input.capability.mac_microphone.detail" = "メニューバーまたは「接続」ページでオンにしてから、音声キーを押して話してください。";
+/* This Mac’s microphone is off */
+"voice_input.capability.mac_microphone.title" = "このMacのマイクはオフです";
+/* Connect it, or turn on this Mac’s microphone. */
+"voice_input.capability.no_remote.detail" = "リモコンを接続するか、このMacのマイクをオンにしてください。";
+/* Remote not connected */
+"voice_input.capability.no_remote.title" = "リモコン未接続";
+/* %1$@ + Space */
+"voice_input.mode.ask.subtitle_key" = "%1$@ + スペースバー";
+/* Ask Anything */
+"voice_input.mode.ask.title" = "何でも聞く";
+/* The same shortcut starts and stops */
+"voice_input.mode.custom.subtitle" = "開始と停止に同じショートカットを使用";
+/* Custom */
+"voice_input.mode.custom.title" = "カスタム";
+/* %1$@ key */
+"voice_input.mode.dictation.subtitle_key" = "%1$@キー";
+/* Voice typing */
+"voice_input.mode.dictation.title" = "音声入力";
+/* Typeless mode */
+"voice_input.mode.title" = "Typelessのモード";
+/* %1$@ + Left Shift */
+"voice_input.mode.translate.subtitle_key" = "%1$@ + 左Shift";
+/* Translate */
+"voice_input.mode.translate.title" = "翻訳";
+/* Open System Settings */
+"voice_input.permission.action" = "システム設定を開く";
+/* ClickMic needs it to press Command or Option for you. Some apps do not tell the left key from the right key. */
+"voice_input.permission.detail" = "ClickMicがCommandキーやOptionキーを代わりに押すために必要です。左右のキーを区別しないアプリもあります。";
+/* ClickMic needs it to press Fn for you. Typeless works as soon as you allow it. */
+"voice_input.permission.fn_tap_detail" = "ClickMicがFnキーを代わりに押すために必要です。許可すると、すぐにTypelessを使えます。";
+/* ClickMic needs the %{accessibility_name} permission */
+"voice_input.permission.title" = "ClickMicには「%{accessibility_name}」の権限が必要です";
+/* Listening… */
+"voice_input.readiness.listening" = "聞き取り中…";
+/* This Mac’s microphone is not working */
+"voice_input.readiness.mac_microphone_failed.title" = "このMacのマイクが動作していません";
+/* Open Connection */
+"voice_input.readiness.open_connection" = "「接続」を開く";
+/* Choose one on the Connection page so that your voice typing app can hear you. */
+"voice_input.readiness.output_missing.detail" = "音声入力アプリに声が届くように、「接続」ページで仮想マイクを選択してください。";
+/* The virtual microphone is not available */
+"voice_input.readiness.output_missing.title" = "仮想マイクを使用できません";
+/* Hold the voice button on the remote, speak, then release it. */
+"voice_input.readiness.ready.detail" = "リモコンの音声ボタンを押しながら話し、話し終わったら放します。";
+/* Using this Mac’s microphone. Press the voice key to speak. */
+"voice_input.readiness.ready.mac_microphone" = "このMacのマイクを使用しています。話すには音声キーを押してください。";
+/* ClickMic is ready */
+"voice_input.readiness.ready.title" = "ClickMicの準備ができました";
+/* The Connection page shows what to do. */
+"voice_input.readiness.remote_voice.detail" = "対処方法は「接続」ページで確認できます。";
+/* The remote’s microphone is not working */
+"voice_input.readiness.remote_voice.title" = "リモコンのマイクが動作していません";
+/* Open it before you speak. */
+"voice_input.readiness.tool_closed.detail" = "話す前に開いてください。";
+/* %1$@ is not running */
+"voice_input.readiness.tool_closed.title" = "%1$@が起動していません";
+/* Open %1$@’s settings from the menu bar. */
+"voice_input.settings.app_only_hint" = "%1$@の設定は、メニューバーから開きます。";
+/* Open %1$@ */
+"voice_input.settings.open_app" = "%1$@を開く";
+/* If no text appears, check these steps */
+"voice_input.setup.summary" = "テキストが表示されないときに確認してください";
+/* Setup Steps */
+"voice_input.setup.title" = "設定手順";
+/* Set the **same shortcut** in **%1$@**. */
+"voice_input.steps.custom_shortcut" = "**%1$@**で**同じショートカット**を設定します。";
+/* Set its voice key to **%1$@**, the same key as in ClickMic. */
+"voice_input.steps.hold_align_key" = "音声キーを、ClickMicと同じ**%1$@**に設定します。";
+/* **%1$@**: choose “hold to talk”. */
+"voice_input.steps.hold_shortcut" = "**%1$@**で、「押しながら話す」を選択します。";
+/* In **%1$@**, choose the **virtual microphone** (BlackHole 2ch or ClickMic) as the microphone. */
+"voice_input.steps.microphone" = "**%1$@**のマイクに、**仮想マイク**（BlackHole 2chまたはClickMic）を選択します。";
+/* In your voice typing app, choose the **virtual microphone** (BlackHole 2ch or ClickMic) as the microphone. */
+"voice_input.steps.microphone.other" = "音声入力アプリのマイクに、**仮想マイク**（BlackHole 2chまたはClickMic）を選択します。";
+/* In **Typeless**, set the shortcut for “Ask Anything” to **%1$@ + Space**. */
+"voice_input.steps.typeless_ask_shortcut_key" = "**Typeless**で、「何でも聞く」のショートカットを**%1$@ + スペースバー**に設定します。";
+/* In **Typeless**, set the voice key to **%1$@**. */
+"voice_input.steps.typeless_keep_key" = "**Typeless**で、音声キーを**%1$@**に設定します。";
+/* In **Typeless**, set the shortcut for “Translate” to **%1$@ + Left Shift**. */
+"voice_input.steps.typeless_translate_shortcut_key" = "**Typeless**で、「翻訳」のショートカットを**%1$@ + 左Shift**に設定します。";
+/* Speak instead of typing. The text appears where your cursor is. */
+"voice_input.subtitle" = "話すだけで入力できます。テキストはカーソルの位置に入ります。";
+/* Close Message */
+"voice_input.switch_hint.close" = "メッセージを閉じる";
+/* Hide Steps */
+"voice_input.switch_hint.hide_steps" = "手順を非表示";
+/* Open the voice typing app that you used before. */
+"voice_input.switch_hint.other.step1" = "以前使っていた音声入力アプリを開きます。";
+/* If the voice key there is %1$@, choose another key or turn it off. */
+"voice_input.switch_hint.other.step2" = "音声キーが%1$@になっている場合は、別のキーを選択するか、オフにします。";
+/* If your previous app also uses %1$@, both apps may listen at the same time. Choose another key in that app, or turn its voice key off. */
+"voice_input.switch_hint.other.text" = "以前のアプリも%1$@を使っている場合、両方のアプリが同時に聞き取ることがあります。以前のアプリで別のキーを選択するか、音声キーをオフにしてください。";
+/* Check the voice key in your previous app */
+"voice_input.switch_hint.other.title" = "以前のアプリの音声キーを確認してください";
+/* Show Steps */
+"voice_input.switch_hint.show_steps" = "手順を表示";
+/* the previous input source */
+"voice_input.switch_hint.target.fallback_name" = "以前の入力ソース";
+/* Open the settings of %1$@. */
+"voice_input.switch_hint.target.step1" = "%1$@の設定を開きます。";
+/* If the voice key there is %1$@, choose another key or turn it off. */
+"voice_input.switch_hint.target.step2" = "音声キーが%1$@になっている場合は、別のキーを選択するか、オフにします。";
+/* If %1$@ also uses %2$@, both input sources may listen at the same time. Choose another key in its settings, or turn its voice key off. */
+"voice_input.switch_hint.target.text" = "%1$@も%2$@を使っている場合、両方の入力ソースが同時に聞き取ることがあります。その設定で別のキーを選択するか、音声キーをオフにしてください。";
+/* Check the voice key in %1$@ */
+"voice_input.switch_hint.target.title" = "%1$@の音声キーを確認してください";
+/* Open Typeless, then open its shortcut settings. */
+"voice_input.switch_hint.typeless.step1" = "Typelessを開き、ショートカットの設定を開きます。";
+/* If the voice key there is %1$@, choose another key or turn it off. */
+"voice_input.switch_hint.typeless.step2" = "音声キーが%1$@になっている場合は、別のキーを選択するか、オフにします。";
+/* Do the same for the shortcuts of “Translate” and “Ask Anything”. */
+"voice_input.switch_hint.typeless.step3" = "「翻訳」と「何でも聞く」のショートカットも同じように確認します。";
+/* If Typeless also uses %1$@, both apps may listen at the same time. Choose another key in Typeless, or turn its voice key off. Check “Translate” and “Ask Anything” too. */
+"voice_input.switch_hint.typeless.text" = "Typelessも%1$@を使っている場合、両方のアプリが同時に聞き取ることがあります。Typelessで別のキーを選択するか、音声キーをオフにしてください。「翻訳」と「何でも聞く」も確認してください。";
+/* Check the voice key in Typeless */
+"voice_input.switch_hint.typeless.title" = "Typelessの音声キーを確認してください";
+/* Open Vokie, then open its settings from the menu bar. */
+"voice_input.switch_hint.vokie.step1" = "Vokieを開き、メニューバーから設定を開きます。";
+/* If the voice key there is %1$@, choose another key or turn it off. */
+"voice_input.switch_hint.vokie.step2" = "音声キーが%1$@になっている場合は、別のキーを選択するか、オフにします。";
+/* If Vokie also uses %1$@, both apps may listen at the same time. Choose another key in Vokie, or turn its voice key off. */
+"voice_input.switch_hint.vokie.text" = "Vokieも%1$@を使っている場合、両方のアプリが同時に聞き取ることがあります。Vokieで別のキーを選択するか、音声キーをオフにしてください。";
+/* Check the voice key in Vokie */
+"voice_input.switch_hint.vokie.title" = "Vokieの音声キーを確認してください";
+/* Clear */
+"voice_input.test.clear" = "消去";
+/* Text field to try voice typing */
+"voice_input.test.field_label" = "音声入力を試す入力欄";
+/* Try it here: say something and see if the text appears */
+"voice_input.test.placeholder" = "ここで何か話して、テキストが表示されるか試してください";
+/* Voice Typing */
+"voice_input.title" = "音声入力";
+/* Could not open %1$@. Try again. */
+"voice_input.tool.activate.failed" = "%1$@を開けませんでした。やり直してください。";
+/* Could not find %1$@. Install it again. */
+"voice_input.tool.activate.unavailable" = "%1$@が見つかりませんでした。もう一度インストールしてください。";
+/* Download */
+"voice_input.tool.install" = "ダウンロード";
+/* Any app with hold to talk */
+"voice_input.tool.other.detail" = "「押しながら話す」に対応したアプリ";
+/* Your voice typing app */
+"voice_input.tool.other.in_text" = "音声入力アプリ";
+/* Other app */
+"voice_input.tool.other.title" = "その他のアプリ";
+/* Not installed */
+"voice_input.tool.status.not_installed" = "未インストール";
+/* Not running */
+"voice_input.tool.status.not_opened" = "起動していません";
+/* Running */
+"voice_input.tool.status.opened" = "起動しています";
+/* Your voice typing app */
+"voice_input.tool.title" = "使用する音声入力アプリ";
+/* Also translates and answers questions */
+"voice_input.tool.typeless.detail" = "翻訳や質問への回答もできます";
+/* Typeless */
+"voice_input.tool.typeless.title" = "Typeless";
+/* Install it, or choose another voice typing app below. */
+"voice_input.tool.unavailable.app_detail" = "インストールするか、下で別の音声入力アプリを選択してください。";
+/* %1$@ is not installed */
+"voice_input.tool.unavailable.title" = "%1$@がインストールされていません";
+/* Text appears as you speak */
+"voice_input.tool.vokie.detail" = "話しながらテキストが表示されます";
+/* Vokie */
+"voice_input.tool.vokie.title" = "Vokie";
+/* Fn */
+"voice_input.trigger.key.short.fn" = "Fn";
+/* Left Command */
+"voice_input.trigger.key.short.left_command" = "左Command";
+/* Left Option */
+"voice_input.trigger.key.short.left_option" = "左Option";
+/* Right Command */
+"voice_input.trigger.key.short.right_command" = "右Command";
+/* Right Option */
+"voice_input.trigger.key.short.right_option" = "右Option";
+/* This key starts voice typing. Set the same key in your voice typing app. */
+"voice_input.voice_key.detail" = "音声入力を開始するキーです。音声入力アプリにも同じキーを設定してください。";
+/* Switch to Fn */
+"voice_input.voice_key.fn_required.action" = "Fnに切り替える";
+/* Switch the voice key to Fn to use Typeless. */
+"voice_input.voice_key.fn_required.detail" = "Typelessを使うには、音声キーをFnに切り替えてください。";
+/* Typeless needs the Fn key */
+"voice_input.voice_key.fn_required.title" = "TypelessにはFnキーが必要です";
+/* Voice key */
+"voice_input.voice_key.title" = "音声キー";
+/* Open Website */
+"voice_input.website" = "ウェブサイトを開く";

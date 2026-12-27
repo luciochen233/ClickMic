@@ -1679,7 +1679,7 @@ enum KeyboardInjector {
                 ].joined(separator: " ").lowercased()
                 if composerCandidateScore(candidate, windowFrame: axFrame(window)) != nil {
                     eligibleCount += 1
-                } else if containsSensitiveAccessibilityTerms(semanticText) {
+                } else if TextFieldWords.isSecret(semanticText) {
                     excludedSensitiveCount += 1
                 }
             }
@@ -1833,7 +1833,7 @@ enum KeyboardInjector {
             target.placeholder,
             target.context,
         ].joined(separator: " ")
-        guard !containsSensitiveAccessibilityTerms(semanticText),
+        guard !TextFieldWords.isSecret(semanticText),
               !semanticText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         else { return nil }
         return target
@@ -1890,7 +1890,7 @@ enum KeyboardInjector {
             candidate.placeholder,
             candidate.context,
         ].joined(separator: " ")
-        guard !containsSensitiveAccessibilityTerms(semanticText) else { return nil }
+        guard !TextFieldWords.isSecret(semanticText) else { return nil }
 
         var score = 0
         var strongMatches = 0
@@ -1977,15 +1977,6 @@ enum KeyboardInjector {
                 separatedBy: CharacterSet.alphanumerics.inverted
             ).filter { $0.count >= 2 }
         )
-    }
-
-    private static func containsSensitiveAccessibilityTerms(_ value: String) -> Bool {
-        let value = value.lowercased()
-        let terms = [
-            "password", "passcode", "secret", "api key", "apikey", "token", "credit card",
-            "密码", "口令", "密钥", "令牌", "银行卡",
-        ]
-        return terms.contains(where: value.contains)
     }
 
     private static func applicationWindows(_ applicationElement: AXUIElement) -> [AXUIElement] {
@@ -2325,10 +2316,10 @@ enum KeyboardInjector {
         .lowercased()
 
         let excludedTerms = [
-            "title", "rename", "api key", "apikey", "token", "password", "secret",
+            "title", "rename",
             "command palette", "address bar", "approval", "permission", "code editor", "monaco",
-            "标题", "重命名", "密钥", "令牌", "密码", "审批", "权限", "代码编辑器",
-        ]
+            "标题", "重命名", "审批", "权限", "代码编辑器",
+        ] + TextFieldWords.secret
         guard !excludedTerms.contains(where: semanticText.contains) else { return nil }
 
         let strongTerms = [

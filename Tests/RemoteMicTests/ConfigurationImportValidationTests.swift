@@ -573,35 +573,22 @@ struct ConfigurationImportValidationTests {
 
     // MARK: - User-facing notice
 
-    @Test func theImportNoticeRendersInBothShippedLocalizations() throws {
-        let expectations: [(localization: String, rejected: String, missing: String)] = [
-            (
-                "zh-Hans",
-                "未通过检查已跳过：自定义应用动作。",
-                "以下应用在这台 Mac 上未安装，相关按键暂时不会生效：Absent Agent。"
-            ),
-            (
-                "en",
-                "These settings did not pass validation: custom application actions.",
-                "These applications are not installed on this Mac, so buttons pointing to them will not work yet: Absent Agent."
-            ),
-        ]
-
-        for expectation in expectations {
-            let table = try localizationTable(expectation.localization)
-            let localize: (String) -> String = { table[$0] ?? $0 }
+    @Test func theImportNoticeNamesWhatWasSkipped() throws {
+        for (language, texts) in try allTexts() {
+            let localize: (String) -> String = { texts[$0] ?? $0 }
+            let app = localize("settings.import_notice.item.custom_application")
 
             #expect(
                 ConfigurationImportNoticeText.rejectedSummary(
                     for: ["customApplicationProfiles"],
                     localize: localize
-                ) == expectation.rejected
+                ) == String(format: localize("settings.import_notice.rejected"), app), "\(language)"
             )
             #expect(
                 ConfigurationImportNoticeText.missingApplicationSummary(
                     for: ["Absent Agent"],
                     localize: localize
-                ) == expectation.missing
+                ) == String(format: localize("settings.import_notice.missing_app"), "Absent Agent"), "\(language)"
             )
             // Nothing to report renders nothing at all.
             #expect(
@@ -611,13 +598,14 @@ struct ConfigurationImportValidationTests {
                 ConfigurationImportNoticeText.missingApplicationSummary(for: [], localize: localize) == nil
             )
             for key in [
+                "settings.import_notice.rejected",
+                "settings.import_notice.missing_app",
+                "settings.import_notice.item.custom_application",
                 ConfigurationImportNoticeText.titleKey,
                 ConfigurationImportNoticeText.nextStepKey,
                 "configuration.import.partial",
             ] {
-                let value = try #require(table[key])
-                #expect(!value.isEmpty)
-                #expect(value != key)
+                #expect(texts[key] != nil, "\(language) \(key)")
             }
         }
     }
@@ -634,28 +622,14 @@ struct ConfigurationImportValidationTests {
             "customApplicationProfiles",
             "selectedAudioDeviceUID",
         ]
-        let table = try localizationTable("zh-Hans")
+        let texts = try englishTexts()
 
         for key in reportable {
             let itemKeys = ConfigurationImportNoticeText.affectedItemKeys(for: [key])
             #expect(itemKeys.count == 1, Comment(rawValue: key))
             for itemKey in itemKeys {
-                #expect(table[itemKey] != nil, Comment(rawValue: itemKey))
+                #expect(texts[itemKey] != nil, Comment(rawValue: itemKey))
             }
         }
-    }
-
-    private func localizationTable(_ localization: String) throws -> [String: String] {
-        let url = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-            .appendingPathComponent("Resources/\(localization).lproj/Localizable.strings")
-        let propertyList = try PropertyListSerialization.propertyList(
-            from: try Data(contentsOf: url),
-            options: [],
-            format: nil
-        )
-        return try #require(propertyList as? [String: String])
     }
 }

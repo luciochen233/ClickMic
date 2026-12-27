@@ -72,7 +72,7 @@ struct ActionFeedbackCenterTests {
         center.record(event(), strings: ActionFeedbackStrings(localization: localization))
 
         #expect(center.presentation?.kind == .success)
-        #expect(center.presentation?.title.contains("打开微信") == true)
+        #expect(center.presentation?.title == text("action_feedback.success.title", "打开微信"))
         #expect(center.presentation?.context == nil)
         #expect(center.presentation?.detail == nil)
         #expect(center.presentation?.action == nil)
@@ -142,7 +142,7 @@ struct ActionFeedbackCenterTests {
         center.record(event(), strings: strings)
 
         #expect(center.presentation?.count == 1)
-        #expect(center.presentation?.title.contains("×") == false)
+        #expect(center.presentation?.title == text("action_feedback.success.title", "打开微信"))
     }
 
     @Test func sameSuccessMergesCountAndDifferentSuccessMergesActions() throws {
@@ -156,12 +156,12 @@ struct ActionFeedbackCenterTests {
         clock.date = clock.date.addingTimeInterval(0.1)
         center.record(event(actionID: "a", name: "打开微信"), strings: strings)
         #expect(center.presentation?.count == 2)
-        #expect(center.presentation?.title.contains("×2") == true)
+        #expect(center.presentation?.title == text("action_feedback.success.repeat", "打开微信", "2"))
 
         clock.date = clock.date.addingTimeInterval(0.1)
         center.record(event(actionID: "b", name: "打开 Safari"), strings: strings)
         #expect(center.presentation?.count == 3)
-        #expect(center.presentation?.title == "Ran 3 actions")
+        #expect(center.presentation?.title == text("action_feedback.success.multiple", "3"))
         center.dismiss()
     }
 
@@ -186,7 +186,7 @@ struct ActionFeedbackCenterTests {
             strings: strings
         )
         #expect(center.presentation?.kind == .failure)
-        #expect(center.presentation?.context == "Shortcut wasn’t delivered")
+        #expect(center.presentation?.context == text("action_feedback.failure.shortcut_not_delivered.context"))
 
         clock.date = clock.date.addingTimeInterval(0.1)
         center.record(event(), strings: strings)
@@ -228,8 +228,8 @@ struct ActionFeedbackCenterTests {
             strings: strings
         )
         #expect(center.presentation?.count == 1)
-        #expect(center.presentation?.title.contains("timed out") == true)
-        #expect(center.presentation?.context == "Took longer than 10 seconds")
+        #expect(center.presentation?.title == text("action_feedback.timeout.title", "发送到微信"))
+        #expect(center.presentation?.context == text("action_feedback.timeout.context"))
         center.dismiss()
     }
 
@@ -313,7 +313,7 @@ struct ActionFeedbackCenterTests {
             strings: ActionFeedbackStrings(localization: localization)
         )
         #expect(center.presentation?.action == .reselectAction)
-        #expect(center.presentation?.actionTitle == "Choose Again")
+        #expect(center.presentation?.actionTitle == text("action_feedback.action.reselect"))
         center.perform(.reselectAction)
         #expect(performed == .reselectAction)
         #expect(center.presentation == nil)
@@ -333,10 +333,11 @@ struct ActionFeedbackCenterTests {
             event(result: .failure(.automationPermissionDenied)),
             strings: ActionFeedbackStrings(localization: localization)
         )
-        #expect(center.presentation?.context == "Automation permission is missing")
-        #expect(center.presentation?.detail?.contains("System Events") == true)
+        let failure = "action_feedback.failure.automation_permission_denied"
+        #expect(center.presentation?.context == text("\(failure).context"))
+        #expect(center.presentation?.detail == text("\(failure).detail"))
         #expect(center.presentation?.action == .openAutomationSettings)
-        #expect(center.presentation?.actionTitle == "Open System Settings")
+        #expect(center.presentation?.actionTitle == text("notice.action.open_system_settings"))
         center.perform(.openAutomationSettings)
         #expect(openedAutomationSettings)
         #expect(center.presentation == nil)
@@ -360,7 +361,7 @@ struct ActionFeedbackCenterTests {
             handlers: ActionFeedbackActionHandlers(retry: { retried = true })
         )
         #expect(center.presentation?.action == .retry)
-        #expect(center.presentation?.actionTitle == "Retry")
+        #expect(center.presentation?.actionTitle == text("notice.action.retry"))
         center.perform(.retry)
         #expect(retried)
         center.dismiss()
@@ -428,7 +429,27 @@ struct ActionFeedbackLocalizationTests {
         )
     }
 
-    @Test func everyFeedbackKeyExistsInBothLanguages() throws {
+    @Test func feedbackLevelKeepsUsingTheTwoStoredSwitches() throws {
+        let (localization, defaults, name) = try setup(.english)
+        _ = localization
+        defer { defaults.removePersistentDomain(forName: name) }
+        let settings = AppSettings(defaults: defaults)
+        for (level, shows, showsSuccess) in [
+            (ActionFeedbackLevel.all, true, true), (.failures, true, false),
+        ] {
+            settings.actionFeedbackLevel = level
+            #expect(settings.actionFeedbackLevel == level)
+            #expect(settings.showActionFeedback == shows)
+            #expect(settings.showActionSuccessFeedback == showsSuccess)
+            // Turning everything off keeps the choice about successes.
+            settings.actionFeedbackLevel = .off
+            #expect(settings.actionFeedbackLevel == .off)
+            #expect(!settings.showActionFeedback)
+            #expect(settings.showActionSuccessFeedback == showsSuccess)
+        }
+    }
+
+    @Test func everyFeedbackKeyExists() throws {
         let keys = [
             "action_feedback.success.title",
             "action_feedback.success.repeat",
@@ -445,21 +466,14 @@ struct ActionFeedbackLocalizationTests {
             "action_feedback.open_application_name",
             "settings.general.action_feedback.title",
             "settings.general.action_feedback.help",
-            "settings.general.hide_all_action_feedback",
-            "settings.general.hide_action_success_feedback",
-        ] + ActionFeedbackFailureKind.allCases.flatMap {
+        ] + ActionFeedbackLevel.allCases.map(\.titleKey) + ActionFeedbackFailureKind.allCases.flatMap {
             [
                 "action_feedback.failure.\($0.rawValue).context",
                 "action_feedback.failure.\($0.rawValue).detail",
             ]
         }
-        for language in [AppLanguage.simplifiedChinese, .english] {
-            let (localization, defaults, name) = try setup(language)
-            defer { defaults.removePersistentDomain(forName: name) }
-            for key in keys {
-                #expect(localization.text(key) != key, "缺少本地化 key: \(key) (\(language.rawValue))")
-            }
-        }
+        let texts = try englishTexts()
+        for key in keys { #expect(texts[key] != nil, "\(key)") }
     }
 
     @Test func diagnosticsNeverContainActionName() throws {

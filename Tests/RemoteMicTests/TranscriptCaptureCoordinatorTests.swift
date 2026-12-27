@@ -347,6 +347,19 @@ struct TranscriptCaptureCoordinatorTests {
         #expect(harness.captures.isEmpty)
         #expect(harness.logs.contains("TRANSCRIPT CAPTURE skipped reason=initial_focus_unavailable"))
     }
+
+    /// Nothing may ever be read from an app that the person did not add to History.
+    @Test func theAppIsCheckedBeforeItsTextIsRead() throws {
+        let source = try String(
+            contentsOf: repositoryRoot.appendingPathComponent("Sources/RemoteMic/TranscriptCaptureCoordinator.swift"),
+            encoding: .utf8
+        )
+        let start = try #require(source.range(of: "static func system(mayRead:"))
+        let system = source[start.upperBound...]
+        let check = try #require(system.range(of: "mayRead("))
+        let read = try #require(system.range(of: "kAXValueAttribute"))
+        #expect(check.lowerBound < read.lowerBound)
+    }
 }
 
 private final class CaptureHarness {

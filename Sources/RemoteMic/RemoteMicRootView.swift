@@ -46,6 +46,7 @@ struct RemoteMicRootView: View {
                 OnboardingView(model: model)
             }
         }
+        .windowButtonsInFullScreen()
         // 窗口根挂一次：气泡覆盖整个窗口，摆放位置在这套坐标系里换算。
         .noticeHost()
         .onAppear {

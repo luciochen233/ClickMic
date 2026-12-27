@@ -18,3 +18,11 @@ xcuserdata/
 *.mobileprovision
 *.provisionprofile
 *.keychain*
+
+# 3D remotes stay in ~/Library/Application Support/ClickMic/Remotes
+*.usdz
+*.usd
+*.usda
+*.usdc
+*.scn
+/Remotes/

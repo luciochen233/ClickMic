@@ -91,7 +91,7 @@ struct BridgeAppModelActionRegressionTests {
         #expect(sentCount == 0)
         try await waitForFeedback()
         #expect(ActionFeedbackCenter.shared.presentation?.kind == .failure)
-        #expect(ActionFeedbackCenter.shared.presentation?.context == "Target app not found")
+        #expect(ActionFeedbackCenter.shared.presentation?.context == text("action_feedback.failure.target_missing.context"))
         #expect(ActionFeedbackCenter.shared.presentation?.title.contains("Example Agent") == true)
         ActionFeedbackCenter.shared.dismiss()
     }
@@ -122,7 +122,7 @@ struct BridgeAppModelActionRegressionTests {
         #expect(!handled)
         try await waitForFeedback()
         #expect(ActionFeedbackCenter.shared.presentation?.kind == .failure)
-        #expect(ActionFeedbackCenter.shared.presentation?.context == "Target app isn’t running")
+        #expect(ActionFeedbackCenter.shared.presentation?.context == text("action_feedback.failure.target_unavailable.context"))
         ActionFeedbackCenter.shared.dismiss()
     }
 
@@ -156,8 +156,9 @@ struct BridgeAppModelActionRegressionTests {
         try await waitForFeedback()
         let permissionFailure = ActionFeedbackCenter.shared.presentation
         #expect(permissionFailure?.kind == .failure)
-        #expect(permissionFailure?.context == "Automation permission is missing")
-        #expect(permissionFailure?.detail?.contains("System Events") == true)
+        let failure = "action_feedback.failure.automation_permission_denied"
+        #expect(permissionFailure?.context == text("\(failure).context"))
+        #expect(permissionFailure?.detail == text("\(failure).detail"))
         #expect(permissionFailure?.action == .openAutomationSettings)
         ActionFeedbackCenter.shared.perform(.openAutomationSettings)
         #expect(openedAutomationSettings)
@@ -167,14 +168,14 @@ struct BridgeAppModelActionRegressionTests {
         #expect(model.performConfiguredAction(configured))
         try await waitForFeedback()
         #expect(ActionFeedbackCenter.shared.presentation?.kind == .failure)
-        #expect(ActionFeedbackCenter.shared.presentation?.context == "Action failed")
+        #expect(ActionFeedbackCenter.shared.presentation?.context == text("action_feedback.failure.execution_failed.context"))
         ActionFeedbackCenter.shared.dismiss()
 
         outcomes = [.timedOut]
         #expect(model.performConfiguredAction(configured))
         try await waitForFeedback()
         #expect(ActionFeedbackCenter.shared.presentation?.kind == .failure)
-        #expect(ActionFeedbackCenter.shared.presentation?.context == "Action failed")
+        #expect(ActionFeedbackCenter.shared.presentation?.context == text("action_feedback.failure.execution_failed.context"))
         ActionFeedbackCenter.shared.dismiss()
     }
 

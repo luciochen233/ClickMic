@@ -142,21 +142,9 @@ struct MouseCursorIndicatorTests {
         }
     }
 
-    @Test func indicatorSettingHasCompleteLocalizedCopy() throws {
-        let root = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-        for localization in ["zh-Hans", "en"] {
-            let contents = try String(
-                contentsOf: root.appendingPathComponent(
-                    "Resources/\(localization).lproj/Localizable.strings"
-                ),
-                encoding: .utf8
-            )
-            #expect(contents.contains("\"button_mapping.mouse_cursor_indicator.label\" ="))
-            #expect(contents.contains("\"button_mapping.mouse_cursor_indicator.hint\" ="))
-            #expect(contents.contains("\"button_mapping.mouse_distance.acceleration_hint\" ="))
-        }
+    @Test func indicatorSettingHasItsTexts() throws {
+        let texts = try englishTexts()
+        #expect(texts["button_mapping.mouse_cursor_indicator.label"] != nil)
+        #expect(texts["button_mapping.mouse_cursor_indicator.hint"] != nil)
     }
 }

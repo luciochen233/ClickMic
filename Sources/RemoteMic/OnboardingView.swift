@@ -3,8 +3,6 @@ import Combine
 import CoreBluetooth
 import SwiftUI
 
-
-
 private struct OnboardingInputMethodGuideStep: Identifiable {
     struct ScreenshotItem: Identifiable {
         let id: String
@@ -24,96 +22,191 @@ private struct OnboardingInputMethodGuideStep: Identifiable {
     let content: Content
 }
 
-/// Onboarding 页面共用的间距与控件尺寸。
-///
-/// 所有页面使用同一套纵向节奏：标题与说明 6pt、主要区域 14pt、同组卡片 10pt；
-/// 卡片统一 12pt 内边距与 12pt 圆角，左侧识别图标统一 32pt 圆角方底。
+/// Spacing and sizes that all pages of the guide share.
 private enum OnboardingStyle {
     static let pageSpacing: CGFloat = 14
-    static let headerSpacing: CGFloat = 6
-    static let cardSpacing: CGFloat = 10
-    static let cardPadding: CGFloat = 12
-    static let cardCornerRadius: CGFloat = 12
-    static let selectedBorderWidth: CGFloat = 1.5
-    static let iconBadgeSize: CGFloat = 32
-    static let iconBadgeCornerRadius: CGFloat = 9
-    static let iconBadgeBackgroundOpacity: CGFloat = 0.10
-    static let voiceToolColumnWidth: CGFloat = 380
+    static let tileSpacing: CGFloat = 8
+    static let tilePadding: CGFloat = 12
+    static let tileCornerRadius: CGFloat = 10
+    static let stageCornerRadius: CGFloat = 20
+    static let paneWidth: ClosedRange<CGFloat> = 520...640
+    static let panePadding: CGFloat = 40
+    static let titleInset: CGFloat = 56
     static let inputSourceListMaxVisibleRows = 6
 }
 
-/// 卡片左侧识别图标的统一容器。
-///
-/// 普通信息与等待状态统一使用系统强调色；只有警告/错误卡才改用橙色或红色。
-/// 完成状态由卡片右侧的绿色勾选或文字表达，不改变左侧图标颜色。
-private struct OnboardingIconBadge: View {
-    let systemName: String
-    var color: Color = .accentColor
-    var size: CGFloat = OnboardingStyle.iconBadgeSize
-    var cornerRadius: CGFloat = OnboardingStyle.iconBadgeCornerRadius
-
-    var body: some View {
-        Image(systemName: systemName)
-            .font(.system(size: size * 0.5, weight: .medium))
-            .foregroundStyle(color)
-            .frame(width: size, height: size)
-            .background(
-                color.opacity(OnboardingStyle.iconBadgeBackgroundOpacity),
-                in: RoundedRectangle(cornerRadius: cornerRadius)
-            )
+private extension View {
+    /// The background of a choice or a small box inside a card.
+    func onboardingTile(isSelected: Bool = false) -> some View {
+        let shape = RoundedRectangle(cornerRadius: OnboardingStyle.tileCornerRadius)
+        return background(isSelected ? Color.accentColor.opacity(0.12) : Color.primary.opacity(0.045), in: shape)
+            .overlay { if isSelected { shape.strokeBorder(Color.accentColor, lineWidth: 1.5) } }
     }
 }
 
-/// 报告 SwiftUI 视图在窗口坐标系中的矩形，供输入法浮层的外部点击判断使用。
-private struct OnboardingWindowRectReader: NSViewRepresentable {
-    let onChange: (CGRect) -> Void
+private struct OnboardingIconBadge: View {
+    let systemName: String
 
-    func makeNSView(context: Context) -> RectReportingView {
-        let view = RectReportingView()
-        view.onChange = onChange
-        return view
+    var body: some View {
+        Image(systemName: systemName)
+            .font(.system(size: 16, weight: .medium))
+            .foregroundStyle(Color.accentColor)
+            .frame(width: 32, height: 32)
+            .background(Color.accentColor.opacity(0.10), in: RoundedRectangle(cornerRadius: 8))
+            .accessibilityHidden(true)
     }
+}
 
-    func updateNSView(_ nsView: RectReportingView, context: Context) {
-        nsView.onChange = onChange
-        nsView.report()
-    }
+/// How far one check has come. Every state has its own shape, so color is never the only sign.
+private enum OnboardingCheckState {
+    case waiting, working, done, problem
+}
 
-    final class RectReportingView: NSView {
-        var onChange: ((CGRect) -> Void)?
-        private var lastReportedRect: CGRect = .null
+private struct OnboardingCheckIcon: View {
+    let state: OnboardingCheckState
 
-        override func hitTest(_ point: NSPoint) -> NSView? { nil }
-
-        override func viewDidMoveToWindow() {
-            super.viewDidMoveToWindow()
-            report()
-        }
-
-        override func layout() {
-            super.layout()
-            report()
-        }
-
-        override func setFrameSize(_ newSize: NSSize) {
-            super.setFrameSize(newSize)
-            report()
-        }
-
-        override func setFrameOrigin(_ newOrigin: NSPoint) {
-            super.setFrameOrigin(newOrigin)
-            report()
-        }
-
-        func report() {
-            guard window != nil else { return }
-            DispatchQueue.main.async { [weak self] in
-                guard let self, self.window != nil else { return }
-                let rect = self.convert(self.bounds, to: nil)
-                guard !rect.isEmpty, rect != self.lastReportedRect else { return }
-                self.lastReportedRect = rect
-                self.onChange?(rect)
+    var body: some View {
+        Group {
+            switch state {
+            case .waiting: Image(systemName: "circle").foregroundStyle(.secondary)
+            case .working: ProgressView().controlSize(.small)
+            case .done: Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.green)
+            case .problem: Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Color.orange)
             }
+        }
+        .font(.system(size: 17))
+        .frame(width: 24, height: 20)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Decides whether something that is missing is a problem now, or only the task of the page.
+enum OnboardingProblemPolicy {
+    static func isProblem(
+        _ failure: FirstUseFailureReason,
+        remoteIsBusy: Bool,
+        hasSupportedAudioDevice: Bool
+    ) -> Bool {
+        switch failure {
+        case .bluetoothPermissionDenied, .inputMonitoringPermissionDenied, .accessibilityPermissionDenied,
+             .remoteNotFound, .controlsNotConfirmed:
+            // The page itself asks for these and shows how far they are.
+            return false
+        case .remoteButtonNotReady:
+            return remoteIsBusy
+        case .audioNoOutputDevice:
+            return !hasSupportedAudioDevice
+        case .audioSelectedDeviceMissing, .audioOutputNotReady,
+             .voiceNoSamples, .voiceManualInput, .voiceInputTargetNotReady, .voiceInputTargetFocusLost,
+             .voiceAudioDeliveryFailed, .voiceExternalToolNoCommit, .completeRuntimeRegressed:
+            return true
+        }
+    }
+}
+
+/// Fixed states for pictures and tests of pages that otherwise need a real remote.
+struct OnboardingPreviewState {
+    var pressedButtons = Set<RemoteButton>()
+    var voiceResult = FirstUseVoiceAttemptResult.none
+    /// Opens the sections that are closed at first.
+    var opensMoreOptions = false
+}
+
+/// The remote of the setup guide. It points at the keys to use and lights up those that are held down.
+private struct OnboardingRemotePicture: View {
+    let remote: RemoteModelAsset
+    let pose: RemoteModelPose
+    var pointedKey: RemoteModelKey?
+    var heldKeys: Set<RemoteModelKey>
+    /// Keys to hold together. They light up slowly again and again, or stay lit with Reduce Motion.
+    var keysToHold: Set<RemoteModelKey>
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var isLit = true
+
+    /// A still picture would have to be drawn again for every change.
+    private var pulses: Bool { !keysToHold.isEmpty && !reduceMotion && !RemoteModelStill.isPreferred }
+
+    var body: some View {
+        RemoteModelView(
+            remote: remote, pose: pose, selected: pointedKey,
+            pressed: heldKeys.union(isLit || !pulses ? keysToHold : [])
+        )
+        .task(id: pulses) {
+            isLit = true
+            guard pulses else { return }
+            while true {
+                try? await Task.sleep(nanoseconds: 1_100_000_000)
+                guard !Task.isCancelled else { return }
+                isLit.toggle()
+            }
+        }
+    }
+}
+
+/// This Mac with its microphone, for setup without a remote.
+private struct OnboardingMacPicture: View {
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        VStack(spacing: 0) {
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(Color(white: 0.10))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 9, style: .continuous)
+                        .fill(LinearGradient(
+                            colors: [Color(red: 0.16, green: 0.45, blue: 0.47), Color(red: 0.05, green: 0.20, blue: 0.24)],
+                            startPoint: .topLeading, endPoint: .bottomTrailing
+                        ))
+                        .overlay { screen }
+                        .padding(9)
+                }
+                .overlay {
+                    RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(metal, lineWidth: 1.5)
+                }
+                .frame(width: 292, height: 188)
+            UnevenBase()
+                .fill(metal)
+                .overlay(alignment: .top) {
+                    Capsule().fill(Color.black.opacity(0.22)).frame(width: 58, height: 5).offset(y: -1)
+                }
+                .frame(width: 356, height: 14)
+        }
+        .shadow(color: .black.opacity(colorScheme == .dark ? 0.5 : 0.22), radius: 22, y: 16)
+        .accessibilityHidden(true)
+    }
+
+    private var screen: some View {
+        HStack(spacing: 7) {
+            ForEach(Array([18, 34, 24].enumerated()), id: \.offset) { bar($0.element) }
+            Image(systemName: "mic.fill")
+                .font(.system(size: 46, weight: .medium))
+                .foregroundStyle(.white)
+                .padding(.horizontal, 12)
+            ForEach(Array([24, 34, 18].enumerated()), id: \.offset) { bar($0.element) }
+        }
+    }
+
+    private func bar(_ height: CGFloat) -> some View {
+        Capsule().fill(.white.opacity(0.55)).frame(width: 5, height: height)
+    }
+
+    private var metal: LinearGradient {
+        LinearGradient(colors: [Color(white: 0.82), Color(white: 0.52)], startPoint: .top, endPoint: .bottom)
+    }
+
+    /// The lower half of the Mac from the front: flat on top, rounded below.
+    private struct UnevenBase: Shape {
+        func path(in rect: CGRect) -> Path {
+            var path = Path()
+            path.move(to: rect.origin)
+            path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
+            path.addQuadCurve(
+                to: CGPoint(x: rect.maxX - 34, y: rect.maxY), control: CGPoint(x: rect.maxX - 6, y: rect.maxY)
+            )
+            path.addLine(to: CGPoint(x: rect.minX + 34, y: rect.maxY))
+            path.addQuadCurve(to: rect.origin, control: CGPoint(x: rect.minX + 6, y: rect.maxY))
+            return path
         }
     }
 }
@@ -207,6 +300,7 @@ struct OnboardingView: View {
     private let permissionRefreshInForegroundOverride: Bool?
     private let inputSourceSnapshotOverride: OnboardingInputSourceSnapshot?
     private let permissionProbe: PermissionStatusProbe
+    private let previewState: OnboardingPreviewState
 
     // 构造视图时不查询 TCC；后台快照返回前保持权限门禁关闭。
     @State private var bluetoothAuthorization = CBManagerAuthorization.notDetermined
@@ -218,6 +312,8 @@ struct OnboardingView: View {
     @State private var remoteInputDiagnostic = FirstUseRemoteInputDiagnostic()
     @State private var requestedRemoteConnectionRecovery = false
     @State private var testedControlButtons = Set<RemoteButton>()
+    /// The same buttons in the order in which they were pressed.
+    @State private var testedControlOrder: [RemoteButton] = []
     @State private var voiceSessionStarted = false
     @State private var voiceSamplesReceived = false
     @State private var voiceSessionEnded = false
@@ -234,9 +330,7 @@ struct OnboardingView: View {
     @State private var availableInputSources: [SystemInputSource] = []
     @State private var currentInputSourceID: String?
     @State private var isInputSourceListExpanded = false
-    @State private var inputSourceDropdownWindowFrame: CGRect = .null
-    @State private var inputSourceTargetWindowFrame: CGRect = .null
-    @State private var inputSourceOutsideClickMonitor: Any?
+    @State private var automaticInputSourceNeededAttention = false
     /// 右栏引导图的放大查看状态，存资源名而不是 `NSImage`：外观切换后按当前
     /// `colorScheme` 重新取图，避免大图停留在旧外观的位图上。
     @State private var zoomedGuideImageResourceName: String?
@@ -280,7 +374,8 @@ struct OnboardingView: View {
         permissionRefreshInForegroundOverride: Bool? = nil,
         inputSourceSnapshotOverride: OnboardingInputSourceSnapshot? = nil,
         permissionProbe: PermissionStatusProbe = .shared,
-        initialInputSourceListExpanded: Bool = false
+        initialInputSourceListExpanded: Bool = false,
+        previewState: OnboardingPreviewState = OnboardingPreviewState()
     ) {
         self.model = model
         settings = model.settings
@@ -294,6 +389,7 @@ struct OnboardingView: View {
         self.permissionRefreshInForegroundOverride = permissionRefreshInForegroundOverride
         self.inputSourceSnapshotOverride = inputSourceSnapshotOverride
         self.permissionProbe = permissionProbe
+        self.previewState = previewState
         _voiceToolAvailability = State(
             initialValue: voiceToolAvailabilityOverride ?? Self.detectVoiceToolAvailability()
         )
@@ -316,7 +412,10 @@ struct OnboardingView: View {
             GeometryReader { proxy in
                 HStack(spacing: 0) {
                     leftPane
-                        .frame(width: max(520, proxy.size.width * 0.53))
+                        .frame(width: min(
+                            OnboardingStyle.paneWidth.upperBound,
+                            max(OnboardingStyle.paneWidth.lowerBound, proxy.size.width * 0.53)
+                        ))
                     rightPane
                 }
             }
@@ -325,10 +424,12 @@ struct OnboardingView: View {
 
     private var onboardingStyledLayout: some View {
         onboardingFrame
-            .background(Color(nsColor: .windowBackgroundColor).ignoresSafeArea())
-            .environment(\.locale, localization.locale)
-            .frame(minWidth: 980, minHeight: 732)
-            // 引导图缩略图固定 220pt 高，竖版截图只剩几十 pt 宽。
+            .padding(.top, LiquidGlass.pageTop)
+            .ignoresSafeArea(.container, edges: .top)
+            .background(Color(nsColor: .controlBackgroundColor).ignoresSafeArea())
+            .textLanguage(localization.locale)
+            .frame(minWidth: LiquidGlass.minimumContentSize.width, minHeight: LiquidGlass.minimumContentSize.height)
+            // 引导图缩略图不高，竖版截图只剩几十 pt 宽。
             // 放大层盖住整窗，点击遮罩或右上角关闭按钮退出。
             .overlay {
                 if let zoomedGuideImageResourceName {
@@ -349,15 +450,6 @@ struct OnboardingView: View {
                 if isInputSourceListExpanded {
                     isInputSourceListExpanded = false
                 }
-            }
-            .onAppear {
-                syncInputSourceOutsideClickMonitor()
-            }
-            .onDisappear {
-                removeInputSourceOutsideClickMonitor()
-            }
-            .onChange(of: isInputSourceListExpanded) { _ in
-                syncInputSourceOutsideClickMonitor()
             }
     }
 
@@ -448,6 +540,12 @@ struct OnboardingView: View {
                 recoverRemoteConnectionIfNeeded()
             } else if settings.onboardingStep == .controls {
                 testedControlButtons.formUnion(buttons)
+            }
+        }
+        .onChange(of: testedControlButtons) { buttons in
+            testedControlOrder.removeAll { !buttons.contains($0) }
+            testedControlOrder += RemoteButton.xiaomiCases.filter {
+                buttons.contains($0) && !testedControlOrder.contains($0)
             }
         }
         .onReceive(model.$lastRemoteButtonPress.compactMap { $0 }) { button in
@@ -563,34 +661,26 @@ struct OnboardingView: View {
 
     private var phaseHeader: some View {
         ZStack(alignment: .topTrailing) {
-            VStack(spacing: 14) {
-                HStack(spacing: 22) {
-                    ForEach(Array(OnboardingPhase.allCases.enumerated()), id: \.element.rawValue) { index, phase in
-                        if index > 0 {
-                            Image(systemName: "chevron.right")
-                                .font(.system(size: 12, weight: .semibold))
-                                .foregroundStyle(.tertiary)
-                        }
+            HStack(alignment: .top, spacing: 18) {
+                ForEach(OnboardingPhase.allCases, id: \.rawValue) { phase in
+                    VStack(spacing: 8) {
                         Text(localization.text(phase.localizationKey))
-                            .font(.system(size: 14, weight: phase == currentPhase ? .semibold : .regular))
+                            .font(.system(size: 13, weight: phase == currentPhase ? .semibold : .regular))
                             .foregroundStyle(phase == currentPhase ? Color.primary : Color.secondary)
+                        HStack(spacing: 4) {
+                            ForEach(steps(in: phase), id: \.rawValue) { step in
+                                Capsule()
+                                    .fill(Color.primary.opacity(isReached(step) ? 0.75 : 0.13))
+                                    .frame(width: 38, height: 4)
+                            }
+                        }
                     }
                 }
-                .frame(maxWidth: .infinity)
-
-                GeometryReader { proxy in
-                    ZStack(alignment: .leading) {
-                        Capsule().fill(Color.primary.opacity(0.09))
-                        Capsule()
-                            .fill(Color.primary)
-                            .frame(width: proxy.size.width * path.progress(at: settings.onboardingStep))
-                    }
-                }
-                .frame(height: 3)
-                .padding(.horizontal, 28)
             }
-            .padding(.top, 12)
-            .frame(height: 76)
+            .frame(maxWidth: .infinity)
+            .padding(.top, 14)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: progressDescription))
 
             // 已进入过主页面的用户从设置或连接页重新运行向导时，可以整体关闭并回到主页面。
             // 首次设置用户没有该入口，避免提供跳过必要检查的旁路。
@@ -603,65 +693,84 @@ struct OnboardingView: View {
                         .contentShape(Circle())
                 }
                 .buttonStyle(.plain)
+                .help(localization.text("common.action.close"))
                 .accessibilityLabel(Text(verbatim: localization.text("common.action.close")))
                 .accessibilityIdentifier("onboarding.close")
-                .padding(.top, 8)
-                .padding(.trailing, 24)
+                .padding(.top, 14)
+                .padding(.trailing, 18)
             }
         }
         .frame(maxWidth: .infinity)
-        .frame(height: 76)
+        .frame(height: 60, alignment: .top)
+    }
+
+    private func steps(in phase: OnboardingPhase) -> [OnboardingStep] {
+        path.steps.filter { OnboardingPhase.phase(for: $0) == phase }
+    }
+
+    private func isReached(_ step: OnboardingStep) -> Bool {
+        path.progress(at: step) <= path.progress(at: settings.onboardingStep)
+    }
+
+    private var progressDescription: String {
+        LocalizedMessage("onboarding.progress", arguments: [
+            String(path.steps.filter(isReached).count),
+            String(path.steps.count),
+            localization.text(currentPhase.localizationKey),
+        ]).text(using: localization)
     }
 
     private var leftPane: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            if let previous = previousStep {
-                onboardingActionButton(id: "back") {
-                    goBack(to: previous)
-                } label: {
-                    Label {
+        VStack(spacing: 0) {
+            GeometryReader { proxy in
+                ScrollView(.vertical) {
+                    VStack(spacing: 0) {
+                        // Titles stay at one height. Only a page that needs the room starts higher.
+                        Spacer(minLength: 0)
+                            .frame(maxHeight: isCoverPage ? .infinity : OnboardingStyle.titleInset)
+                        VStack(alignment: .leading, spacing: OnboardingStyle.pageSpacing) {
+                            stepContent
+                            if let failureReason, shouldShowStandaloneRecoveryCard(failureReason) {
+                                recoveryCard(for: failureReason)
+                            }
+                            stepHelp
+                        }
+                        .frame(maxWidth: .infinity, alignment: .topLeading)
+                        Spacer(minLength: 0)
+                            .frame(maxHeight: .infinity)
+                    }
+                    .padding(.horizontal, OnboardingStyle.panePadding)
+                    .padding(.top, 20)
+                    .padding(.bottom, 8)
+                    .frame(minHeight: proxy.size.height)
+                }
+                .scrollIndicators(.hidden)
+            }
+
+            HStack(alignment: .center, spacing: 14) {
+                if let previous = previousStep {
+                    onboardingActionButton(id: "back") {
+                        goBack(to: previous)
+                    } label: {
                         Text(verbatim: localization.text("onboarding.action.back"))
-                    } icon: {
-                        Image(systemName: "arrow.left")
+                            .frame(minWidth: 56)
                     }
-                        .font(.system(size: 13, weight: .medium))
+                    .buttonStyle(.bordered)
+                    .controlSize(.large)
+                    .accessibilityIdentifier("onboarding.back")
                 }
-                .buttonStyle(.plain)
-                .onboardingFocusEffectDisabled()
-                .accessibilityIdentifier("onboarding.back")
-                .padding(.bottom, 24)
-            } else {
-                Color.clear.frame(height: 40)
-            }
 
-            ScrollView(.vertical) {
-                VStack(alignment: .leading, spacing: OnboardingStyle.pageSpacing) {
-                    stepContent
-                    if let failureReason, shouldShowStandaloneRecoveryCard(failureReason) {
-                        recoveryCard(for: failureReason)
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .topLeading)
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .scrollIndicators(.hidden)
-
-            HStack(alignment: .center, spacing: 16) {
-                VStack(alignment: .leading, spacing: 5) {
-                    if settings.onboardingStep == .voiceTool && !canContinue {
-                        Text(verbatim: voiceToolContinueHint)
-                            .font(.system(size: 12))
-                            .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .layoutPriority(1)
+                Text(verbatim: continueHint ?? "")
+                    .font(.system(size: 12))
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.trailing)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
 
                 onboardingActionButton(id: "continue", action: continueFlow) {
                     Text(localization.text(primaryActionKey))
-                        .font(.system(size: 14, weight: .semibold))
-                        .frame(minWidth: 118)
+                        .fontWeight(.semibold)
+                        .frame(minWidth: 110)
                         .fixedSize(horizontal: true, vertical: false)
                 }
                 .buttonStyle(.borderedProminent)
@@ -669,12 +778,28 @@ struct OnboardingView: View {
                 .disabled(!canContinue)
                 .accessibilityIdentifier("onboarding.continue")
             }
-            .padding(.top, 14)
+            .padding(.horizontal, OnboardingStyle.panePadding)
+            .padding(.top, 12)
+            .padding(.bottom, 24)
         }
-        .padding(.top, 28)
-        .padding(.horizontal, 48)
-        .padding(.bottom, 28)
-        .background(Color(nsColor: .windowBackgroundColor))
+    }
+
+    /// The first and the last page have no task, so they stand in the middle.
+    private var isCoverPage: Bool {
+        settings.onboardingStep == .welcome || settings.onboardingStep == .complete
+    }
+
+    /// Says what is missing when that is easy to overlook on the page.
+    private var continueHint: String? {
+        guard !canContinue else { return nil }
+        switch settings.onboardingStep {
+        case .voiceTool:
+            return voiceToolContinueHint
+        case .voiceTest where verifiedTranscriptionAppeared && !voiceTestChecklistCompleted:
+            return localization.text("onboarding.voice_test.configuration.detail")
+        default:
+            return nil
+        }
     }
 
     @ViewBuilder
@@ -701,415 +826,345 @@ struct OnboardingView: View {
         }
     }
 
-    private var welcomeContent: some View {
-        VStack(alignment: .leading, spacing: OnboardingStyle.pageSpacing) {
-            onboardingPageHeader(
-                "onboarding.welcome.title",
-                detailKey: "onboarding.welcome.detail"
-            )
-
-            VStack(alignment: .leading, spacing: OnboardingStyle.cardSpacing) {
-                featureLine("waveform", "onboarding.welcome.feature.voice")
-                featureLine("rectangle.and.hand.point.up.left", "onboarding.welcome.feature.controls")
-                featureLine("checkmark.shield", "onboarding.welcome.feature.verify")
+    /// Explanations and repairs that are only needed when a page does not go as it should.
+    @ViewBuilder
+    private var stepHelp: some View {
+        if let help = stepHelpDetail {
+            moreOptions("onboarding.help.title") {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(verbatim: help)
+                        .font(.system(size: 12))
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    HStack(spacing: 10) {
+                        if let failure = failureInHelp {
+                            recoveryButton(for: failure)
+                                .buttonStyle(.bordered)
+                        }
+                        // The card of a problem has the same button.
+                        if failureReason.map(isProblem) != true {
+                            copyDiagnosticsButton
+                        }
+                    }
+                }
             }
         }
     }
 
-    private func onboardingPageHeader(
-        _ titleKey: String,
-        detailKey: String
-    ) -> some View {
-        VStack(alignment: .leading, spacing: OnboardingStyle.headerSpacing) {
-            onboardingTitle(titleKey)
-            Text(verbatim: localization.text(detailKey))
-                .font(.system(size: 14))
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+    private var stepHelpDetail: String? {
+        switch settings.onboardingStep {
+        case .permissions:
+            return localization.text("onboarding.permissions.help")
+        case .remote:
+            return localization.text("onboarding.recovery.remote.button_not_ready.detail")
+        case .audio:
+            return localization.text("onboarding.audio.help")
+        case .controls:
+            return localization.text("onboarding.recovery.controls.not_confirmed.detail")
+        case .welcome, .remoteAvailability, .voiceTool, .voiceTest, .complete:
+            return nil
         }
+    }
+
+    /// A repair that helps only if the user has already tried what the page asks for.
+    private var failureInHelp: FirstUseFailureReason? {
+        guard let failureReason, !isProblem(failureReason) else { return nil }
+        switch failureReason {
+        case .remoteButtonNotReady, .controlsNotConfirmed, .audioNoOutputDevice:
+            return failureReason
+        default:
+            return nil
+        }
+    }
+
+    private func moreOptions<Content: View>(
+        _ titleKey: String,
+        summary: String? = nil,
+        isOpen: Bool = false,
+        @ViewBuilder content: () -> Content
+    ) -> some View {
+        MoreOptions(
+            localization.text(titleKey),
+            summary: summary,
+            isOpen: isOpen || previewState.opensMoreOptions,
+            content: content
+        )
+        .padding(.horizontal, 16)
+        .padding(.top, 2)
+    }
+
+    private var welcomeContent: some View {
+        VStack(alignment: .leading, spacing: OnboardingStyle.pageSpacing) {
+            onboardingPageHeader(
+                "onboarding.welcome.title",
+                detail: localization.text("onboarding.welcome.detail")
+            )
+
+            ContentCard {
+                VStack(alignment: .leading, spacing: 14) {
+                    featureLine("waveform", "onboarding.welcome.feature.voice")
+                    featureLine("rectangle.and.hand.point.up.left", "onboarding.welcome.feature.controls")
+                    featureLine("laptopcomputer", "onboarding.welcome.feature.no_remote")
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+    }
+
+    private func onboardingPageHeader(_ titleKey: String, detail: String? = nil) -> some View {
+        VStack(alignment: .leading, spacing: 5) {
+            Text(localization.text(titleKey))
+                .font(.system(size: 24, weight: .semibold))
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            if let detail {
+                Text(verbatim: detail)
+                    .font(.system(size: 13))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(.bottom, 4)
     }
 
     private var voiceToolContent: some View {
         VStack(alignment: .leading, spacing: OnboardingStyle.pageSpacing) {
             onboardingPageHeader(
                 "onboarding.voice_tool.title",
-                detailKey: "onboarding.voice_tool.detail"
+                detail: localization.text("onboarding.voice_tool.detail")
             )
 
-            if allRecognizedVoiceToolsUnavailable {
-                HStack(alignment: .top, spacing: 10) {
-                    Image(systemName: "exclamationmark.triangle.fill")
-                        .font(.system(size: 16, weight: .medium))
-                        .foregroundStyle(Color.orange)
-                    Text(verbatim: localization.text("onboarding.voice_tool.none_detected"))
-                        .font(.system(size: 12))
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .padding(OnboardingStyle.cardPadding)
-                .frame(width: OnboardingStyle.voiceToolColumnWidth, alignment: .leading)
-                .background(
-                    Color.orange.opacity(0.07),
-                    in: RoundedRectangle(cornerRadius: OnboardingStyle.cardCornerRadius)
-                )
-                .overlay {
-                    RoundedRectangle(cornerRadius: OnboardingStyle.cardCornerRadius)
-                        .stroke(Color.orange.opacity(0.25), lineWidth: 1)
+            ContentCard {
+                VStack(alignment: .leading, spacing: OnboardingStyle.tileSpacing) {
+                    ForEach(visibleVoiceTools) { tool in
+                        voiceToolCard(for: tool)
+                    }
+                    if allRecognizedVoiceToolsUnavailable {
+                        Text(verbatim: localization.text("onboarding.voice_tool.none_detected"))
+                            .font(.system(size: 12))
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.top, 2)
+                    }
                 }
             }
 
-            VStack(spacing: OnboardingStyle.cardSpacing) {
-                ForEach(visibleVoiceTools) { tool in
-                    let showsAutoSwitch = tool == .other && settings.onboardingVoiceTool == .other
-                    VStack(alignment: .leading, spacing: 8) {
-                        voiceToolCard(for: tool)
-                        if showsAutoSwitch {
-                            automaticInputSourceCard
-                        }
-                    }
-                    .zIndex(showsAutoSwitch ? 1 : 0)
-                }
+            if settings.onboardingVoiceTool == .other {
+                automaticInputSourceSection
             }
-            .frame(width: OnboardingStyle.voiceToolColumnWidth, alignment: .leading)
         }
     }
 
+    /// Stays open once it needed attention, so that fixing it does not close it under the pointer.
+    private var automaticInputSourceSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            moreOptions(
+                "voice_input.auto_switch.title",
+                summary: automaticInputSourceSummary,
+                isOpen: automaticInputSourceNeededAttention
+            ) {
+                automaticInputSourceCard
+            }
+            .id(automaticInputSourceNeededAttention)
+
+            if let warning = automaticInputSourceWarningText {
+                checkRow(title: warning, state: .problem)
+                    .padding(.horizontal, 12)
+            }
+        }
+        .onChange(of: automaticInputSourceConfigurationValid) { valid in
+            if !valid { automaticInputSourceNeededAttention = true }
+        }
+    }
+
+    private var automaticInputSourceSummary: String {
+        settings.automaticInputSourceSwitchEnabled
+            ? automaticInputSourceTargetDisplayText
+            : localization.text("audio.backup_microphone.status.off")
+    }
+
     private var remoteAvailabilityContent: some View {
-        let physicalColumns = [GridItem(.flexible())]
-        return VStack(alignment: .leading, spacing: OnboardingStyle.pageSpacing) {
+        VStack(alignment: .leading, spacing: OnboardingStyle.pageSpacing) {
             onboardingPageHeader(
                 "onboarding.control_source.title",
-                detailKey: "onboarding.control_source.detail"
+                detail: localization.text("onboarding.control_source.detail")
             )
 
-            Text(verbatim: localization.text("onboarding.control_source.hardware"))
-                .font(.system(size: 13, weight: .semibold))
-
-            LazyVGrid(
-                columns: physicalColumns,
-                spacing: 8
-            ) {
-                ForEach(OnboardingXiaomiRemoteModel.allCases) { remoteModel in
-                    physicalRemoteCard(remoteModel)
+            ContentCard {
+                VStack(spacing: OnboardingStyle.tileSpacing) {
+                    ForEach(OnboardingXiaomiRemoteModel.allCases) { remoteModel in
+                        physicalRemoteCard(remoteModel)
+                    }
+                    noRemoteCard
                 }
             }
-
-            noRemoteCard
         }
     }
 
     private func physicalRemoteCard(_ remoteModel: OnboardingXiaomiRemoteModel) -> some View {
-        remoteChoiceCard(
+        let isSelected = settings.onboardingControlSource == .xiaomiRemote &&
+            settings.onboardingXiaomiRemoteModel == remoteModel
+        return choiceButton(
             id: "control-source.xiaomi_remote.\(remoteModel.rawValue)",
-            titleKey: remoteModel.titleKey,
-            detailKey: remoteModel.detailKey,
-            isSelected: settings.onboardingControlSource == .xiaomiRemote &&
-                settings.onboardingXiaomiRemoteModel == remoteModel,
-            action: { selectXiaomiRemote(remoteModel) },
-            thumbnail: { physicalCardThumbnail(remoteModel) }
-        )
+            title: localization.text(remoteModel.titleKey),
+            detail: localization.text(remoteModel.detailKey),
+            isSelected: isSelected,
+            action: { selectXiaomiRemote(remoteModel) }
+        ) {
+            physicalCardThumbnail(remoteModel)
+        }
+        .onboardingTile(isSelected: isSelected)
     }
 
     private var noRemoteCard: some View {
-        remoteChoiceCard(
+        choiceButton(
             id: "control-source.no_remote",
-            titleKey: "onboarding.control_source.no_remote.title",
-            detailKey: "onboarding.control_source.no_remote.detail",
+            title: localization.text("onboarding.control_source.no_remote.title"),
+            detail: localization.text("onboarding.control_source.no_remote.detail"),
             isSelected: usesNoRemote,
-            action: selectNoRemote,
-            thumbnail: {
-                OnboardingIconBadge(systemName: "laptopcomputer", size: 36, cornerRadius: 10)
-            }
-        )
+            action: selectNoRemote
+        ) {
+            OnboardingIconBadge(systemName: "laptopcomputer")
+                .frame(width: 40, height: 56)
+        }
+        .onboardingTile(isSelected: usesNoRemote)
     }
 
-    private func remoteChoiceCard<Thumbnail: View>(
+    /// One answer to the question of the page.
+    private func choiceButton<Leading: View>(
         id: String,
-        titleKey: String,
-        detailKey: String,
+        title: String,
+        detail: String? = nil,
+        note: String? = nil,
         isSelected: Bool,
         action: @escaping () -> Void,
-        @ViewBuilder thumbnail: () -> Thumbnail
+        @ViewBuilder leading: () -> Leading
     ) -> some View {
-        let thumbnail = thumbnail()
+        let leading = leading()
         return onboardingActionButton(id: id, action: action) {
             HStack(alignment: .center, spacing: 12) {
-                thumbnail
+                leading
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(localization.text(titleKey))
-                        .font(.system(size: 13, weight: .semibold))
-                        .lineLimit(1)
-                        .truncationMode(.tail)
-                        .layoutPriority(1)
-                    Text(localization.text(detailKey))
-                        .font(.system(size: 12))
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.leading)
-                        .lineLimit(2)
+                    Text(verbatim: title)
+                        .font(.system(size: 13, weight: .medium))
+                    if let detail {
+                        Text(verbatim: detail)
+                            .font(.system(size: 12))
+                            .foregroundStyle(.secondary)
+                    }
+                    if let note {
+                        Text(verbatim: note)
+                            .font(.system(size: 12, weight: .medium))
+                            .foregroundStyle(Color.orange)
+                    }
                 }
-                Spacer(minLength: 4)
-                Image(systemName: isSelected
-                    ? "checkmark.circle.fill"
-                    : "circle")
-                    .font(.system(size: 18))
-                    .foregroundStyle(isSelected
-                        ? Color.accentColor
-                        : Color.secondary)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                    .font(.system(size: 17))
+                    .foregroundStyle(isSelected ? Color.accentColor : Color.secondary)
+                    .accessibilityHidden(true)
             }
-            .padding(OnboardingStyle.cardPadding)
-            .frame(
-                maxWidth: .infinity,
-                minHeight: 84,
-                alignment: .center
-            )
-            .background(
-                isSelected
-                    ? Color.accentColor.opacity(0.09)
-                    : Color.primary.opacity(0.035),
-                in: RoundedRectangle(cornerRadius: OnboardingStyle.cardCornerRadius)
-            )
-            .overlay {
-                RoundedRectangle(cornerRadius: OnboardingStyle.cardCornerRadius)
-                    .stroke(
-                        isSelected
-                            ? Color.accentColor.opacity(0.65)
-                            : Color.primary.opacity(0.08),
-                        lineWidth: isSelected ? OnboardingStyle.selectedBorderWidth : 1
-                    )
-            }
+            .padding(OnboardingStyle.tilePadding)
+            .contentShape(RoundedRectangle(cornerRadius: OnboardingStyle.tileCornerRadius))
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     @ViewBuilder
     private func physicalCardThumbnail(_ remoteModel: OnboardingXiaomiRemoteModel) -> some View {
-        let photoKind = OnboardingRemotePhotoKind.resolve(
-            source: .xiaomiRemote,
-            selectedModel: nil,
-            onboardingXiaomiModel: remoteModel
-        )
-        if case let .bundled(resourceName) = photoKind,
-           let image = bundledRemoteImage(resourceName: resourceName) {
-            Image(nsImage: image)
-                .resizable()
-                .scaledToFit()
-                .frame(width: 36, height: 60)
-                .clipShape(RoundedRectangle(cornerRadius: 8))
+        if let image = remoteThumbnail(remoteModel.model) {
+            Image(nsImage: image).accessibilityHidden(true)
         } else {
-            OnboardingIconBadge(
-                systemName: "appletvremote.gen4.fill",
-                size: 34,
-                cornerRadius: 10
-            )
+            OnboardingIconBadge(systemName: "appletvremote.gen4.fill")
+                .frame(width: 40, height: 66)
         }
     }
 
-    @ViewBuilder
     private func voiceToolCard(for tool: OnboardingVoiceTool) -> some View {
         let isSelected = settings.onboardingVoiceTool == tool
 
-        VStack(alignment: .leading, spacing: 4) {
-            onboardingActionButton(id: "voice-tool.\(tool.rawValue)") {
-                selectVoiceTool(tool)
-            } label: {
-                HStack(alignment: .center, spacing: 12) {
-                    OnboardingIconBadge(systemName: voiceToolIcon(tool))
-
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(localization.text(tool.titleKey))
-                            .font(.system(size: 14, weight: .semibold))
-                            .foregroundStyle(.primary)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Text(localization.text(tool.detailKey))
-                            .font(.system(size: 12))
-                            .foregroundStyle(.secondary)
-                            .multilineTextAlignment(.leading)
-                            .fixedSize(horizontal: false, vertical: true)
-                        if voiceToolAvailability[tool] == .notInstalled {
-                            Text(verbatim: localization.text("onboarding.voice_tool.status.not_installed"))
-                                .font(.system(size: 12, weight: .medium))
-                                .foregroundStyle(.orange)
-                                .lineLimit(1)
-                        }
-                    }
-                    Spacer(minLength: 0)
-                    Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                        .font(.system(size: 18))
-                        .foregroundStyle(isSelected ? Color.accentColor : Color.secondary)
-                }
-                .padding(.horizontal, OnboardingStyle.cardPadding)
-                .padding(.top, OnboardingStyle.cardPadding)
-                .padding(.bottom, tool == .vokie ? 6 : OnboardingStyle.cardPadding)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(RoundedRectangle(cornerRadius: OnboardingStyle.cardCornerRadius))
+        return VStack(alignment: .leading, spacing: 0) {
+            choiceButton(
+                id: "voice-tool.\(tool.rawValue)",
+                title: localization.text(tool.titleKey),
+                detail: localization.text(tool.detailKey),
+                note: voiceToolAvailability[tool] == .notInstalled
+                    ? localization.text("onboarding.voice_tool.status.not_installed")
+                    : nil,
+                isSelected: isSelected,
+                action: { selectVoiceTool(tool) }
+            ) {
+                OnboardingIconBadge(systemName: voiceToolIcon(tool))
             }
-            .buttonStyle(.plain)
 
             if tool == .vokie {
                 onboardingLink(id: "voice-tool.vokie.website", destination: AppLinks.vokieWebsite) {
                     Text(verbatim: localization.text("onboarding.voice_tool.vokie.website"))
                 }
-                .font(.system(size: 12, weight: .semibold))
-                .padding(.leading, OnboardingStyle.cardPadding + OnboardingStyle.iconBadgeSize + 12)
-                .padding(.bottom, OnboardingStyle.cardPadding)
+                .font(.system(size: 12, weight: .medium))
+                .padding(.leading, OnboardingStyle.tilePadding + 32 + 12)
+                .padding(.top, -8)
+                .padding(.bottom, OnboardingStyle.tilePadding)
             }
         }
-        .background(
-            isSelected
-                ? Color.accentColor.opacity(0.09)
-                : Color.primary.opacity(0.035),
-            in: RoundedRectangle(cornerRadius: OnboardingStyle.cardCornerRadius)
-        )
-        .overlay {
-            RoundedRectangle(cornerRadius: OnboardingStyle.cardCornerRadius)
-                .strokeBorder(
-                    isSelected
-                        ? Color.accentColor.opacity(0.65)
-                        : Color.primary.opacity(0.08),
-                    lineWidth: isSelected ? OnboardingStyle.selectedBorderWidth : 1
-                )
-        }
+        .onboardingTile(isSelected: isSelected)
     }
 
     private var automaticInputSourceCard: some View {
         let blocked = model.isVoiceTriggerShortcutEditingBlocked
         let enabled = settings.automaticInputSourceSwitchEnabled
-        let warningText = automaticInputSourceWarningText
 
-        return VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .center, spacing: 8) {
+        return VStack(alignment: .leading, spacing: 10) {
+            onboardingToggle(
+                id: "voice-tool.auto-switch",
+                isOn: Binding(
+                    get: { settings.automaticInputSourceSwitchEnabled },
+                    set: { _ in toggleOnboardingAutomaticInputSourceSwitch() }
+                )
+            ) {
                 Text(verbatim: localization.text("voice_input.auto_switch.title"))
-                    .font(.system(size: 13, weight: .semibold))
-                Spacer(minLength: 4)
-                onboardingActionButton(id: "voice-tool.auto-switch", action: toggleOnboardingAutomaticInputSourceSwitch) {
-                    Capsule()
-                        .fill(enabled ? Color.accentColor : Color.secondary.opacity(0.25))
-                        .frame(width: 34, height: 20)
-                        .overlay(alignment: enabled ? .trailing : .leading) {
-                            Circle()
-                                .fill(.white)
-                                .frame(width: 16, height: 16)
-                                .shadow(color: .black.opacity(0.16), radius: 1, y: 1)
-                                .padding(2)
-                        }
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(localization.text("voice_input.auto_switch.title"))
-                .accessibilityValue(automaticInputSourceAccessibilityStatus)
-                .disabled(blocked)
+                    .font(.system(size: 13, weight: .medium))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .toggleStyle(.switch)
+            .controlSize(.small)
+            .accessibilityHint(automaticInputSourceAccessibilityStatus)
+
+            automaticInputSourceRow("onboarding.voice_tool.input_source.current") {
+                Text(verbatim: currentInputSourceDisplayName)
+                    .font(.system(size: 12, weight: .medium))
+                    .lineLimit(1)
             }
 
-            HStack(alignment: .center, spacing: 8) {
-                Text(verbatim: localization.text("onboarding.voice_tool.input_source.current"))
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundStyle(.secondary)
-                Spacer(minLength: 8)
-                HStack(spacing: 5) {
-                    Circle()
-                        .fill(Color.accentColor.opacity(0.8))
-                        .frame(width: 5, height: 5)
-                    Text(verbatim: currentInputSourceDisplayName)
-                        .font(.system(size: 12, weight: .medium))
-                        .foregroundStyle(.primary)
-                        .lineLimit(1)
-                }
-            }
-
-            HStack(alignment: .center, spacing: 8) {
-                Text(verbatim: localization.text("voice_input.auto_switch.target_label"))
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundStyle(.secondary)
-                Spacer(minLength: 8)
-                if enabled {
+            if enabled {
+                automaticInputSourceRow("voice_input.auto_switch.target_label") {
                     onboardingActionButton(id: "voice-tool.auto-target") {
                         isInputSourceListExpanded.toggle()
                     } label: {
                         HStack(spacing: 6) {
                             Text(verbatim: automaticInputSourceTargetDisplayText)
-                                .font(.system(size: 12, weight: .medium))
-                                .foregroundStyle(automaticInputSourceTargetUnavailable ? Color.orange : Color.primary)
                                 .lineLimit(1)
                             Image(systemName: "chevron.down")
                                 .font(.system(size: 9, weight: .semibold))
                                 .foregroundStyle(.secondary)
                                 .rotationEffect(.degrees(isInputSourceListExpanded ? 180 : 0))
                         }
-                        .padding(.horizontal, 10)
-                        .frame(minHeight: 28)
-                        .background(
-                            Color(nsColor: .textBackgroundColor),
-                            in: RoundedRectangle(cornerRadius: 7)
-                        )
-                        .overlay {
-                            RoundedRectangle(cornerRadius: 7)
-                                .stroke(
-                                    automaticInputSourceTargetUnavailable
-                                        ? Color.orange.opacity(0.55)
-                                        : Color(nsColor: .separatorColor),
-                                    lineWidth: 1
-                                )
-                        }
-                        .contentShape(Rectangle())
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundStyle(automaticInputSourceTargetUnavailable ? Color.orange : Color.primary)
                     }
-                    .buttonStyle(.plain)
-                    .disabled(blocked)
+                    .buttonStyle(.bordered)
                     .accessibilityLabel(localization.text("voice_input.auto_switch.target_label"))
                     .accessibilityValue(automaticInputSourceTargetDisplayText)
                     .accessibilityAddTraits(isInputSourceListExpanded ? .isSelected : [])
-                    .background(
-                        OnboardingWindowRectReader { frame in
-                            if inputSourceTargetWindowFrame != frame {
-                                inputSourceTargetWindowFrame = frame
-                            }
-                        }
-                    )
-                } else {
-                    HStack(spacing: 5) {
-                        Text(verbatim: localization.text("voice_input.auto_switch.disabled_target"))
-                            .font(.system(size: 12))
-                            .foregroundStyle(.tertiary)
-                        Image(systemName: "chevron.down")
-                            .font(.system(size: 9, weight: .semibold))
-                            .foregroundStyle(.tertiary)
-                    }
                 }
-            }
-            .frame(height: 28)
-            .overlay(alignment: .topLeading) {
-                if enabled && isInputSourceListExpanded {
+
+                if isInputSourceListExpanded {
                     inputSourceDropdownList
-                        .background(
-                            OnboardingWindowRectReader { frame in
-                                if inputSourceDropdownWindowFrame != frame {
-                                    inputSourceDropdownWindowFrame = frame
-                                }
-                            }
-                        )
-                        .padding(.top, 32)
                 }
-            }
-            .zIndex(2)
 
-            if let warningText {
-                HStack(alignment: .top, spacing: 6) {
-                    Image(systemName: "exclamationmark.triangle.fill")
-                        .font(.system(size: 11, weight: .medium))
-                    Text(verbatim: warningText)
-                        .font(.system(size: 12))
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .foregroundStyle(Color.orange)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 6)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Color.orange.opacity(0.08), in: RoundedRectangle(cornerRadius: 8))
-                .overlay {
-                    RoundedRectangle(cornerRadius: 8)
-                        .stroke(Color.orange.opacity(0.28), lineWidth: 1)
-                }
-            }
-
-            if enabled {
                 onboardingToggle(
                     id: "voice-tool.auto-restore",
                     isOn: Binding(
@@ -1123,32 +1178,35 @@ struct OnboardingView: View {
                 }
                 .toggleStyle(.checkbox)
                 .controlSize(.small)
-                .disabled(blocked)
             }
         }
-        .padding(OnboardingStyle.cardPadding)
-        .frame(width: OnboardingStyle.voiceToolColumnWidth, alignment: .leading)
-        .background(
-            Color.primary.opacity(0.035),
-            in: RoundedRectangle(cornerRadius: OnboardingStyle.cardCornerRadius)
-        )
-        .overlay {
-            RoundedRectangle(cornerRadius: OnboardingStyle.cardCornerRadius)
-                .stroke(Color.primary.opacity(0.08), lineWidth: 1)
-        }
+        .padding(OnboardingStyle.tilePadding)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .onboardingTile()
         .opacity(blocked ? 0.55 : 1)
         .disabled(blocked)
-        .zIndex(3)
         .onExitCommand {
             isInputSourceListExpanded = false
         }
     }
 
+    private func automaticInputSourceRow<Value: View>(
+        _ titleKey: String,
+        @ViewBuilder value: () -> Value
+    ) -> some View {
+        HStack(alignment: .center, spacing: 8) {
+            Text(verbatim: localization.text(titleKey))
+                .font(.system(size: 12))
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            value()
+        }
+    }
+
+    /// The list opens inside the page, so it is never cut off at the edge of the scrolling area.
     private var inputSourceDropdownList: some View {
         let rowHeight: CGFloat = 28
-        let rowSpacing: CGFloat = 2
         let maxRows = OnboardingStyle.inputSourceListMaxVisibleRows
-        let maxScrollHeight = CGFloat(maxRows) * rowHeight + CGFloat(maxRows - 1) * rowSpacing
 
         return Group {
             if availableInputSources.isEmpty {
@@ -1159,7 +1217,7 @@ struct OnboardingView: View {
                     .frame(height: rowHeight)
                     .frame(maxWidth: .infinity, alignment: .leading)
             } else {
-                let rows = VStack(spacing: rowSpacing) {
+                let rows = VStack(spacing: 0) {
                     ForEach(Array(availableInputSources.enumerated()), id: \.element.id) { index, source in
                         let selected = source.id == settings.automaticInputSourceTargetID
                         onboardingActionButton(id: "voice-tool.auto-source.\(index)") {
@@ -1172,17 +1230,12 @@ struct OnboardingView: View {
                                 Spacer(minLength: 12)
                                 if selected {
                                     Image(systemName: "checkmark")
-                                        .font(.system(size: 11, weight: .semibold))
+                                        .font(.system(size: 12, weight: .semibold))
                                         .foregroundStyle(Color.accentColor)
                                 }
                             }
                             .padding(.horizontal, 10)
                             .frame(height: rowHeight)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(
-                                selected ? Color.accentColor.opacity(0.10) : Color.clear,
-                                in: RoundedRectangle(cornerRadius: 6)
-                            )
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
@@ -1193,7 +1246,7 @@ struct OnboardingView: View {
                     ScrollView(.vertical) {
                         rows
                     }
-                    .frame(height: maxScrollHeight)
+                    .frame(height: CGFloat(maxRows) * rowHeight)
                     .scrollIndicators(.visible)
                 } else {
                     rows
@@ -1201,13 +1254,7 @@ struct OnboardingView: View {
             }
         }
         .padding(4)
-        .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color(nsColor: .textBackgroundColor), in: RoundedRectangle(cornerRadius: 8))
-        .overlay {
-            RoundedRectangle(cornerRadius: 8)
-                .stroke(Color(nsColor: .separatorColor), lineWidth: 1)
-        }
-        .shadow(color: .black.opacity(0.12), radius: 8, y: 3)
     }
 
     private var automaticInputSourceTargetAvailable: Bool {
@@ -1274,33 +1321,6 @@ struct OnboardingView: View {
         return source.name
     }
 
-    private func syncInputSourceOutsideClickMonitor() {
-        if isInputSourceListExpanded {
-            guard inputSourceOutsideClickMonitor == nil else { return }
-            inputSourceOutsideClickMonitor = NSEvent.addLocalMonitorForEvents(
-                matching: [.leftMouseDown, .rightMouseDown]
-            ) { event in
-                guard isInputSourceListExpanded else { return event }
-                let location = event.locationInWindow
-                if inputSourceDropdownWindowFrame.contains(location)
-                    || inputSourceTargetWindowFrame.contains(location) {
-                    return event
-                }
-                isInputSourceListExpanded = false
-                return event
-            }
-        } else {
-            removeInputSourceOutsideClickMonitor()
-        }
-    }
-
-    private func removeInputSourceOutsideClickMonitor() {
-        if let monitor = inputSourceOutsideClickMonitor {
-            NSEvent.removeMonitor(monitor)
-            inputSourceOutsideClickMonitor = nil
-        }
-    }
-
     private func refreshInputSourceState() {
         let snapshot: OnboardingInputSourceSnapshot
         if let inputSourceSnapshotOverride {
@@ -1343,112 +1363,83 @@ struct OnboardingView: View {
 
     private func inputMethodGuide(for tool: OnboardingVoiceTool) -> some View {
         let steps = inputMethodGuideSteps(for: tool)
-        let selectedIndex = selectedInputMethodGuideStep.flatMap { index in
-            steps.indices.contains(index) ? index : nil
-        }
+        let nextIndex = steps.firstIndex { !completedInputMethodGuideSteps.contains($0.id) }
 
-        return VStack(alignment: .leading, spacing: 14) {
-            VStack(alignment: .leading, spacing: 5) {
-                Text(localization.text("onboarding.voice_tool.guide.title"))
-                    .font(.system(size: 15, weight: .semibold))
-                Text(localization.text("onboarding.voice_tool.guide.detail"))
+        return ContentCard {
+            VStack(alignment: .leading, spacing: OnboardingStyle.tileSpacing) {
+                CardHeading(
+                    title: localization.text("onboarding.voice_tool.guide.title"),
+                    detail: localization.text("onboarding.voice_tool.guide.detail")
+                )
+                .padding(.bottom, 6)
+
+                ForEach(Array(steps.enumerated()), id: \.element.id) { index, step in
+                    let isOpen = selectedInputMethodGuideStep == index
+                    let isCompleted = completedInputMethodGuideSteps.contains(step.id)
+                    VStack(alignment: .leading, spacing: 0) {
+                        onboardingActionButton(id: "input-guide.\(index)") {
+                            selectedInputMethodGuideStep = isOpen ? nil : index
+                            completedInputMethodGuideSteps.insert(step.id)
+                        } label: {
+                            HStack(alignment: .center, spacing: 10) {
+                                if isCompleted {
+                                    OnboardingCheckIcon(state: .done)
+                                } else {
+                                    stepNumber(index + 1, isNext: index == nextIndex)
+                                }
+                                Text(localization.text(step.titleKey))
+                                    .font(.system(size: 13, weight: .medium))
+                                    .multilineTextAlignment(.leading)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                Image(systemName: "chevron.right")
+                                    .font(.system(size: 11, weight: .semibold))
+                                    .foregroundStyle(.secondary)
+                                    .rotationEffect(.degrees(isOpen ? 90 : 0))
+                                    .accessibilityHidden(true)
+                            }
+                            .padding(OnboardingStyle.tilePadding)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(isOpen ? .isSelected : [])
+                        .accessibilityValue(
+                            isCompleted ? localization.text("onboarding.voice_tool.guide.opened") : ""
+                        )
+
+                        if isOpen {
+                            inputMethodGuideContent(step.content)
+                                .padding(.horizontal, OnboardingStyle.tilePadding)
+                                .padding(.bottom, OnboardingStyle.tilePadding)
+                        }
+                    }
+                    .onboardingTile()
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func inputMethodGuideContent(_ content: OnboardingInputMethodGuideStep.Content) -> some View {
+        switch content {
+        case let .screenshot(resourceName):
+            onboardingGuideScreenshot(resourceName: resourceName)
+        case let .screenshotGroup(items):
+            onboardingGuideScreenshotGroup(items)
+        case let .instruction(systemImage, detailKey):
+            HStack(alignment: .center, spacing: 12) {
+                OnboardingIconBadge(systemName: systemImage)
+                Text(verbatim: localization.text(detailKey))
                     .font(.system(size: 12))
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
-
-            LazyVGrid(
-                columns: [
-                    GridItem(.flexible(), spacing: 8, alignment: .top),
-                    GridItem(.flexible(), alignment: .top),
-                ],
-                spacing: 8
-            ) {
-                ForEach(Array(steps.enumerated()), id: \.element.id) { index, step in
-                    let isCompleted = completedInputMethodGuideSteps.contains(step.id)
-                    onboardingActionButton(id: "input-guide.\(index)") {
-                        selectedInputMethodGuideStep = index
-                        completedInputMethodGuideSteps.insert(step.id)
-                    } label: {
-                        HStack(alignment: .center, spacing: 8) {
-                            Group {
-                                if isCompleted {
-                                    Image(systemName: "checkmark")
-                                        .font(.system(size: 11, weight: .bold))
-                                } else {
-                                    Text("\(step.id)")
-                                        .font(.system(size: 12, weight: .bold))
-                                }
-                            }
-                                .frame(width: 22, height: 22)
-                                .background(
-                                    isCompleted
-                                        ? Color.green
-                                        : selectedIndex == index
-                                        ? Color.accentColor
-                                        : Color.primary.opacity(0.08),
-                                    in: Circle()
-                                )
-                                .foregroundStyle(
-                                    isCompleted || selectedIndex == index ? Color.white : Color.primary
-                                )
-                            Text(localization.text(step.titleKey))
-                                .font(.system(size: 12, weight: .medium))
-                                .foregroundStyle(.primary)
-                                .multilineTextAlignment(.leading)
-                                .fixedSize(horizontal: false, vertical: true)
-                                .frame(maxHeight: .infinity, alignment: .center)
-                            Spacer(minLength: 0)
-                        }
-                        .padding(.horizontal, 10)
-                        .frame(minHeight: 54)
-                        .background(
-                            selectedIndex == index
-                                ? Color.accentColor.opacity(0.09)
-                                : Color.primary.opacity(0.035),
-                            in: RoundedRectangle(cornerRadius: OnboardingStyle.cardCornerRadius)
-                        )
-                        .overlay {
-                            RoundedRectangle(cornerRadius: OnboardingStyle.cardCornerRadius)
-                                .stroke(
-                                    selectedIndex == index
-                                        ? Color.accentColor.opacity(0.55)
-                                        : Color.primary.opacity(0.08),
-                                    lineWidth: 1
-                                )
-                        }
-                    }
-                    .buttonStyle(.plain)
-                }
+        case .systemFunctionKey:
+            VStack(alignment: .leading, spacing: 12) {
+                onboardingGuideScreenshot(resourceName: "system-fn", maxHeight: 150)
+                systemFunctionKeyStatus
             }
-
-            if let selectedIndex {
-                switch steps[selectedIndex].content {
-                case let .screenshot(resourceName):
-                    onboardingGuideScreenshot(resourceName: resourceName)
-                case let .screenshotGroup(items):
-                    onboardingGuideScreenshotGroup(items)
-                case let .instruction(systemImage, detailKey):
-                    onboardingGuideInstruction(systemImage: systemImage, detailKey: detailKey)
-                case .systemFunctionKey:
-                    systemFunctionKeyInstruction
-                }
-            } else {
-                Text(verbatim: localization.text("onboarding.voice_tool.guide.select_step"))
-                    .font(.system(size: 13, weight: .medium))
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, minHeight: 120, alignment: .center)
-                    .background(
-                        Color.primary.opacity(0.035),
-                        in: RoundedRectangle(cornerRadius: OnboardingStyle.cardCornerRadius)
-                    )
-            }
-        }
-        .padding(16)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
-        .overlay {
-            RoundedRectangle(cornerRadius: 14)
-                .stroke(Color.primary.opacity(0.08), lineWidth: 1)
         }
     }
 
@@ -1463,7 +1454,7 @@ struct OnboardingView: View {
                     onboardingGuideScreenshot(
                         resourceName: item.resourceName,
                         actionID: "guide.screenshot.zoom.\(item.id)",
-                        maxHeight: 180
+                        maxHeight: 150
                     )
                 }
             }
@@ -1491,7 +1482,7 @@ struct OnboardingView: View {
                         }
                         .overlay(alignment: .topTrailing) {
                             Image(systemName: "arrow.up.left.and.arrow.down.right")
-                                .font(.system(size: 9, weight: .bold))
+                                .font(.system(size: 10, weight: .bold))
                                 .foregroundStyle(.white)
                                 .frame(width: 20, height: 20)
                                 .background(.black.opacity(0.55), in: Circle())
@@ -1506,9 +1497,10 @@ struct OnboardingView: View {
                     .font(.system(size: 12))
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, minHeight: 120)
-                    .background(Color.primary.opacity(0.035), in: RoundedRectangle(cornerRadius: 10))
+                    .onboardingTile()
             }
-            if localization.locale.language.languageCode?.identifier == "en" {
+            // The pictures show Chinese apps, so everyone else gets them explained.
+            if localization.locale.identifier != AppLanguage.simplifiedChinese.rawValue {
                 Text(verbatim: localization.text(
                     "onboarding.voice_tool.guide.screenshot." +
                         resourceName.replacingOccurrences(of: "-", with: "_")
@@ -1598,85 +1590,31 @@ struct OnboardingView: View {
         .transition(.opacity)
     }
 
-    private func onboardingGuideInstruction(
-        systemImage: String,
-        detailKey: String
-    ) -> some View {
-        HStack(alignment: .center, spacing: 12) {
-            Image(systemName: systemImage)
-                .font(.system(size: 22, weight: .medium))
-                .foregroundStyle(Color.accentColor)
-                .frame(width: 34)
-            Text(verbatim: localization.text(detailKey))
-                .font(.system(size: 13))
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
-        }
-        .padding(OnboardingStyle.cardPadding)
-        .frame(maxWidth: .infinity, minHeight: 120, alignment: .leading)
-        .background(
-            Color.primary.opacity(0.035),
-            in: RoundedRectangle(cornerRadius: OnboardingStyle.cardCornerRadius)
-        )
-        .overlay {
-            RoundedRectangle(cornerRadius: OnboardingStyle.cardCornerRadius)
-                .stroke(Color.primary.opacity(0.08), lineWidth: 1)
-        }
-    }
-
     private var systemFunctionKeyStatus: some View {
         HStack(alignment: .top, spacing: 12) {
-            OnboardingIconBadge(
-                systemName: systemFunctionKeyAvailable
-                    ? "checkmark.circle.fill"
-                    : "exclamationmark.triangle.fill",
-                color: systemFunctionKeyAvailable ? .accentColor : .orange
-            )
+            OnboardingCheckIcon(state: systemFunctionKeyAvailable ? .done : .problem)
             VStack(alignment: .leading, spacing: 3) {
                 Text(localization.text(
                     systemFunctionKeyAvailable
                         ? "onboarding.voice_tool.system_fn.ready"
                         : "onboarding.voice_tool.system_fn.conflict"
                 ))
-                .font(.system(size: 14, weight: .semibold))
-                Text(verbatim: localization.text("onboarding.voice_tool.system_fn.detail"))
-                    .font(.system(size: 12))
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer(minLength: 8)
-            if systemFunctionKeyAvailable {
-                Image(systemName: "checkmark.circle.fill")
-                    .font(.system(size: 19))
-                    .foregroundStyle(Color.green)
-            } else {
-                onboardingActionButton(id: "keyboard-settings.open") {
-                    openKeyboardSettings()
-                } label: {
-                    Text(verbatim: localization.text("onboarding.voice_tool.system_fn.open_settings"))
+                .font(.system(size: 13, weight: .medium))
+                if !systemFunctionKeyAvailable {
+                    Text(verbatim: localization.text("onboarding.voice_tool.system_fn.detail"))
+                        .font(.system(size: 12))
+                        .foregroundStyle(.secondary)
+                    onboardingActionButton(id: "keyboard-settings.open") {
+                        openKeyboardSettings()
+                    } label: {
+                        Text(verbatim: localization.text("onboarding.voice_tool.system_fn.open_settings"))
+                    }
+                    .buttonStyle(.bordered)
+                    .padding(.top, 5)
                 }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.small)
             }
-        }
-    }
-
-    private var systemFunctionKeyInstruction: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            onboardingGuideScreenshot(resourceName: "system-fn")
-
-            systemFunctionKeyStatus
-        }
-        .padding(OnboardingStyle.cardPadding)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            Color.primary.opacity(0.035),
-            in: RoundedRectangle(cornerRadius: OnboardingStyle.cardCornerRadius)
-        )
-        .overlay {
-            RoundedRectangle(cornerRadius: OnboardingStyle.cardCornerRadius)
-                .stroke(Color.primary.opacity(0.08), lineWidth: 1)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
@@ -1684,46 +1622,52 @@ struct OnboardingView: View {
         VStack(alignment: .leading, spacing: OnboardingStyle.pageSpacing) {
             onboardingPageHeader(
                 usesNoRemote ? "onboarding.permissions.no_remote.title" : "onboarding.permissions.title",
-                detailKey: usesNoRemote
+                detail: localization.text(usesNoRemote
                     ? "onboarding.permissions.no_remote.detail"
-                    : "onboarding.permissions.detail"
+                    : "onboarding.permissions.detail")
             )
 
-            VStack(spacing: OnboardingStyle.cardSpacing) {
-                if requiredPermissions.bluetooth {
-                    permissionRow(
-                        id: "permission.bluetooth",
-                        icon: "antenna.radiowaves.left.and.right",
-                        titleKey: "permission.bluetooth.title",
-                        detailKey: "onboarding.permissions.bluetooth.detail",
-                        granted: bluetoothAuthorization == .allowedAlways,
-                        action: requestBluetoothPermission
-                    )
-                }
-                if requiredPermissions.inputMonitoring {
-                    permissionRow(
-                        id: "permission.input-monitoring",
-                        icon: "keyboard",
-                        titleKey: "permission.input_monitoring.title",
-                        detailKey: usesNoRemote
-                            ? "onboarding.permissions.input.no_remote.detail"
-                            : "onboarding.permissions.input.detail",
-                        granted: inputMonitoringGranted,
-                        action: requestInputMonitoringPermission
-                    )
-                }
-                if requiredPermissions.accessibility {
-                    permissionRow(
-                        id: "permission.accessibility",
-                        icon: "hand.point.up.left",
-                        titleKey: "permission.accessibility.title",
-                        detailKey: "onboarding.permissions.accessibility.detail",
-                        granted: accessibilityGranted,
-                        action: requestAccessibilityPermission
-                    )
+            ContentCard {
+                VStack(spacing: 6) {
+                    if requiredPermissions.bluetooth {
+                        permissionRow(
+                            id: "permission.bluetooth",
+                            icon: "antenna.radiowaves.left.and.right",
+                            titleKey: "permission.bluetooth.title",
+                            detailKey: "onboarding.permissions.bluetooth.detail",
+                            granted: bluetoothAuthorization == .allowedAlways,
+                            isNext: failureReason == .bluetoothPermissionDenied,
+                            action: requestBluetoothPermission
+                        )
+                        Divider()
+                    }
+                    if requiredPermissions.inputMonitoring {
+                        permissionRow(
+                            id: "permission.input-monitoring",
+                            icon: "keyboard",
+                            titleKey: "permission.input_monitoring.title",
+                            detailKey: usesNoRemote
+                                ? "onboarding.permissions.input.no_remote.detail"
+                                : "onboarding.permissions.input.detail",
+                            granted: inputMonitoringGranted,
+                            isNext: failureReason == .inputMonitoringPermissionDenied,
+                            action: requestInputMonitoringPermission
+                        )
+                    }
+                    if requiredPermissions.accessibility {
+                        Divider()
+                        permissionRow(
+                            id: "permission.accessibility",
+                            icon: "hand.point.up.left",
+                            titleKey: "permission.accessibility.title",
+                            detailKey: "onboarding.permissions.accessibility.detail",
+                            granted: accessibilityGranted,
+                            isNext: failureReason == .accessibilityPermissionDenied,
+                            action: requestAccessibilityPermission
+                        )
+                    }
                 }
             }
-
         }
     }
 
@@ -1731,67 +1675,50 @@ struct OnboardingView: View {
         VStack(alignment: .leading, spacing: OnboardingStyle.pageSpacing) {
             onboardingPageHeader(
                 "onboarding.remote.title",
-                detailKey: "onboarding.remote.detail"
+                detail: localization.text("onboarding.remote.detail")
             )
 
-            VStack(alignment: .leading, spacing: OnboardingStyle.cardSpacing) {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(localization.text(physicalRemotePairingGuide.title))
-                        .font(.system(size: 14, weight: .semibold))
-
-                    // 序号按步骤数组生成，不写死 1/2/3，避免「加一步就得改视图」。
-                    ForEach(Array(physicalRemotePairingGuide.steps.enumerated()), id: \.offset) { index, key in
-                        Label {
-                            Text(localization.text(key))
-                                .fixedSize(horizontal: false, vertical: true)
-                        } icon: {
-                            Image(systemName: "\(index + 1).circle.fill")
-                                .foregroundStyle(Color.accentColor)
+            if !selectedControlConnected {
+                ContentCard {
+                    VStack(alignment: .leading, spacing: 12) {
+                        CardHeading(title: localization.text(physicalRemotePairingGuide.title))
+                        // 序号按步骤数组生成，不写死 1/2/3，避免「加一步就得改视图」。
+                        ForEach(Array(physicalRemotePairingGuide.steps.enumerated()), id: \.offset) { index, key in
+                            numberedRow(index + 1, localization.text(key))
                         }
+                        openBluetoothSettingsButton
+                            .padding(.leading, 34)
                     }
-                }
-                .font(.system(size: 12))
-                .padding(OnboardingStyle.cardPadding)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(
-                    Color.accentColor.opacity(0.07),
-                    in: RoundedRectangle(cornerRadius: OnboardingStyle.cardCornerRadius)
-                )
-                .overlay {
-                    RoundedRectangle(cornerRadius: OnboardingStyle.cardCornerRadius)
-                        .stroke(Color.accentColor.opacity(0.18), lineWidth: 1)
-                }
-
-                statusCard(
-                    icon: "dot.radiowaves.left.and.right",
-                    title: physicalRemoteConnectionTitle,
-                    detail: physicalRemoteConnectionDetail,
-                    isComplete: selectedControlConnected
-                )
-
-                statusCard(
-                    icon: remoteInputDiagnostic.shouldShowVoiceButtonCorrection
-                        ? "exclamationmark.triangle.fill"
-                        : "button.programmable",
-                    title: localization.text(
-                        remoteInputDiagnostic.shouldShowVoiceButtonCorrection
-                            ? "onboarding.remote.voice_button_mistake.title"
-                            : observedRemoteButtons.isEmpty
-                                ? "onboarding.remote.button_waiting"
-                                : "onboarding.remote.button_received"
-                    ),
-                    detail: physicalRemoteButtonStatusDetail,
-                    isComplete: !observedRemoteButtons.isEmpty,
-                    isWarning: remoteInputDiagnostic.shouldShowVoiceButtonCorrection
-                )
-
-                if shouldShowSecureInputWarning {
-                    secureInputWarningCard
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
 
-            if !selectedControlConnected {
-                openBluetoothSettingsButton
+            ContentCard {
+                VStack(alignment: .leading, spacing: 12) {
+                    checkRow(
+                        title: physicalRemoteConnectionTitle,
+                        detail: physicalRemoteConnectionDetail,
+                        state: selectedControlConnected ? .done : .working
+                    )
+                    Divider()
+                    checkRow(
+                        title: localization.text(
+                            remoteInputDiagnostic.shouldShowVoiceButtonCorrection
+                                ? "onboarding.remote.voice_button_mistake.title"
+                                : observedRemoteButtons.isEmpty
+                                    ? "onboarding.remote.button_waiting"
+                                    : "onboarding.remote.button_received"
+                        ),
+                        detail: physicalRemoteButtonStatusDetail,
+                        state: remoteInputDiagnostic.shouldShowVoiceButtonCorrection
+                            ? .problem
+                            : observedRemoteButtons.isEmpty ? .waiting : .done
+                    )
+                }
+            }
+
+            if shouldShowSecureInputWarning {
+                secureInputWarningCard
             }
         }
     }
@@ -1821,10 +1748,8 @@ struct OnboardingView: View {
         return localization.text("onboarding.remote.searching")
     }
 
-    private var physicalRemoteConnectionDetail: String {
-        if selectedControlConnected {
-            return localization.text("onboarding.remote.connected_detail")
-        }
+    private var physicalRemoteConnectionDetail: String? {
+        if selectedControlConnected { return nil }
         if !pendingRemoteButtons.isEmpty {
             return localization.text("onboarding.control_source.identifying_model_detail")
         }
@@ -1838,13 +1763,13 @@ struct OnboardingView: View {
         return localization.text(model.titleKey)
     }
 
-    private var physicalRemoteButtonStatusDetail: String {
-        let instructionKey = remoteInputDiagnostic.shouldShowVoiceButtonCorrection
-            ? "onboarding.remote.voice_button_mistake.detail"
-            : observedRemoteButtons.isEmpty
-                ? "onboarding.remote.button_waiting_detail"
-                : "onboarding.remote.button_detail"
-        return localization.text(instructionKey)
+    private var physicalRemoteButtonStatusDetail: String? {
+        if remoteInputDiagnostic.shouldShowVoiceButtonCorrection {
+            return localization.text("onboarding.remote.voice_button_mistake.detail")
+        }
+        return observedRemoteButtons.isEmpty
+            ? localization.text("onboarding.remote.button_waiting_detail")
+            : nil
     }
 
     private var effectiveHIDStatus: LocalizedMessage {
@@ -1875,46 +1800,19 @@ struct OnboardingView: View {
     }
 
     private var secureInputWarningCard: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .top, spacing: 12) {
-                OnboardingIconBadge(
-                    systemName: "lock.trianglebadge.exclamationmark.fill",
-                    color: .orange
-                )
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(verbatim: localization.text("onboarding.secure_input.title"))
-                        .font(.system(size: 13, weight: .semibold))
-                    Text(verbatim: localization.text("onboarding.secure_input.detail"))
-                        .font(.system(size: 12))
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-
-            HStack(spacing: 10) {
+        ContentCard {
+            problemContent(
+                title: localization.text("onboarding.secure_input.title"),
+                detail: localization.text("onboarding.secure_input.detail") + "\n" +
+                    localization.text("onboarding.secure_input.help")
+            ) {
                 onboardingActionButton(id: "secure-input.recheck") {
                     recheckSecureInput()
                 } label: {
                     Text(verbatim: localization.text("onboarding.secure_input.recheck"))
-                        .font(.system(size: 13, weight: .semibold))
                 }
                 .buttonStyle(.borderedProminent)
-
-                Text(verbatim: localization.text("onboarding.secure_input.help"))
-                    .font(.system(size: 12))
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
             }
-        }
-        .padding(OnboardingStyle.cardPadding)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            Color.orange.opacity(0.07),
-            in: RoundedRectangle(cornerRadius: OnboardingStyle.cardCornerRadius)
-        )
-        .overlay {
-            RoundedRectangle(cornerRadius: OnboardingStyle.cardCornerRadius)
-                .stroke(Color.orange.opacity(0.25), lineWidth: 1)
         }
     }
 
@@ -1928,27 +1826,19 @@ struct OnboardingView: View {
     }
 
     private var audioContent: some View {
-        // Every failure of this page, a missing device included, has its own recovery card.
-        let showsStandaloneRecovery = failureReason != nil
-
-        return VStack(alignment: .leading, spacing: OnboardingStyle.pageSpacing) {
+        VStack(alignment: .leading, spacing: OnboardingStyle.pageSpacing) {
             onboardingPageHeader(
                 "onboarding.audio.title",
-                detailKey: "onboarding.audio.detail"
+                detail: localization.text("onboarding.audio.detail")
             )
 
-            VStack(alignment: .leading, spacing: OnboardingStyle.cardSpacing) {
-                ForEach(supportedAudioDevices, id: \.uid) { device in
-                    audioDeviceRow(device)
-                }
-
-                if !showsStandaloneRecovery {
-                    statusCard(
-                        icon: "speaker.wave.2",
-                        title: selectedAudioDeviceTitle,
-                        detail: model.audioStatus.text(using: localization),
-                        isComplete: true
-                    )
+            if !supportedAudioDevices.isEmpty {
+                ContentCard {
+                    VStack(spacing: OnboardingStyle.tileSpacing) {
+                        ForEach(supportedAudioDevices, id: \.uid) { device in
+                            audioDeviceRow(device)
+                        }
+                    }
                 }
             }
         }
@@ -1956,151 +1846,83 @@ struct OnboardingView: View {
 
     private func audioDeviceRow(_ device: AudioDeviceInfo) -> some View {
         let isSelected = settings.selectedAudioDeviceUID == device.uid
-        return onboardingActionButton(id: "audio.device.\(device.uid)") {
-            settings.selectedAudioDeviceUID = device.uid
-            model.prepareOnboardingAudioOutput(reason: "onboarding_audio_device_selected")
-        } label: {
-            HStack(spacing: 12) {
-                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                    .font(.system(size: 19))
-                    .foregroundStyle(isSelected ? Color.accentColor : Color.secondary)
-                Text(device.name)
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(.primary)
-                    .lineLimit(2)
-                Spacer()
+        // The same check as the Continue button; a device that is not ready has its own card.
+        let isReady = isSelected && onboardingAudioReady
+        return choiceButton(
+            id: "audio.device.\(device.uid)",
+            title: device.name,
+            detail: isReady ? model.audioStatus.text(using: localization) : nil,
+            isSelected: isSelected,
+            action: {
+                settings.selectedAudioDeviceUID = device.uid
+                model.prepareOnboardingAudioOutput(reason: "onboarding_audio_device_selected")
             }
-            .padding(.horizontal, 14)
-            .padding(.vertical, OnboardingStyle.cardPadding)
-            .frame(minHeight: 56)
-            .background(
-                isSelected ? Color.accentColor.opacity(0.09) : Color.primary.opacity(0.035),
-                in: RoundedRectangle(cornerRadius: OnboardingStyle.cardCornerRadius)
-            )
-            .overlay {
-                RoundedRectangle(cornerRadius: OnboardingStyle.cardCornerRadius)
-                    .stroke(
-                        isSelected ? Color.accentColor.opacity(0.65) : Color.primary.opacity(0.08),
-                        lineWidth: isSelected ? OnboardingStyle.selectedBorderWidth : 1
-                    )
-            }
-            .contentShape(RoundedRectangle(cornerRadius: OnboardingStyle.cardCornerRadius))
+        ) {
+            OnboardingIconBadge(systemName: "waveform")
         }
-        .buttonStyle(.plain)
+        .onboardingTile(isSelected: isSelected)
     }
 
     private var voiceTestContent: some View {
-        // 这一页是流程里块数最多的一页（标题、说明、语音键提示条、测试前核对卡、输入框、
-        // 等待行、增益卡），在保持全页 14pt 区块间距的同时，卡片内部留白沿用紧凑值，
-        // 确保 1020 × 772 首屏完整显示底部增益卡。
         VStack(alignment: .leading, spacing: OnboardingStyle.pageSpacing) {
-            onboardingPageHeader(
-                "onboarding.voice_test.title",
-                detailKey: "onboarding.voice_test.detail"
-            )
+            onboardingPageHeader("onboarding.voice_test.title", detail: voiceGestureInstruction)
 
-            HStack(alignment: .top, spacing: 10) {
-                Image(systemName: "mic.fill")
-                    .foregroundStyle(Color.accentColor)
-                Text(voiceGestureInstruction)
-                    .font(.system(size: 13, weight: .semibold))
-                    .fixedSize(horizontal: false, vertical: true)
+            // 「音频输出设备」是这一侧的状态，不是在语音工具里要核对的东西，所以放在核对卡外面。
+            if !onboardingAudioReady {
+                externalToolAudioOutputRow
             }
-            .padding(.horizontal, OnboardingStyle.cardPadding)
-            .padding(.vertical, 8)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
-                Color.accentColor.opacity(0.07),
-                in: RoundedRectangle(cornerRadius: OnboardingStyle.cardCornerRadius)
-            )
-
-            // 「音频输出设备」是这一侧的状态，不是在语音工具里要核对的东西。放在核对卡
-            // 外面单独一行：先说清声音从哪出去，再说对方要选哪个名字，两件事不要混在
-            // 一个「在 X 里核对」的标题下面。
-            externalToolAudioOutputRow
 
             externalToolConfigurationConfirmationCard
 
-            OnboardingTranscriptEditor(
-                text: $transcript,
-                placeholder: localization.text("onboarding.voice_test.placeholder"),
-                focusRequest: transcriptFocusRequest,
-                isActive: settings.onboardingStep == .voiceTest,
-                commitRequest: transcriptCommitRequest,
-                onTextStateChanged: captureVoiceTranscriptCandidate
-            ) { snapshot in
-                updateTranscriptFocus(snapshot)
-            }
-            .onAppear {
-                requestTranscriptFocus()
-            }
-            .background(
-                Color(nsColor: .textBackgroundColor),
-                in: RoundedRectangle(cornerRadius: 12)
-            )
-            .overlay {
-                RoundedRectangle(cornerRadius: 12)
-                    .strokeBorder(
-                        transcriptFirstResponder
-                            ? Color.accentColor
-                            : Color.primary.opacity(0.12),
-                        lineWidth: transcriptFirstResponder ? 1.5 : 1
+            ContentCard {
+                VStack(alignment: .leading, spacing: 12) {
+                    OnboardingTranscriptEditor(
+                        text: $transcript,
+                        placeholder: localization.text("onboarding.voice_test.placeholder"),
+                        focusRequest: transcriptFocusRequest,
+                        isActive: settings.onboardingStep == .voiceTest,
+                        commitRequest: transcriptCommitRequest,
+                        onTextStateChanged: captureVoiceTranscriptCandidate
+                    ) { snapshot in
+                        updateTranscriptFocus(snapshot)
+                    }
+                    .onAppear {
+                        requestTranscriptFocus()
+                    }
+                    .background(
+                        Color(nsColor: .textBackgroundColor),
+                        in: RoundedRectangle(cornerRadius: OnboardingStyle.tileCornerRadius)
                     )
-            }
-            .frame(minHeight: 84, maxHeight: 92)
-
-            HStack(spacing: 12) {
-                Image(systemName: inlineVoiceRecoveryReason != nil
-                    ? "exclamationmark.triangle.fill"
-                    : (voiceSamplesReceived ? "waveform.circle.fill" : "waveform"))
-                    .font(.system(size: 24))
-                    .foregroundStyle(inlineVoiceRecoveryReason != nil
-                        ? Color.orange
-                        : (voiceSamplesReceived ? Color.accentColor : Color.secondary))
-                Text(voiceTestStatusText)
-                    .font(.system(size: 13, weight: .medium))
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                if let failure = inlineVoiceRecoveryReason {
-                    Spacer(minLength: 0)
-                    onboardingActionButton(id: "voice-test.audio-retry") {
-                        performRecovery(for: failure)
-                    } label: {
-                        Text(localization.text("onboarding.recovery.\(failure.rawValue).action"))
-                            .font(.system(size: 13, weight: .semibold))
-                            .fixedSize(horizontal: true, vertical: false)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: OnboardingStyle.tileCornerRadius)
+                            .strokeBorder(
+                                transcriptFirstResponder
+                                    ? Color.accentColor
+                                    : Color.primary.opacity(0.12),
+                                lineWidth: transcriptFirstResponder ? 1.5 : 1
+                            )
                     }
-                    .buttonStyle(.borderedProminent)
-                    .disabled(model.isStreaming)
-                    .help(recoveryDetailText(for: failure))
+                    .frame(height: 80)
 
-                    onboardingActionButton(id: "diagnostics.copy") {
-                        copyDiagnosticSummary()
-                    } label: {
-                        Label(localization.text("onboarding.diagnostics.copy"), systemImage: "doc.on.doc")
-                            .labelStyle(.iconOnly)
-                            .font(.system(size: 13))
-                            .frame(width: 24, height: 28)
+                    if let failureReason {
+                        problemContent(for: failureReason)
+                    } else {
+                        checkRow(title: voiceTestStatusText, state: voiceTestState)
                     }
-                    .buttonStyle(.borderless)
-                    .help(localization.text("onboarding.diagnostics.copy"))
                 }
             }
 
-            onboardingGainCard
+            moreOptions(
+                "onboarding.voice_test.volume.title",
+                summary: localization.percent(Int(settings.outputVolumePercent.rounded()))
+            ) {
+                onboardingGainCard
+            }
         }
     }
 
     private var onboardingGainCard: some View {
-        VStack(alignment: .leading, spacing: 5) {
-            Label {
-                Text(verbatim: localization.text("onboarding.voice_test.volume.title"))
-                    .font(.system(size: 13, weight: .semibold))
-            } icon: {
-                Image(systemName: "waveform.path.ecg")
-                    .foregroundStyle(Color.accentColor)
-            }
-
+        VStack(alignment: .leading, spacing: 8) {
             Text(verbatim: localization.text("onboarding.voice_test.volume.detail"))
                 .font(.system(size: 12))
                 .foregroundStyle(.secondary)
@@ -2110,25 +1932,13 @@ struct OnboardingView: View {
             OutputVolumeSlider(
                 settings: settings,
                 model: model,
-                labelWidth: 44,
+                labelWidth: 52,
                 spacing: 12,
                 labelFont: .system(size: 12, weight: .medium),
                 localizedTitle: localization.text("audio.volume.title"),
                 accessibilityIdentifier: "onboarding.voice-test.gain",
                 onEditingChanged: logOnboardingVolumeEditing
             )
-
-        }
-        .padding(.horizontal, OnboardingStyle.cardPadding)
-        .padding(.vertical, 8)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            Color.accentColor.opacity(0.07),
-            in: RoundedRectangle(cornerRadius: OnboardingStyle.cardCornerRadius)
-        )
-        .overlay {
-            RoundedRectangle(cornerRadius: OnboardingStyle.cardCornerRadius)
-                .stroke(Color.accentColor.opacity(0.22), lineWidth: 1)
         }
         .onAppear {
             interactionProbe?.registerAction("voice-test.volume.set-400") {
@@ -2144,207 +1954,185 @@ struct OnboardingView: View {
     }
 
     private var externalToolConfigurationConfirmationCard: some View {
-        // 卡内原先 spacing 4 + padding 8，标题、说明、音频输出行、分隔线、三条确认
-        // 全挤在一起；改成 8 / 10，并把三条确认包成一组（组内 6），让它们读起来是「一组勾选项」。
-        VStack(alignment: .leading, spacing: 8) {
-            Label {
-                Text(
-                    LocalizedMessage(
+        ContentCard {
+            VStack(alignment: .leading, spacing: 9) {
+                HStack(spacing: 8) {
+                    CardHeading(title: LocalizedMessage(
                         "onboarding.voice_test.configuration.title",
-                        arguments: [localization.text(settings.onboardingVoiceTool.titleKey)]
-                    ).text(using: localization)
-                )
-                    .font(.system(size: 13, weight: .semibold))
-            } icon: {
-                Image(systemName: "exclamationmark.triangle.fill")
-                    .foregroundStyle(Color.orange)
-            }
+                        arguments: [localization.text(settings.onboardingVoiceTool.nameKey)]
+                    ).text(using: localization))
+                    Spacer(minLength: 0)
+                    if voiceTestChecklistCompleted {
+                        OnboardingCheckIcon(state: .done)
+                    }
+                }
 
-            if let automaticInputSourceWarningText {
-                Label(automaticInputSourceWarningText, systemImage: "exclamationmark.triangle.fill")
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(Color.orange)
-                    .fixedSize(horizontal: false, vertical: true)
-            } else {
-                Text(verbatim: localization.text("onboarding.voice_test.configuration.detail"))
-                    .font(.system(size: 12))
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+                if let automaticInputSourceWarningText {
+                    checkRow(title: automaticInputSourceWarningText, state: .problem)
+                }
 
-            if let runtimeStatus = selectedVoiceToolRuntimeStatusText {
-                HStack(alignment: .top, spacing: 8) {
-                    Image(systemName: selectedVoiceToolRuntimeReady ? "checkmark.circle.fill" : "xmark.circle.fill")
-                        .foregroundStyle(selectedVoiceToolRuntimeReady ? Color.green : Color.red)
-                    Text(runtimeStatus)
-                        .font(.system(size: 12, weight: .medium))
-                        .foregroundStyle(selectedVoiceToolRuntimeReady ? Color.secondary : Color.red)
-                        .fixedSize(horizontal: false, vertical: true)
-                    if !selectedVoiceToolRuntimeReady {
+                if let runtimeStatus = selectedVoiceToolRuntimeStatusText, !selectedVoiceToolRuntimeReady {
+                    problemContent(title: runtimeStatus) {
                         onboardingActionButton(id: "voice-tool.reopen") {
                             openSelectedVoiceTool()
                         } label: {
                             Text(verbatim: localization.text("onboarding.voice_tool.runtime.reopen"))
                         }
                         .buttonStyle(.bordered)
-                        .controlSize(.small)
                     }
                 }
-            }
 
-            Divider()
-
-            VStack(alignment: .leading, spacing: 6) {
-                // 第一条勾选按当前手势出文案：遥控器和语音工具都可能是「按住说话」或
-                // 「按一下开始、再按一下结束」，泛称一句「使用上方显示的操作方式」等于让
-                // 用户自己去猜要去工具里改哪个开关。
-                onboardingToggle(id: "voice-test.confirm.voice-key", isOn: $externalToolVoiceKeyConfirmed) {
-                    Text(verbatim: voiceGestureConfirmationText)
-                    .font(.system(size: 12, weight: .medium))
-                    .fixedSize(horizontal: false, vertical: true)
-                }
-                .toggleStyle(.checkbox)
+                confirmationToggle(
+                    id: "voice-test.confirm.voice-key",
+                    isOn: $externalToolVoiceKeyConfirmed,
+                    text: voiceGestureConfirmationText
+                )
 
                 // 只有「遥控器只能按住、工具只能按一下」这组组合才会出现 fnTap 换算。
                 // 此时两侧动作看着不一致，用户会怀疑自己设错了，必须当场说清楚。
                 if bridgedGestureHintVisible {
-                    HStack(alignment: .top, spacing: 5) {
-                        Image(systemName: "arrow.triangle.swap")
-                            .font(.system(size: 10, weight: .semibold))
-                            .foregroundStyle(.secondary)
-                            .padding(.top, 1)
-                        Text(verbatim: localization.text("onboarding.voice_test.configuration.gesture_bridged_hint"))
-                            .font(.system(size: 11))
-                            .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .padding(.leading, 18)
+                    Text(verbatim: localization.text("onboarding.voice_test.configuration.gesture_bridged_hint"))
+                        .font(.system(size: 12))
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.leading, 20)
                 }
 
-                onboardingToggle(id: "voice-test.confirm.microphone", isOn: $externalToolMicrophoneConfirmed) {
-                    Text(
-                        LocalizedMessage(
-                            "onboarding.voice_test.microphone_confirmation.checkbox",
-                            arguments: [
-                                localization.text(settings.onboardingVoiceTool.titleKey),
-                                selectedAudioDevice?.name ?? localization.text("onboarding.audio.select_required"),
-                            ]
-                        ).text(using: localization)
-                    )
-                    .font(.system(size: 12, weight: .medium))
-                    .fixedSize(horizontal: false, vertical: true)
-                }
-                .toggleStyle(.checkbox)
+                confirmationToggle(
+                    id: "voice-test.confirm.microphone",
+                    isOn: $externalToolMicrophoneConfirmed,
+                    text: LocalizedMessage(
+                        "onboarding.voice_test.microphone_confirmation.checkbox",
+                        arguments: [selectedAudioDevice?.name ?? localization.text("audio.output.title")]
+                    ).text(using: localization)
+                )
 
                 if settings.onboardingVoiceTool == .other {
-                    onboardingToggle(id: "voice-test.confirm.input-method", isOn: $inputMethodSwitchAcknowledged) {
-                        Text(verbatim: localization.text(inputMethodConfirmationTextKey))
-                            .font(.system(size: 12, weight: .medium))
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .toggleStyle(.checkbox)
+                    confirmationToggle(
+                        id: "voice-test.confirm.input-method",
+                        isOn: $inputMethodSwitchAcknowledged,
+                        text: localization.text(inputMethodConfirmationTextKey)
+                    )
                 }
             }
-
-            if voiceAttempt.result == .externalToolNoCommit {
-                Label {
-                    Text(verbatim: noCommitHintText)
-                } icon: {
-                    Image(systemName: "xmark.circle.fill")
-                }
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(.red)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .padding(.horizontal, OnboardingStyle.cardPadding)
-        .padding(.vertical, 10)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            Color.orange.opacity(0.08),
-            in: RoundedRectangle(cornerRadius: OnboardingStyle.cardCornerRadius)
-        )
-        .overlay {
-            RoundedRectangle(cornerRadius: OnboardingStyle.cardCornerRadius)
-                .stroke(Color.orange.opacity(0.35), lineWidth: 1)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
-    /// 核对卡上方的一行：这一侧的音频输出状态。
-    ///
-    /// 它原来在卡内，和三条勾选排在一起，于是被「测试前在 X 里核对」的标题统辖，
-    /// 读起来像是要去语音工具里核对「音频输出设备」——但这一行讲的是我们自己把声音
-    /// 送到哪个设备，语音工具并不知道这行。移出卡片，作为前置状态单独一行。
+    private func confirmationToggle(id: String, isOn: Binding<Bool>, text: String) -> some View {
+        onboardingToggle(id: id, isOn: isOn) {
+            Text(verbatim: text)
+                .font(.system(size: 13))
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .toggleStyle(.checkbox)
+    }
+
+    /// Every box of the checklist that applies to the chosen app is ticked.
+    private var voiceTestChecklistCompleted: Bool {
+        externalToolVoiceKeyConfirmed && externalToolMicrophoneConfirmed &&
+            (settings.onboardingVoiceTool != .other || inputMethodSwitchAcknowledged)
+    }
+
+    /// 核对卡上方的一行：这一侧的音频输出还没有准备好。语音工具并不知道这件事。
     private var externalToolAudioOutputRow: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Image(systemName: "speaker.wave.2.fill")
-                .font(.system(size: 11))
-                .foregroundStyle(.secondary)
-            Text(verbatim: localization.text("onboarding.voice_test.configuration.app_audio_output"))
-                .font(.system(size: 12))
-                .foregroundStyle(.secondary)
-            Spacer(minLength: 4)
-            Label(
-                appAudioOutputConfigurationText,
-                systemImage: onboardingAudioReady ? "checkmark.circle.fill" : "xmark.circle.fill"
-            )
-            .font(.system(size: 12, weight: .semibold))
-            .foregroundStyle(onboardingAudioReady ? Color.green : Color.red)
-            .multilineTextAlignment(.trailing)
-            .fixedSize(horizontal: false, vertical: true)
+        ContentCard {
+            if selectedControlConnected {
+                problemContent(
+                    title: localization.text("onboarding.voice_test.configuration.app_audio_output"),
+                    detail: appAudioOutputConfigurationText
+                ) {
+                    onboardingActionButton(id: "voice-test.audio-setup") {
+                        model.applyAudioSettings(reason: "onboarding_voice_retry")
+                    } label: {
+                        Text(verbatim: localization.text("onboarding.recovery.audio.output_not_ready.action"))
+                    }
+                    .buttonStyle(.bordered)
+                    .disabled(model.isStreaming)
+                }
+            } else {
+                // Without the remote the output is closed on purpose, and setting it up again would do nothing.
+                problemContent(
+                    title: localization.text("connection.summary.offline"),
+                    detail: localization.text("connection.summary.wake_and_connect")
+                ) {
+                    onboardingActionButton(id: "voice-test.connect") {
+                        prepareSelectedControlConnection()
+                    } label: {
+                        Text(verbatim: localization.text("connection.history.connect"))
+                    }
+                    .buttonStyle(.bordered)
+                }
+            }
         }
     }
 
     private var controlsContent: some View {
-        VStack(alignment: .leading, spacing: OnboardingStyle.pageSpacing) {
+        let slots = max(3, testedControlOrder.count)
+        return VStack(alignment: .leading, spacing: OnboardingStyle.pageSpacing) {
             onboardingPageHeader(
                 "onboarding.controls.title",
-                detailKey: "onboarding.controls.xiaomi.detail"
+                detail: localization.text("onboarding.controls.xiaomi.detail")
             )
 
-            if shouldShowSecureInputWarning {
-                secureInputWarningCard
-            }
-
-            LazyVGrid(
-                columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3),
-                spacing: OnboardingStyle.cardSpacing
-            ) {
-                ForEach(RemoteButton.xiaomiCases) { button in
-                    let tested = testedControlButtons.contains(button)
-                    HStack(spacing: 8) {
-                        Image(systemName: tested ? "checkmark.circle.fill" : "circle")
-                            .foregroundStyle(tested ? Color.green : Color.secondary)
-                        Text(button.displayName(using: localization))
-                            .font(.system(size: 12, weight: tested ? .semibold : .regular))
-                            .lineLimit(1)
-                        Spacer(minLength: 0)
+            ContentCard {
+                VStack(alignment: .leading, spacing: 14) {
+                    LazyVGrid(
+                        columns: Array(repeating: GridItem(.flexible(), spacing: OnboardingStyle.tileSpacing), count: 3),
+                        spacing: OnboardingStyle.tileSpacing
+                    ) {
+                        ForEach(0..<slots, id: \.self) { index in
+                            testedButtonTile(index < testedControlOrder.count ? testedControlOrder[index] : nil)
+                        }
                     }
-                    .padding(.horizontal, 10)
-                    .frame(height: 38)
-                    .background(
-                        tested ? Color.green.opacity(0.10) : Color.primary.opacity(0.035),
-                        in: RoundedRectangle(cornerRadius: 9)
+                    checkRow(
+                        title: testedControlButtons.count >= 3
+                            ? localization.text("onboarding.controls.ready")
+                            : LocalizedMessage(
+                                "onboarding.controls.waiting",
+                                arguments: [String(3 - testedControlButtons.count)]
+                            ).text(using: localization),
+                        state: testedControlButtons.count >= 3 ? .done : .waiting
                     )
                 }
             }
 
-            HStack(spacing: 8) {
-                ForEach(0..<3, id: \.self) { index in
-                    Image(systemName: testedControlButtons.count > index ? "checkmark.circle.fill" : "circle")
-                        .font(.system(size: 18))
-                        .foregroundStyle(testedControlButtons.count > index ? Color.green : Color.secondary)
-                }
-                Text(verbatim: localization.text(
-                    testedControlButtons.count >= 3
-                        ? "onboarding.controls.ready"
-                        : "onboarding.controls.waiting"
-                ))
-                .font(.system(size: 13, weight: .medium))
-                .foregroundStyle(.secondary)
+            if shouldShowSecureInputWarning {
+                secureInputWarningCard
             }
-            .padding(.top, 4)
         }
+    }
+
+    /// An empty place until a button has been pressed.
+    private func testedButtonTile(_ button: RemoteButton?) -> some View {
+        VStack(spacing: 8) {
+            if let button {
+                Image(systemName: button.systemImage)
+                    .font(.system(size: 22, weight: .medium))
+                    .frame(height: 26)
+                Text(verbatim: button.displayName(using: localization))
+                    .font(.system(size: 12, weight: .medium))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.9)
+            } else {
+                Image(systemName: "circle.dashed")
+                    .font(.system(size: 26))
+                    .foregroundStyle(.tertiary)
+            }
+        }
+        .padding(.horizontal, 6)
+        .frame(maxWidth: .infinity, minHeight: 88)
+        .overlay(alignment: .topTrailing) {
+            if button != nil {
+                Image(systemName: "checkmark.circle.fill")
+                    .font(.system(size: 14))
+                    .foregroundStyle(Color.green)
+                    .padding(7)
+            }
+        }
+        .onboardingTile()
+        .accessibilityElement(children: .combine)
+        .accessibilityHidden(button == nil)
     }
 
     /// 连接页左栏那张「首次连接…」步骤卡的文案来源。
@@ -2375,37 +2163,43 @@ struct OnboardingView: View {
 
     private var completeContent: some View {
         VStack(alignment: .leading, spacing: OnboardingStyle.pageSpacing) {
-            Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: 46))
-                .foregroundStyle(Color.green)
-            onboardingPageHeader(
-                usesNoRemote && macMicrophoneGuide == .noMicrophone
-                    ? "onboarding.complete.no_microphone.title"
-                    : "onboarding.complete.title",
-                detailKey: completeDetailKey
-            )
-
-            if usesNoRemote {
-                macMicrophoneGuideContent
-            } else {
-                VStack(alignment: .leading, spacing: OnboardingStyle.cardSpacing) {
-                    featureLine("mic.fill", "onboarding.complete.voice")
-                    featureLine("button.programmable", "onboarding.complete.controls")
-                    featureLine("gearshape", "onboarding.complete.settings")
-                }
-            }
+            Image(systemName: isReadyToUse ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+                .font(.system(size: 40))
+                .foregroundStyle(isReadyToUse ? Color.green : Color.orange)
+                .accessibilityHidden(true)
+            onboardingPageHeader(completeTitleKey, detail: completeDetail)
 
             if !canContinue {
                 recoveryCard(for: .completeRuntimeRegressed)
+            } else if usesNoRemote {
+                macMicrophoneGuideContent
+            } else {
+                ContentCard {
+                    VStack(alignment: .leading, spacing: 12) {
+                        checkRow(title: localization.text("onboarding.complete.voice"), state: .done)
+                        checkRow(title: localization.text("onboarding.complete.controls"), state: .done)
+                    }
+                }
             }
         }
     }
 
-    private var completeDetailKey: String {
-        guard usesNoRemote else { return "onboarding.complete.detail" }
-        return macMicrophoneGuide == .noMicrophone
+    private var isReadyToUse: Bool {
+        canContinue && !(usesNoRemote && macMicrophoneGuide == .noMicrophone)
+    }
+
+    private var completeTitleKey: String {
+        if !canContinue { return "onboarding.complete.unfinished.title" }
+        return isReadyToUse ? "onboarding.complete.title" : "onboarding.complete.no_microphone.title"
+    }
+
+    /// The card below says what is wrong when something is.
+    private var completeDetail: String? {
+        guard canContinue else { return nil }
+        guard usesNoRemote else { return localization.text("onboarding.complete.detail") }
+        return localization.text(macMicrophoneGuide == .noMicrophone
             ? "onboarding.complete.no_microphone.detail"
-            : "onboarding.complete.no_remote.detail"
+            : "onboarding.complete.no_remote.detail")
     }
 
     private var macMicrophoneGuide: OnboardingMacMicrophoneGuide {
@@ -2418,112 +2212,116 @@ struct OnboardingView: View {
 
     /// How to use this Mac's microphone, with the names that the user will see in the app.
     private var macMicrophoneGuideContent: some View {
-        VStack(alignment: .leading, spacing: OnboardingStyle.cardSpacing) {
-            featureRow("waveform", LocalizedMessage(
-                "onboarding.complete.no_remote.voice_app",
-                arguments: [selectedAudioDevice?.name ?? VirtualMicrophonePolicy.deviceName]
-            ).text(using: localization))
-            switch macMicrophoneGuide {
-            case .noMicrophone:
-                EmptyView()
-            case let .voiceKey(gesture):
-                featureRow("mic.fill", LocalizedMessage(
-                    "onboarding.complete.no_remote.turn_on",
-                    arguments: [model.macMicrophoneButtonTitle(using: localization)]
-                ).text(using: localization))
-                featureRow("keyboard", LocalizedMessage(
-                    "onboarding.complete.no_remote.voice_key.\(gesture.rawValue)",
-                    arguments: [localization.text(settings.voiceKeyMode.localizationKey)]
-                ).text(using: localization))
-            case .automatic:
-                featureLine("mic.fill", "onboarding.complete.no_remote.automatic")
+        VStack(alignment: .leading, spacing: OnboardingStyle.pageSpacing) {
+            ContentCard {
+                VStack(alignment: .leading, spacing: 12) {
+                    let chooseMicrophone = LocalizedMessage(
+                        "onboarding.complete.no_remote.voice_app",
+                        arguments: [selectedAudioDevice?.name ?? VirtualMicrophonePolicy.deviceName]
+                    ).text(using: localization)
+                    switch macMicrophoneGuide {
+                    case .noMicrophone:
+                        checkRow(title: chooseMicrophone, state: .waiting)
+                    case let .voiceKey(gesture):
+                        numberedRow(1, chooseMicrophone)
+                        numberedRow(2, LocalizedMessage(
+                            "onboarding.complete.no_remote.turn_on",
+                            arguments: [model.macMicrophoneButtonTitle(using: localization)]
+                        ).text(using: localization))
+                        numberedRow(3, LocalizedMessage(
+                            "onboarding.complete.no_remote.voice_key.\(gesture.rawValue)",
+                            arguments: [localization.text(settings.voiceKeyMode.localizationKey)]
+                        ).text(using: localization))
+                    case .automatic:
+                        numberedRow(1, chooseMicrophone)
+                        numberedRow(2, localization.text("onboarding.complete.no_remote.automatic"))
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            featureLine("appletvremote.gen4", "onboarding.complete.no_remote.add_remote")
+
             if macMicrophoneGuide != .noMicrophone, settings.voiceKeyMode == .function,
                !systemFunctionKeyAvailable {
-                systemFunctionKeyStatus
-                    .padding(OnboardingStyle.cardPadding)
-                    .background(
-                        Color.primary.opacity(0.035),
-                        in: RoundedRectangle(cornerRadius: OnboardingStyle.cardCornerRadius)
-                    )
+                ContentCard {
+                    systemFunctionKeyStatus
+                }
             }
+
+            Label {
+                Text(verbatim: localization.text("onboarding.complete.no_remote.add_remote"))
+            } icon: {
+                Image(systemName: "appletvremote.gen4")
+            }
+            .font(.system(size: 12))
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, 16)
         }
     }
 
     private func recoveryCard(for failure: FirstUseFailureReason) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .top, spacing: 12) {
-                OnboardingIconBadge(
-                    systemName: failure == .remoteButtonNotReady && hidBusyWarning != nil
-                        ? "exclamationmark.triangle.fill"
-                        : "wrench.and.screwdriver.fill",
-                    color: .orange
-                )
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(recoveryTitleText(for: failure))
-                        .font(.system(size: 14, weight: .semibold))
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text(recoveryDetailText(for: failure))
-                        .font(.system(size: 12))
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
+        ContentCard {
+            problemContent(for: failure)
+        }
+    }
 
-            HStack(spacing: 10) {
-                onboardingActionButton(id: "recovery.\(failure.rawValue)") {
-                    performRecovery(for: failure)
-                } label: {
-                    Text(localization.text("\(recoveryKeyPrefix(for: failure)).action"))
-                        .font(.system(size: 13, weight: .semibold))
-                }
+    private func problemContent(for reported: FirstUseFailureReason) -> some View {
+        // When the chosen device is gone and no other one is left, there is nothing to choose, only to install.
+        let failure = reported == .audioSelectedDeviceMissing && supportedAudioDevices.isEmpty
+            ? .audioNoOutputDevice : reported
+        return problemContent(
+            title: recoveryTitleText(for: failure),
+            detail: recoveryDetailText(for: failure)
+        ) {
+            recoveryButton(for: failure)
                 .buttonStyle(.borderedProminent)
-
-                onboardingActionButton(id: "diagnostics.copy") {
-                    copyDiagnosticSummary()
-                } label: {
-                    Text(verbatim: localization.text("onboarding.diagnostics.copy"))
+                .disabled((failure == .voiceNoSamples || failure == .voiceAudioDeliveryFailed) && model.isStreaming)
+            if failure == .audioNoOutputDevice {
+                onboardingLink(
+                    id: "audio.install-instructions",
+                    destination: AppLinks.virtualMicrophoneGuide
+                ) {
+                    Text(verbatim: localization.text("onboarding.audio.install_instructions"))
                 }
-                .buttonStyle(.bordered)
             }
+            copyDiagnosticsButton
         }
-        .padding(OnboardingStyle.cardPadding)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            Color.orange.opacity(0.07),
-            in: RoundedRectangle(cornerRadius: OnboardingStyle.cardCornerRadius)
+    }
+
+    private func recoveryButton(for failure: FirstUseFailureReason) -> some View {
+        onboardingActionButton(id: "recovery.\(failure.rawValue)") {
+            performRecovery(for: failure)
+        } label: {
+            Text(localization.text("onboarding.recovery.\(failure.rawValue).action"))
+        }
+    }
+
+    private var copyDiagnosticsButton: some View {
+        onboardingActionButton(id: "diagnostics.copy") {
+            copyDiagnosticSummary()
+        } label: {
+            Text(verbatim: localization.text("onboarding.diagnostics.copy"))
+        }
+        .buttonStyle(.bordered)
+    }
+
+    private func isProblem(_ failure: FirstUseFailureReason) -> Bool {
+        OnboardingProblemPolicy.isProblem(
+            failure,
+            remoteIsBusy: hidBusyWarning != nil,
+            hasSupportedAudioDevice: !supportedAudioDevices.isEmpty
         )
-        .overlay {
-            RoundedRectangle(cornerRadius: OnboardingStyle.cardCornerRadius)
-                .stroke(Color.orange.opacity(0.25), lineWidth: 1)
-        }
     }
 
+    /// The voice test and the last page show their problems where the work is.
     private func shouldShowStandaloneRecoveryCard(_ failure: FirstUseFailureReason) -> Bool {
-        if settings.onboardingStep == .voiceTest, inlineVoiceRecoveryReason == failure {
-            return false
-        }
-        if settings.onboardingStep == .complete, failure == .completeRuntimeRegressed {
-            return false
-        }
-        // The connection status card of that page already says it.
-        return failure != .remoteNotFound
-    }
-
-    /// Input Monitoring reads the remote's buttons, or only the voice key when there is no remote.
-    private func recoveryKeyPrefix(for failure: FirstUseFailureReason) -> String {
-        let prefix = "onboarding.recovery.\(failure.rawValue)"
-        return usesNoRemote && failure == .inputMonitoringPermissionDenied
-            ? "\(prefix).no_remote"
-            : prefix
+        settings.onboardingStep != .voiceTest && settings.onboardingStep != .complete && isProblem(failure)
     }
 
     private func recoveryTitleText(for failure: FirstUseFailureReason) -> String {
         if failure == .remoteButtonNotReady, let hidBusyWarning {
             return localization.text(hidBusyWarning.titleKey)
         }
-        return localization.text("\(recoveryKeyPrefix(for: failure)).title")
+        return localization.text("onboarding.recovery.\(failure.rawValue).title")
     }
 
     private func recoveryDetailText(for failure: FirstUseFailureReason) -> String {
@@ -2532,264 +2330,170 @@ struct OnboardingView: View {
             if let hidBusyWarning {
                 return localization.text(hidBusyWarning.detailKey)
             }
-        case .voiceNoSamples:
-            return LocalizedMessage(
-                "onboarding.recovery.voice.no_samples.detail",
-                arguments: [localization.text("onboarding.recovery.voice.gesture.hold")]
-            ).text(using: localization)
+        case .voiceExternalToolNoCommit:
+            return noCommitHintText
         default:
             break
         }
-        return localization.text("\(recoveryKeyPrefix(for: failure)).detail")
+        return localization.text("onboarding.recovery.\(failure.rawValue).detail")
     }
 
     private var rightPane: some View {
-        GeometryReader { proxy in
-            ZStack {
-                LinearGradient(
+        ZStack {
+            RoundedRectangle(cornerRadius: OnboardingStyle.stageCornerRadius, style: .continuous)
+                .fill(LinearGradient(
                     colors: rightPaneGradientColors,
                     startPoint: .topLeading,
                     endPoint: .bottomTrailing
-                )
-                .ignoresSafeArea()
+                ))
+                .overlay {
+                    // Light behind the picture, so that it does not look pasted on.
+                    RadialGradient(
+                        colors: [rightPaneHighlightColor, .clear],
+                        center: UnitPoint(x: 0.5, y: 0.42), startRadius: 0, endRadius: 320
+                    )
+                }
+                .clipShape(RoundedRectangle(cornerRadius: OnboardingStyle.stageCornerRadius, style: .continuous))
 
-                Circle()
-                    .fill(rightPaneHighlightColor)
-                    .frame(width: 360, height: 360)
-                    .blur(radius: 10)
-                    .offset(x: 110, y: -110)
-
-                ScrollView(.vertical, showsIndicators: false) {
-                    Group {
-                        if settings.onboardingStep == .voiceTool,
-                           settings.onboardingVoiceTool != .unselected {
+            if settings.onboardingStep == .voiceTool {
+                GeometryReader { proxy in
+                    ScrollViewReader { scroller in
+                        ScrollView(.vertical) {
                             inputMethodGuide(for: settings.onboardingVoiceTool)
                                 .frame(maxWidth: 440)
-                                .padding(.horizontal, 28)
-                        } else if settings.onboardingStep == .welcome || settings.onboardingStep == .voiceTool {
-                            welcomeIllustration
-                        } else if settings.onboardingStep == .remoteAvailability {
-                            selectedControlSourceIllustration
-                        } else if settings.onboardingStep == .complete {
-                            completeIllustration
-                        } else {
-                            remoteIllustration
+                                .padding(.horizontal, 24)
+                                .frame(
+                                    maxWidth: .infinity,
+                                    minHeight: max(0, proxy.size.height - 56),
+                                    alignment: .center
+                                )
+                                .padding(.vertical, 28)
+                        }
+                        .onChange(of: selectedInputMethodGuideStep) { index in
+                            // A step near the end opens below the edge of a small window.
+                            let steps = inputMethodGuideSteps(for: settings.onboardingVoiceTool)
+                            guard let index, steps.indices.contains(index) else { return }
+                            DispatchQueue.main.async { scroller.scrollTo(steps[index].id) }
                         }
                     }
-                    .frame(
-                        maxWidth: .infinity,
-                        minHeight: max(0, proxy.size.height - 56),
-                        alignment: .center
-                    )
-                    .padding(.vertical, 28)
                 }
+            } else {
+                stepPicture
+                    .padding(.horizontal, 24)
+                    .padding(.vertical, 28)
             }
         }
+        .padding(.trailing, 16)
+        .padding(.bottom, 16)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    private var welcomeIllustration: some View {
-        VStack(spacing: 24) {
-            Image(nsImage: NSApp.applicationIconImage)
-                .resizable()
-                .frame(width: 118, height: 118)
-                .shadow(color: .black.opacity(0.18), radius: 18, y: 8)
-            Image(systemName: "waveform")
-                .font(.system(size: 72, weight: .medium))
-                .foregroundStyle(Color.accentColor)
-                Text(verbatim: localization.text("onboarding.illustration.tagline"))
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(.secondary)
-        }
-    }
-
-    private var remoteIllustration: some View {
-        VStack(spacing: 16) {
-            if usesNoRemote {
-                macMicrophoneIllustration
-            } else {
-                onboardingRemotePhoto
+    @ViewBuilder
+    private var stepPicture: some View {
+        if settings.onboardingStep == .welcome {
+            welcomeIllustration
+        } else if usesNoRemote {
+            OnboardingMacPicture()
+        } else {
+            VStack(spacing: 14) {
+                onboardingRemotePicture
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                Text(verbatim: pictureCaption ?? " ")
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
             }
-            sideStatusPanel
         }
-        .padding(28)
     }
 
-    /// 连接页已经把连接与按键结果写在左栏状态卡里，右栏不再重复同一组检查。
-    /// 去掉右栏面板后遥控器可以放大，配对步骤也能直接落在遥控器图上。
-    private var remotePhotoDisplayWidth: CGFloat {
-        settings.onboardingStep == .remote ? 300 : 190
+    private var welcomeIllustration: some View {
+        Image(nsImage: NSApp.applicationIconImage)
+            .resizable()
+            .frame(width: 118, height: 118)
+            .shadow(color: .black.opacity(0.18), radius: 18, y: 8)
+            .accessibilityHidden(true)
     }
 
-    private var shouldShowXiaomiHomeMenuHoldAnimation: Bool {
+    private var remotePictureKind: OnboardingRemotePictureKind {
+        .resolve(
+            source: settings.onboardingControlSource,
+            selectedModel: settings.selectedRemoteProfile?.model,
+            onboardingXiaomiModel: settings.onboardingXiaomiRemoteModel
+        )
+    }
+
+    /// The chosen remote in 3D, if there is a model of it on this Mac.
+    private var shownRemote: RemoteModelAsset? {
+        guard case let .model(remoteModel) = remotePictureKind else { return nil }
+        return RemoteModelLibrary.shared.remote(for: remoteModel)
+    }
+
+    /// One view for all pages, so that the remote turns from one page to the next instead of starting again.
+    @ViewBuilder
+    private var onboardingRemotePicture: some View {
+        if let remote = shownRemote {
+            OnboardingRemotePicture(
+                remote: remote,
+                pose: remoteIsInUse ? .front : .resting,
+                pointedKey: pointedRemoteKey,
+                heldKeys: heldRemoteKeys,
+                keysToHold: isPairing ? [.home, .menu] : []
+            )
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: selectedXiaomiModelDisplayName ?? ""))
+        } else {
+            Image(systemName: "appletvremote.gen4.fill")
+                .font(.system(size: 170))
+                .foregroundStyle(.tertiary)
+                .accessibilityHidden(true)
+        }
+    }
+
+    /// The user works with the keys on these pages, so the remote faces the front.
+    private var remoteIsInUse: Bool {
+        switch settings.onboardingStep {
+        case .remote, .voiceTest, .controls: return true
+        case .welcome, .remoteAvailability, .permissions, .audio, .voiceTool, .complete: return false
+        }
+    }
+
+    private var isPairing: Bool {
         settings.onboardingStep == .remote &&
             settings.onboardingControlSource == .xiaomiRemote &&
             !selectedControlConnected
     }
 
-    @ViewBuilder
-    private var selectedControlSourceIllustration: some View {
-        switch settings.onboardingControlSource {
-        case .xiaomiRemote:
-            remoteIllustration
-        case .unselected where usesNoRemote:
-            remoteIllustration
-        case .unselected:
-            remoteAvailabilityIllustration
-        }
-    }
-
-    private var macMicrophoneIllustration: some View {
-        Image(systemName: "laptopcomputer")
-            .font(.system(size: 170, weight: .light))
-            .foregroundStyle(.secondary)
-            .overlay {
-                Image(systemName: "mic.fill")
-                    .font(.system(size: 52, weight: .medium))
-                    .foregroundStyle(Color.accentColor)
-                    .offset(y: -12)
-            }
-            .accessibilityHidden(true)
-    }
-
-    @ViewBuilder
-    private var onboardingRemotePhoto: some View {
-        switch OnboardingRemotePhotoKind.resolve(
-            source: settings.onboardingControlSource,
-            selectedModel: settings.selectedRemoteProfile?.model,
-            onboardingXiaomiModel: settings.onboardingXiaomiRemoteModel
-        ) {
-        case let .bundled(resourceName):
-            if let image = bundledRemoteImage(resourceName: resourceName) {
-                Image(nsImage: image)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(
-                        width: remotePhotoDisplayWidth,
-                        height: remotePhotoDisplayWidth * 1.5
-                    )
-                    .shadow(color: .black.opacity(0.20), radius: 16, y: 10)
-                    .overlay {
-                        if shouldShowXiaomiHomeMenuHoldAnimation {
-                            XiaomiHomeMenuHoldAnimation()
-                        }
-                    }
-            } else {
-                remotePhotoPlaceholder
-            }
-        case .placeholder:
-            remotePhotoPlaceholder
-        }
-    }
-
-    private var remotePhotoPlaceholder: some View {
-        Image(systemName: "appletvremote.gen4.fill")
-            .font(.system(size: 180))
-            .foregroundStyle(.secondary)
-    }
-
-    private var remoteAvailabilityIllustration: some View {
-        VStack(spacing: 24) {
-            Image(systemName: "appletvremote.gen4.fill")
-                .font(.system(size: 150, weight: .medium))
-                .foregroundStyle(Color.accentColor)
-                Text(verbatim: localization.text("onboarding.remote_availability.illustration"))
-                .font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(.secondary)
-        }
-    }
-
-    private var completeIllustration: some View {
-        VStack(spacing: 22) {
-            ZStack {
-                Circle()
-                    .fill(Color.green.opacity(0.14))
-                    .frame(width: 170, height: 170)
-                Image(systemName: "checkmark")
-                    .font(.system(size: 74, weight: .bold))
-                    .foregroundStyle(Color.green)
-            }
-                Text(verbatim: localization.text("onboarding.complete.illustration"))
-                .font(.system(size: 18, weight: .semibold))
-        }
-    }
-
-    @ViewBuilder
-    private var sideStatusPanel: some View {
+    /// The key that the page asks for next.
+    private var pointedRemoteKey: RemoteModelKey? {
         switch settings.onboardingStep {
-        case .permissions:
-            sidePanel(titleKey: "onboarding.side.permissions") {
-                if requiredPermissions.bluetooth {
-                    sideCheck(
-                        "permission.bluetooth.title",
-                        isComplete: bluetoothAuthorization == .allowedAlways
-                    )
-                }
-                if requiredPermissions.inputMonitoring {
-                    sideCheck(
-                        "permission.input_monitoring.title",
-                        isComplete: inputMonitoringGranted
-                    )
-                }
-                if requiredPermissions.accessibility {
-                    sideCheck("permission.accessibility.title", isComplete: accessibilityGranted)
-                }
-            }
-        // `.remote` 的连接与按键结果由左栏状态卡展示，右栏不再重复。
-        case .audio:
-            sidePanel(titleKey: "onboarding.side.audio") {
-                sideCheck("onboarding.side.device_found", isComplete: !supportedAudioDevices.isEmpty)
-                sideCheck("onboarding.side.device_selected", isComplete: audioOutputSelected)
-                sideCheck("onboarding.side.audio_ready", isComplete: onboardingAudioReady)
-            }
-        case .voiceTest:
-            sidePanel(titleKey: "onboarding.side.voice_test") {
-                sideCheck("onboarding.side.voice_key", isComplete: voiceSessionStarted && voiceSessionEnded)
-                sideCheck("onboarding.side.samples", isComplete: voiceSamplesReceived)
-                sideCheck("onboarding.side.audio_ready", isComplete: onboardingAudioReady)
-                sideCheck("onboarding.side.transcript", isComplete: verifiedTranscriptionAppeared)
-            }
-        case .controls:
-            sidePanel(titleKey: "onboarding.side.controls") {
-                sideCheck("onboarding.side.three_buttons", isComplete: testedControlButtons.count >= 3)
-                sideCheck("onboarding.side.mapping_enabled", isComplete: settings.customMappingEnabled)
-            }
-        default:
-            EmptyView()
+        case .remote where !isPairing && observedRemoteButtons.isEmpty: return .ok
+        case .voiceTest where !verifiedTranscriptionAppeared: return .voice
+        default: return nil
         }
     }
 
-    private func sidePanel<Content: View>(
-        titleKey: String,
-        @ViewBuilder content: () -> Content
-    ) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(localization.text(titleKey))
-                .font(.system(size: 14, weight: .semibold))
-            content()
+    private var pictureCaption: String? {
+        if case .placeholder = remotePictureKind {
+            return localization.text("onboarding.remote_availability.illustration")
         }
-        .padding(16)
-        .frame(maxWidth: 300, alignment: .leading)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
-        .overlay {
-            RoundedRectangle(cornerRadius: 14)
-                .stroke(Color.primary.opacity(0.10), lineWidth: 1)
+        // Without a 3D remote there are no lit buttons to point at. The step on the left says the same.
+        if isPairing, shownRemote != nil {
+            return localization.text("onboarding.remote.picture.pair")
         }
+        return nil
     }
 
-    private func sideCheck(_ titleKey: String, isComplete: Bool) -> some View {
-        HStack(spacing: 9) {
-            Image(systemName: isComplete ? "checkmark.circle.fill" : "circle")
-                .font(.system(size: 16))
-                .foregroundStyle(isComplete ? Color.green : Color.secondary)
-            Text(localization.text(titleKey))
-                .font(.system(size: 12))
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+    /// What is held down on the real remote right now. Another remote does not light up this one.
+    private var heldRemoteKeys: Set<RemoteModelKey> {
+        guard remoteIsInUse else { return [] }
+        var keys = Set(previewState.pressedButtons.map(RemoteModelKey.init))
+        if selectedPhysicalRemoteProfileMatchesSource {
+            keys.formUnion(model.activeRemoteButtons.map(RemoteModelKey.init))
         }
-        .padding(.horizontal, 10)
-        .frame(maxWidth: .infinity, minHeight: 36, alignment: .leading)
-        .background(Color.primary.opacity(0.055), in: RoundedRectangle(cornerRadius: 9))
+        if model.isStreaming, selectedControlAcceptsVoice(model.activeVoiceSource) {
+            keys.insert(.voice)
+        }
+        return keys
     }
 
     private func onboardingActionButton<Label: View>(
@@ -2802,17 +2506,6 @@ struct OnboardingView: View {
         }
         interactionProbe?.registerAction(id, action: wrappedAction)
         return Button(action: wrappedAction, label: label)
-    }
-
-    fileprivate struct OnboardingFocusEffectDisabledModifier: ViewModifier {
-        @ViewBuilder
-        func body(content: Content) -> some View {
-            if #available(macOS 14.0, *) {
-                content.focusEffectDisabled()
-            } else {
-                content
-            }
-        }
     }
 
     private func onboardingLink<Label: View>(
@@ -2847,34 +2540,81 @@ struct OnboardingView: View {
             ]
         }
         return [
-            Color(red: 0.91, green: 0.96, blue: 1.0),
-            Color(red: 0.97, green: 0.98, blue: 1.0)
+            Color(red: 0.88, green: 0.94, blue: 0.99),
+            Color(red: 0.95, green: 0.97, blue: 1.0)
         ]
     }
 
     private var rightPaneHighlightColor: Color {
-        colorScheme == .dark ? Color.white.opacity(0.055) : Color.white.opacity(0.55)
-    }
-
-    private func onboardingTitle(_ key: String) -> some View {
-        Text(localization.text(key))
-            .font(.system(size: 30, weight: .bold))
-            .tracking(-0.5)
-            .fixedSize(horizontal: false, vertical: true)
+        colorScheme == .dark ? Color.white.opacity(0.10) : Color.white.opacity(0.85)
     }
 
     private func featureLine(_ icon: String, _ titleKey: String) -> some View {
-        featureRow(icon, localization.text(titleKey))
-    }
-
-    private func featureRow(_ icon: String, _ text: String) -> some View {
         HStack(spacing: 12) {
             Image(systemName: icon)
-                .font(.system(size: 17, weight: .medium))
+                .font(.system(size: 15, weight: .medium))
                 .foregroundStyle(Color.accentColor)
-                .frame(width: 26)
-            Text(text)
-                .font(.system(size: 14, weight: .medium))
+                .frame(width: 24)
+                .accessibilityHidden(true)
+            Text(localization.text(titleKey))
+                .font(.system(size: 13))
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func stepNumber(_ number: Int, isNext: Bool = true) -> some View {
+        Text(verbatim: "\(number)")
+            .font(.system(size: 12, weight: .semibold))
+            .foregroundStyle(isNext ? Color.white : Color.secondary)
+            .frame(width: 20, height: 20)
+            .background(isNext ? Color.accentColor : Color.primary.opacity(0.08), in: Circle())
+            .frame(width: 24)
+    }
+
+    private func numberedRow(_ number: Int, _ text: String) -> some View {
+        HStack(alignment: .top, spacing: 10) {
+            stepNumber(number)
+            Text(verbatim: text)
+                .font(.system(size: 13))
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.top, 2)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func checkRow(title: String, detail: String? = nil, state: OnboardingCheckState) -> some View {
+        HStack(alignment: .top, spacing: 10) {
+            OnboardingCheckIcon(state: state)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(verbatim: title)
+                    .font(.system(size: 13, weight: .medium))
+                if let detail {
+                    Text(verbatim: detail)
+                        .font(.system(size: 12))
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, 2)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func problemContent<Actions: View>(
+        title: String,
+        detail: String? = nil,
+        @ViewBuilder actions: () -> Actions
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            checkRow(title: title, detail: detail, state: .problem)
+            let buttons = actions()
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 10) { buttons }
+                VStack(alignment: .leading, spacing: 8) { buttons }
+            }
+            .padding(.leading, 34)
         }
     }
 
@@ -2884,71 +2624,41 @@ struct OnboardingView: View {
         titleKey: String,
         detailKey: String,
         granted: Bool,
+        isNext: Bool,
         action: @escaping () -> Void
     ) -> some View {
-        onboardingActionButton(id: id, action: action) {
-            HStack(spacing: 12) {
-                OnboardingIconBadge(systemName: icon)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(localization.text(titleKey))
-                        .font(.system(size: 14, weight: .semibold))
-                    Text(localization.text(detailKey))
-                        .font(.system(size: 12))
-                        .foregroundStyle(.secondary)
+        SettingRow(
+            localization.text(titleKey),
+            detail: localization.text(detailKey),
+            symbol: icon
+        ) {
+            // An allowed permission still opens its page in System Settings.
+            let button = onboardingActionButton(id: id, action: action) {
+                if granted {
+                    Label {
+                        Text(verbatim: localization.text("permission.status.enabled"))
+                            .foregroundStyle(.secondary)
+                    } icon: {
+                        Image(systemName: "checkmark.circle.fill")
+                            .foregroundStyle(Color.green)
+                    }
+                    .font(.system(size: 13))
+                    .contentShape(Rectangle())
+                } else {
+                    Text(verbatim: localization.text("onboarding.permissions.allow"))
+                        .frame(minWidth: 52)
                 }
-                Spacer(minLength: 10)
-                Image(systemName: granted ? "checkmark.circle.fill" : "circle")
-                    .font(.system(size: 19))
-                    .foregroundStyle(granted ? Color.green : Color.secondary)
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(.tertiary)
             }
-            .padding(OnboardingStyle.cardPadding)
-            .background(
-                Color.primary.opacity(0.035),
-                in: RoundedRectangle(cornerRadius: OnboardingStyle.cardCornerRadius)
-            )
-            .contentShape(RoundedRectangle(cornerRadius: OnboardingStyle.cardCornerRadius))
-        }
-        .buttonStyle(.plain)
-    }
-
-    private func statusCard(
-        icon: String,
-        title: String,
-        detail: String,
-        isComplete: Bool,
-        isWarning: Bool = false
-    ) -> some View {
-        let accentColor = isWarning ? Color.orange : Color.accentColor
-        return HStack(alignment: .center, spacing: 12) {
-            OnboardingIconBadge(systemName: icon, color: accentColor)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(title)
-                    .font(.system(size: 14, weight: .semibold))
-                Text(detail)
-                    .font(.system(size: 12))
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer(minLength: 8)
-            if isComplete {
-                Image(systemName: "checkmark.circle.fill")
-                    .font(.system(size: 19))
-                    .foregroundStyle(Color.green)
-            }
-        }
-        .padding(OnboardingStyle.cardPadding)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            isWarning ? Color.orange.opacity(0.07) : Color.primary.opacity(0.035),
-            in: RoundedRectangle(cornerRadius: OnboardingStyle.cardCornerRadius)
-        )
-        .overlay {
-            if isWarning {
-                RoundedRectangle(cornerRadius: OnboardingStyle.cardCornerRadius)
-                    .stroke(Color.orange.opacity(0.25), lineWidth: 1)
+            .accessibilityLabel(Text(verbatim: localization.text(titleKey)))
+            .accessibilityValue(Text(verbatim: localization.text(
+                granted ? "permission.status.enabled" : "permission.status.pending"
+            )))
+            if granted {
+                button.buttonStyle(.plain)
+            } else if isNext {
+                button.buttonStyle(.borderedProminent)
+            } else {
+                button.buttonStyle(.bordered)
             }
         }
     }
@@ -3138,16 +2848,6 @@ struct OnboardingView: View {
         )
     }
 
-    private var selectedAudioDeviceTitle: String {
-        guard let selectedAudioDevice else {
-            return localization.text("onboarding.audio.select_required")
-        }
-        return LocalizedMessage(
-            "onboarding.audio.selected",
-            arguments: [selectedAudioDevice.name]
-        ).text(using: localization)
-    }
-
     private var transcriptionAppeared: Bool {
         !transcript.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
@@ -3210,7 +2910,7 @@ struct OnboardingView: View {
     /// 用户实际要执行的操作提示必须跟随控制设备的能力。
     /// 小米遥控器只支持按住，不能把工具侧 Fn 点按绑定显示成“按一下开始、再按一下结束”。
     private var voiceGestureInstruction: String {
-        OnboardingVoiceGesturePrompt.text(locale: localization.locale)
+        localization.text("onboarding.voice_test.gesture")
     }
 
     private var appAudioOutputConfigurationText: String {
@@ -3243,10 +2943,7 @@ struct OnboardingView: View {
         let key = resolvedVoiceGestureMode == .hold
             ? "onboarding.voice_test.configuration.gesture_checkbox.hold"
             : "onboarding.voice_test.configuration.gesture_checkbox.toggle"
-        return LocalizedMessage(
-            key,
-            arguments: [localization.text(settings.onboardingVoiceTool.titleKey)]
-        ).text(using: localization)
+        return localization.text(key)
     }
 
     private var inputMethodConfirmationTextKey: String {
@@ -3266,8 +2963,8 @@ struct OnboardingView: View {
         LocalizedMessage(
             "onboarding.voice_test.configuration.no_commit.no_global",
             arguments: [
-                localization.text(settings.onboardingVoiceTool.titleKey),
-                selectedAudioDevice?.name ?? localization.text("onboarding.audio.select_required"),
+                localization.text(settings.onboardingVoiceTool.nameKey),
+                selectedAudioDevice?.name ?? localization.text("audio.output.title"),
             ]
         ).text(using: localization)
     }
@@ -3293,7 +2990,7 @@ struct OnboardingView: View {
         case .notRunning:
             return LocalizedMessage(
                 "onboarding.voice_tool.runtime.not_running",
-                arguments: [localization.text(settings.onboardingVoiceTool.titleKey)]
+                arguments: [localization.text(settings.onboardingVoiceTool.nameKey)]
             ).text(using: localization)
         case .unknown:
             guard OnboardingVoiceToolRuntimePolicy.requiresRunningApplication(
@@ -3301,7 +2998,7 @@ struct OnboardingView: View {
             ) else { return nil }
             return LocalizedMessage(
                 "onboarding.voice_tool.runtime.unknown",
-                arguments: [localization.text(settings.onboardingVoiceTool.titleKey)]
+                arguments: [localization.text(settings.onboardingVoiceTool.nameKey)]
             ).text(using: localization)
         }
     }
@@ -3341,19 +3038,7 @@ struct OnboardingView: View {
         }
     }
 
-    private var inlineVoiceRecoveryReason: FirstUseFailureReason? {
-        switch failureReason {
-        case .voiceNoSamples, .voiceAudioDeliveryFailed:
-            return failureReason
-        default:
-            return nil
-        }
-    }
-
     private var voiceTestStatusText: String {
-        if let failure = inlineVoiceRecoveryReason {
-            return localization.text("onboarding.recovery.\(failure.rawValue).title")
-        }
         if !selectedVoiceToolRuntimeReady {
             return localization.text("onboarding.voice_test.tool_not_running")
         }
@@ -3372,18 +3057,20 @@ struct OnboardingView: View {
         return localization.text("onboarding.voice_test.waiting_voice")
     }
 
-    private func bundledRemoteImage(resourceName: String) -> NSImage? {
-        let key = "remote:\(resourceName)" as NSString
-        if let cached = Self.imageCache.object(forKey: key) {
-            return cached
-        }
-        guard let url = RemoteMicResourceBundle.mainOrDevelopment.url(
-            forResource: resourceName,
-            withExtension: "png"
-        ) else {
-            return nil
-        }
-        guard let image = NSImage(contentsOf: url) else { return nil }
+    private var voiceTestState: OnboardingCheckState {
+        if !selectedVoiceToolRuntimeReady { return .waiting }
+        if verifiedTranscriptionAppeared, voiceSessionEnded { return .done }
+        if manualTranscriptInputObserved { return .problem }
+        return voiceSessionStarted ? .working : .waiting
+    }
+
+    /// A small picture of the 3D remote. It is drawn once and then kept.
+    private func remoteThumbnail(_ remoteModel: XiaomiRemoteModel) -> NSImage? {
+        let key = "remote:\(remoteModel.rawValue)" as NSString
+        if let cached = Self.imageCache.object(forKey: key) { return cached }
+        guard let remote = RemoteModelLibrary.shared.remote(for: remoteModel),
+              let image = RemoteModelStill.image(remote, pose: .front, size: CGSize(width: 40, height: 66), scale: 3)
+        else { return nil }
         Self.imageCache.setObject(image, forKey: key)
         return image
     }
@@ -3513,6 +3200,8 @@ struct OnboardingView: View {
         isInputSourceListExpanded = false
         if tool == .other {
             refreshInputSourceState()
+            // The section only notices later changes by itself.
+            if !automaticInputSourceConfigurationValid { automaticInputSourceNeededAttention = true }
         }
         AppLogger.shared.write(
             "ONBOARDING VOICE_TOOL selected=\(tool.rawValue) binding_policy=function_key"
@@ -3745,10 +3434,11 @@ struct OnboardingView: View {
             if settings.onboardingVoiceTool != .other {
                 isInputSourceListExpanded = false
             }
+            automaticInputSourceNeededAttention = !automaticInputSourceConfigurationValid
         case .remoteAvailability:
             routeConnectedPhysicalRemoteIfNeeded()
         case .remote:
-            observedRemoteButtons.removeAll()
+            observedRemoteButtons = previewState.pressedButtons
             pendingRemoteButtons.removeAll()
             pendingRemoteButtonProfileID = nil
             remoteInputDiagnostic = remoteInputDiagnosticOverride ?? FirstUseRemoteInputDiagnostic()
@@ -3770,8 +3460,9 @@ struct OnboardingView: View {
                 stageCurrentDocumentedPairingPlanIfPossible()
             }
             resetVoiceTestForRetry()
+            applyPreviewVoiceResult()
         case .controls:
-            testedControlButtons.removeAll()
+            testedControlButtons = previewState.pressedButtons
             secureInputWaitStartedAtUptime = nil
         case .complete:
             secureInputActive = nil
@@ -3895,6 +3586,18 @@ struct OnboardingView: View {
         )
         lastRecordedFailure = nil
         requestTranscriptFocus()
+    }
+
+    private func applyPreviewVoiceResult() {
+        guard previewState.voiceResult != .none else { return }
+        voiceSessionStarted = true
+        voiceSamplesReceived = previewState.voiceResult != .noSamples
+        voiceSessionEnded = true
+        if previewState.voiceResult == .passed {
+            transcript = localization.text("onboarding.complete.title")
+        }
+        voiceAttempt.phase = previewState.voiceResult == .passed ? .passed : .failed
+        voiceAttempt.result = previewState.voiceResult
     }
 
     private func requestTranscriptFocus() {
@@ -4601,12 +4304,6 @@ struct OnboardingView: View {
     }
 }
 
-private extension View {
-    func onboardingFocusEffectDisabled() -> some View {
-        modifier(OnboardingView.OnboardingFocusEffectDisabledModifier())
-    }
-}
-
 struct OnboardingTranscriptFocusSnapshot: Equatable {
     let editorMounted: Bool
     let windowKey: Bool
@@ -4829,75 +4526,5 @@ private final class OnboardingTranscriptScrollView: NSScrollView {
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
         didMoveToWindowHandler?()
-    }
-}
-
-/// 在遥控器图的指定按键上同步呼吸。
-/// 坐标是相对图片容器的归一化值，窗口放大或缩小时圆环随图片一起缩放。
-private struct OnboardingHoldPulsePair: View {
-    let points: [UnitPoint]
-    let diameterRatio: CGFloat
-    let minimumDiameter: CGFloat
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var isPressed = false
-
-    var body: some View {
-        GeometryReader { proxy in
-            let diameter = max(minimumDiameter, proxy.size.width * diameterRatio)
-            ZStack {
-                ForEach(Array(points.enumerated()), id: \.offset) { _, point in
-                    indicator(at: point, diameter: diameter, in: proxy.size)
-                }
-            }
-            .onAppear {
-                guard !reduceMotion else { return }
-                withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) {
-                    isPressed = true
-                }
-            }
-        }
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-    }
-
-    private func indicator(
-        at point: UnitPoint,
-        diameter: CGFloat,
-        in size: CGSize
-    ) -> some View {
-        ZStack {
-            Circle()
-                .fill(Color.accentColor.opacity(isPressed ? 0.45 : 0.16))
-            Circle()
-                .stroke(
-                    Color.accentColor.opacity(isPressed ? 0.95 : 0.5),
-                    lineWidth: 2
-                )
-        }
-        .frame(width: diameter, height: diameter)
-        .scaleEffect(isPressed ? 1.06 : 0.98)
-        .shadow(
-            color: Color.accentColor.opacity(isPressed ? 0.55 : 0.18),
-            radius: isPressed ? 6 : 2
-        )
-        .position(x: size.width * point.x, y: size.height * point.y)
-    }
-}
-
-/// 小米遥控器首次配对时，在 Home 与 Menu 两颗实体键上同时呼吸，
-/// 把左栏「同时长按」的文字变成遥控器上可直接对位的动作。
-private struct XiaomiHomeMenuHoldAnimation: View {
-    // 坐标按图片原始 1024 × 1536 的按键中心归一化。RC001 与 RC003 的按键位置
-    // 相差不到 1pt，取共同值即可；圆环直径贴合按键本体，避免盖到相邻按键。
-    private static let homeButton = UnitPoint(x: 0.428, y: 0.471)
-    private static let menuButton = UnitPoint(x: 0.428, y: 0.557)
-
-    var body: some View {
-        OnboardingHoldPulsePair(
-            points: [Self.homeButton, Self.menuButton],
-            diameterRatio: 0.116,
-            minimumDiameter: 32
-        )
     }
 }

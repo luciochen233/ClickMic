@@ -34,34 +34,28 @@ enum XiaomiRemoteModel: String, Codable, CaseIterable, Identifiable {
 
 /// 目录条目：一款被验证过的遥控器。
 ///
-/// App 内置每款遥控器的图片与按键页，所以「支持 ATVV 桥」不等于「支持这款遥控器」：
+/// App 内置每款遥控器的按键页，所以「支持 ATVV 桥」不等于「支持这款遥控器」：
 /// 只有目录里有条目的型号才允许被采用，未收录的一律不采用。
 struct VoiceRemoteCatalogEntry {
     /// 型号。
     let model: XiaomiRemoteModel
-    /// 图片资源名（不含扩展名）。每款都必须显式给图；共用必须显式声明，不允许默认套用别款。
-    let photoResource: String
     /// 该型号的 DIS Model Number（0x180A / 0x2A24），大写、去首尾空白后匹配。
     let disModelNumbers: [String]
 }
 
 /// 已验证遥控器目录：本 App 支持哪些遥控器的**唯一事实源**。
 ///
-/// 准入、型号识别、图片都必须从这里取，不允许各自另写一份名单——
+/// 准入、型号识别都必须从这里取，不允许各自另写一份名单——
 /// 写成三份就会出现「某处漏收/误收，且只在特定配对状态下复现」的缺陷。
 enum VoiceRemoteCatalog {
     static let entries: [VoiceRemoteCatalogEntry] = [
-        // 两款外观接近，但电源键和麦克风键样式不同；每款显式声明一份素材，
-        // 不默认套用别款。
         VoiceRemoteCatalogEntry(
             model: .rc001,
-            photoResource: "RC001-remote-photo",
             // 真机证实：小米蓝牙遥控器 2 的 DIS 报 RC001。
             disModelNumbers: ["RC001"]
         ),
         VoiceRemoteCatalogEntry(
             model: .rc003,
-            photoResource: "RC003-remote-photo",
             // 真机证实：小米蓝牙遥控器 2 Pro 的 DIS 报 RC003。
             //
             // ARN9 **不**列入型号目录：两台真机（2 与 2 Pro）的 DIS 都不是 ARN9，
@@ -99,10 +93,9 @@ enum VoiceRemoteCatalog {
         }
     }
 
-    /// 该型号应该用的图片资源名；目录里没有这个型号（包括 `.unknown`）返回 nil，
-    /// 连接页必须显示「未识别」占位，不套用任何遥控器图片。
-    static func photoResource(for model: XiaomiRemoteModel) -> String? {
-        entries.first { $0.model == model }?.photoResource
+    /// 目录里没有这个型号（包括 `.unknown`）时，连接页必须显示「未识别」占位，不套用任何遥控器图片。
+    static func contains(_ model: XiaomiRemoteModel) -> Bool {
+        entries.contains { $0.model == model }
     }
 }
 

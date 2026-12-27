@@ -17,12 +17,15 @@ plutil -lint -s "$PLIST"
 for key in NSBluetoothAlwaysUsageDescription NSMicrophoneUsageDescription NSAppleEventsUsageDescription; do
   [[ -n "$(value $key)" ]] || fail "$key is missing"
 done
-for file in AppIcon.icns AppIcons/{standard,dark}.png RC00{1,3}-remote-photo.png \
+for file in AppIcon.icns AppIcons/{standard,dark}.png \
   StatusIcon{,Active}Template{,@2x}.png Fonts/{OFL.txt,oxanium-semibold.ttf} \
   Onboarding/{system-fn,wechat-app-shortcuts,feishu-settings-remove-shortcuts}-{light,dark}.png \
   Onboarding/vokie-step-{1,2}-{light,dark}.png LICENSE.md COPYRIGHT.md THIRD_PARTY_NOTICES.md; do
   [[ -s "$RESOURCES/$file" ]] || fail "$file is missing"
 done
+# 3D remotes belong to the person who made them. They stay in that person's own folder.
+models="$(find "$APP" -iname '*.usd*' -o -iname '*.scn' -o -iname 'remote.json' -o -iname 'Remotes' -o -iname '*remote-photo*')"
+[[ -z "$models" ]] || fail "a 3D remote is inside the app: $models"
 for file in "$RESOURCES"/*.lproj/*; do
   [[ "${file:t}" == (InfoPlist|Localizable).strings ]] || fail "unexpected file: ${file#$RESOURCES/}"
 done

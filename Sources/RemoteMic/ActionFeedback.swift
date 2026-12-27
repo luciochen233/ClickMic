@@ -539,7 +539,7 @@ final class ActionFeedbackCenter: ObservableObject {
         let actionTitle = action.flatMap { strings.actionTitles[$0] }
         let announcement = [strings.errorPrefix + title, context, detail]
             .filter { !$0.isEmpty }
-            .joined(separator: "。")
+            .joined(separator: ". ")
         return ActionFeedbackPresentation(
             id: UUID(),
             kind: .failure,
@@ -666,6 +666,36 @@ extension ButtonAction {
             return false
         default:
             return true
+        }
+    }
+}
+
+/// Which results of button actions appear on screen. Stored as two switches.
+enum ActionFeedbackLevel: String, CaseIterable, Identifiable {
+    case all
+    case failures
+    case off
+
+    var id: String { rawValue }
+
+    var titleKey: String {
+        switch self {
+        case .all: return "settings.general.action_feedback.all"
+        case .failures: return "settings.general.action_feedback.failures"
+        case .off: return "settings.general.action_feedback.off"
+        }
+    }
+}
+
+extension AppSettings {
+    var actionFeedbackLevel: ActionFeedbackLevel {
+        get {
+            guard showActionFeedback else { return .off }
+            return showActionSuccessFeedback ? .all : .failures
+        }
+        set {
+            showActionFeedback = newValue != .off
+            if newValue != .off { showActionSuccessFeedback = newValue == .all }
         }
     }
 }

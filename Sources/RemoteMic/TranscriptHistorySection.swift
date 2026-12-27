@@ -154,9 +154,10 @@ struct TranscriptHistorySection: View {
     @ObservedObject var model: BridgeAppModel
     @ObservedObject var settings: AppSettings
     @EnvironmentObject private var localization: LocalizationStore
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var selectedApplicationKey: String?
-    @State private var isApplicationSwitcherExpanded = false
+    @State private var accessibilityGranted = KeyboardInjector.isAccessibilityTrusted
     @State private var expandedDayKeys: Set<String> = []
     @State private var copiedRecordID: UUID?
     @State private var confirmationRequest: TranscriptHistoryConfirmation?
@@ -267,26 +268,32 @@ struct TranscriptHistorySection: View {
     var body: some View {
         VStack(spacing: 14) {
             if !settings.localTranscriptHistoryEnabled {
-                GlassPanel {
+                ContentCard {
                     offState
                 }
-            } else if allowedBundleIdentifiers.isEmpty {
-                GlassPanel {
-                    emptyAllowedApplicationsState
-                }
-                deleteAllRow
             } else {
-                if filteredRecords.isEmpty && filteredAssets.isEmpty {
-                    applicationManagementPanel
-                    GlassPanel {
+                if !accessibilityGranted {
+                    accessibilityNotice
+                }
+                if allowedBundleIdentifiers.isEmpty {
+                    ContentCard {
+                        emptyAllowedApplicationsState
+                    }
+                } else if filteredRecords.isEmpty && filteredAssets.isEmpty {
+                    ContentCard {
                         emptyState
                     }
                 } else {
                     historyContent
                 }
-
+                savingOptionsPanel
                 deleteAllRow
             }
+        }
+        .onReceive(NotificationCenter.default.publisher(
+            for: NSApplication.didBecomeActiveNotification
+        )) { _ in
+            accessibilityGranted = KeyboardInjector.isAccessibilityTrusted
         }
         .onAppear {
             model.refreshTranscriptRecords()
@@ -327,164 +334,239 @@ struct TranscriptHistorySection: View {
         .alert(item: $confirmationRequest, content: confirmationAlert)
     }
 
-    private var offState: some View {
+    /// The large picture and title in the middle of a card that has nothing else to show.
+    private func placeholder(symbol: String, title: String, detail: String) -> some View {
         VStack(spacing: 8) {
-            Image(systemName: "text.bubble.fill")
+            Image(systemName: symbol)
                 .font(.system(size: 28))
-                .foregroundStyle(.tertiary)
-            Text("statistics.transcripts.disabled_title")
-                .font(.system(size: 14, weight: .semibold))
-            Text("statistics.transcripts.disabled_detail")
-                .font(.system(size: 12))
                 .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
+                .padding(.bottom, 2)
+                .accessibilityHidden(true)
+            Text(title)
+                .font(.system(size: 15, weight: .semibold))
+                .accessibilityAddTraits(.isHeader)
+            Text(detail)
+                .font(.system(size: 13))
+                .foregroundStyle(.secondary)
         }
-        .frame(maxWidth: .infinity, minHeight: 160)
+        .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var offState: some View {
+        VStack(spacing: 22) {
+            placeholder(
+                symbol: "text.bubble",
+                title: localization.text("statistics.transcripts.disabled_title"),
+                detail: localization.text("statistics.transcripts.disabled_detail")
+            )
+            VStack(alignment: .leading, spacing: 10) {
+                privacyFact("checklist", "statistics.transcripts.fact.apps")
+                privacyFact("lock", "statistics.transcripts.fact.local")
+                privacyFact("trash", "statistics.transcripts.fact.trash")
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            if !model.transcriptRecords.isEmpty || !model.recordingAssets.isEmpty {
+                Text("statistics.transcripts.disabled_kept")
+                    .font(.system(size: 13))
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Button("statistics.transcripts.turn_on") {
+                settings.localTranscriptHistoryEnabled = true
+            }
+            .compatibilityButtonStyle(.prominent)
+            .controlSize(.large)
+        }
+        .padding(.vertical, 32)
         .padding(.horizontal, 22)
+        .frame(maxWidth: .infinity)
+    }
+
+    private func privacyFact(_ symbol: String, _ textKey: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Image(systemName: symbol)
+                .font(.system(size: 13, weight: .medium))
+                .foregroundStyle(.secondary)
+                .frame(width: 20)
+                .accessibilityHidden(true)
+            Text(localization.text(textKey))
+                .font(.system(size: 13))
+        }
     }
 
     private var emptyAllowedApplicationsState: some View {
-        VStack(spacing: 10) {
-            Image(systemName: "plus.rectangle.on.rectangle")
-                .font(.system(size: 28))
-                .foregroundStyle(.tertiary)
-            Text("statistics.transcripts.allowed_apps.empty_title")
-                .font(.system(size: 14, weight: .semibold))
-            Text("statistics.transcripts.allowed_apps.empty_detail")
-                .font(.system(size: 12))
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-            Button {
-                confirmationRequest = .addAllowedApplication
-            } label: {
-                Label(
-                    "statistics.transcripts.allowed_apps.add",
-                    systemImage: "plus"
-                )
-            }
-            .buttonStyle(.borderedProminent)
-            .tint(.green)
-            .controlSize(.regular)
-            Text("statistics.transcripts.allowed_apps.empty_warning")
-                .font(.system(size: 12))
-                .foregroundStyle(.orange)
-                .fixedSize(horizontal: false, vertical: true)
+        VStack(spacing: 14) {
+            placeholder(
+                symbol: "plus.rectangle.on.rectangle",
+                title: localization.text("statistics.transcripts.allowed_apps.empty_title"),
+                detail: localization.text("statistics.transcripts.allowed_apps.empty_detail")
+            )
+            addApplicationButton
+                .compatibilityButtonStyle(.prominent)
+                .controlSize(.large)
         }
-        .frame(maxWidth: .infinity, minHeight: 220)
+        .padding(.vertical, 28)
         .padding(.horizontal, 22)
+        .frame(maxWidth: .infinity)
     }
 
-    private var applicationManagementPanel: some View {
-        GlassPanel {
-            VStack(alignment: .leading, spacing: 11) {
-                HStack(alignment: .center, spacing: 12) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("statistics.transcripts.allowed_apps.title")
-                            .font(.system(size: 15, weight: .semibold))
-                        Text(
-                            String(
-                                format: localization.text(
-                                    "statistics.transcripts.allowed_apps.count"
-                                ),
-                                locale: localization.locale,
-                                localizedCount(allowedBundleIdentifiers.count)
-                            )
-                        )
-                        .font(.system(size: 12))
-                        .foregroundStyle(.secondary)
+    private var emptyState: some View {
+        placeholder(
+            symbol: "text.bubble",
+            title: localization.text("statistics.transcripts.empty_title"),
+            detail: localization.text("statistics.transcripts.empty")
+        )
+        .padding(.vertical, 28)
+        .padding(.horizontal, 22)
+        .frame(maxWidth: .infinity)
+    }
+
+    /// Without this permission ClickMic cannot read text, so nothing is saved.
+    private var accessibilityNotice: some View {
+        noticePanel(
+            title: localization.text("voice_input.permission.title"),
+            detail: localization.text("statistics.transcripts.permission_detail")
+        ) {
+            Button("voice_input.permission.action") {
+                model.requestAccessibilityPermission(source: .settings)
+                accessibilityGranted = KeyboardInjector.isAccessibilityTrusted
+            }
+            .compatibilityButtonStyle(.standard)
+            .fixedSize()
+        }
+    }
+
+    private func noticePanel<Action: View>(
+        title: String,
+        detail: String? = nil,
+        @ViewBuilder action: () -> Action
+    ) -> some View {
+        ContentCard {
+            HStack(spacing: 12) {
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .font(.system(size: 15))
+                    .foregroundStyle(.orange)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).font(.system(size: 13, weight: .medium))
+                    if let detail {
+                        Text(detail)
+                            .font(.system(size: 12))
+                            .foregroundStyle(.secondary)
                     }
-                    Spacer(minLength: 16)
-                    Button {
-                        confirmationRequest = .addAllowedApplication
-                    } label: {
-                        Label(
-                            "statistics.transcripts.allowed_apps.add",
-                            systemImage: "plus"
-                        )
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .tint(.green)
-                    .controlSize(.small)
-                    .fixedSize()
-                    Button {
-                        withAnimation(.easeInOut(duration: 0.18)) {
-                            isApplicationSwitcherExpanded.toggle()
-                        }
-                    } label: {
-                        HStack(spacing: 5) {
-                            Text(isApplicationSwitcherExpanded
-                                ? "statistics.transcripts.collapse_applications"
-                                : "statistics.transcripts.expand_applications")
-                            Image(systemName: isApplicationSwitcherExpanded
-                                ? "chevron.up"
-                                : "chevron.down")
-                        }
-                        .font(.system(size: 12, weight: .medium))
-                    }
-                    .buttonStyle(.plain)
-                    .foregroundStyle(Color.accentColor)
-                    .fixedSize()
                 }
-
-                applicationSwitcherContent
-
-                Text("statistics.transcripts.allowed_apps.note")
-                    .font(.system(size: 12))
-                    .foregroundStyle(.tertiary)
-                    .fixedSize(horizontal: false, vertical: true)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                action()
             }
         }
     }
 
-    @ViewBuilder
-    private var applicationSwitcherContent: some View {
-        if isApplicationSwitcherExpanded {
-            LazyVGrid(
-                columns: [
-                    GridItem(
-                        .adaptive(minimum: 142, maximum: 220),
-                        spacing: 8,
-                        alignment: .leading
-                    )
-                ],
-                alignment: .leading,
-                spacing: 8
+    private var addApplicationButton: some View {
+        Button {
+            confirmationRequest = .addAllowedApplication
+        } label: {
+            Label("statistics.transcripts.allowed_apps.add", systemImage: "plus")
+        }
+        .fixedSize()
+    }
+
+    // MARK: - What is saved
+
+    private var savingOptionsSummary: String {
+        guard !applications.isEmpty else {
+            return localization.text("statistics.transcripts.options.no_apps")
+        }
+        let content = localization.text(settings.localOriginalAudioRecordingEnabled
+            ? "statistics.transcripts.options.text_and_audio"
+            : "statistics.transcripts.options.text_only")
+        let names = applications.map(\.name)
+            .joined(separator: localization.text("statistics.transcripts.options.app_separator"))
+        return "\(content) · \(names)"
+    }
+
+    private var savingOptionsPanel: some View {
+        ContentCard {
+            MoreOptions(
+                localization.text("statistics.transcripts.options.title"),
+                summary: savingOptionsSummary
             ) {
-                allApplicationsButton(fillsAvailableWidth: true)
-                ForEach(applications) { application in
-                    applicationButton(application, fillsAvailableWidth: true)
-                }
-            }
-        } else {
-            HStack(spacing: 10) {
-                allApplicationsButton(fillsAvailableWidth: false)
-
-                Divider()
-                    .frame(height: 42)
-
-                ScrollViewReader { proxy in
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        LazyHStack(spacing: 8) {
-                            ForEach(applications) { application in
-                                applicationButton(
-                                    application,
-                                    fillsAvailableWidth: false
-                                )
-                                .id(application.id)
-                            }
-                        }
+                VStack(alignment: .leading, spacing: 10) {
+                    SettingRow(
+                        localization.text("statistics.transcripts.recording_enable"),
+                        detail: localization.text("statistics.transcripts.recording_enable.detail")
+                    ) {
+                        Toggle(
+                            "statistics.transcripts.recording_enable",
+                            isOn: $settings.localOriginalAudioRecordingEnabled
+                        )
+                        .toggleStyle(.switch)
+                        .labelsHidden()
                     }
-                    .onChange(of: activeApplicationKey) { applicationKey in
-                        guard let applicationKey else { return }
-                        withAnimation(.easeInOut(duration: 0.18)) {
-                            proxy.scrollTo(applicationKey, anchor: .center)
-                        }
+                    Divider()
+                    allowedApplications
+                }
+                .padding(.leading, 19)
+            }
+        }
+    }
+
+    private var allowedApplications: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            SettingRow(
+                localization.text("statistics.transcripts.allowed_apps.title"),
+                detail: localization.text("statistics.transcripts.allowed_apps.note")
+            ) {
+                addApplicationButton
+                    .compatibilityButtonStyle(.standard)
+            }
+            if !applications.isEmpty {
+                LazyVGrid(
+                    columns: [GridItem(.adaptive(minimum: 200), spacing: 8)],
+                    alignment: .leading,
+                    spacing: 8
+                ) {
+                    ForEach(applications) { application in
+                        allowedApplicationTile(application)
                     }
                 }
             }
         }
+    }
+
+    private func allowedApplicationTile(_ application: TranscriptApplicationSummary) -> some View {
+        HStack(spacing: 10) {
+            applicationIcon(application, size: 28)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(application.name)
+                    .font(.system(size: 13, weight: .medium))
+                    .lineLimit(1)
+                Text(localizedEntryCount(application.count))
+                    .font(.system(size: 12))
+                    .foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 4)
+            Button {
+                confirmationRequest = .removeAllowedApplication(
+                    applicationKey: application.id,
+                    bundleIdentifier: application.bundleIdentifier,
+                    name: application.name
+                )
+            } label: {
+                Image(systemName: "trash")
+                    .frame(width: 20, height: 24)
+            }
+            .buttonStyle(.borderless)
+            .help(localization.text("statistics.transcripts.allowed_apps.remove"))
+            .accessibilityLabel(Text(verbatim: LocalizedMessage(
+                "statistics.transcripts.allowed_apps.remove_app", arguments: [application.name]
+            ).text(using: localization)))
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 8)
+        .background(Color.primary.opacity(0.045), in: RoundedRectangle(cornerRadius: 10))
     }
 
     private func allowedApplicationDisplayName(_ bundleIdentifier: String) -> String {
@@ -528,18 +610,7 @@ struct TranscriptHistorySection: View {
         }
     }
 
-    private var emptyState: some View {
-        VStack(spacing: 8) {
-            Image(systemName: "text.bubble")
-                .font(.system(size: 28))
-                .foregroundStyle(.tertiary)
-            Text("statistics.transcripts.empty")
-                .font(.system(size: 13))
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-        }
-        .frame(maxWidth: .infinity, minHeight: 116)
-    }
+    // MARK: - History
 
     private var historyContent: some View {
         let groups = dayGroups
@@ -547,65 +618,49 @@ struct TranscriptHistorySection: View {
             for: groups,
             expandedDayKeys: expandedDayKeys
         )
-        return VStack(alignment: .leading, spacing: 16) {
+        return VStack(alignment: .leading, spacing: 14) {
+            if let playbackFailure = model.recordingPlaybackError {
+                noticePanel(title: localization.text(playbackFailure.messageKey)) {
+                    iconButton(symbol: "xmark", labelKey: "common.action.close") {
+                        model.clearRecordingPlaybackError()
+                    }
+                }
+            }
+
             HStack(alignment: .center, spacing: 14) {
-                VStack(alignment: .leading, spacing: 2) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(selectedApplication?.name
                         ?? localization.text("statistics.transcripts.all_records"))
-                        .font(.system(size: 22, weight: .semibold))
+                        .font(.system(size: 15, weight: .semibold))
                         .lineLimit(1)
+                        .accessibilityAddTraits(.isHeader)
                     Text(localizedEntryCount(
                         selectedApplication?.count ?? visibleTotalEntryCount
                     ))
                     .font(.system(size: 12))
                     .foregroundStyle(.secondary)
+                    .fixedSize()
                 }
-
-                Spacer(minLength: 16)
-            }
-
-            applicationManagementPanel
-
-            if let playbackFailure = model.recordingPlaybackError {
-                GlassPanel {
-                    HStack(spacing: 8) {
-                        Image(systemName: "exclamationmark.triangle.fill")
-                            .foregroundStyle(.orange)
-                        Text(localization.text(playbackFailure.messageKey))
-                            .font(.system(size: 12))
-                            .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Spacer(minLength: 8)
-                        Button {
-                            model.clearRecordingPlaybackError()
-                        } label: {
-                            Image(systemName: "xmark")
-                        }
-                        .buttonStyle(.borderless)
-                        .help(localization.text("common.action.close"))
-                    }
-                    .padding(10)
-                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                applicationFilter
             }
 
             if groups.isEmpty {
-                GlassPanel {
-                    Text("statistics.transcripts.no_recent_records")
-                        .font(.system(size: 13))
-                        .foregroundStyle(.secondary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(12)
-                }
+                Text("statistics.transcripts.no_recent_records")
+                    .font(.system(size: 13))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.vertical, 12)
             } else {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
                         switch item {
                         case let .dayHeader(group):
                             dayHeaderView(group)
-                                .padding(.top, index == 0 ? 0 : 12)
+                                .padding(.top, index == 0 ? 0 : 6)
                         case let .entry(entry, isLast):
                             timelineEntryView(entry, isLast: isLast)
-                                .transition(.opacity.combined(with: .move(edge: .top)))
+                                .transition(.opacity)
                         }
                     }
                 }
@@ -614,145 +669,70 @@ struct TranscriptHistorySection: View {
         .frame(maxWidth: .infinity, alignment: .topLeading)
     }
 
-    private func allApplicationsButton(fillsAvailableWidth: Bool) -> some View {
-        Button {
-            selectedApplicationKey = nil
-        } label: {
-            HStack(spacing: 9) {
-                Image(systemName: "square.grid.2x2.fill")
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(
-                        selectedApplicationKey == nil ? Color.accentColor : Color.secondary
-                    )
-                    .frame(width: 32, height: 32)
-                    .background(
-                        Color.accentColor.opacity(selectedApplicationKey == nil ? 0.12 : 0.06),
-                        in: RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    )
-
-                VStack(alignment: .leading, spacing: 3) {
-                    Text("statistics.transcripts.all_applications")
-                        .font(.system(size: 13, weight: .medium))
-                        .lineLimit(1)
-                        Text(localizedCount(visibleTotalEntryCount))
-                        .font(.system(size: 12))
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                }
-                Spacer(minLength: 4)
+    /// All apps together show the last seven days; one app shows everything it has.
+    private var applicationFilter: some View {
+        Picker(
+            "statistics.transcripts.application_filter",
+            selection: Binding(
+                get: { activeApplicationKey },
+                set: { selectedApplicationKey = $0 }
+            )
+        ) {
+            Text("statistics.transcripts.all_applications").tag(String?.none)
+            Divider()
+            ForEach(applications) { application in
+                Text(verbatim: "\(application.name) (\(localizedCount(application.count)))")
+                    .tag(String?.some(application.id))
             }
-            .padding(.horizontal, 9)
-            .padding(.vertical, 7)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .frame(width: fillsAvailableWidth ? nil : 166)
-        .frame(maxWidth: fillsAvailableWidth ? .infinity : nil, alignment: .leading)
-        .background(
-            selectedApplicationKey == nil
-                ? Color.accentColor.opacity(0.12)
-                : Color.clear,
-            in: RoundedRectangle(cornerRadius: 10, style: .continuous)
-        )
-        .foregroundStyle(selectedApplicationKey == nil ? Color.accentColor : Color.primary)
-        .accessibilityAddTraits(selectedApplicationKey == nil ? .isSelected : [])
-        .accessibilityValue(localizedEntryCount(visibleTotalEntryCount))
+        .pickerStyle(.menu)
+        .labelsHidden()
+        .frame(maxWidth: 240, alignment: .trailing)
+        .fixedSize()
     }
 
-    private func applicationButton(
-        _ application: TranscriptApplicationSummary,
-        fillsAvailableWidth: Bool
+    private func iconButton(
+        symbol: String,
+        labelKey: String,
+        role: ButtonRole? = nil,
+        action: @escaping () -> Void
     ) -> some View {
-        HStack(spacing: 0) {
-            Button {
-                selectedApplicationKey = application.id
-            } label: {
-                HStack(spacing: 9) {
-                    applicationIcon(application, size: 32)
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(application.name)
-                            .font(.system(size: 13, weight: .medium))
-                            .lineLimit(1)
-                        Text(localizedCount(application.count))
-                            .font(.system(size: 12))
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                    }
-                    Spacer(minLength: 4)
-                }
-                .padding(.leading, 9)
-                .padding(.vertical, 7)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .foregroundStyle(
-                activeApplicationKey == application.id ? Color.accentColor : Color.primary
-            )
-            .accessibilityAddTraits(
-                activeApplicationKey == application.id ? .isSelected : []
-            )
-            .accessibilityValue(localizedEntryCount(application.count))
-
-            Button {
-                confirmationRequest = .removeAllowedApplication(
-                    applicationKey: application.id,
-                    bundleIdentifier: application.bundleIdentifier,
-                    name: application.name
-                )
-            } label: {
-                Image(systemName: "xmark.circle.fill")
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(.red)
-            }
-            .buttonStyle(.borderless)
-            .help(localization.text("statistics.transcripts.allowed_apps.remove"))
-            .accessibilityLabel(Text(
-                "\(localization.text("statistics.transcripts.allowed_apps.remove")) " +
-                    application.name
-            ))
-            .padding(.trailing, 8)
-            .padding(.leading, 4)
+        Button(role: role, action: action) {
+            Image(systemName: symbol)
+                .frame(width: 20, height: 24)
         }
-        .frame(width: fillsAvailableWidth ? nil : 158)
-        .frame(maxWidth: fillsAvailableWidth ? .infinity : nil, alignment: .leading)
-        .background(
-            activeApplicationKey == application.id
-                ? Color.accentColor.opacity(0.12)
-                : Color.clear,
-            in: RoundedRectangle(cornerRadius: 10, style: .continuous)
-        )
-        .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .buttonStyle(.borderless)
+        .help(localization.text(labelKey))
+        .accessibilityLabel(localization.text(labelKey))
     }
 
     private func dayHeaderView(_ group: TranscriptDayGroup) -> some View {
         let isExpanded = expandedDayKeys.contains(group.id)
         return VStack(alignment: .leading, spacing: 0) {
             Button {
-                withAnimation(.easeInOut(duration: 0.18)) {
+                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.18)) {
                     toggleDay(group.id)
                 }
             } label: {
-                HStack(spacing: 9) {
-                    Image(systemName: isExpanded ? "chevron.down" : "chevron.right")
-                        .font(.system(size: 12, weight: .semibold))
+                HStack(spacing: 8) {
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(.secondary)
+                        .rotationEffect(.degrees(isExpanded ? 90 : 0))
                         .frame(width: 14)
                     Text(dayTitle(for: group.id, timeZoneIdentifier: group.entries.first?.timeZoneIdentifier))
-                        .font(.system(size: 14, weight: .semibold))
-                    Text("·")
-                        .foregroundStyle(.tertiary)
+                        .font(.system(size: 13, weight: .medium))
                     Text(localizedEntryCount(group.entries.count))
-                        .font(.system(size: 12, weight: .medium))
+                        .font(.system(size: 12))
+                        .foregroundStyle(.secondary)
                     Spacer(minLength: 12)
                 }
-                .foregroundStyle(isExpanded ? Color.accentColor : Color.secondary)
-                .padding(.horizontal, 4)
                 .padding(.vertical, 9)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityValue(localizedEntryCount(group.entries.count))
+            .accessibilityAddTraits(isExpanded ? .isSelected : [])
 
             Divider()
         }
@@ -765,99 +745,71 @@ struct TranscriptHistorySection: View {
     ) -> some View {
         switch entry {
         case let .transcript(record):
-            timelineRecordRow(record, isLast: isLast)
+            transcriptRow(record, isLast: isLast)
         case let .recording(asset):
             recordingRow(asset, isLast: isLast)
         }
     }
 
-    private func recordingRow(_ asset: RecordingAssetManifest, isLast: Bool) -> some View {
-        HStack(alignment: .top, spacing: 0) {
-            ZStack(alignment: .top) {
-                Rectangle()
-                    .fill(Color.orange.opacity(0.78))
-                    .frame(width: 1)
-                    .frame(maxHeight: .infinity)
-                Circle()
-                    .fill(Color.orange)
-                    .frame(width: 8, height: 8)
-                    .padding(.top, 17)
-            }
-            .frame(width: 28)
-            VStack(spacing: 0) {
-                HStack(alignment: .center, spacing: 10) {
-                    Text(timeText(asset.endedAt, timeZoneIdentifier: asset.timeZoneIdentifier))
-                        .font(.system(size: 12, design: .rounded))
-                        .foregroundStyle(.secondary)
-                        .monospacedDigit()
-                        .lineLimit(1)
-                        .frame(width: 64, alignment: .leading)
-                    HStack(spacing: 8) {
-                        applicationIcon(bundleIdentifier: asset.bundleIdentifier ?? "", size: 24)
-                        Text(applicationDisplayName(
-                            name: asset.applicationName.flatMap { $0.nilIfBlank },
-                            bundleIdentifier: asset.bundleIdentifier
-                        ))
-                            .font(.system(size: 12, weight: .medium))
+    /// Time, app, content and buttons of one entry. The app is left out while only one app is shown.
+    private func entryRow<Content: View, Actions: View>(
+        time: String,
+        applicationName: String?,
+        bundleIdentifier: String?,
+        isLast: Bool,
+        @ViewBuilder content: () -> Content,
+        @ViewBuilder actions: () -> Actions
+    ) -> some View {
+        VStack(spacing: 0) {
+            HStack(alignment: .top, spacing: 12) {
+                Text(time)
+                    .font(.system(size: 12))
+                    .foregroundStyle(.secondary)
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .frame(width: 64, alignment: .leading)
+                    .padding(.top, 5)
+                if activeApplicationKey == nil {
+                    HStack(spacing: 7) {
+                        applicationIcon(bundleIdentifier: bundleIdentifier ?? "", size: 20)
+                        Text(applicationDisplayName(name: applicationName, bundleIdentifier: bundleIdentifier))
+                            .font(.system(size: 12))
                             .lineLimit(1)
                     }
-                    .frame(width: 126, alignment: .leading)
-                    Label(
-                        String(format: localization.text("statistics.transcripts.recording_duration"),
-                               Int(asset.duration.rounded())),
-                        systemImage: "waveform"
-                    )
-                    .font(.system(size: 13))
-                    .foregroundStyle(.secondary)
-                    Spacer(minLength: 8)
-                    HStack(spacing: 10) {
-                        recordingPlaybackButton(asset)
-                        recordingStopButton(asset)
-                        Button { model.exportRecording(asset) } label: {
-                            Image(systemName: "square.and.arrow.up")
-                                .frame(width: 20, height: 24)
-                        }
-                        .buttonStyle(.borderless)
-                        .help(localization.text("statistics.transcripts.recording_export"))
-                        Button(role: .destructive) {
-                            confirmationRequest = .recording(asset)
-                        } label: {
-                            Image(systemName: "trash")
-                                .frame(width: 20, height: 24)
-                        }
-                        .buttonStyle(.borderless)
-                        .help(localization.text("statistics.transcripts.recording_delete"))
-                    }
-                    .fixedSize()
+                    .frame(width: 116, alignment: .leading)
+                    .padding(.top, 2)
                 }
-                .padding(.vertical, 9)
-                if !isLast { Divider() }
+                content()
+                    .font(.system(size: 13))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.top, 4)
+                HStack(spacing: 8) { actions() }
+                    .fixedSize()
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, 6)
+            if !isLast { Divider() }
         }
+        .padding(.leading, 22)
     }
 
-    private func timelineRecordRow(_ record: TranscriptRecord, isLast: Bool) -> some View {
-        HStack(alignment: .top, spacing: 0) {
-            ZStack(alignment: .top) {
-                Rectangle()
-                    .fill(Color.accentColor.opacity(0.78))
-                    .frame(width: 1)
-                    .frame(maxHeight: .infinity)
-                Circle()
-                    .fill(Color.accentColor)
-                    .frame(width: 8, height: 8)
-                    .padding(.top, 17)
+    private func recordingRow(_ asset: RecordingAssetManifest, isLast: Bool) -> some View {
+        entryRow(
+            time: timeText(asset.endedAt, timeZoneIdentifier: asset.timeZoneIdentifier),
+            applicationName: asset.applicationName,
+            bundleIdentifier: asset.bundleIdentifier,
+            isLast: isLast
+        ) {
+            Label(
+                String(format: localization.text("statistics.transcripts.recording_duration"),
+                       Int(asset.duration.rounded())),
+                systemImage: "waveform"
+            )
+            .foregroundStyle(.secondary)
+        } actions: {
+            recordingActions(asset)
+            iconButton(symbol: "trash", labelKey: "statistics.transcripts.recording_delete", role: .destructive) {
+                confirmationRequest = .recording(asset)
             }
-            .frame(width: 28)
-
-            VStack(spacing: 0) {
-                transcriptRow(record)
-                if !isLast {
-                    Divider()
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
@@ -926,112 +878,80 @@ struct TranscriptHistorySection: View {
         .padding(.vertical, 4)
     }
 
-    private func transcriptRow(_ record: TranscriptRecord) -> some View {
+    private func transcriptRow(_ record: TranscriptRecord, isLast: Bool) -> some View {
         let linkedAsset = recordingAssetsBySessionID[record.sessionID]
-        return HStack(alignment: .top, spacing: 12) {
-            Text(timeText(record))
-                .font(.system(size: 12, design: .rounded))
-                .foregroundStyle(.secondary)
-                .monospacedDigit()
-                .lineLimit(1)
-                .frame(width: 64, alignment: .leading)
-
-            HStack(spacing: 8) {
-                applicationIcon(bundleIdentifier: record.bundleIdentifier, size: 24)
-                Text(applicationDisplayName(
-                    name: record.applicationName.nilIfBlank,
-                    bundleIdentifier: record.bundleIdentifier
-                ))
-                    .font(.system(size: 12, weight: .medium))
-                    .lineLimit(1)
-            }
-            .frame(width: 126, alignment: .leading)
-
+        return entryRow(
+            time: timeText(record),
+            applicationName: record.applicationName,
+            bundleIdentifier: record.bundleIdentifier,
+            isLast: isLast
+        ) {
             Text(record.originalTranscript)
-                .font(.system(size: 13))
                 .textSelection(.enabled)
                 .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-            HStack(spacing: 10) {
-                Button {
-                    guard model.copyTranscript(record) else { return }
-                    copiedRecordID = record.id
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
-                        if copiedRecordID == record.id {
-                            copiedRecordID = nil
-                        }
-                    }
-                } label: {
-                    Image(systemName: copiedRecordID == record.id ? "checkmark" : "doc.on.doc")
-                        .frame(width: 20, height: 24)
-                }
-                .buttonStyle(.borderless)
-                .help(localization.text("statistics.transcripts.copy"))
-
-                if let asset = linkedAsset {
-                    recordingPlaybackButton(asset)
-                    recordingStopButton(asset)
-
-                    Button { model.exportRecording(asset) } label: {
-                        Image(systemName: "square.and.arrow.up")
-                            .frame(width: 20, height: 24)
-                    }
-                    .buttonStyle(.borderless)
-                    .help(localization.text("statistics.transcripts.recording_export"))
-                }
-
-                Button(role: .destructive) {
-                    if let linkedAsset {
-                        confirmationRequest = .entry(record, recording: linkedAsset)
-                    } else {
-                        confirmationRequest = .record(record)
-                    }
-                } label: {
-                    Image(systemName: "trash")
-                        .frame(width: 20, height: 24)
-                }
-                .buttonStyle(.borderless)
-                .help(localization.text(
-                    linkedAsset == nil
-                        ? "statistics.transcripts.delete_record"
-                        : "statistics.transcripts.delete_entry"
-                ))
+        } actions: {
+            if let asset = linkedAsset {
+                recordingActions(asset)
             }
-            .fixedSize()
+            iconButton(
+                symbol: copiedRecordID == record.id ? "checkmark" : "doc.on.doc",
+                labelKey: "statistics.transcripts.copy"
+            ) {
+                guard model.copyTranscript(record) else { return }
+                copiedRecordID = record.id
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                    if copiedRecordID == record.id {
+                        copiedRecordID = nil
+                    }
+                }
+            }
+            iconButton(
+                symbol: "trash",
+                labelKey: linkedAsset == nil
+                    ? "statistics.transcripts.delete_record"
+                    : "statistics.transcripts.delete_entry",
+                role: .destructive
+            ) {
+                if let linkedAsset {
+                    confirmationRequest = .entry(record, recording: linkedAsset)
+                } else {
+                    confirmationRequest = .record(record)
+                }
+            }
         }
-        .padding(.vertical, 9)
+    }
+
+    @ViewBuilder
+    private func recordingActions(_ asset: RecordingAssetManifest) -> some View {
+        recordingStopButton(asset)
+        recordingPlaybackButton(asset)
+        iconButton(symbol: "square.and.arrow.up", labelKey: "statistics.transcripts.recording_export") {
+            model.exportRecording(asset)
+        }
     }
 
     private func recordingPlaybackButton(_ asset: RecordingAssetManifest) -> some View {
-        Button {
-            model.playRecording(asset)
-        } label: {
-            Image(systemName: model.recordingPlaybackAssetID == asset.id &&
-                model.isRecordingPlaybackPlaying ? "pause.fill" : "play.fill")
-                .frame(width: 20, height: 24)
-        }
-        .buttonStyle(.borderless)
-        .help(localization.text(
-            model.recordingPlaybackAssetID == asset.id
-                ? (model.isRecordingPlaybackPlaying
-                    ? "statistics.transcripts.recording_pause"
-                    : "statistics.transcripts.recording_resume")
+        let isCurrent = model.recordingPlaybackAssetID == asset.id
+        let isPlaying = isCurrent && model.isRecordingPlaybackPlaying
+        return iconButton(
+            symbol: isPlaying ? "pause.fill" : "play.fill",
+            labelKey: isPlaying ? "statistics.transcripts.recording_pause"
+                : isCurrent ? "statistics.transcripts.recording_resume"
                 : "statistics.transcripts.recording_play"
-        ))
+        ) {
+            model.playRecording(asset)
+        }
     }
 
+    /// Only appears for the recording that is open. Its place stays free, so the text does not move.
     private func recordingStopButton(_ asset: RecordingAssetManifest) -> some View {
-        Button {
+        let isCurrent = model.recordingPlaybackAssetID == asset.id
+        return iconButton(symbol: "stop.fill", labelKey: "statistics.transcripts.recording_stop") {
             model.stopRecordingPlayback()
-        } label: {
-            Image(systemName: "stop.fill")
-                .frame(width: 20, height: 24)
         }
-        .buttonStyle(.borderless)
-        .disabled(model.recordingPlaybackAssetID != asset.id)
-        .help(localization.text("statistics.transcripts.recording_stop"))
-        .accessibilityLabel(localization.text("statistics.transcripts.recording_stop"))
+        .disabled(!isCurrent)
+        .opacity(isCurrent ? 1 : 0)
+        .accessibilityHidden(!isCurrent)
     }
 
     private func normalizeSelection() {
@@ -1233,6 +1153,7 @@ struct TranscriptHistorySection: View {
         formatter.timeZone = timeZone
         formatter.dateStyle = .long
         formatter.timeStyle = .none
+        formatter.doesRelativeDateFormatting = true
         return formatter.string(from: date)
     }
 

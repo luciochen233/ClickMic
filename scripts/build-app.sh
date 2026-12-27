@@ -39,8 +39,7 @@ copy() { ditto --norsrc --noextattr --noqtn --noacl "$1" "$2"; }
 copy "$BIN" "$APP/Contents/MacOS/RemoteMic"
 strip -S -x "$APP/Contents/MacOS/RemoteMic"
 copy "$ROOT/Resources/$ICON" "$RESOURCES/AppIcon.icns"
-for item in AppIcons Fonts Onboarding RC001-remote-photo.png RC003-remote-photo.png \
-  StatusIconTemplate.png StatusIconTemplate@2x.png \
+for item in AppIcons Fonts Onboarding StatusIconTemplate.png StatusIconTemplate@2x.png \
   StatusIconActiveTemplate.png StatusIconActiveTemplate@2x.png; do
   copy "$ROOT/Resources/$item" "$RESOURCES/$item"
 done

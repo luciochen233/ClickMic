@@ -1,1180 +1,2314 @@
-"audio.output.none_selected" = "未选择语音输出设备";
-"audio.output.selected_unavailable" = "所选语音输出设备不可用";
-"audio.output.core_audio_open_failed" = "无法打开 CoreAudio 输出单元";
-"audio.output.select_failed" = "无法选择音频设备（错误 %1$@）";
-"audio.output.current_format" = "语音输出：%1$@";
-"audio.output.start_failed" = "启动音频输出失败：%1$@";
-"bluetooth.status.initializing" = "正在初始化蓝牙";
-"button_mapping.status.disabled" = "按键映射未启用";
-"voice_button.status.preparing" = "正在准备遥控器语音键映射";
-"voice_button.status.fn_enabled" = "遥控器语音键已硬件映射为 Fn";
-"voice_button.status.left_command_enabled" = "遥控器语音键将按住左 Command";
-"voice_button.status.right_command_enabled" = "遥控器语音键将按住右 Command";
-"voice_button.status.waiting" = "等待遥控器语音键映射";
-"voice_button.status.fn_pressed" = "硬件 Fn 已按下；松开语音键即释放";
-"voice_button.status.fn_released" = "硬件 Fn 已释放";
-"voice_button.status.left_command_pressed" = "左 Command 已按下；松开语音键即释放";
-"voice_button.status.left_command_released" = "左 Command 已释放";
-"voice_button.status.right_command_pressed" = "右 Command 已按下；松开语音键即释放";
-"voice_button.status.right_command_released" = "右 Command 已释放";
-"voice_button.status.left_option_enabled" = "遥控器语音键将按住左 Option";
-"voice_button.status.left_option_pressed" = "左 Option 已按下；松开语音键即释放";
-"voice_button.status.left_option_released" = "左 Option 已释放";
-"voice_button.status.right_option_enabled" = "遥控器语音键将按住右 Option";
-"voice_button.status.right_option_pressed" = "右 Option 已按下；松开语音键即释放";
-"voice_button.status.right_option_released" = "右 Option 已释放";
-"voice_button.status.waiting_for_input" = "正在等待目标输入位置准备完成";
-"voice_button.status.input_ready" = "目标输入位置已准备完成";
-"voice_button.status.input_unavailable" = "目标输入位置未准备完成，已取消本次语音输入";
-"button_mapping.status.system_managed" = "按键由 macOS 原生处理";
-"button_mapping.permission.input_monitoring_required" = "需要输入监控权限；未读取遥控器按键";
-"button_mapping.permission.accessibility_required" = "需要%{accessibility}权限；未发送映射动作";
-"button_mapping.error.remote_read_failed" = "无法读取遥控器（错误 %1$@）";
-"button_mapping.status.waiting_for_device" = "正在等待遥控器按键连接";
-"button_mapping.error.device_open_failed" = "无法打开遥控器按键设备";
-"button_mapping.status.connected" = "按键功能已连接";
-"button_mapping.error.device_read_failed" = "无法读取遥控器按键（错误 %1$@）";
-"button_mapping.error.exclusive_access" = "遥控器被其他输入工具占用。请退出或暂停键盘、鼠标或设备映射工具后重新检测。常见软件包括 Karabiner-Elements、BetterTouchTool、USB Overdrive 和 SteerMouse。";
-"button_mapping.error.exclusive_access.karabiner" = "遥控器被其他输入工具占用。若使用 Karabiner-Elements，请打开“设备”，找到“小米蓝牙语音遥控器”，关闭“Modify events”或将设备设为“Ignore”，然后重新检测。";
-"button_mapping.error.power_suppression_failed" = "无法安全接管遥控器开关机键";
-"button_mapping.error.native_mapping_failed" = "暂时无法接管遥控器按键，请重新连接遥控器后再试";
-"button_mapping.status.connected_fallback" = "按键功能已连接";
-"button_mapping.status.connected_system_actions_may_remain" = "按键功能已连接；部分系统原操作可能仍会触发";
-"button_mapping.status.disconnected" = "遥控器按键已断开";
-"button_mapping.permission.system_expired" = "系统权限已失效；已释放遥控器";
-"common.status.stopped" = "已停止";
-"connection.status.searching" = "正在查找遥控器";
-"connection.status.searching_for_device" = "正在查找%@";
-"connection.status.connecting" = "正在连接遥控器";
-"connection.status.initializing_voice" = "正在初始化语音服务";
-"connection.status.connected_to_device" = "小米遥控器已连接";
-"connection.status.reconnecting" = "连接断开，准备重连";
-"connection.error.voice_service_timeout" = "遥控器语音服务初始化超时";
-"connection.error.invalid_voice_response" = "遥控器返回了无效的语音能力响应";
-"connection.error.unsupported_16khz_codec" = "遥控器未提供受支持的 16 kHz 语音编码";
-"connection.error.unsupported_8khz_codec" = "遥控器切换到了不受支持的 8 kHz 语音编码";
-"bluetooth.status.off" = "蓝牙已关闭";
-"bluetooth.status.permission_denied" = "未获得蓝牙权限";
-"bluetooth.status.unsupported" = "此 Mac 不支持低功耗蓝牙";
-"bluetooth.status.resetting" = "蓝牙正在重置";
-"bluetooth.status.unavailable" = "蓝牙状态不可用";
-"connection.error.voice_service_discovery_failed" = "发现语音服务失败：%1$@";
-"connection.error.voice_service_missing" = "遥控器未提供受支持的语音服务";
-"connection.error.voice_channel_discovery_failed" = "发现语音通道失败：%1$@";
-"connection.error.voice_channel_incomplete" = "遥控器语音通道不完整";
-"connection.error.voice_channel_subscription_failed" = "订阅语音通道失败：%1$@";
-"connection.error.voice_channel_subscription_inactive" = "遥控器语音通知订阅未生效";
-"remote.button.full.power" = "电源键";
-"remote.button.full.up" = "上键";
-"remote.button.full.left" = "左键";
-"remote.button.full.ok" = "确定键";
-"remote.button.full.right" = "右键";
-"remote.button.full.down" = "下键";
-"remote.button.full.back" = "返回键";
-"remote.button.full.volume_up" = "音量 +";
-"remote.button.full.home" = "主页键";
-"remote.button.full.volume_down" = "音量 -";
-"remote.button.full.menu" = "菜单键";
-"remote.button.full.tv" = "TV 键";
-"keyboard.key_code" = "按键 %1$@";
-"keyboard.key.return" = "Return（回车）";
-"keyboard.modifier.left" = "左";
-"keyboard.modifier.right" = "右";
-"keyboard.key.tab" = "Tab（制表）";
-"keyboard.key.space" = "Space（空格）";
-"keyboard.key.clear" = "Clear（清除）";
-"keyboard.key.enter" = "Enter（回车）";
-"keyboard.key.help" = "Help（帮助）";
-"keyboard.key.home" = "Home（行首）";
-"keyboard.key.page_up" = "Page Up（向上翻页）";
-"keyboard.key.end" = "End（行尾）";
-"keyboard.key.page_down" = "Page Down（向下翻页）";
-"keyboard.key.delete" = "Delete（删除）";
-"keyboard.key.escape" = "Escape（退出）";
-"keyboard.key.left" = "Left（左方向键）";
-"keyboard.key.right" = "Right（右方向键）";
-"keyboard.key.up" = "Up（上方向键）";
-"keyboard.key.down" = "Down（下方向键）";
-"trigger.single_click" = "单击";
-"trigger.double_click" = "双击";
-"trigger.long_press" = "长按";
-"app.name" = "巧麦";
-"application.wechat" = "微信";
-"application.wecom" = "企业微信";
-"application.netease_music" = "网易云音乐";
-"action.disabled" = "禁用";
-"action.escape" = "Esc";
-"action.return_key" = "回车";
-"action.command_return" = "⌘ 回车";
-"action.shift_return" = "⇧ 回车";
-"action.command_copy" = "复制";
-"action.command_paste" = "粘贴";
-"action.command_close" = "关闭窗口";
-"action.command_quit" = "退出 App";
-"action.command_cut" = "剪切";
-"action.command_select_all" = "全选";
-"action.command_undo" = "撤销";
-"action.command_redo" = "重做";
-"action.command_find" = "查找";
-"action.command_save" = "保存";
-"action.app_switcher" = "切换 App";
-"action.mission_control" = "调度中心";
-"action.application_windows" = "应用程序窗口";
-"action.space_left" = "向左切换桌面";
-"action.space_right" = "向右切换桌面";
-"action.lock_screen" = "锁定屏幕";
-"action.screenshot" = "截屏";
-"action.toggle_dark_mode" = "切换深色模式";
-"action.arrow_up" = "↑";
-"action.arrow_up_detail" = "上方向键";
-"action.arrow_down_detail" = "下方向键";
-"action.arrow_left_detail" = "左方向键";
-"action.arrow_right_detail" = "右方向键";
-"action.arrow_down" = "↓";
-"action.arrow_left" = "←";
-"action.arrow_right" = "→";
-"action.scroll_up" = "向上滚动";
-"action.scroll_down" = "向下滚动";
-"action.mouse_move_up" = "↑ 鼠标向上";
-"action.mouse_move_down" = "↓ 鼠标向下";
-"action.mouse_move_left" = "← 鼠标向左";
-"action.mouse_move_right" = "→ 鼠标向右";
-"action.page_up" = "向上翻页";
-"action.page_down" = "向下翻页";
-"action.page_up_half" = "向上翻半页";
-"action.page_down_half" = "向下翻半页";
-"action.scroll_to_top" = "滚到顶部";
-"action.scroll_to_bottom" = "滚到底部";
-"scroll_region.title" = "滚动区域";
-"scroll_region.help" = "翻页键会滚动这个 App 的内容区。只读取区域结构，不读取内容，也不移动焦点或鼠标。";
-"scroll_region.learn" = "学习滚动区域";
-"scroll_region.countdown" = "请点一下要翻页的区域（%d）";
-"scroll_region.status_preset" = "预置可用";
-"scroll_region.status_learned" = "已学习";
-"scroll_region.status_needs_calibration" = "需学习";
-"scroll_region.learn_succeeded" = "滚动区域已记录，可以直接测试翻页。";
-"scroll_region.learn_failed" = "没有识别到可滚动区域，请点内容区（消息列表、正文或终端）后重试。";
-"scroll_region.test_up" = "测试向上翻页";
-"scroll_region.test_down" = "测试向下翻页";
-"scroll_region.edge_title" = "滚到两端：";
-"scroll_region.edge_top" = "滚到顶部";
-"scroll_region.edge_bottom" = "滚到底部";
-"scroll_region.edge_top_done" = "已滚到顶部。";
-"scroll_region.edge_bottom_done" = "已滚到底部。";
-"scroll_region.edge_failed" = "没有滚动；可能该区域不可滚，或已经在这一端。";
-"scroll_region.test_moved" = "内容已移动，这个区域可以翻页。";
-"scroll_region.test_unconfirmed" = "已发送翻页，但没有检测到内容移动；可能已在顶部或底部，或该区域不可滚动。";
-"scroll_region.test_sent" = "已发送翻页；请目视确认内容是否移动。";
-"scroll_region.test_needs_calibration" = "这个 App 没有可用的预置区域，请先学习。";
-"scroll_region.test_failed" = "翻页没有成功，请确认目标 App 在前台并已授予%{accessibility}权限。";
-"scroll_region.reset" = "恢复预置";
-"scroll_region.clear" = "清除学习结果";
-
-"action.delete_backspace" = "退格";
-"action.command_delete" = "删除到行首";
-"action.command_minimize" = "最小化窗口";
-"action.toggle_full_screen" = "切换全屏";
-"action.command_new_tab" = "新建标签页";
-"action.command_previous_tab" = "上一个标签页";
-"action.command_next_tab" = "下一个标签页";
-"action.command_next_window" = "切换窗口";
-"action.command_hide" = "隐藏当前 App";
-"action.command_new" = "新建窗口";
-"action.show_desktop" = "显示桌面";
-"action.context_menu" = "上下文菜单";
-"action.system_volume_up" = "增大音量";
-"action.system_volume_down" = "减小音量";
-"action.system_mute" = "静音";
-"action.play_pause" = "播放和暂停";
-"action.previous_command_left" = "上一首";
-"action.next_command_right" = "下一首";
-"action.custom_shortcut" = "自定义快捷键";
-"action.focus_input" = "聚焦输入框";
-"action.open_custom_application" = "打开自定义 APP";
-"action.open_remote_mic" = "打开巧麦";
-"action.open_codex" = "打开 Codex";
-"action.open_workbuddy" = "打开 WorkBuddy";
-"action.open_claude" = "打开 Claude";
-"action.open_cmux" = "打开 cmux";
-"action.open_wechat" = "打开微信";
-"action.open_cursor" = "打开 Cursor";
-"action.open_xcode" = "打开 Xcode";
-"action.open_slack" = "打开 Slack";
-"action.open_wecom" = "打开企业微信";
-"action.open_netease_music" = "打开网易云音乐";
-"action.open_chrome" = "打开 Chrome";
-"action.open_safari" = "打开 Safari";
-"action.open_zed" = "打开 Zed";
-"action.open_dim_agent" = "打开 DimAgent";
-"button_mapping.action_filter.all" = "全部";
-"button_mapping.action_filter.basic_keys" = "基础按键";
-"button_mapping.action_filter.custom_shortcuts" = "自定义按键";
-"button_mapping.action_filter.system_and_media" = "系统与媒体";
-"button_mapping.action_filter.mouse" = "鼠标";
-"button_mapping.action_filter.custom" = "输入框";
-"button_mapping.action_filter.applications" = "打开 App";
-"button_mapping.action_filter.hold" = "按住";
-"button_mapping.action_filter.button_speed" = "按键速度";
-"button_mapping.action_group.basic_keys" = "基础按键";
-"button_mapping.action_group.system_and_media" = "系统与媒体";
-"button_mapping.action_group.mouse" = "鼠标";
-"button_mapping.mouse_distance.label" = "每次移动";
-"button_mapping.mouse_distance.unit" = "点";
-"button_mapping.mouse_distance.hint" = "1–100，默认 20";
-"button_mapping.mouse_distance.acceleration_hint" = "按住越久移动越快，最高为起步速度的 5 倍。";
-"button_mapping.mouse_distance.error" = "请输入 1 到 100 之间的整数";
-"button_mapping.mouse_hold_guidance.title" = "按住时连续移动";
-"button_mapping.mouse_hold_guidance.detail" = "鼠标动作默认只移动一次。把「按住」设为重复执行后可连续移动，松手停止。";
-"button_mapping.mouse_hold_guidance.set" = "设置按住";
-"button_mapping.mouse_hold_guidance.keep" = "保持单次";
-"button_mapping.mouse_click_on_ok.label" = "移动后按 OK 单击";
-"button_mapping.mouse_cursor_indicator.label" = "显示光标定位圈";
-"button_mapping.mouse_cursor_indicator.hint" = "用遥控器移动光标时，圆圈跟随光标；停止后自动消失。";
-"button_mapping.mouse_click_on_ok.hint" = "移动鼠标后 5 秒内，按 OK 在光标位置单击。";
-"button_mapping.hold.repeat_single.mouse_move_description" = "按住时连续移动光标，松手停止。";
-"button_mapping.hold.repeat_long.mouse_move_description" = "达到长按时间后连续移动光标，松手停止。";
-"button_mapping.action_group.custom" = "输入框";
-"button_mapping.action_group.applications" = "打开 App";
-"button_mapping.action.disable_switch" = "停用此动作";
-"button_mapping.focus_input.app_adaptation_hint.prefix" = "学习指定 App 的输入框请去";
-"button_mapping.focus_input.app_adaptation_hint.action" = "「聚焦与翻页」页面";
-"custom_application.target" = "目标 App";
-"custom_application.not_configured" = "尚未选择 App";
-"custom_application.page.subtitle" = "按 App 单独设置输入框聚焦与翻页滚动；只要该 App 在前台就能用，不会改变按键绑定。";
-"custom_application.list.title" = "已添加的 App";
-"custom_application.empty_title" = "还没有添加任何 App";
-"custom_application.empty_hint" = "添加后可以为它单独设置输入框聚焦与翻页滚动；这两项只要该 App 在前台就能用。";
-"custom_application.status.line" = "聚焦：%@ · 翻页：%@";
-"custom_application.focus.short.none" = "只打开";
-"custom_application.focus.short.shortcut" = "快捷键";
-"custom_application.focus.short.recorded" = "已记录输入框";
-"custom_application.status.compact" = "%@ · %@";
-"custom_application.go_configure" = "去配置";
-"custom_application.bindings.title" = "哪些按键会打开它";
-"custom_application.bindings.empty" = "还没有按键会打开这个 App，可在按键页的「打开 App」里选择它。";
-"custom_application.bindings.go_mapping" = "去按键页";
-"custom_application.remove" = "删除这个 App 的设置";
-"custom_application.remove_blocked" = "还有 %d 处绑定在使用它，先解绑才能删除设置。";
-"custom_application.remove_confirm_title" = "删除「%@」的设置？";
-"custom_application.remove_confirm_message" = "只会删除巧麦里针对这个 App 的设置（输入框学习记录、聚焦快捷键），不会卸载或改动 App 本身。已绑定的按键会保留，但会变成「尚未选择 App」。";
-"custom_application.remove_confirm_action" = "删除设置";
-"custom_application.add" = "添加 App";
-"custom_application.focus_strategy" = "聚焦方式";
-"custom_application.focus.none" = "只打开 App";
-"custom_application.focus.shortcut" = "使用 App 快捷键聚焦";
-"custom_application.focus.shortcut_hint" = "这个 App 有自带的聚焦快捷键？也可以用它代替学习。";
-"custom_application.focus.shortcut_use" = "改用 App 快捷键聚焦";
-"custom_application.focus.shortcut_back" = "改回打开后自动聚焦";
-"custom_application.focus.learn_hint" = "学习只需要在目标 App 里点一下输入框，比录快捷键更快。";
-"custom_application.focus.recorded" = "打开后自动聚焦";
-"custom_application.focus.scope_note" = "输入框聚焦和上下翻页按 App 单独设置：只要该 App 在前台就能用，与「打开 App」动作无关。";
-"custom_application.shortcut.editor_instructions" = "先点击“录入快捷键”，再按下该 App 用于聚焦输入框的单个按键或组合键。执行时会先激活 App，再发送此按键。";
-"custom_application.accessibility.not_recorded" = "尚未记录目标输入框";
-"custom_application.accessibility.recorded" = "已记录目标输入框";
-"custom_application.accessibility.learn" = "开始学习输入框";
-"custom_application.accessibility.learn_help" = "点击后会立即打开目标 App。请在 3 秒内点击需要聚焦的输入框；巧麦只记录输入框的位置和控件特征，不读取输入内容。";
-"custom_application.accessibility.learning" = "正在等待你点击目标输入框……";
-"custom_application.accessibility.learn_succeeded" = "输入框学习成功，可以直接测试打开与聚焦。";
-"custom_application.accessibility.learn_failed" = "没有识别到可用输入框，请确认点击位置和%{accessibility}权限后重试。";
-"custom_application.test" = "测试打开与聚焦";
-"custom_application.picker.title" = "选择要打开的 App";
-"custom_application.error.not_installed" = "目标 App 已移动或卸载，请重新添加。";
-"custom_application.error.open_failed" = "无法打开目标 App。";
-"settings.section.connection" = "连接";
-"settings.section.buttons" = "按键";
-"settings.section.voice_input" = "语音输入";
-"settings.section.applications" = "聚焦与翻页";
-"settings.section.applications.sidebar" = "聚焦与翻页";
-"settings.section.permissions" = "权限";
-"permission.status.enabled" = "已开启";
-"permission.status.pending" = "待授权";
-"permission.status.not_needed" = "不需要";
-"connection.page.title" = "连接与语音";
-"remote.device.model.rc001" = "小米蓝牙遥控器 2";
-"remote.device.model.rc003" = "小米蓝牙遥控器 2 Pro";
-"remote.device.model.unrecognized" = "未识别的遥控器";
-"remote.device.model.unknown" = "未识别的遥控器";
-"remote.device.system_name_unknown" = "系统名称未知";
-"remote.device.power.charging" = "正在充电";
-"remote.device.power.external" = "已接电源";
-"connection.status.voice_streaming" = "正在传输遥控器语音";
-"connection.status.voice_ready" = "语音已就绪，按住麦克风键即可说话";
-"connection.voice_key_compatibility.title" = "语音键暂时无法使用";
-"connection.voice_key_compatibility.karabiner_detail" = "Karabiner-Elements 可能正在接管遥控器。请打开“设备”，找到“小米蓝牙语音遥控器”，关闭“Modify events”或将设备设为“Ignore”，然后重新检测。";
-"connection.voice_key_compatibility.other_detail" = "遥控器可能被其他键盘、鼠标或设备映射工具占用。请检查并暂停相关工具，然后重新检测。";
-"connection.voice_key_compatibility.recheck" = "重新检测语音键";
-"connection.status.voice_active" = "语音中";
-"voice_input.title" = "语音输入";
-"voice_input.voice_key.title" = "语音触发键";
-"voice_input.voice_key.fn_required.title" = "当前工具需要 Fn";
-"voice_input.voice_key.fn_required.detail" = "当前模式依赖 Fn 点按；请先把语音键切到 Fn";
-"voice_input.voice_key.fn_required.action" = "切换到 Fn";
-"voice_input.column.tool.title" = "选择语音工具";
-"voice_input.column.tool.detail" = "选择要用的语音工具";
-"voice_input.column.instructions.title" = "检查并修改";
-"voice_input.website" = "官网";
-"voice_input.tool.vokie.title" = "Vokie";
-"voice_input.tool.vokie.detail" = "流式显示";
-"voice_input.tool.typeless.title" = "Typeless";
-"voice_input.tool.typeless.detail" = "固定触发；支持翻译和问答";
-"voice_input.tool.other.title" = "语音输入工具";
-"voice_input.tool.other.detail" = "按住说话；沿用当前语音键";
-"voice_input.mode.dictation.title" = "Fn 语音输入";
-"voice_input.mode.translate.title" = "翻译";
-"voice_input.mode.ask.title" = "问任何问题";
-"voice_input.mode.custom.title" = "自定义";
-"voice_input.mode.custom.subtitle" = "开始和结束使用同一个快捷键";
-"voice_input.setup.title" = "一次性设置";
-"voice_input.use.title" = "每次使用";
-"voice_input.steps.microphone" = "在**「%@」**里选**虚拟麦克风**（BlackHole 2ch 或 ClickMic）";
-"voice_input.steps.microphone.other" = "在**工具麦克风**里选**虚拟麦克风**（BlackHole 2ch 或 ClickMic）";
-"voice_input.steps.custom_shortcut" = "在**「%@」**里绑定同一个快捷键";
-
-"voice_input.steps.hold_shortcut" = "**「%@」**保持按住说话";
-"voice_input.steps.hold_align_key" = "巧麦的语音键也设为 **%@**";
-"voice_input.steps.tap_remote" = "按住语音键";
-"voice_input.steps.hold_remote" = "按住语音键";
-"voice_input.steps.speak_release" = "说一句话";
-"voice_input.steps.typeless_finish" = "松开结束";
-"voice_input.steps.hold_finish" = "说完松开即可";
-"voice_input.auto_switch.title" = "自动切换输入法";
-"voice_input.auto_switch.current" = "当前输入法";
-"voice_input.auto_switch.current_unknown" = "未知输入法";
-"voice_input.auto_switch.target_label" = "语音输入法";
-"voice_input.auto_switch.shortcut_hint" = "**%@**按住说话快捷键需要是**%@**，且**%@**不能被其他应用使用";
-"voice_input.auto_switch.shortcut_hint_unavailable_target" = "所选语音输入法";
-"voice_input.auto_switch.placeholder" = "选择输入法";
-"voice_input.auto_switch.unavailable" = "所选输入法不可用";
-"voice_input.auto_switch.unavailable_short" = "不可用";
-"voice_input.auto_switch.disabled_target" = "开启后可选择";
-"voice_input.auto_switch.restore" = "语音输入结束后恢复原输入法";
-"voice_input.auto_switch.off_hint" = "关闭时不影响当前输入法";
-"voice_input.auto_switch.ready" = "开始语音输入时自动切换";
-"voice_input.auto_switch.no_target" = "请选择需要自动切换的输入法";
-"voice_input.auto_switch.unavailable_hint" = "所选输入法当前不可用，请重新选择";
-"voice_input.auto_switch.failed_hint_target_label" = "未能确认语音输入法已选中，请重试";
-"voice_input.auto_switch.empty" = "没有可用的系统输入法";
-"voice_input.switch_hint.show_steps" = "查看步骤";
-"voice_input.switch_hint.hide_steps" = "收起步骤";
-"voice_input.switch_hint.close" = "关闭提示";
-"voice_input.switch_hint.vokie.title" = "检查 Vokie 的语音快捷键";
-"voice_input.switch_hint.vokie.text" = "如果 Vokie 的语音快捷键也是「%@」，请改为其他按键或取消该快捷键；如果不同，无需修改。";
-"voice_input.switch_hint.vokie.step1" = "打开 Vokie，从菜单栏打开设置。";
-"voice_input.switch_hint.vokie.step2" = "确认语音快捷键不是「%@」；如果相同，请改为其他按键或取消该快捷键。";
-"voice_input.switch_hint.typeless.title" = "检查 Typeless 的语音快捷键";
-"voice_input.switch_hint.typeless.text" = "如果 Typeless 的语音快捷键也是「%@」，请改为其他按键或取消该快捷键；如果不同，无需修改。翻译和询问快捷键也请确认不冲突。";
-"voice_input.switch_hint.typeless.step1" = "打开 Typeless，进入快捷键设置。";
-"voice_input.switch_hint.typeless.step2" = "确认语音快捷键不是「%@」；如果相同，请改为其他按键或取消该快捷键。";
-"voice_input.switch_hint.typeless.step3" = "检查翻译和询问快捷键是否与当前语音触发键冲突。";
-"voice_input.switch_hint.other.title" = "检查之前工具的语音快捷键";
-"voice_input.switch_hint.other.text" = "如果之前使用的语音输入工具也使用「%@」触发语音，请改为其他按键或取消该快捷键；如果不同，无需修改。";
-"voice_input.switch_hint.other.step1" = "打开之前使用的语音输入工具。";
-"voice_input.switch_hint.other.step2" = "确认语音快捷键不是「%@」；如果相同，请改为其他按键或取消该快捷键。";
-"voice_input.switch_hint.target.title" = "检查「%@」的语音快捷键";
-"voice_input.switch_hint.target.text" = "如果「%@」的语音快捷键也是「%@」，请改为其他按键或取消该快捷键；如果不同，无需修改。";
-"voice_input.switch_hint.target.step1" = "打开「%@」对应的语音工具设置。";
-"voice_input.switch_hint.target.step2" = "确认语音快捷键不是「%@」；如果相同，请改为其他按键或取消该快捷键。";
-"voice_input.switch_hint.target.fallback_name" = "之前的输入法";
-"connection.voice_key.mode.fn" = "Fn";
-"connection.voice_key.mode.left_command" = "左 Command（⌘）";
-"connection.voice_key.mode.right_command" = "右 Command（⌘）";
-"connection.voice_key.mode.left_option" = "左 Option（⌥）";
-"connection.voice_key.mode.right_option" = "右 Option（⌥）";
-"connection.voice_key_mode.input_method_hint" = "如果使用输入法进行语音输入，请先手动切换到该输入法，或在其设置中开启「全局快捷键」或「全局唤起语音」";
-"connection.voice_key_mode.command_permission" = "修饰键模式需要%{accessibility}权限";
-"connection.action.reconnect" = "立即重新连接";
-"audio.voice_output.section_title" = "语音设备";
-"audio.output.title" = "输出设备";
-"audio.output.disabled" = "不输出语音";
-"audio.volume.title" = "音量";
-"audio.volume.help" = "调整巧麦送往语音工具的声音：0% 静音，100% 是原始音量，最高 1000%（约 +20 dB）。调高会放大人声，也会同时放大环境噪声，建议先从 200–400% 开始。";
-"audio.status.title" = "音频状态";
-"audio.virtual_mic.guide.title" = "虚拟麦克风安装说明";
-"audio.virtual_mic.guide.install" = "1. 安装一个虚拟麦克风：免费的 BlackHole 2ch，或用本项目源码构建的 ClickMic 驱动";
-"audio.virtual_mic.guide.download" = "打开安装说明";
-"audio.virtual_mic.guide.refresh" = "2. 回到「连接」，点击「刷新音频设备」，在「输出设备」中选择 BlackHole 2ch 或 ClickMic";
-"audio.virtual_mic.guide.select" = "3. 在语音输入工具中，将麦克风设为上一步选择的同一设备";
-"audio.action.refresh_devices" = "刷新音频设备";
-"audio.output.privacy_help" = "语音会写入所选设备。最后一只遥控器断开时，如果系统默认输入正是该虚拟设备，巧麦会临时切换到物理麦克风；重连时仅在用户没有手动改选的情况下恢复。系统默认输出不会被修改。";
-"audio.compatibility.missing_notice" = "未检测到兼容虚拟麦克风，语音工具可能收不到你的声音。";
-"button_mapping.page.title" = "按键映射";
-"button_mapping.page.subtitle" = "点击按键进行设置";
-"button_mapping.toggle.enabled" = "自定义按键";
-"button_mapping.permission_prompt.title" = "需要开启按键权限";
-"button_mapping.permission_prompt.message" = "自定义按键需要“输入监控”和“%{accessibility}”权限，请前往权限页面完成设置。";
-"button_mapping.permission_prompt.open" = "前往权限页面";
-"common.action.restore_defaults" = "恢复默认";
-"button_mapping.voice_button.title" = "语音键";
-"button_mapping.voice_button.fixed" = "语音触发键";
-"button_mapping.voice_button.detail" = "按住说话；可选择 Fn（地球）键、左和右 Command 或左和右 Option 长按，不参与普通按键动作映射。";
-"button_mapping.action.not_set" = "无动作";
-"button_mapping.single_click.help" = "按一下立即执行；设置双击后会稍等片刻再确认。";
-"button_mapping.double_click.effect" = "单击会稍等片刻以区分双击；按住重复同时停用。";
-"button_mapping.long_press.effect" = "设置长按后，该按键的按住重复会停用。";
-"button_mapping.rapid_press" = "允许连续快速按";
-"button_mapping.rapid_press_help" = "默认情况下，不支持按住连发的动作在按键松开并稳定一段时间之前只执行一次，避免按住不放时向目标应用重复发送。需要连续点按的按键可以打开本开关；打开后按住该按键可能会重复执行该动作。";
-"button_mapping.hold.rapid_press_description" = "按一下立即执行；设置双击后会稍等确认。开启后，每一次快速按下都会执行动作。";
-"common.suffix.not_installed" = "（未安装）";
-"shortcut.action.record" = "点击录入快捷键";
-"shortcut.action.record_again" = "重新录入";
-"permission.bluetooth.title" = "蓝牙";
-"permission.bluetooth.description" = "连接支持的蓝牙遥控器，并接收按键与语音";
-"permission.bluetooth.open_connection" = "打开蓝牙连接";
-"permission.bluetooth.open_privacy" = "打开蓝牙权限";
-"permission.input_monitoring.title" = "输入监控";
-"permission.input_monitoring.description" = "读取遥控器按键和语音键，并尽量避免系统原操作重复触发";
-"permission.action.request" = "请求权限";
-"permission.action.open_settings" = "打开系统设置";
-"permission.accessibility.title" = "%{accessibility}";
-"permission.accessibility.description" = "把按键动作发送给当前应用，查找它的输入框和滚动区域，并为回眸读取口述的文字";
-"permission.automation.title" = "自动化";
-"permission.automation.description" = "切换深色模式动作需要控制“系统事件”";
-"permission.automation.denied_notice" = "已在系统设置中打开“自动化”权限页，请允许“巧麦”控制“系统事件”，返回后即可使用。";
-"permission.helper.product" = "巧麦";
-"permission.helper.drag" = "拖我";
-"permission.helper.hint" = "拖入列表，或点 + 添加";
-"permission.helper.idle" = "拖入后自动检查";
-"permission.helper.checking" = "已拖入，正在检查权限…";
-"permission.helper.waiting" = "还在等待系统授权";
-"permission.helper.added" = "已添加";
-"permission.helper.drag_failed" = "拖动失败，请点 + 添加";
-"permission.helper.reopen" = "重新打开系统设置";
-"permission.helper.accessibility_label" = "拖动巧麦到权限列表";
-"permission.guide.title" = "%{accessibility_name}";
-"permission.guide.accessibility_label" = "按步骤在系统设置中允许巧麦覆盖系统保护";
-"permission.guide.step.add" = "点列表下方的“+”";
-"permission.guide.step.choose_app" = "在“最近请求”里选择“巧麦”";
-"permission.guide.step.override" = "点“覆盖系统保护”";
-"permission.guide.step.confirm" = "把每一项警告都点“好”，然后点“允许系统与 App 保护覆盖”";
-"permission.guide.step.authenticate" = "用触控 ID 或输入密码完成验证";
-"permission.guide.scope.title" = "巧麦会做什么，不会做什么";
-"permission.guide.scope.body" = "只在你操作遥控器或触发已配置的快捷键时，把按键动作发送给当前 App，并查找它的输入框和滚动区域。只有开启回眸后，才会在你选择的 App 里读取你口述的文字。\n这些警告是 macOS 对全局控制的统一提示。除此之外，巧麦不会读取你的照片、邮件或浏览历史，也不会在后台操作其他 App。";
-"permission.guide.status.idle" = "完成后自动检查";
-"permission.guide.status.added" = "已授权";
-"permissions.upgrade_identity_help" = "如果权限没有生效，请在“系统设置”中重新授权。";
-"diagnostics.logs.title" = "应用日志";
-"diagnostics.logs.privacy" = "日志是保存在这台 Mac 上的纯文本文件\n不会上传任何内容";
-"diagnostics.logs.last_entry" = "打开日志文件夹，或复制脱敏诊断摘要";
-"diagnostics.logs.show_in_finder" = "在 Finder 中显示日志";
-"diagnostics.logs.copy_summary" = "复制诊断摘要";
-"common.status.connected" = "已连接";
-"shortcut.editor.click_first_help" = "可直接选择常用组合，或在标准键盘中选择主按键，组合键可以留空；也可以继续使用键盘录入。";
-"shortcut.editor.not_recorded" = "尚未录入";
-"shortcut.editor.recording_prompt" = "现在请按下单个按键、组合键或单独修饰键；本次按键不会触发原本绑定的动作。";
-"shortcut.editor.success" = "快捷键录入成功";
-"shortcut.editor.permission_required" = "录入系统快捷键需要%{accessibility}权限。请完成系统授权后再次点击录入。";
-"shortcut.editor.capture_unavailable" = "无法启动快捷键录入，请检查“输入监控”和“%{accessibility}”权限，或重新打开巧麦后再试。";
-"shortcut.picker.selection_method" = "快捷键选择方式";
-"shortcut.picker.mode.presets" = "常用组合";
-"shortcut.picker.mode.keyboard" = "标准键盘";
-"shortcut.picker.presets.help" = "点击一个常用组合即可保存，不会在选择时执行该快捷键。";
-"shortcut.picker.modifiers.title" = "组合键";
-"shortcut.picker.modifiers.help" = "可多选 Command、Option、Control、Shift 或 Fn，再从下方选择一个主按键。";
-"shortcut.picker.keyboard.main" = "主键区";
-"shortcut.picker.keyboard.navigation" = "方向与导航键";
-"shortcut.picker.keyboard.extended_functions" = "扩展功能键";
-"shortcut.picker.keyboard.number_pad" = "数字键盘";
-"shortcut.picker.keyboard.key_accessibility" = "选择快捷键 %1$@";
-"shortcut.picker.standalone_modifiers.title" = "单独修饰键";
-"shortcut.picker.standalone_modifiers.help" = "用于只短按并释放一个左侧或右侧修饰键，不需要在实体键盘上录入。";
-"shortcut.modifier.control" = "Control";
-"shortcut.modifier.option" = "Option";
-"shortcut.modifier.shift" = "Shift";
-"shortcut.modifier.command" = "Command";
-"shortcut.modifier.function" = "Fn";
-"shortcut.standalone_modifier.left_command" = "左 Command";
-"shortcut.standalone_modifier.right_command" = "右 Command";
-"shortcut.standalone_modifier.left_option" = "左 Option";
-"shortcut.standalone_modifier.right_option" = "右 Option";
-"shortcut.standalone_modifier.left_control" = "左 Control";
-"shortcut.standalone_modifier.right_control" = "右 Control";
-"shortcut.standalone_modifier.left_shift" = "左 Shift";
-"shortcut.standalone_modifier.right_shift" = "右 Shift";
-"shortcut.standalone_modifier.function" = "Fn";
-"common.action.clear" = "清除";
-"common.action.cancel" = "取消";
-"common.action.save" = "保存";
-"common.action.choose" = "选择";
-"remote.photo.missing" = "遥控器图片不可用";
-"menu.open_settings" = "打开主界面…";
-"menu.remote_battery" = "遥控器电量：%@";
-"menu.named_remote_battery" = "%@ 电量：%@";
-"menu.show_logs" = "显示日志";
-"menu.about" = "关于巧麦";
-"menu.file" = "文件";
-"menu.edit" = "编辑";
-"menu.go" = "前往";
-"menu.window" = "窗口";
-"menu.open_log_folder" = "打开日志所在文件夹";
-"common.action.quit" = "退出";
-"menu.language" = "语言";
-"language.system" = "跟随系统";
-"common.value.unknown" = "未知";
-"app.version_with_build" = "版本 %1$@（Build %2$@）";
-"app.version" = "版本 %1$@";
-"status_item.state.disconnected" = "%@：未连接设备";
-"status_item.state.connected" = "%@：设备已连接";
-"status_item.state.streaming" = "%@：正在传输语音";
-"about.alert.description_with_version" = "版本 %1$@\n把小米蓝牙遥控器变成 Mac 的无线麦克风和快捷键盘。";
-"common.action.ok" = "好";
-"settings.section.settings" = "设置";
-"settings.page.title" = "设置";
-"settings.permissions.title" = "权限与隐私";
-"settings.general.title" = "通用";
-"settings.general.launch_behavior" = "启动行为";
-"settings.general.launch_behavior_help" = "设置登录后自动启动和应用启动时是否打开主窗口";
-"settings.diagnostics.title" = "诊断与日志";
-"settings.application.tagline" = "让语音触手可及";
-"settings.section.statistics" = "使用统计";
-"settings.section.transcripts" = "回眸";
-"about.preferences.show_dock_icon" = "在程序坞 Dock 中显示应用图标";
-"about.preferences.show_dock_icon_help" = "关闭后仍可通过顶部菜单栏图标打开巧麦";
-"about.preferences.show_status_bar_icon" = "在顶部菜单栏中显示应用图标";
-"about.preferences.show_status_bar_icon_help" = "如果程序坞 Dock 和顶部菜单栏图标都已关闭，可再次启动巧麦来打开设置";
-"about.preferences.app_icon" = "应用图标";
-"about.preferences.app_icon_help" = "选择在程序坞 Dock、应用切换器和设置窗口中显示的图标";
-"about.preferences.app_icon_standard" = "浅色遥控麦克风";
-"about.preferences.app_icon_dark" = "深色遥控麦克风";
-"about.preferences.language" = "应用语言";
-"statistics.page.title" = "使用统计";
-"statistics.voice_ranking.empty" = "完成一次语音输入后，这里会显示时长排行。";
-"statistics.metric.total_button_count" = "累计按键次数";
-"statistics.metric.total_voice_duration" = "累计语音时长";
-"statistics.metric.week_button_count" = "本周按键";
-"statistics.metric.longest_voice" = "最长单次语音";
-"statistics.metric.count_unit" = "次";
-"statistics.ranking.title" = "排行榜";
-"statistics.ranking.actions" = "常用快捷键和动作";
-"statistics.ranking.buttons" = "常用遥控器按键";
-"statistics.ranking.voice_sessions" = "单次语音时长排行";
-"statistics.ranking.unknown_app" = "未知应用";
-"statistics.ranking.empty" = "还没有可展示的数据。";
-"statistics.ranking.view_all" = "查看全部回眸";
-"statistics.calendar.title" = "使用日历";
-"statistics.calendar.hint" = "点击日期或记录跳转回眸";
-"statistics.calendar.summary" = "%@\n回眸：%@ 条\n按键：%@ 次\n语音：%@";
-"statistics.calendar.open_reflections" = "在回眸中查看";
-"about.configuration.title" = "个性化配置";
-"about.configuration.export" = "导出配置…";
-"about.configuration.export_description" = "将当前设置导出到文件";
-"about.configuration.import" = "导入配置…";
-"about.version.current" = "当前版本";
-"about.version.manual_updates" = "巧麦不会自动检查更新。如需更新，请拉取最新源码后重新构建。";
-"about.version.current_with_build" = "版本 %1$@（Build %2$@）";
-"about.support.github" = "巧麦的 GitHub 页面";
-"about.support.credit" = "基于 SayAll";
-"about.support.credit_description" = "巧麦基于 HD838A 的 SayAll 修改，以 GPL-3.0 发布。";
-"share.title" = "分享巧麦";
-"share.description" = "邀请朋友用遥控器在 Mac 上进行语音输入。";
-"share.show_action" = "显示项目主页二维码";
-"share.hide_action" = "收起";
-"share.card.title" = "扫码打开项目主页，或复制链接";
-"share.card.description" = "此二维码用于打开巧麦的项目主页。";
-"share.qr_badge" = "项目主页二维码";
-"share.qr.accessibility_label" = "项目主页二维码";
-"share.qr.accessibility_hint" = "扫码打开巧麦的项目主页。";
-"share.copy_action" = "复制链接";
-"share.copy.accessibility_hint" = "复制二维码中编码的同一个链接。";
-"share.copy_succeeded" = "链接已复制";
-"share.copy_failed" = "链接复制失败";
-"common.action.close" = "关闭";
-"common.action.undo" = "撤销";
-"common.action.redo" = "重做";
-"common.action.cut" = "剪切";
-"common.action.paste" = "粘贴";
-"common.action.select_all" = "全选";
-"common.action.hide" = "隐藏巧麦";
-"common.action.hide_others" = "隐藏其他";
-"common.action.show_all" = "全部显示";
-"common.action.minimize" = "最小化";
-"about.preferences.open_main_window_at_launch" = "启动时自动打开主面板";
-"about.preferences.launch_at_login" = "登录时自动启动";
-"about.preferences.launch_at_login_requires_approval" = "macOS 需要你的允许，才能在登录时自动启动巧麦";
-"about.preferences.launch_at_login_update_failed" = "无法更新登录项，请重试";
-"about.preferences.launch_at_login_open_system_settings" = "打开登录项设置";
-"about.preferences.language_description" = "选择应用界面语言";
-"usage.duration.seconds" = "%1$@ 秒";
-"usage.duration.compact_hours_minutes" = "%1$@小时%2$@分";
-"usage.duration.compact_minutes_seconds" = "%1$@分%2$@秒";
-"configuration.export.panel_title" = "导出个性化配置";
-"configuration.export.prompt" = "导出";
-"configuration.export.success" = "配置已导出";
-"configuration.export.write_failed" = "导出失败：无法写入文件";
-"configuration.import.panel_title" = "导入个性化配置";
-"configuration.import.prompt" = "导入";
-"configuration.import.success" = "配置已导入并应用";
-"configuration.import.unsupported_version" = "导入失败：不支持此配置版本";
-"configuration.import.voice_key_busy" = "导入失败：语音键正在使用或无法安全释放，请结束语音输入后重试";
-"configuration.import.invalid_file" = "导入失败：配置文件无效";
-"configuration.import.drop_title" = "松开以导入配置";
-"configuration.import.drop_detail" = "支持 .clickmic 和 .json 配置文件";
-"configuration.import.drop_multiple" = "导入失败：一次只能导入一个配置文件";
-"configuration.import.drop_unsupported" = "导入失败：请拖入 .clickmic 或 .json 配置文件";
-"onboarding.phase.prepare" = "准备";
-"onboarding.phase.setup" = "设置";
-"onboarding.phase.try_it" = "试一下";
-"onboarding.action.back" = "返回";
-"onboarding.action.start" = "开始设置";
-"onboarding.action.continue" = "继续";
-"onboarding.action.open_app" = "打开巧麦";
-"onboarding.welcome.title" = "让遥控器成为随手可用的\n无线麦克风";
-"onboarding.welcome.detail" = "我们会一起选择遥控器，完成权限、语音输出设备和真实语音检查，让你第一次使用时就知道每一部分都在正常工作";
-"onboarding.welcome.feature.voice" = "按住语音键，直接在常用工具里说话输入";
-"onboarding.welcome.feature.controls" = "用遥控器控制方向、音量和常用操作";
-"onboarding.welcome.feature.verify" = "每项设置都现场检查，出问题时直接告诉你原因";
-"onboarding.voice_tool.title" = "你准备在哪个工具里说话？";
-"onboarding.voice_tool.detail" = "选择常用工具，巧麦会适配语音键；之后仍可在设置中修改";
-"onboarding.voice_tool.none_detected" = "如需使用其他语音输入工具，请选择“语音输入工具”";
-"onboarding.voice_tool.typeless.title" = "Typeless";
-"onboarding.voice_tool.typeless.detail" = "固定触发；支持翻译和问答";
-"onboarding.voice_tool.other.title" = "语音输入工具";
-"onboarding.voice_tool.other.detail" = "按住语音键说话";
-"onboarding.voice_tool.input_source.current" = "当前输入法";
-"onboarding.voice_tool.input_source.unknown" = "未知";
-"onboarding.voice_tool.status.not_installed" = "尚未安装";
-"onboarding.voice_tool.runtime.not_running" = "%@ 尚未运行。巧麦已尝试在后台打开；请点击“重新打开”后再测试";
-"onboarding.voice_tool.runtime.unknown" = "请点击“重新打开”，启动 %@ 后再测试";
-"onboarding.voice_tool.runtime.reopen" = "重新打开";
-"onboarding.voice_tool.guide.title" = "按图完成语音工具设置";
-"onboarding.voice_tool.guide.detail" = "只显示当前工具需要的设置；巧麦不会自动修改第三方工具";
-"onboarding.voice_tool.guide.continue_hint" = "请先查看并点击右侧的每一步";
-"onboarding.voice_tool.guide.input_source_hint" = "请选择可用的语音输入法";
-"onboarding.voice_tool.guide.select_step" = "请点击上方步骤，查看对应设置说明";
-"onboarding.voice_tool.guide.zoom" = "点击查看大图";
-"onboarding.voice_tool.guide.open_vokie" = "需要打开 Vokie";
-"onboarding.voice_tool.guide.configure_vokie" = "开启实时语音输入";
-"onboarding.voice_tool.guide.open_typeless" = "打开 Typeless";
-"onboarding.voice_tool.guide.open_typeless.detail" = "启动 Typeless，并保持它在后台运行";
-"onboarding.voice_tool.guide.configure_typeless" = "使用按一次说话";
-"onboarding.voice_tool.guide.configure_typeless.detail" = "在 Typeless 中设为按一下 Fn 开始语音输入，再按一下结束。遥控器语音键的用法见下一页";
-"onboarding.voice_tool.guide.open_other" = "打开语音输入工具";
-"onboarding.voice_tool.guide.open_other.detail" = "打开语音输入工具，在音频设置中将麦克风改为虚拟麦克风（BlackHole 2ch 或 ClickMic）";
-"onboarding.voice_tool.guide.configure_other" = "把按住说话快捷键设为 Fn";
-"onboarding.voice_tool.guide.configure_other.detail" = "在语音输入工具的快捷键设置中，将“按住说话”或“长按模式”的快捷键设为 Fn";
-"onboarding.voice_tool.guide.release_system_fn" = "去除系统 Fn 占用";
-"onboarding.voice_tool.guide.release_wechat_feishu_fn" = "清空微信与飞书 App 的 Fn 快捷键";
-"onboarding.voice_tool.guide.screenshot.wechat_app" = "微信 App";
-"onboarding.voice_tool.guide.screenshot.feishu_app" = "飞书 App";
-"onboarding.voice_tool.guide.screenshot.wechat_app_shortcuts" = "在微信设置的快捷键中，清除语音输入文字下按住和按下开始模式占用的 Fn 快捷键";
-"onboarding.voice_tool.guide.screenshot.feishu_settings_remove_shortcuts" = "在飞书设置的快捷键中，清除语音输入的 Fn 快捷键";
-"onboarding.voice_tool.guide.screenshot.system_fn" = "在系统设置的键盘中，将按下🌐键时设为不执行任何操作";
-"onboarding.voice_tool.guide.screenshot.vokie_step_1" = "在 Vokie 首页，将普通输入快捷键设为 Fn";
-"onboarding.voice_tool.guide.screenshot.vokie_step_2" = "在 Vokie 的通用设置中，选择巧麦音频页所选的麦克风。图中的设备名仅为示例";
-"onboarding.voice_tool.guide.image_missing" = "设置截图暂时无法显示，请重新打开巧麦";
-"onboarding.voice_tool.system_fn.ready" = "系统已释放 Fn";
-"onboarding.voice_tool.system_fn.conflict" = "系统仍在使用 Fn";
-"onboarding.voice_tool.system_fn.detail" = "打开系统设置 → 键盘，把“按下 Fn（地球）键时”改为“不执行任何操作”";
-"onboarding.voice_tool.system_fn.open_settings" = "打开键盘设置";
-"onboarding.voice_tool.vokie.title" = "Vokie";
-"onboarding.voice_tool.vokie.detail" = "实时显示并整理文字";
-"onboarding.voice_tool.vokie.website" = "vokie.com";
-"onboarding.control_source.title" = "选择你的遥控器";
-"onboarding.control_source.detail" = "选择你手上的小米蓝牙遥控器，接下来会一步步完成连接";
-"onboarding.control_source.hardware" = "小米蓝牙遥控器";
-"onboarding.control_source.connected_model" = "已连接 %1$@";
-"onboarding.control_source.searching_model" = "正在查找 %1$@";
-"onboarding.control_source.identifying_model" = "正在识别 %1$@";
-"onboarding.control_source.identifying_model_detail" = "请再按一次所选遥控器的普通键，确认型号后继续";
-"onboarding.control_source.xiaomi_remote.detail" = "按住语音键说话，松开结束";
-"onboarding.control_source.no_remote.title" = "我还没有遥控器";
-"onboarding.control_source.no_remote.detail" = "现在先用这台 Mac 的麦克风，以后再添加遥控器";
-"onboarding.remote_availability.illustration" = "请选择你的遥控器";
-"onboarding.permissions.title" = "允许巧麦连接和控制 Mac";
-"onboarding.permissions.detail" = "请开启以下三项权限，遥控器、语音输入和自定义按键才能正常使用";
-"onboarding.permissions.bluetooth.detail" = "发现并连接已配对的蓝牙遥控器";
-"onboarding.permissions.input.detail" = "读取遥控器按键并支持语音输入";
-"onboarding.permissions.accessibility.detail" = "执行语音快捷键和自定义按键";
-"onboarding.permissions.no_remote.title" = "允许巧麦识别语音键";
-"onboarding.permissions.no_remote.detail" = "现在只需要开启这一项权限。第一次使用麦克风时，macOS 会询问麦克风权限";
-"onboarding.permissions.input.no_remote.detail" = "识别你用来开始语音输入的按键";
-"onboarding.remote.title" = "连接遥控器，再按一下按键";
-"onboarding.remote.detail" = "首次连接请先按下面的步骤配对。配对成功后，按任意一个普通按键确认 Mac 能收到它";
-"onboarding.remote.first_pairing.title" = "首次连接遥控器";
-"onboarding.remote.first_pairing.wake" = "长按 TV 键约 2 秒，直到遥控器底部白灯开始闪烁";
-"onboarding.remote.first_pairing.wake_without_light" = "长按 TV 键约 2 秒";
-"onboarding.remote.first_pairing.pair" = "同时长按 Home（主页）+ Menu（菜单）键，进入蓝牙配对模式";
-"onboarding.remote.connected" = "所选遥控器已连接";
-"onboarding.remote.connected_detail" = "巧麦已与遥控器建立可用连接";
-"onboarding.remote.searching" = "正在查找所选遥控器";
-"onboarding.remote.searching_detail" = "保持遥控器靠近 Mac；首次连接按上方步骤操作，已配对时按任意键唤醒";
-"onboarding.remote.button_waiting" = "等待控制按键";
-"onboarding.remote.button_waiting_detail" = "请短按圆盘中间的确定键或任意方向键，不要按语音键";
-"onboarding.remote.button_received" = "已收到控制按键";
-"onboarding.remote.button_detail" = "语音键以外的任意普通按键都可以";
-"onboarding.remote.voice_button_mistake.title" = "刚才按的是语音键";
-"onboarding.remote.voice_button_mistake.detail" = "这一步检查普通控制键。请改为短按圆盘中间的确定键或任意方向键";
-"onboarding.remote.hid_busy.title" = "遥控器被其他输入工具占用";
-"onboarding.remote.hid_busy.karabiner_detail" = "请打开 Karabiner-Elements 的“设备”，关闭该遥控器的 “Modify events” 或设为 “Ignore”，再点“重新检测按键”";
-"onboarding.remote.hid_busy.detail" = "请退出或暂停键盘、鼠标或设备映射工具，再点“重新检测按键”";
-"onboarding.remote.open_bluetooth" = "打开蓝牙连接";
-"onboarding.audio.title" = "选择虚拟音频设备";
-"onboarding.audio.detail" = "请选择 BlackHole 2ch 或 ClickMic。扬声器不能用于语音输入";
-"onboarding.audio.selected" = "已选择 %1$@";
-"onboarding.audio.select_required" = "请选择支持的虚拟音频设备";
-"onboarding.voice_test.title" = "亲自说一句，确认真的能用";
-"onboarding.voice_test.detail" = "点一下下面的输入框，按照上方提示使用语音键说一句话";
-"onboarding.voice_test.volume.title" = "调整音量";
-"onboarding.voice_test.volume.detail" = "音量会放大巧麦送到语音工具的声音。小声或气声不容易识别时，可先试 200–400%；过高也会放大环境噪声，调节后再说一句测试";
-"onboarding.voice_test.configuration.title" = "测试前在%@里核对这几项";
-"onboarding.voice_test.configuration.detail" = "都勾上才能开始测试";
-"onboarding.voice_test.configuration.app_audio_output" = "音频输出设备";
-"onboarding.voice_test.configuration.audio_output_not_ready" = "%@（尚未连接）";
-"onboarding.voice_test.configuration.other_hold_checkbox" = "我已把语音输入工具的“按住说话”或“长按模式”快捷键设为“Fn”";
-"onboarding.voice_test.configuration.input_method_checkbox" = "如果语音输入工具是输入法，需要先切换输入法或者打开它的全局快捷键或全局唤起语音";
-"onboarding.voice_test.configuration.input_method_auto_switch_checkbox" = "语音输入前会自动切换到语音输入法；我已确认语音输入工具可以正常使用";
-"onboarding.voice_test.configuration.gesture_checkbox.hold" = "我已把%@设为“按住说话”";
-"onboarding.voice_test.configuration.gesture_checkbox.toggle" = "我已把%@设为“按一下开始，再按一下结束”";
-"onboarding.voice_test.configuration.gesture_bridged_hint" = "遥控器只能按住，巧麦会换算成一次点按；工具里仍选“按一下”";
-"onboarding.voice_test.configuration.no_commit.no_global" = "没有收到文字。请检查三处：%@是否正在运行并已开启语音输入、语音键是否按上面的写法设好、麦克风是否选成“%@”";
-"onboarding.voice_test.microphone_confirmation.checkbox" = "我已确认%@的麦克风是“%@”";
-"onboarding.voice_test.placeholder" = "试着说：巧麦已经连接成功";
-"onboarding.voice_test.waiting_voice" = "等待你按照上方提示使用语音键…";
-"onboarding.voice_test.receiving" = "正在接收声音…";
-"onboarding.voice_test.waiting_text" = "已收到声音，正在等待文字出现…";
-"onboarding.voice_test.tool_not_running" = "请先打开所选语音工具，再开始测试…";
-"onboarding.voice_test.manual_input" = "检测到键盘输入，请重新用语音键说一句";
-"onboarding.voice_test.success" = "语音与文字输入都已确认";
-"onboarding.controls.title" = "试试常用的控制按键";
-"onboarding.controls.xiaomi.detail" = "在小米遥控器上连续按下三个不同的普通按键，例如方向、确定、返回、主页或音量";
-"onboarding.controls.waiting" = "继续按下不同的按键";
-"onboarding.controls.ready" = "常用按键已经可以使用";
-"onboarding.secure_input.title" = "系统安全输入可能影响遥控器按键";
-"onboarding.secure_input.detail" = "请退出正在输入密码或使用安全键盘输入的应用，然后重新检测";
-"onboarding.secure_input.recheck" = "重新检测";
-"onboarding.secure_input.help" = "如果仍未恢复，请锁定 Mac 后使用密码重新解锁，再重新检测";
-"onboarding.complete.title" = "巧麦已经准备好了";
-"onboarding.complete.detail" = "现在可以用遥控器说话输入，也可以在主面板中调整连接、语音和按键设置";
-"onboarding.complete.voice" = "语音链路已通过真实声音和文字检查";
-"onboarding.complete.controls" = "遥控器连接和普通按键已经确认";
-"onboarding.complete.settings" = "所有选项仍可在主面板中随时调整";
-"onboarding.complete.no_remote.detail" = "现在可以用这台 Mac 的麦克风说话输入。第一次使用时，macOS 会询问麦克风权限";
-"onboarding.complete.no_microphone.title" = "设置已完成，还缺少麦克风";
-"onboarding.complete.no_microphone.detail" = "没有找到麦克风。请先连接一个，再到“连接”页选择";
-"onboarding.complete.no_remote.voice_app" = "在语音输入工具中，把麦克风选为 %1$@";
-"onboarding.complete.no_remote.turn_on" = "在菜单栏或“连接”页，点击“%1$@”";
-"onboarding.complete.no_remote.voice_key.hold" = "然后按住 %1$@ 说话，松开结束。语音输入工具要使用同一个键";
-"onboarding.complete.no_remote.voice_key.toggle" = "然后按一下 %1$@ 开始说话，再按一下结束。语音输入工具要使用同一个键";
-"onboarding.complete.no_remote.automatic" = "麦克风会自动开启，可在“连接”页更改";
-"onboarding.complete.no_remote.add_remote" = "有了遥控器后，可在“连接”页添加";
-"onboarding.illustration.tagline" = "无线说话，也能随手控制";
-"onboarding.complete.illustration" = "开始使用巧麦";
-
-"common.action.delete" = "删除";
-"statistics.transcripts.title" = "回眸";
-"statistics.transcripts.description" = "文字和原始录音只保存在这台 Mac，并按 App 和日期整理。";
-"statistics.transcripts.enable" = "记录回眸";
-"statistics.transcripts.disabled_title" = "回眸已关闭";
-"statistics.transcripts.disabled_detail" = "不会记录文字或原始录音。打开开关后，再添加允许的 App。";
-"statistics.transcripts.empty" = "还没有语音记录。下一次完成语音输入后会显示在这里。";
-"statistics.transcripts.privacy" = "只保存你添加的 App；未添加的 App 不读取，也不保存。删除内容会移到废纸篓，可手动恢复。";
-"statistics.transcripts.allowed_apps.title" = "允许保存历史的 App";
-"statistics.transcripts.allowed_apps.count" = "%@ 个 App";
-"statistics.transcripts.allowed_apps.add" = "添加 App";
-"statistics.transcripts.allowed_apps.empty_title" = "添加允许的 App";
-"statistics.transcripts.allowed_apps.empty_detail" = "回眸只保存你添加的 App。添加后，才会开始记录并显示记录。";
-"statistics.transcripts.allowed_apps.empty_warning" = "还没有允许的 App，文字和原始录音都不会保存。";
-"statistics.transcripts.allowed_apps.note" = "未添加的 App 不记录，也不显示。";
-"statistics.transcripts.allowed_apps.remove" = "删除这个 App";
-"statistics.transcripts.allowed_apps.remove_confirm.title" = "从回眸中删除 %@？";
-"statistics.transcripts.allowed_apps.remove_confirm.message" = "这个 App 的所有文字和原始录音都会移到废纸篓，包括之前的记录。之后不再保存新记录。";
-"statistics.transcripts.allowed_apps.picker_title" = "添加 App 到回眸";
-"statistics.transcripts.allowed_apps.picker_prompt" = "添加";
-"statistics.transcripts.allowed_apps.add_confirm.title" = "并非所有 App 都能记录文字";
-"statistics.transcripts.allowed_apps.add_confirm.message" = "回眸依赖可访问的文本输入区域。自绘编辑器、网页输入框、部分聊天工具或没有可编辑输入框的 App 可能无法记录。是否继续选择 App？";
-"statistics.transcripts.allowed_apps.add_confirm.confirm" = "继续添加";
-"statistics.transcripts.recording_enable" = "保存原始录音";
-"statistics.transcripts.recording_duration" = "%d 秒";
-"statistics.transcripts.recording_play" = "播放录音";
-"statistics.transcripts.recording_pause" = "暂停播放";
-"statistics.transcripts.recording_resume" = "继续播放";
-"statistics.transcripts.recording_stop" = "停止播放";
-"statistics.transcripts.recording_playback_error.missing" = "找不到这条录音文件，可能已被移动或删除。";
-"statistics.transcripts.recording_playback_error.invalid" = "这条录音文件无法播放，可能已损坏或格式不受支持。";
-"statistics.transcripts.recording_playback_error.unavailable" = "这条录音暂时无法播放，请稍后重试。";
-"statistics.transcripts.recording_export" = "导出录音";
-"statistics.transcripts.recording_delete" = "删除录音";
-"statistics.transcripts.recording_delete_confirm.title" = "删除这段录音？";
-"statistics.transcripts.recording_delete_confirm.message" = "录音将移到废纸篓，关联的文字不会受到影响。";
-"statistics.transcripts.unknown_application" = "未知应用";
-"statistics.transcripts.all_applications" = "全部应用";
-"statistics.transcripts.all_records" = "全部记录";
-"statistics.transcripts.expand_applications" = "展开";
-"statistics.transcripts.collapse_applications" = "收起";
-"statistics.transcripts.no_recent_records" = "最近 7 天没有记录。请在上方选择具体应用查看更早记录。";
-"statistics.transcripts.entry_count" = "%@ 条记录";
-"statistics.transcripts.copy" = "复制这条记录";
-"statistics.transcripts.delete_record" = "删除这条记录";
-"statistics.transcripts.delete_all" = "全部删除";
-"statistics.transcripts.delete_record_confirm.title" = "删除这条语音记录？";
-"statistics.transcripts.delete_record_confirm.message" = "记录将移到废纸篓，不会影响已经输入到目标应用中的文字。";
-"statistics.transcripts.delete_entry" = "删除记录和录音";
-"statistics.transcripts.delete_entry_confirm.title" = "删除这条语音记录和录音？";
-"statistics.transcripts.delete_entry_confirm.message" = "文字记录和关联录音都会移到废纸篓，不会影响已经输入到目标应用中的文字。";
-"statistics.transcripts.delete_all_confirm.title" = "删除全部语音记录？";
-"statistics.transcripts.delete_all_confirm.message" = "所有应用的语音记录都将移到废纸篓，包括当前未显示的记录。";
-"onboarding.side.permissions" = "权限检查";
-"onboarding.side.audio" = "音频检查";
-"onboarding.side.voice_test" = "语音输入检查";
-"onboarding.side.controls" = "按键检查";
-"onboarding.side.device_found" = "支持的虚拟音频设备已检测";
-"onboarding.side.device_selected" = "虚拟音频设备已选中";
-"onboarding.side.audio_ready" = "音频输出正常";
-"onboarding.side.voice_key" = "语音键已按下并松开";
-"onboarding.side.samples" = "语音声音已收到";
-"onboarding.side.transcript" = "文字已经出现";
-"onboarding.side.three_buttons" = "常用按键已体验";
-"onboarding.side.mapping_enabled" = "自定义按键已启用";
-"onboarding.diagnostics.copy" = "复制设置诊断";
-"onboarding.recovery.permission.bluetooth_denied.title" = "还需要蓝牙权限";
-"onboarding.recovery.permission.bluetooth_denied.detail" = "允许蓝牙访问后，巧麦才能找到已经配对的遥控器";
-"onboarding.recovery.permission.bluetooth_denied.action" = "允许蓝牙";
-"onboarding.recovery.permission.input_monitoring_denied.title" = "还需要按键访问权限";
-"onboarding.recovery.permission.input_monitoring_denied.detail" = "允许输入监控后，才能收到遥控器的按键";
-"onboarding.recovery.permission.input_monitoring_denied.action" = "允许按键访问";
-"onboarding.recovery.permission.input_monitoring_denied.no_remote.title" = "还需要语音键访问权限";
-"onboarding.recovery.permission.input_monitoring_denied.no_remote.detail" = "允许输入监控后，巧麦才能识别你按下的语音键";
-"onboarding.recovery.permission.input_monitoring_denied.no_remote.action" = "允许语音键访问";
-"onboarding.recovery.permission.accessibility_denied.title" = "还需要操作权限";
-"onboarding.recovery.permission.accessibility_denied.detail" = "允许%{accessibility}后，才能执行你设置的语音和按键操作";
-"onboarding.recovery.permission.accessibility_denied.action" = "允许执行操作";
-"onboarding.recovery.remote.button_not_ready.title" = "还没有收到控制按键";
-"onboarding.recovery.remote.button_not_ready.detail" = "重新连接遥控器，然后按语音键以外的任意普通按键";
-"onboarding.recovery.remote.button_not_ready.action" = "重新检测按键";
-"onboarding.recovery.audio.no_output_device.title" = "请选择虚拟音频设备";
-"onboarding.recovery.audio.no_output_device.detail" = "从上方选择 BlackHole 2ch 或 ClickMic";
-"onboarding.recovery.audio.no_output_device.action" = "重新检查设备";
-"onboarding.recovery.audio.selected_device_missing.title" = "请选择支持的虚拟音频设备";
-"onboarding.recovery.audio.selected_device_missing.detail" = "所选设备不可用。请改选 BlackHole 2ch 或 ClickMic";
-"onboarding.recovery.audio.selected_device_missing.action" = "刷新设备";
-"onboarding.recovery.audio.output_not_ready.title" = "语音输出还没有准备好";
-"onboarding.recovery.audio.output_not_ready.detail" = "重新连接所选设备，再重试音频设置";
-"onboarding.recovery.audio.output_not_ready.action" = "重试音频设置";
-"onboarding.recovery.voice.no_samples.title" = "没有收到语音声音";
-"onboarding.recovery.voice.no_samples.detail" = "重试所选音频输出后，再%@";
-"onboarding.recovery.voice.no_samples.action" = "重试语音音频";
-"onboarding.recovery.voice.gesture.hold" = "按住语音键说话，说完松开";
-"onboarding.recovery.voice.manual_input.title" = "键盘输入不能完成语音检查";
-"onboarding.recovery.voice.manual_input.detail" = "重新开始后，只使用遥控器的语音键说话，文字由语音工具写入";
-"onboarding.recovery.voice.manual_input.action" = "重新测试语音输入";
-"onboarding.recovery.voice.input_target_not_ready.title" = "文字输入框没有准备好";
-"onboarding.recovery.voice.input_target_not_ready.detail" = "巧麦没有确认输入框已成为系统文字输入目标。点击重试后再按住语音键说一句";
-"onboarding.recovery.voice.input_target_not_ready.action" = "重新准备输入框";
-"onboarding.recovery.voice.input_target_focus_lost.title" = "说话过程中输入目标发生变化";
-"onboarding.recovery.voice.input_target_focus_lost.detail" = "保持巧麦窗口在前台，点击重试后完成一次按下、说话和松开";
-"onboarding.recovery.voice.input_target_focus_lost.action" = "重新测试语音输入";
-"onboarding.recovery.voice.audio_delivery_failed.title" = "声音没有完整送到所选虚拟设备";
-"onboarding.recovery.voice.audio_delivery_failed.detail" = "巧麦收到了声音，但没能全部送到所选设备。请重试音频设置后再说一次";
-"onboarding.recovery.voice.audio_delivery_failed.action" = "重试音频输出";
-"onboarding.recovery.voice.external_tool_no_commit.title" = "声音链路正常，但语音工具没有写入文字";
-"onboarding.recovery.voice.external_tool_no_commit.detail" = "巧麦已收到并输出声音，输入框也已准备好。请确认所选工具支持语音输入，并在工具自己的设置中选择当前语音输出设备作为麦克风，然后重试";
-"onboarding.recovery.voice.external_tool_no_commit.action" = "检查后重新测试";
-"onboarding.recovery.controls.not_confirmed.title" = "请试三个不同的普通按键";
-"onboarding.recovery.controls.not_confirmed.detail" = "如有需要先重新连接，然后按三个不同的普通按键";
-"onboarding.recovery.controls.not_confirmed.action" = "重新检测按键";
-"onboarding.recovery.complete.runtime_regressed.title" = "有一项设置发生了变化";
-"onboarding.recovery.complete.runtime_regressed.detail" = "直接返回受影响的设置页，恢复后再打开巧麦";
-"onboarding.recovery.complete.runtime_regressed.action" = "修复受影响项目";
-"about.preferences.restart_onboarding" = "重新运行设置向导";
-"about.preferences.restart_onboarding_help" = "重新检查权限、遥控器、语音输出设备和语音输入；不会清除现有连接、按键映射或其他设置";
+/* Version %1$@\nUse a Xiaomi Bluetooth remote as a wireless microphone and controller for your Mac. */
+"about.alert.description_with_version" = "版本 %1$@\n把小米蓝牙遥控器当作 Mac 的无线麦克风，还能用它的按键操作 Mac。";
+/* Save your settings to a file. To use a saved file, click “Import” or drop it on this window. */
+"about.configuration.description" = "把设置保存成文件。要使用保存过的文件，点击“导入”，或者把它拖进这个窗口。";
+/* Export… */
+"about.configuration.export" = "导出…";
+/* Import… */
+"about.configuration.import" = "导入…";
+/* Settings file */
+"about.configuration.title" = "设置文件";
+/* App icon */
+"about.preferences.app_icon" = "App 图标";
+/* Dark icon */
+"about.preferences.app_icon_dark" = "深色图标";
+/* Light icon */
+"about.preferences.app_icon_standard" = "浅色图标";
+/* If you hide both icons, open ClickMic again to get back to this window. */
+"about.preferences.icons_hidden_help" = "如果两个图标都隐藏了，再次打开巧麦就能回到这个窗口。";
+/* App language */
+"about.preferences.language" = "App 语言";
+/* Open ClickMic at login */
+"about.preferences.launch_at_login" = "登录时打开巧麦";
+/* Open Login Items */
+"about.preferences.launch_at_login_open_system_settings" = "打开登录项";
+/* Allow ClickMic in Login Items, so that it can open at login. */
+"about.preferences.launch_at_login_requires_approval" = "请在“登录项”里允许巧麦，这样才能在登录时打开。";
+/* Could not change “Open ClickMic at login”. Try again. */
+"about.preferences.launch_at_login_update_failed" = "无法更改“登录时打开巧麦”。请重试。";
+/* Show the main window when ClickMic opens */
+"about.preferences.open_main_window_at_launch" = "打开巧麦时显示主窗口";
+/* Setup guide */
+"about.preferences.restart_onboarding" = "设置向导";
+/* Run Again */
 "about.preferences.restart_onboarding_action" = "重新运行";
-"common.action.copy" = "复制";
+/* Checks permissions, the remote, the virtual microphone and voice typing again. Your settings stay as they are. */
+"about.preferences.restart_onboarding_help" = "重新检查权限、遥控器、虚拟麦克风和语音输入，保留现有设置。";
+/* Show the icon in the Dock */
+"about.preferences.show_dock_icon" = "在程序坞显示图标";
+/* Show the icon in the menu bar */
+"about.preferences.show_status_bar_icon" = "在菜单栏显示图标";
+/* Based on SayAll */
+"about.support.credit" = "基于 SayAll";
+/* ClickMic is based on SayAll by HD838A and is released under the GPL-3.0 license. */
+"about.support.credit_description" = "巧麦基于 HD838A 的 SayAll 修改而来，以 GPL-3.0 许可证发布。";
+/* Open GitHub Page */
+"about.support.github" = "打开 GitHub 页面";
+/* Version %1$@ (Build %2$@) */
+"about.version.current_with_build" = "版本 %1$@（Build %2$@）";
+/* To update ClickMic, get the latest source code from GitHub and build the app again. */
+"about.version.manual_updates" = "要更新巧麦，请从 GitHub 获取最新的源代码，再重新构建 App。";
 
-"settings.import_notice.title" = "导入的配置里有内容没有通过检查";
-"settings.import_notice.rejected" = "未通过检查已跳过：%1$@。";
-"settings.import_notice.missing_app" = "以下应用在这台 Mac 上未安装，相关按键暂时不会生效：%1$@。";
-"settings.import_notice.next_step" = "重新设置一次被跳过的内容即可；这条提示只保留到本次退出。";
-"settings.import_notice.separator" = "、";
-"settings.import_notice.item.button_mapping" = "遥控器按键映射";
-"settings.import_notice.item.custom_application" = "自定义应用动作";
-"settings.import_notice.item.audio_device" = "音频设备选择";
-"settings.import_notice.item.other" = "其他设置";
-"configuration.import.partial" = "已导入，部分内容未通过检查（详见「按键映射」页提示）";
+/* Switch App */
+"action.app_switcher" = "切换 App";
+/* Application Windows */
+"action.application_windows" = "应用程序窗口";
+/* ↓ */
+"action.arrow_down" = "↓";
+/* Down Arrow */
+"action.arrow_down_detail" = "下方向键";
+/* ← */
+"action.arrow_left" = "←";
+/* Left Arrow */
+"action.arrow_left_detail" = "左方向键";
+/* → */
+"action.arrow_right" = "→";
+/* Right Arrow */
+"action.arrow_right_detail" = "右方向键";
+/* ↑ */
+"action.arrow_up" = "↑";
+/* Up Arrow */
+"action.arrow_up_detail" = "上方向键";
+/* Close Window */
+"action.command_close" = "关闭窗口";
+/* Copy */
+"action.command_copy" = "复制";
+/* Cut */
+"action.command_cut" = "剪切";
+/* Delete to Line Start */
+"action.command_delete" = "删除到行首";
+/* Find */
+"action.command_find" = "查找";
+/* Hide App */
+"action.command_hide" = "隐藏 App";
+/* Minimize Window */
+"action.command_minimize" = "最小化窗口";
+/* New Window */
+"action.command_new" = "新建窗口";
+/* New Tab */
+"action.command_new_tab" = "新建标签页";
+/* Next Tab */
+"action.command_next_tab" = "下一个标签页";
+/* Next Window */
+"action.command_next_window" = "下一个窗口";
+/* Paste */
+"action.command_paste" = "粘贴";
+/* Previous Tab */
+"action.command_previous_tab" = "上一个标签页";
+/* Quit App */
+"action.command_quit" = "退出 App";
+/* Redo */
+"action.command_redo" = "重做";
+/* ⌘ Return */
+"action.command_return" = "⌘ Return";
+/* Save */
+"action.command_save" = "保存";
+/* Select All */
+"action.command_select_all" = "全选";
+/* Undo */
+"action.command_undo" = "撤销";
+/* Context Menu */
+"action.context_menu" = "右键菜单";
+/* Custom Shortcut */
+"action.custom_shortcut" = "自定义快捷键";
+/* Delete */
+"action.delete_backspace" = "Delete";
+/* Do Nothing */
+"action.disabled" = "无动作";
+/* Escape */
+"action.escape" = "Escape";
+/* Go to Text Field */
+"action.focus_input" = "跳到输入框";
+/* Lock Screen */
+"action.lock_screen" = "锁屏";
+/* Mission Control */
+"action.mission_control" = "调度中心";
+/* ↓ Mouse Down */
+"action.mouse_move_down" = "↓ 鼠标向下";
+/* ← Mouse Left */
+"action.mouse_move_left" = "← 鼠标向左";
+/* → Mouse Right */
+"action.mouse_move_right" = "→ 鼠标向右";
+/* ↑ Mouse Up */
+"action.mouse_move_up" = "↑ 鼠标向上";
+/* Next Track */
+"action.next_command_right" = "下一首";
+/* Open Chrome */
+"action.open_chrome" = "打开 Chrome";
+/* Open Claude */
+"action.open_claude" = "打开 Claude";
+/* Open cmux */
+"action.open_cmux" = "打开 cmux";
+/* Open Codex */
+"action.open_codex" = "打开 Codex";
+/* Open Cursor */
+"action.open_cursor" = "打开 Cursor";
+/* Open Another App */
+"action.open_custom_application" = "打开其他 App";
+/* Open DimAgent */
+"action.open_dim_agent" = "打开 DimAgent";
+/* Open NetEase Cloud Music */
+"action.open_netease_music" = "打开网易云音乐";
+/* Open ClickMic */
+"action.open_remote_mic" = "打开巧麦";
+/* Open Safari */
+"action.open_safari" = "打开 Safari";
+/* Open Slack */
+"action.open_slack" = "打开 Slack";
+/* Open WeChat */
+"action.open_wechat" = "打开微信";
+/* Open WeCom */
+"action.open_wecom" = "打开企业微信";
+/* Open WorkBuddy */
+"action.open_workbuddy" = "打开 WorkBuddy";
+/* Open Xcode */
+"action.open_xcode" = "打开 Xcode";
+/* Open Zed */
+"action.open_zed" = "打开 Zed";
+/* Page Down */
+"action.page_down" = "向下翻页";
+/* Half Page Down */
+"action.page_down_half" = "向下翻半页";
+/* Page Up */
+"action.page_up" = "向上翻页";
+/* Half Page Up */
+"action.page_up_half" = "向上翻半页";
+/* Play/Pause */
+"action.play_pause" = "播放或暂停";
+/* Previous Track */
+"action.previous_command_left" = "上一首";
+/* Return */
+"action.return_key" = "Return";
+/* Take Screenshot */
+"action.screenshot" = "截屏";
+/* Scroll Down */
+"action.scroll_down" = "向下滚动";
+/* Scroll to Bottom */
+"action.scroll_to_bottom" = "滚动到底部";
+/* Scroll to Top */
+"action.scroll_to_top" = "滚动到顶部";
+/* Scroll Up */
+"action.scroll_up" = "向上滚动";
+/* ⇧ Return */
+"action.shift_return" = "⇧ Return";
+/* Show Desktop */
+"action.show_desktop" = "显示桌面";
+/* Move Left a Space */
+"action.space_left" = "向左移动一个空间";
+/* Move Right a Space */
+"action.space_right" = "向右移动一个空间";
+/* Mute */
+"action.system_mute" = "静音";
+/* Volume Down */
+"action.system_volume_down" = "调低音量";
+/* Volume Up */
+"action.system_volume_up" = "调高音量";
+/* Toggle Dark Mode */
+"action.toggle_dark_mode" = "切换深色模式";
+/* Toggle Full Screen */
+"action.toggle_full_screen" = "切换全屏";
 
-"custom_application.accessibility.test" = "测试输入框";
-
-"button_mapping.action_failed.title" = "按键动作未完成";
-"button_mapping.action_failed.detail" = "这次按键没有执行成功；其他按键仍可使用。";
-
-"statistics.transcripts.entry_count_one" = "%@ 条";
-"statistics.recordings.export_filename" = "回眸-%@.m4a";
-
-"configuration.import.restore_title" = "导入全部配置？";
-
-"configuration.import.restore_detail" = "这会替换当前的按键、App 配置、快捷键和用户设置，系统权限保持不变。文件里没有已记录的输入框，需要重新学习";
-
-"configuration.import.cancel" = "取消";
-
-/* Mac microphone: explicit, per-session capture. */
-"audio.mac_microphone.input" = "麦克风";
-"audio.mac_microphone.none" = "无";
-"audio.mac_microphone.current" = "当前收音：";
-"audio.mac_microphone.current.remote" = "遥控器麦克风";
-"audio.mac_microphone.fallback" = "备用麦克风";
-"audio.mac_microphone.fallback_help" = "不使用遥控器时，可直接对所选麦克风说话；选择后会切换 macOS 输入设备；遥控器收音与此设置无关。";
-"audio.mac_microphone.start" = "用%@说话";
-"audio.mac_microphone.stop" = "停用%@说话";
-"audio.mac_microphone.error.no_audio" = "所选麦克风没有音频。请检查连接，或改用其他麦克风。";
-"audio.mac_microphone.help" = "仅在不使用遥控器时使用";
-"audio.mac_microphone.idle" = "未收音";
-"audio.mac_microphone.preparing" = "正在准备…";
-"audio.mac_microphone.recording" = "正在收音";
-"audio.mac_microphone.stopping" = "正在停止收音…";
-"audio.mac_microphone.error.busy" = "请先结束当前语音。";
-"audio.mac_microphone.error.permission" = "请在系统设置中允许麦克风访问。";
-"audio.mac_microphone.error.input_unavailable" = "所选麦克风不可用。请连接或重新选择。";
-"audio.mac_microphone.error.output_unavailable" = "请先选择可用的虚拟麦克风（BlackHole 2ch 或 ClickMic）。";
-"audio.mac_microphone.error.target_unavailable" = "输入位置已改变。请回到要输入文字的位置后重试。";
-"audio.mac_microphone.error.capture" = "收音或语音触发失败。请重试。";
-"audio.mac_microphone.error.interrupted" = "语音已中断。请重试。";
-"audio.mac_microphone.error.timed_out" = "准备超时。请重试。";
-"audio.mac_microphone.error.accessibility" = "请在系统设置中允许“%{accessibility}”。";
-
-// Device gesture timing and hold behavior
-"button_mapping.hold_button_unavailable" = "该按键不支持方向键按住，仅遥控器左键和右键支持。请选择重复模式或清除按住设置。";
-"button_mapping.hold.wait_double" = "设置了双击，开始前会稍等确认。";
-"button_mapping.hold.timing_help" = "长按时间采用当前已保存的按键速度设置。";
-"button_mapping.hold.long_hold.description" = "达到当前长按时间后按住 %@，松手时松开 %@。";
-"button_mapping.hold.single_hold.description" = "相当于按住键盘上的 %@，直到松手。";
-"button_mapping.hold.repeat_long.description" = "达到当前长按时间后重复执行长按动作，松手后停止。";
-"button_mapping.hold.repeat_single.description" = "按住时重复执行单击动作，松手后停止。";
-"button_mapping.hold.repeat_long.prefix" = "按住时 重复长按动作 ";
-"button_mapping.hold.entry" = "按住时";
-"button_mapping.hold.clear_long_to_enable" = "清除长按动作";
-"button_mapping.hold.repeat_prefix" = "按住时 重复单击动作 ";
-"button_mapping.hold.blocker.timing_invalid" = "按键速度设置无效，无法识别按住。请恢复默认按键速度或重新学习。";
-"button_mapping.hold.blocker.action_unset" = "这一步还没有设置动作。请先设置动作，或清除按住设置。";
-"button_mapping.hold.blocker.action_not_repeatable" = "「%@」不支持重复执行。请把动作改为可重复的动作，或清除按住设置。";
-"button_mapping.hold.blocker.action_not_holdable" = "「%@」不是方向键，不能按住执行。请把动作改为方向键，或选择重复模式。";
-"button_mapping.hold.blocker.long_configured" = "长按已设置为「%@」。要启用“重复执行单击动作”，请先清除长按动作；或改选“重复执行长按动作”。";
-"button_mapping.hold.target" = "选择一种行为";
-"button_mapping.hold.clear" = "清除设置";
-"button_mapping.hold.clear.help" = "清除后按单击、双击和长按的配置正常执行。";
-"button_mapping.hold.single_action" = "使用单击动作";
-"button_mapping.hold.long_action" = "使用长按动作";
-"button_mapping.hold.single_hold.prefix" = "按住时 按住 ";
-"button_mapping.hold.long_hold.prefix" = "按住时 长按后按住 ";
-"button_mapping.hold_mode.once" = "未设置按住";
-"button_mapping.hold_mode.repeatlong" = "重复执行长按动作";
-"button_mapping.hold_mode.repeatsingle" = "重复执行单击动作";
-"button_mapping.hold_mode.singlehold" = "按住";
-"button_mapping.hold_mode.longhold" = "长按后按住";
-"button_mapping.hold_invalid" = "按住设置无效，请重新选择模式或恢复默认识别时间；其余动作照常执行。";
-"button_mapping.hold_repeat_long_unavailable" = "按住不会重复：当前配置冲突。其余动作照常执行。";
-"button_mapping.hold_repeat_single_unavailable" = "按住不会重复：当前配置冲突。其余动作照常执行。";
-"button_mapping.hold_single_hold_unavailable" = "单击动作不是方向键，无法按住。其余动作照常执行。";
-"button_mapping.hold_long_hold_unavailable" = "长按动作不是方向键，无法按住。其余动作照常执行。";
-"button_mapping.gesture.title" = "按键速度";
-"button_mapping.gesture.subtitle" = "本型号的全部普通按键共用以下识别时间。";
-"button_mapping.learning.title" = "学习你的单击、双击和长按";
-"button_mapping.learning.subtitle" = "需要依次完成 3 次操作：单击、双击和长按。学习结果会填入下面的识别时间。";
-"button_mapping.learning.single" = "单击一次";
-"button_mapping.learning.single_hint" = "按下后立即松开";
-"button_mapping.learning.double" = "双击一次";
-"button_mapping.learning.double_hint" = "连续按下两次";
-"button_mapping.learning.long" = "长按一次";
-"button_mapping.learning.long_hint" = "按住后自然松开";
-"button_mapping.learning.waiting" = "等待学习";
-"button_mapping.learning.step_of" = "第 %d 步，共 %d 步";
-"button_mapping.learning.not_started" = "未开始";
-"button_mapping.learning.progress" = "学习中 · 第 %d 步，共 %d 步";
-"button_mapping.learning.complete" = "学习完成";
-"button_mapping.learning.start" = "开始学习";
-"button_mapping.learning.restart" = "重新学习";
-"button_mapping.learning.unavailable" = "当前遥控器型号无法学习。识别型号后可手动调整识别时间。";
-"button_mapping.learning.disconnected" = "连接这台遥控器后才能学习。你仍可手动调整并保存识别时间。";
-"button_mapping.timing_title" = "识别时间";
-"button_mapping.timing_double" = "双击等待时间";
-"button_mapping.timing_long" = "长按判定时间";
-"button_mapping.timing_save_hint" = "学习结果会填入识别时间并保留，重新打开也会显示「学习完成」；点保存后才会用到按键上。";
-"button_mapping.timing_saved" = "已保存。新时间从下一次普通按键开始生效。";
-"audio.mac_microphone.armed" = "待命";
-"audio.mac_microphone.voice_key" = "语音快捷键";
-"audio.mac_microphone.voice_hold" = "按住说话，松开结束";
-"audio.mac_microphone.voice_toggle" = "按一下开始，再按一下结束";
-"audio.mac_microphone.error.input_monitoring" = "无法监听语音快捷键。请在系统设置中允许输入监控后重试。";
-
-"notice.action.open_system_settings" = "打开系统设置";
-"notice.action.retry" = "重试";
-"notice.accessibility.dismiss" = "关闭提示";
-"notice.accessibility.error_prefix" = "错误：";
-"notice.accessibility.warning_prefix" = "警告：";
-
-"button_mapping.save.automatic" = "自动保存";
-"button_mapping.save.success" = "自动保存成功";
-"button_mapping.save.failed" = "保存失败";
-"button_mapping.save.unknown" = "保存状态未知，请重启 App 确认";
-"button_mapping.save.retry" = "重试";
-"button_mapping.save.hold_failed" = "按住未保存";
-"button_mapping.hold.cleared_by_action" = "动作已改变，按住设置已清除";
-"button_mapping.hold.clear_failed_by_action" = "动作已保存，但按住设置清除失败";
-"button_mapping.action.no_action" = "禁用";
-
-/* Bounded remote recovery and per-device controls. */
-"connection.devices.title" = "设备";
-"connection.devices.new.title" = "连接新的设备";
-"connection.devices.new.detail" = "重新运行设置向导，配对新的设备。";
-"connection.devices.history.empty" = "还没有连接过的设备。连接后会显示在这里。";
-"connection.history.title" = "连接过的设备";
-"connection.history.expanded" = "已展开";
-"connection.history.collapsed" = "已收起";
-"connection.history.all_connected" = "这些设备均已连接";
-"connection.history.empty" = "设备未连接";
-"connection.history.keep_configuration" = "设备配置会保留。";
-"connection.no_remote.detail" = "巧麦目前使用这台 Mac 的麦克风。你可以随时添加遥控器。";
-"connection.no_remote.add" = "添加遥控器";
-"connection.history.find" = "查找设备";
-"connection.history.connect" = "连接";
-"connection.history.cancel" = "取消";
-"connection.history.open_bluetooth" = "打开蓝牙设置";
-"connection.history.status.waiting" = "未连接";
-"connection.history.status.recovering" = "正在连接…";
-"connection.history.status.ready" = "已连接";
-"connection.history.status.paused" = "自动连接已暂停";
-"connection.history.status.not_found" = "未找到设备";
-"connection.history.status.cancelled" = "已取消连接";
-"connection.history.voice_key_ready" = "语音键已映射为 Fn";
-
-"remote.card.status.connected" = "已连接";
-"remote.card.detail.connected" = "设备已连接，当前应当可用的按键和语音功能均正常。";
-
-"remote.card.status.disconnected" = "未连接";
-"remote.card.detail.disconnected" = "设备尚未连接。";
-
-"remote.card.status.checking" = "检查中";
-"remote.card.detail.checking" = "设备已连接，正在确认按键及语音功能；尚未确认一切正常。";
-
-"remote.card.status.confirming" = "状态确认中";
-"remote.card.detail.confirming" = "设备已连接，正在确认功能状态；确认完成前不标记为正常。";
-
-"remote.card.status.buttons_failed" = "按键异常";
-"remote.card.detail.buttons_failed" = "设备已连接，但按键功能出现问题。";
-
-"remote.card.status.voice_failed" = "语音异常";
-"remote.card.detail.voice_failed" = "设备已连接，但语音功能出现问题。";
-
-"remote.card.status.device_failed" = "设备异常";
-"remote.card.detail.device_failed" = "设备已连接，但按键和语音功能均出现问题。";
-
-"remote.card.status.connecting" = "正在连接";
-"remote.card.detail.connecting" = "本次连接受有限恢复预算约束，可取消。";
-
-"remote.card.status.not_found" = "未找到";
-"remote.card.detail.not_found" = "本轮未找到设备，请确认设备已开机并在附近，再点击连接。";
-
-"remote.card.status.paused" = "自动连接已暂停";
-"remote.card.detail.paused" = "自动恢复预算已用尽。需要时点击连接。";
-
-"remote.card.status.cancelled" = "已取消";
-"remote.card.detail.cancelled" = "本次连接已取消。需要时可以再次连接。";
-
-"remote.card.recover_voice" = "恢复语音";
-"remote.card.recover_voice.help" = "重新尝试启动语音输出";
-
-/* 动作执行结果 HUD */
-"action_feedback.success.title" = "已执行「%@」";
-"action_feedback.success.repeat" = "已执行「%@」×%@";
-"action_feedback.success.multiple" = "已执行 %@ 个动作";
-"action_feedback.failure.title" = "「%@」未执行";
-"action_feedback.timeout.title" = "「%@」超时";
-"action_feedback.timeout.context" = "超过 10 秒";
-"action_feedback.timeout.detail" = "目标 App 没有在限定时间内响应。可以重试，或检查 App 是否卡住。";
-"action_feedback.failure.permission_denied.context" = "缺少%{accessibility}权限";
-"action_feedback.failure.permission_denied.detail" = "巧麦不能把按键发送到其他 App。允许后再按一次这个键。";
-"action_feedback.failure.automation_permission_denied.context" = "缺少自动化权限";
-"action_feedback.failure.automation_permission_denied.detail" = "巧麦需要控制“系统事件”才能切换外观。允许后再按一次这个键。";
-"action_feedback.failure.target_missing.context" = "找不到目标 App";
-"action_feedback.failure.target_missing.detail" = "App 可能已移动或卸载。重新选择后再试。";
-"action_feedback.failure.target_unavailable.context" = "目标 App 未运行";
-"action_feedback.failure.target_unavailable.detail" = "App 没有运行或已经退出。打开后再按一次这个键。";
-"action_feedback.failure.shortcut_not_delivered.context" = "快捷键未送达";
-"action_feedback.failure.shortcut_not_delivered.detail" = "系统没有接受这组快捷键。检查是否被其他 App 占用，然后重试。";
-"action_feedback.failure.configuration_unavailable.context" = "动作配置不可用";
-"action_feedback.failure.configuration_unavailable.detail" = "这个按键没有设置要打开的 App。重新选择后再试。";
-"action_feedback.failure.execution_failed.context" = "执行失败";
-"action_feedback.failure.execution_failed.detail" = "动作没有完成。可以重试，或检查目标 App 是否响应。";
-"action_feedback.action.open_application" = "打开 App";
-"action_feedback.action.reselect" = "重新选择";
-"action_feedback.action.copy_diagnostics" = "复制诊断";
+/* Copied */
 "action_feedback.action.copied" = "已复制";
-"action_feedback.diagnostics.note" = "不含动作名称、快捷键内容、输入内容或第三方 App 内容。";
-"settings.general.action_feedback.title" = "动作执行结果提示";
-"settings.general.action_feedback.help" = "“关闭所有提示”隐藏成功和失败；“关闭成功提示”只隐藏成功。动作仍会执行，诊断仍会记录。";
-"settings.general.hide_all_action_feedback" = "关闭所有提示";
-"settings.general.hide_action_success_feedback" = "关闭成功提示";
-"action_feedback.open_application_name" = "打开%@";
+/* Copy Problem Report */
+"action_feedback.action.copy_diagnostics" = "复制问题报告";
+/* Open App */
+"action_feedback.action.open_application" = "打开 App";
+/* Choose Action */
+"action_feedback.action.reselect" = "选择动作";
+/* Your shortcuts and what you typed or said are left out of this report. */
+"action_feedback.diagnostics.note" = "报告不含你的快捷键、输入和说过的话。";
+/* Automation permission is missing */
+"action_feedback.failure.automation_permission_denied.context" = "缺少“自动化”权限";
+/* ClickMic needs it to switch between light and dark mode. In System Settings, turn on “System Events” for ClickMic, then press the button again. */
+"action_feedback.failure.automation_permission_denied.detail" = "巧麦需要它来切换深色模式和浅色模式。请在系统设置里开启巧麦下面的“系统事件”，再按一次遥控器上的键。";
+/* No app chosen */
+"action_feedback.failure.configuration_unavailable.context" = "未选择 App";
+/* Choose which app this button opens. */
+"action_feedback.failure.configuration_unavailable.detail" = "请选择这个按键要打开哪个 App。";
+/* The action did not finish */
+"action_feedback.failure.execution_failed.context" = "动作没有完成";
+/* Try again. If it still does not work, check whether the app in front is stuck. */
+"action_feedback.failure.execution_failed.detail" = "可以重试。如果还是不行，请看看当前 App 是不是卡住了。";
+/* %{accessibility} permission is missing */
+"action_feedback.failure.permission_denied.context" = "缺少“%{accessibility}”权限";
+/* ClickMic needs it to press keys in other apps. Allow it in System Settings, then press the button again. */
+"action_feedback.failure.permission_denied.detail" = "巧麦需要它，才能在其他 App 里替你按下键盘上的键。请在系统设置里允许，再按一次遥控器上的键。";
+/* macOS did not respond */
+"action_feedback.failure.shortcut_not_delivered.context" = "macOS 没有响应";
+/* Try again. If it still does not work, check whether another app uses the same shortcut. */
+"action_feedback.failure.shortcut_not_delivered.detail" = "可以重试。如果还是不行，请看看有没有其他 App 在用同一个快捷键。";
+/* App not found */
+"action_feedback.failure.target_missing.context" = "找不到 App";
+/* It may have been moved or deleted. Choose a new action for this button. */
+"action_feedback.failure.target_missing.detail" = "它可能被移到了别处，或者已经删除。请为这个按键重新选择动作。";
+/* The app did not open */
+"action_feedback.failure.target_unavailable.context" = "App 没有打开";
+/* Open the app first, then press the button again. */
+"action_feedback.failure.target_unavailable.detail" = "请先打开这个 App，再按一次遥控器上的键。";
+/* “%1$@” did not run */
+"action_feedback.failure.title" = "“%1$@”没有执行";
+/* Open %1$@ */
+"action_feedback.open_application_name" = "打开 %1$@";
+/* Ran %1$@ actions */
+"action_feedback.success.multiple" = "已执行 %1$@ 个动作";
+/* Ran “%1$@” ×%2$@ */
+"action_feedback.success.repeat" = "已执行“%1$@”×%2$@";
+/* Ran “%1$@” */
+"action_feedback.success.title" = "已执行“%1$@”";
+/* No answer within 10 seconds */
+"action_feedback.timeout.context" = "10 秒内没有响应";
+/* Press the button again. If it still does not work, check whether the app in front is stuck. */
+"action_feedback.timeout.detail" = "可以再按一次遥控器上的键。如果还是不行，请看看当前 App 是不是卡住了。";
+/* “%1$@” took too long */
+"action_feedback.timeout.title" = "“%1$@”用时太长";
 
-"voice_input.test.title" = "测试一下";
-"voice_input.test.placeholder" = "鼠标放到这里，按住语音键说话，比如说：按住语音键说话会自动转成文字";
-"voice_input.test.field_label" = "语音输入测试输入框";
-"voice_input.test.clear" = "清空";
-"voice_input.tool.status.installed" = "已安装";
-"voice_input.tool.status.opened" = "已打开";
-"voice_input.tool.status.not_opened" = "未打开";
-"voice_input.tool.status.not_installed" = "未安装";
-"voice_input.tool.install" = "前往下载";
-"voice_input.tool.unavailable.title" = "「%@」未安装";
-"voice_input.tool.unavailable.app_detail" = "安装后才能打开并使用「%@」";
-"voice_input.tool.activate.failed" = "未能打开 %@，请稍后重试";
-"voice_input.tool.activate.unavailable" = "找不到 %@，请重新安装";
-"voice_input.settings.open_app" = "打开 %@";
-"voice_input.permission.title" = "需要「%{accessibility_name}」权限";
-"voice_input.permission.detail" = "Command 和 Option 模式需要授权；部分应用会合并左右同侧按键";
-"voice_input.permission.fn_tap_detail" = "Fn 点按需要%{accessibility}权限；授权后会自动开启";
-"voice_input.permission.action" = "打开权限设置";
-"voice_input.mode.dictation.subtitle_key" = "%@ 点按";
-"voice_input.mode.translate.subtitle_key" = "%@ + Left Shift";
-"voice_input.mode.ask.subtitle_key" = "%@ + Space";
+/* ClickMic */
+"app.name" = "巧麦";
+/* Version %1$@ */
+"app.version" = "版本 %1$@";
+/* Version %1$@ (Build %2$@) */
+"app.version_with_build" = "版本 %1$@（Build %2$@）";
 
-"voice_input.steps.typeless_keep_key" = "**Typeless** 的语音快捷键保持 **%@**";
-"voice_input.steps.typeless_translate_shortcut_key" = "Typeless 翻译快捷键设为 **%@ + Left Shift**";
-"voice_input.steps.typeless_ask_shortcut_key" = "Typeless「问任何问题」设为 **%@ + Space**";
-"voice_input.settings.app_only_hint" = "设置请从 %@ 菜单栏打开";
+/* NetEase Cloud Music */
+"application.netease_music" = "网易云音乐";
+/* WeChat */
+"application.wechat" = "微信";
+/* WeCom */
+"application.wecom" = "企业微信";
 
-"voice_input.header.typeless" = "按住语音键说话，巧麦会替你点按 Typeless";
-"voice_input.header.hold" = "「%@」按住说话即可";
-"voice_input.header.other" = "开口即文字：按住说，松开停，让表达快一步";
-"voice_input.header.missing" = "请先安装「%@」";
-"voice_input.trigger.title.typeless" = "Typeless 的触发方式";
-"voice_input.trigger.title.hold" = "「%@」的触发方式";
-"voice_input.trigger.title.other" = "语音输入工具的触发方式";
-"voice_input.trigger.hint.typeless" = "选择要用的模式";
-"voice_input.trigger.hint.hold" = "「%@」与巧麦使用同一个语音键";
-"voice_input.trigger.summary.hold" = "按住语音键开始，松开结束";
-"voice_input.steps.hint.typeless_sim" = "按住触发 · 自动模拟 %@";
-"voice_input.steps.hint.hold" = "按住说话";
-"voice_input.tool.summary" = "已安装 %d 个语音工具";
-"voice_input.tool.summary.none" = "还没有安装语音工具；先安装 Vokie 或 Typeless；语音输入工具可手动配置";
-"voice_input.tool.installed.app_detail" = "需要时点「打开 %@」";
-"voice_input.capability.hold.title" = "按住遥控器语音键";
-"voice_input.capability.hold.detail" = "无需额外设置";
-"voice_input.capability.no_remote.title" = "还没有连接遥控器";
-"voice_input.capability.no_remote.detail" = "语音输入需要遥控器的麦克风和按键能力";
-"voice_input.capability.mac_microphone.title" = "使用这台 Mac 的麦克风";
-"voice_input.capability.mac_microphone.detail" = "在菜单栏或“连接”页开启后，用语音键说话";
-
-"voice_input.steps.hint.missing" = "先安装语音工具";
-"voice_input.steps.hint.blocked" = "先处理连接问题";
-"voice_input.steps.hint.mac_microphone" = "不需要遥控器";
-"voice_input.steps.typeless_select_dictation" = "巧麦选择 **%@**";
-"voice_input.steps.typeless_select_translate" = "巧麦选择 **%@** 和**翻译**";
-"voice_input.steps.typeless_select_ask" = "巧麦选择 **%@** 和**问任何问题**";
-"voice_input.steps.typeless_select_custom" = "巧麦选择 **%@** 和**自定义**";
-"voice_input.trigger.key.short.fn" = "Fn";
-"voice_input.trigger.key.short.left_command" = "左 Command";
-"voice_input.trigger.key.short.right_command" = "右 Command";
-"voice_input.trigger.key.short.left_option" = "左 Option";
-"voice_input.trigger.key.short.right_option" = "右 Option";
-
-/* Backup microphone modes: the remote always overrides the backup microphone. */
+/* Refresh Devices */
+"audio.action.refresh_devices" = "刷新设备";
+/* The backup microphone is always on, and apps hear it through the virtual microphone. When you hold the remote’s voice button, they hear the remote instead. */
+"audio.backup_microphone.help.always_on" = "备用麦克风一直开启，App 通过虚拟麦克风收到它的声音。按住遥控器的语音键时，会改用遥控器。";
+/* The backup microphone turns on only while an app listens to the virtual microphone. When you hold the remote’s voice button, the app hears the remote instead. */
+"audio.backup_microphone.help.on_demand" = "只有 App 通过虚拟麦克风收音时，备用麦克风才会开启。按住遥控器的语音键时，会改用遥控器。";
+/* Backup mode */
 "audio.backup_microphone.mode" = "备用模式";
-"audio.backup_microphone.mode.manual" = "手动";
-"audio.backup_microphone.mode.on_demand" = "应用收音时";
+/* Always on */
 "audio.backup_microphone.mode.always_on" = "始终开启";
-"audio.backup_microphone.help.on_demand" = "仅当其他应用正在使用虚拟麦克风收音时才开启备用麦克风。如果从遥控器语音键开始，备用麦克风保持关闭。随时按下遥控器语音键都会切换到遥控器麦克风。";
-"audio.backup_microphone.help.always_on" = "备用麦克风保持开启并持续送入虚拟麦克风。按下遥控器语音键时切换到遥控器麦克风，松开后恢复。";
+/* Manual */
+"audio.backup_microphone.mode.manual" = "手动";
+/* When an app listens */
+"audio.backup_microphone.mode.on_demand" = "App 收音时";
+/* Listening… */
+"audio.backup_microphone.status.live" = "正在收音…";
+/* Off */
 "audio.backup_microphone.status.off" = "已关闭";
-"audio.backup_microphone.status.waiting" = "等待应用收音";
-"audio.backup_microphone.status.unsupported" = "此 macOS 版本不支持";
+/* Paused: the remote is in use */
+"audio.backup_microphone.status.remote" = "已暂停：正在使用遥控器";
+/* Starting… */
 "audio.backup_microphone.status.starting" = "正在启动…";
-"audio.backup_microphone.status.live" = "备用麦克风正在收音";
-"audio.backup_microphone.status.remote" = "正在使用遥控器麦克风";
+/* Needs a newer macOS version */
+"audio.backup_microphone.status.unsupported" = "需要更高版本的 macOS";
+/* Waiting for an app to listen… */
+"audio.backup_microphone.status.waiting" = "正在等待 App 收音…";
+/* No virtual microphone found. Without it, your voice typing app cannot hear you. */
+"audio.compatibility.missing_notice" = "找不到虚拟麦克风。没有它，语音输入工具听不到你的声音。";
+/* Waiting for the voice key… */
+"audio.mac_microphone.armed" = "正在等待语音快捷键…";
+/* Backup: %1$@ */
+"audio.mac_microphone.backup" = "备用：%1$@";
+/* Remote microphone */
+"audio.mac_microphone.current.remote" = "遥控器麦克风";
+/* ClickMic cannot use the voice key. Allow %{accessibility} in System Settings. */
+"audio.mac_microphone.error.accessibility" = "巧麦无法使用语音快捷键。请在系统设置里允许“%{accessibility}”。";
+/* You are still speaking with the remote. Release the voice button, then try again. */
+"audio.mac_microphone.error.busy" = "你还在用遥控器说话。请松开语音键，然后重试。";
+/* The microphone is not working. Try again, or choose another one. */
+"audio.mac_microphone.error.capture" = "麦克风不能用。请重试，或选择其他麦克风。";
+/* ClickMic cannot notice the voice key. Allow Input Monitoring in System Settings. */
+"audio.mac_microphone.error.input_monitoring" = "巧麦无法识别语音快捷键。请在系统设置里允许“输入监控”。";
+/* The microphone is not available. Connect it, or choose another one. */
+"audio.mac_microphone.error.input_unavailable" = "麦克风不可用。请连接它，或选择其他麦克风。";
+/* The microphone was interrupted. Try again. */
+"audio.mac_microphone.error.interrupted" = "麦克风被中断了。请重试。";
+/* No sound comes from the microphone. Check that it is connected, or choose another one. */
+"audio.mac_microphone.error.no_audio" = "麦克风没有声音。请检查是否已连接，或选择其他麦克风。";
+/* The virtual microphone is not available. Choose BlackHole 2ch or ClickMic. */
+"audio.mac_microphone.error.output_unavailable" = "虚拟麦克风不可用。请选择 BlackHole 2ch 或 ClickMic。";
+/* ClickMic is not allowed to use the microphone. Allow it in System Settings. */
+"audio.mac_microphone.error.permission" = "巧麦无法使用麦克风。请在系统设置里允许“麦克风”。";
+/* The cursor left the text field. Click the text field, then try again. */
+"audio.mac_microphone.error.target_unavailable" = "光标离开了输入框。请点击输入框，然后重试。";
+/* The microphone took too long to start. Try again. */
+"audio.mac_microphone.error.timed_out" = "麦克风启动太慢。请重试。";
+/* Backup microphone */
+"audio.mac_microphone.fallback" = "备用麦克风";
+/* You turn the backup microphone on and off yourself, here or in the menu bar. */
+"audio.mac_microphone.fallback_help" = "由你自己在这里或菜单栏里开启和关闭备用麦克风。";
+/* Speak with this microphone when you are not using the remote. */
+"audio.mac_microphone.help" = "不用遥控器时，可以用这个麦克风说话。";
+/* Not listening */
+"audio.mac_microphone.idle" = "未收音";
+/* Microphone */
+"audio.mac_microphone.input" = "麦克风";
+/* The microphone you choose also becomes the Mac’s default microphone. */
+"audio.mac_microphone.input.detail" = "你选择的麦克风也会成为这台 Mac 的默认麦克风。";
+/* No microphone found */
+"audio.mac_microphone.none" = "找不到麦克风";
+/* Starting… */
+"audio.mac_microphone.preparing" = "正在启动…";
+/* Listening… */
+"audio.mac_microphone.recording" = "正在收音…";
+/* Turn On %1$@ */
+"audio.mac_microphone.start" = "开启 %1$@";
+/* Turn Off %1$@ */
+"audio.mac_microphone.stop" = "关闭 %1$@";
+/* Turn Off */
+"audio.mac_microphone.stop.short" = "关闭";
+/* Stopping… */
+"audio.mac_microphone.stopping" = "正在停止…";
+/* Hold to talk, release to stop */
+"audio.mac_microphone.voice_hold" = "按住说话，松开结束";
+/* Voice key */
+"audio.mac_microphone.voice_key" = "语音快捷键";
+/* Press to start, press again to stop */
+"audio.mac_microphone.voice_toggle" = "按一下开始，再按一下结束";
+/* Could not use the virtual microphone. Choose it again. */
+"audio.output.core_audio_open_failed" = "无法使用虚拟麦克风。请重新选择。";
+/* Your voice goes to %1$@ */
+"audio.output.current_format" = "你的声音会送到 %1$@";
+/* Choose BlackHole 2ch or ClickMic here, and the same microphone in your voice typing app. */
+"audio.output.detail" = "这里选择 BlackHole 2ch 或 ClickMic，语音输入工具里也选同一个麦克风。";
+/* None */
+"audio.output.disabled" = "无";
+/* No virtual microphone chosen */
+"audio.output.none_selected" = "未选择虚拟麦克风";
+/* ClickMic sends your voice to the virtual microphone you chose. If that is also the Mac’s default microphone, ClickMic changes the default to another microphone when the last remote disconnects. It changes it back when a remote connects again, unless you chose another default microphone yourself. */
+"audio.output.privacy_help" = "巧麦会把你的声音送到你选择的虚拟麦克风。如果它也是这台 Mac 的默认麦克风，最后一个遥控器断开时，巧麦会把默认麦克风换成另一个。遥控器重新连接后会换回来，除非你自己改过默认麦克风。";
+/* Could not use the virtual microphone. Choose it again. Error: %1$@ */
+"audio.output.select_failed" = "无法使用虚拟麦克风。请重新选择。错误：%1$@";
+/* The virtual microphone is not available. Choose another one. */
+"audio.output.selected_unavailable" = "虚拟麦克风不可用。请选择其他虚拟麦克风。";
+/* Could not use the virtual microphone. Choose it again. Error: %1$@ */
+"audio.output.start_failed" = "无法使用虚拟麦克风。请重新选择。错误：%1$@";
+/* Virtual microphone */
+"audio.output.title" = "虚拟麦克风";
+/* Virtual microphone status */
+"audio.status.title" = "虚拟麦克风状态";
+/* Open Install Instructions */
+"audio.virtual_mic.guide.download" = "打开安装说明";
+/* 1. Install a virtual microphone: BlackHole 2ch (free), or the ClickMic driver, which you build from ClickMic’s source code. */
+"audio.virtual_mic.guide.install" = "1. 安装一个虚拟麦克风：免费的 BlackHole 2ch，或用巧麦的源代码自己构建的 ClickMic 驱动。";
+/* 2. Click “Refresh Devices”, then choose BlackHole 2ch or ClickMic under “Virtual microphone”. */
+"audio.virtual_mic.guide.refresh" = "2. 点击“刷新设备”，再把“虚拟麦克风”设为 BlackHole 2ch 或 ClickMic。";
+/* 3. In your voice typing app, choose the same microphone. */
+"audio.virtual_mic.guide.select" = "3. 在语音输入工具里选择同一个麦克风。";
+/* Set Up a Virtual Microphone */
+"audio.virtual_mic.guide.title" = "设置虚拟麦克风";
+/* How loud your voice typing app hears you. 100% is the original volume. A higher volume also makes background noise louder, so try 200–400% first. */
+"audio.volume.help" = "决定语音输入工具听到的声音有多大。100% 是原始音量。调高也会放大背景噪音，建议先试 200–400%。";
+/* Volume */
+"audio.volume.title" = "音量";
+
+/* Starting Bluetooth… */
+"bluetooth.status.initializing" = "正在启动蓝牙…";
+/* Bluetooth is off */
+"bluetooth.status.off" = "蓝牙已关闭";
+/* Bluetooth is not allowed */
+"bluetooth.status.permission_denied" = "未允许使用蓝牙";
+/* Restarting Bluetooth… */
+"bluetooth.status.resetting" = "正在重新启动蓝牙…";
+/* Bluetooth is not available */
+"bluetooth.status.unavailable" = "蓝牙不可用";
+/* This Mac’s Bluetooth is not supported */
+"bluetooth.status.unsupported" = "不支持这台 Mac 的蓝牙";
+
+/* Do nothing */
+"button_mapping.action.disable_switch" = "无动作";
+/* Do Nothing */
+"button_mapping.action.no_action" = "无动作";
+/* Not set */
+"button_mapping.action.not_set" = "未设置";
+/* Press the button again. The other buttons still work. */
+"button_mapping.action_failed.detail" = "请再按一次。其他按键可以照常使用。";
+/* The action did not run */
+"button_mapping.action_failed.title" = "动作没有执行";
+/* All */
+"button_mapping.action_filter.all" = "全部";
+/* Open App */
+"button_mapping.action_filter.applications" = "打开 App";
+/* Keyboard */
+"button_mapping.action_filter.basic_keys" = "键盘";
+/* Text Field */
+"button_mapping.action_filter.custom" = "输入框";
+/* Custom Shortcut */
+"button_mapping.action_filter.custom_shortcuts" = "自定义快捷键";
+/* Mouse */
+"button_mapping.action_filter.mouse" = "鼠标";
+/* System & Media */
+"button_mapping.action_filter.system_and_media" = "系统与媒体";
+/* Open App */
+"button_mapping.action_group.applications" = "打开 App";
+/* Keyboard */
+"button_mapping.action_group.basic_keys" = "键盘";
+/* Text Field */
+"button_mapping.action_group.custom" = "输入框";
+/* Mouse */
+"button_mapping.action_group.mouse" = "鼠标";
+/* System & Media */
+"button_mapping.action_group.system_and_media" = "系统与媒体";
+/* Back to All Buttons */
+"button_mapping.all.back" = "回到全部按键";
+/* All Buttons */
+"button_mapping.all.title" = "全部按键";
+/* The single press now runs a moment later, because ClickMic first waits for a second press. */
+"button_mapping.double_click.effect" = "单击会稍晚一点执行，因为要先看看有没有第二下。";
+/* The remote’s buttons are not working. Reconnect the remote. */
+"button_mapping.error.device_open_failed" = "遥控器的按键不能用。请重新连接遥控器。";
+/* The remote’s buttons are not working (error %1$@). Reconnect the remote. */
+"button_mapping.error.device_read_failed" = "遥控器的按键不能用（错误 %1$@）。请重新连接遥控器。";
+/* Another keyboard or mouse tool is blocking the remote. Quit or pause it (for example BetterTouchTool, USB Overdrive or SteerMouse), then check again on the Connection page. */
+"button_mapping.error.exclusive_access" = "遥控器正被其他键盘或鼠标工具占用。请先退出或暂停它（例如 BetterTouchTool、USB Overdrive 或 SteerMouse），再到“连接”页重新检查。";
+/* Karabiner-Elements or another keyboard or mouse tool is blocking the remote. In Karabiner-Elements, open “Devices”, find your remote, for example “小米蓝牙语音遥控器”, and turn off “Modify events” or set it to “Ignore”. Then check again on the Connection page. */
+"button_mapping.error.exclusive_access.karabiner" = "遥控器正被 Karabiner-Elements 或其他键盘、鼠标工具占用。请在 Karabiner-Elements 里打开“Devices”，找到你的遥控器（例如“小米蓝牙语音遥控器”），关闭“Modify events”或把它设为“Ignore”，再到“连接”页重新检查。";
+/* ClickMic could not take over the remote’s buttons. Reconnect the remote. */
+"button_mapping.error.native_mapping_failed" = "巧麦无法接管遥控器的按键。请重新连接遥控器。";
+/* The remote’s buttons are not working, because ClickMic could not take over the Power button. Reconnect the remote. */
+"button_mapping.error.power_suppression_failed" = "遥控器的按键不能用，因为巧麦无法接管电源键。请重新连接遥控器。";
+/* The remote’s buttons are not working (error %1$@). Reopen ClickMic. */
+"button_mapping.error.remote_read_failed" = "遥控器的按键不能用（错误 %1$@）。请重新打开巧麦。";
+/* This works in the app in front. To open another app and go straight to its text field, set that up on the [Apps] page. */
+"button_mapping.focus_input.app_adaptation_hint" = "这个动作用于当前 App。想打开某个 App 并直接跳到它的输入框，请到 [App] 页设置。";
+/* These times are for all regular buttons of this remote model. */
+"button_mapping.gesture.subtitle" = "这个型号的全部普通按键都用这两个时间。";
+/* Double press %1$d ms · Long press %2$d ms */
+"button_mapping.gesture.summary" = "双击 %1$d 毫秒 · 长按 %2$d 毫秒";
+/* Button Speed */
+"button_mapping.gesture.title" = "按键速度";
+/* “%1$@” cannot be held, only arrow keys can. Choose an arrow key as the action, or choose a repeat option. */
+"button_mapping.hold.blocker.action_not_holdable" = "“%1$@”不能按住，只有方向键可以。请把动作改为方向键，或选择重复。";
+/* “%1$@” cannot be repeated. Choose a different action first. */
+"button_mapping.hold.blocker.action_not_repeatable" = "“%1$@”不能重复。请先换一个动作。";
+/* There is no action yet. Choose one for this kind of press first. */
+"button_mapping.hold.blocker.action_unset" = "还没有动作。请先为这种按法选择一个动作。";
+/* The long press is set to “%1$@”. Clear the long press action, or choose “Repeat long press”. */
+"button_mapping.hold.blocker.long_configured" = "长按已设置为“%1$@”。请清除长按动作，或选择“重复长按动作”。";
+/* ClickMic cannot tell when you hold the button. Set the times again under “Button Speed”. */
+"button_mapping.hold.blocker.timing_invalid" = "巧麦无法判断你有没有按住按键。请在“按键速度”里重新设置时间。";
+/* Clear */
+"button_mapping.hold.clear" = "清除";
+/* Holding the button then does nothing extra. The single, double and long press actions stay. */
+"button_mapping.hold.clear.help" = "清除后，按住时没有额外的动作。单击、双击和长按动作会保留。";
+/* Action saved, but “While Held” was not cleared */
+"button_mapping.hold.clear_failed_by_action" = "动作已保存，但“按住时”没有清除";
+/* Clear Long Press Action */
+"button_mapping.hold.clear_long_to_enable" = "清除长按动作";
+/* Action saved, “While Held” was cleared */
+"button_mapping.hold.cleared_by_action" = "动作已保存，“按住时”已清除";
+/* While Held */
+"button_mapping.hold.entry" = "按住时";
+/* Uses the key set for “Long Press”. */
+"button_mapping.hold.long_action" = "使用“长按”里设置的键。";
+/* After the long press time, ClickMic holds %1$@. It releases %2$@ when you release the button. */
+"button_mapping.hold.long_hold.description" = "达到长按时间后，巧麦会按住 %1$@。你松开按键时，%2$@ 也松开。";
+/* When this is off, the action runs again only after you release the button for a moment. */
+"button_mapping.hold.rapid_press_description" = "关闭时，松开按键稍等一下，动作才能再次执行。";
+/* Repeats the long press action after the long press time, until you release the button. */
+"button_mapping.hold.repeat_long.description" = "达到长按时间后，重复执行长按动作，松开就停止。";
+/* Moves the pointer after the long press time, until you release the button. */
+"button_mapping.hold.repeat_long.mouse_move_description" = "达到长按时间后，一直移动鼠标指针，松开就停止。";
+/* Repeats the single press action until you release the button. */
+"button_mapping.hold.repeat_single.description" = "重复执行单击动作，松开就停止。";
+/* Moves the pointer until you release the button. */
+"button_mapping.hold.repeat_single.mouse_move_description" = "一直移动鼠标指针，松开就停止。";
+/* Uses the key set for “Single Press”. */
+"button_mapping.hold.single_action" = "使用“单击”里设置的键。";
+/* Like holding %1$@ on the keyboard until you release the button. */
+"button_mapping.hold.single_hold.description" = "相当于一直按住键盘上的 %1$@，直到你松开按键。";
+/* Holds %1$@ */
+"button_mapping.hold.summary.hold" = "按住 %1$@";
+/* Repeats %1$@ */
+"button_mapping.hold.summary.repeat" = "重复 %1$@";
+/* Choose What Happens While Held */
+"button_mapping.hold.target" = "选择按住时做什么";
+/* You can change the long press time under “Button Speed”. */
+"button_mapping.hold.timing_help" = "可以在“按键速度”里修改长按时间。";
+/* Starts a moment later, because this button also has a double press action. */
+"button_mapping.hold.wait_double" = "这个按键还有双击动作，所以会稍晚一点开始。";
+/* Only the Left button and the Right button can hold a key. Choose a repeat option or click “Clear”. */
+"button_mapping.hold_button_unavailable" = "只有遥控器的左键和右键可以按住键盘上的键。请选择重复，或点击“清除”。";
+/* “While Held” is not working. Choose an option again, or set the times again under “Button Speed”. The other actions still work. */
+"button_mapping.hold_invalid" = "“按住时”不能用。请重新选择，或在“按键速度”里重新设置时间。其他动作可以照常使用。";
+/* The long press action is not an arrow key, so it cannot be held. The other actions still work. */
+"button_mapping.hold_long_hold_unavailable" = "长按动作不是方向键，所以不能按住。其他动作可以照常使用。";
+/* Long press, then hold the key */
+"button_mapping.hold_mode.longhold" = "长按后按住键盘上的键";
+/* Not set */
+"button_mapping.hold_mode.once" = "未设置";
+/* Repeat long press */
+"button_mapping.hold_mode.repeatlong" = "重复长按动作";
+/* Repeat single press */
+"button_mapping.hold_mode.repeatsingle" = "重复单击动作";
+/* Hold the key */
+"button_mapping.hold_mode.singlehold" = "按住键盘上的键";
+/* %1$@: %2$@ */
+"button_mapping.hold_mode.with_action" = "%1$@：%2$@";
+/* The long press action cannot be repeated. The other actions still work. */
+"button_mapping.hold_repeat_long_unavailable" = "长按动作不能重复。其他动作可以照常使用。";
+/* The single press action cannot be repeated. The other actions still work. */
+"button_mapping.hold_repeat_single_unavailable" = "单击动作不能重复。其他动作可以照常使用。";
+/* The single press action is not an arrow key, so it cannot be held. The other actions still work. */
+"button_mapping.hold_single_hold_unavailable" = "单击动作不是方向键，所以不能按住。其他动作可以照常使用。";
+/* Learned */
+"button_mapping.learning.complete" = "已学习";
+/* Connect the remote to learn your speed. You can still set the times yourself. */
+"button_mapping.learning.disconnected" = "连接遥控器后才能学习。你也可以自己设置时间。";
+/* Double press */
+"button_mapping.learning.double" = "双击";
+/* Press the button twice quickly. */
+"button_mapping.learning.double_hint" = "快速按两下按键。";
+/* Long press */
+"button_mapping.learning.long" = "长按";
+/* Hold the button for a moment, then release it. */
+"button_mapping.learning.long_hint" = "按住按键一会儿，再松开。";
+/* %1$@ ms */
+"button_mapping.learning.milliseconds" = "%1$@ 毫秒";
+/* Not learned yet */
+"button_mapping.learning.not_started" = "还没学习";
+/* Learning step %1$d of %2$d… */
+"button_mapping.learning.progress" = "正在学习第 %1$d 步，共 %2$d 步…";
+/* Learn Again */
+"button_mapping.learning.restart" = "重新学习";
+/* Single press */
+"button_mapping.learning.single" = "单击";
+/* Press the button once. */
+"button_mapping.learning.single_hint" = "按一下按键。";
+/* Start Learning */
+"button_mapping.learning.start" = "开始学习";
+/* Step %1$d of %2$d */
+"button_mapping.learning.step_of" = "第 %1$d 步，共 %2$d 步";
+/* On the remote, do these 3 steps with the same button, but not with the voice button. ClickMic then fills in the times above. */
+"button_mapping.learning.subtitle" = "在遥控器上用同一个按键完成下面 3 步，不要用语音键。巧麦会填好上面的时间。";
+/* Let ClickMic Learn Your Speed */
+"button_mapping.learning.title" = "让巧麦学习你的速度";
+/* You can change the button speed as soon as ClickMic knows the model of your remote. */
+"button_mapping.learning.unavailable" = "巧麦知道遥控器的型号后，才能修改按键速度。";
+/* Not learned yet */
+"button_mapping.learning.waiting" = "还没学习";
+/* Button */
+"button_mapping.list.button" = "按键";
+/* Holding this button can no longer repeat its single press action. */
+"button_mapping.long_press.effect" = "按住这个按键时，不能再重复单击动作。";
+/* For 5 seconds after the pointer moves, the OK button clicks. */
+"button_mapping.mouse_click_on_ok.hint" = "鼠标指针移动后的 5 秒内，确定键用来点击。";
+/* Click with the OK button after moving the pointer */
+"button_mapping.mouse_click_on_ok.label" = "移动鼠标指针后，按确定键点击";
+/* It appears while the remote moves the pointer, and fades when the pointer stops. */
+"button_mapping.mouse_cursor_indicator.hint" = "用遥控器移动鼠标指针时出现，停下后消失。";
+/* Show a ring around the pointer */
+"button_mapping.mouse_cursor_indicator.label" = "在鼠标指针周围显示圆圈";
+/* The longer you hold the button, the faster the pointer moves, up to 5 times its first speed. */
+"button_mapping.mouse_distance.acceleration_hint" = "按住越久，鼠标指针移动越快，最快是开始时的 5 倍。";
+/* Enter a whole number from 1 to 100. */
+"button_mapping.mouse_distance.error" = "请输入 1 到 100 的整数。";
+/* 1–100, default 20 */
+"button_mapping.mouse_distance.hint" = "1–100，默认 20";
+/* Move by */
+"button_mapping.mouse_distance.label" = "每次移动";
+/* points */
+"button_mapping.mouse_distance.unit" = "点";
+/* At the moment, each press moves the pointer only once. You can change this later under “While Held”. */
+"button_mapping.mouse_hold_guidance.detail" = "现在每按一次只移动一次。以后可以在“按住时”里修改。";
+/* Move Once */
+"button_mapping.mouse_hold_guidance.keep" = "只移动一次";
+/* Keep Moving */
+"button_mapping.mouse_hold_guidance.set" = "一直移动";
+/* Keep the pointer moving while you hold the button? */
+"button_mapping.mouse_hold_guidance.title" = "按住时要一直移动指针吗？";
+/* Buttons */
+"button_mapping.page.title" = "按键";
+/* Close */
+"button_mapping.panel.close" = "关闭";
+/* Allow %{accessibility} to use the remote’s buttons. */
+"button_mapping.permission.accessibility_required" = "请允许“%{accessibility}”，才能使用遥控器的按键。";
+/* Allow Input Monitoring to use the remote’s buttons. */
+"button_mapping.permission.input_monitoring_required" = "请允许“输入监控”，才能使用遥控器的按键。";
+/* The remote’s buttons stopped working, because a permission was turned off. Allow it again in System Settings. */
+"button_mapping.permission.system_expired" = "权限被关闭，遥控器的按键不能用了。请在系统设置里重新允许。";
+/* Allow Input Monitoring and %{accessibility}, so that the remote’s buttons can run your actions. */
+"button_mapping.permission_prompt.message" = "请允许“输入监控”和“%{accessibility}”，遥控器的按键才能执行你选择的动作。";
+/* Open Settings */
+"button_mapping.permission_prompt.open" = "打开“设置”页";
+/* Custom buttons need permissions */
+"button_mapping.permission_prompt.title" = "自定义按键需要权限";
+/* Run the action on every quick press */
+"button_mapping.rapid_press" = "每次快速按下都执行动作";
+/* Useful for an action that you run many times in a row. When it is on, holding the button may repeat the action. */
+"button_mapping.rapid_press_help" = "适合需要连续执行很多次的动作。开启后，按住按键时动作可能会重复。";
+/* Click a button to change it. Drag the remote to turn it. */
+"button_mapping.remote.hint" = "点击按键，选择它的动作。拖动可以转动遥控器。";
+/* Click the button again to go back to all buttons. */
+"button_mapping.remote.hint.back" = "再点击一次这个按键，回到全部按键。";
+/* “Custom buttons” is off. Turn it on in Settings. */
+"button_mapping.remote.off" = "“自定义按键”已关闭。可以在“设置”里开启。";
+/* Saves automatically */
+"button_mapping.save.automatic" = "自动保存";
+/* Could not save */
+"button_mapping.save.failed" = "无法保存";
+/* Could not save */
+"button_mapping.save.hold_failed" = "无法保存";
+/* Try Again */
+"button_mapping.save.retry" = "重试";
+/* Saved */
+"button_mapping.save.success" = "已保存";
+/* Maybe not saved. Reopen ClickMic to check. */
+"button_mapping.save.unknown" = "可能没有保存。请重新打开巧麦查看。";
+/* The single press action runs as soon as you press. If the button also has a double press or long press action, it runs a moment later. */
+"button_mapping.single_click.help" = "单击动作按下就执行。如果这个按键还有双击或长按动作，会稍晚一点执行。";
+/* Buttons ready */
+"button_mapping.status.connected" = "按键已准备好";
+/* Buttons ready */
+"button_mapping.status.connected_fallback" = "按键已准备好";
+/* Buttons ready, but some may also do what they usually do */
+"button_mapping.status.connected_system_actions_may_remain" = "按键已准备好，但有些按键原来的作用可能还在";
+/* Custom buttons are off */
+"button_mapping.status.disabled" = "自定义按键已关闭";
+/* Buttons not connected */
+"button_mapping.status.disconnected" = "按键未连接";
+/* Custom buttons are off */
+"button_mapping.status.system_managed" = "自定义按键已关闭";
+/* Waiting for the remote’s buttons… */
+"button_mapping.status.waiting_for_device" = "正在等待遥控器的按键…";
+/* Double press time */
+"button_mapping.timing_double" = "双击时间";
+/* Long press time */
+"button_mapping.timing_long" = "长按时间";
+/* Click “Save” to use the new times. */
+"button_mapping.timing_save_hint" = "点击“保存”后，新时间才会生效。";
+/* Saved. The new times apply from your next press. */
+"button_mapping.timing_saved" = "已保存。新时间从下一次按键开始生效。";
+/* Set the Times Yourself */
+"button_mapping.timing_title" = "自己设置时间";
+/* The remote’s buttons run the actions you chose on the Buttons page. */
+"button_mapping.toggle.detail" = "遥控器的按键会执行你在“按键”页选择的动作。";
+/* Custom buttons */
+"button_mapping.toggle.enabled" = "自定义按键";
+/* Hold it while you speak. It presses the voice key on your Mac, which you choose on the Voice Typing page. */
+"button_mapping.voice_button.detail" = "按住它说话。它会按下 Mac 上的语音快捷键，这个键在“语音输入”页选择。";
+/* Open Voice Typing */
+"button_mapping.voice_button.open" = "打开“语音输入”页";
+/* Hold to talk */
+"button_mapping.voice_button.summary" = "按住说话";
+/* Voice button */
+"button_mapping.voice_button.title" = "语音键";
+
+/* Cancel */
+"common.action.cancel" = "取消";
+/* Choose */
+"common.action.choose" = "选择";
+/* Clear */
+"common.action.clear" = "清除";
+/* Close */
+"common.action.close" = "关闭";
+/* Copy */
+"common.action.copy" = "复制";
+/* Cut */
+"common.action.cut" = "剪切";
+/* Delete */
+"common.action.delete" = "删除";
+/* Hide ClickMic */
+"common.action.hide" = "隐藏巧麦";
+/* Hide Others */
+"common.action.hide_others" = "隐藏其他";
+/* Minimize */
+"common.action.minimize" = "最小化";
+/* OK */
+"common.action.ok" = "好";
+/* Paste */
+"common.action.paste" = "粘贴";
+/* Quit ClickMic */
+"common.action.quit" = "退出巧麦";
+/* Redo */
+"common.action.redo" = "重做";
+/* Restore Defaults */
+"common.action.restore_defaults" = "恢复默认";
+/* Save */
+"common.action.save" = "保存";
+/* Select All */
+"common.action.select_all" = "全选";
+/* Show All */
+"common.action.show_all" = "全部显示";
+/* Undo */
+"common.action.undo" = "撤销";
+/* Collapsed */
+"common.state.collapsed" = "已收起";
+/* Expanded */
+"common.state.expanded" = "已展开";
+/* Connected */
+"common.status.connected" = "已连接";
+/* Not connected */
+"common.status.stopped" = "未连接";
+/*  (not installed) */
+"common.suffix.not_installed" = "（未安装）";
+/* Unknown */
+"common.value.unknown" = "未知";
+
+/* Export Settings */
+"configuration.export.panel_title" = "导出设置";
+/* Export */
+"configuration.export.prompt" = "导出";
+/* Settings exported */
+"configuration.export.success" = "设置已导出";
+/* Could not export. Choose another folder and try again. */
+"configuration.export.write_failed" = "无法导出。请换一个文件夹再重试。";
+/* Cancel */
+"configuration.import.cancel" = "取消";
+/* Works with .clickmic and .json files */
+"configuration.import.drop_detail" = "支持 .clickmic 和 .json 文件";
+/* Could not import. Drop one file at a time. */
+"configuration.import.drop_multiple" = "无法导入。请一次只拖入一个文件。";
+/* Drop the file to import your settings */
+"configuration.import.drop_title" = "松开鼠标即可导入设置";
+/* Could not import. Drop a settings file that ends in .clickmic or .json. */
+"configuration.import.drop_unsupported" = "无法导入。请拖入以 .clickmic 或 .json 结尾的设置文件。";
+/* Could not import. Choose a file that you exported from ClickMic. */
+"configuration.import.invalid_file" = "无法导入。请选择从巧麦导出的文件。";
+/* Import Settings */
+"configuration.import.panel_title" = "导入设置";
+/* Settings imported, but some need your attention. See the Buttons page. */
+"configuration.import.partial" = "设置已导入，但有些内容需要处理。请看“按键”页。";
+/* Import */
+"configuration.import.prompt" = "导入";
+/* They replace all your current settings. Your permissions and the entries in History stay as they are.\nThe file does not contain learned text fields and scroll areas. Learn them again afterwards. */
+"configuration.import.restore_detail" = "现在的设置会全部被替换，权限和已保存的历史记录不变。\n文件里没有学习过的输入框和滚动区域，导入后需要重新学习。";
+/* Import these settings? */
+"configuration.import.restore_title" = "导入这些设置？";
+/* Settings imported */
+"configuration.import.success" = "设置已导入";
+/* Could not import. The file is from another version of ClickMic. Update ClickMic on this Mac, then try again. */
+"configuration.import.unsupported_version" = "无法导入。这个文件来自其他版本的巧麦。请更新这台 Mac 上的巧麦，再重试。";
+/* Could not import while you are speaking. Stop voice typing, then try again. */
+"configuration.import.voice_key_busy" = "说话时无法导入。请先结束语音输入，再重试。";
+
+/* Reconnect */
+"connection.action.reconnect" = "重新连接";
+/* Opens the setup guide to pair a new remote. */
+"connection.devices.new.detail" = "打开设置向导，配对新的遥控器。";
+/* Add a Remote */
+"connection.devices.new.title" = "添加遥控器";
+/* The remote’s microphone is not working. Reconnect the remote. */
+"connection.error.invalid_voice_response" = "遥控器的麦克风不能用。请重新连接遥控器。";
+/* ClickMic cannot use the sound from this remote. Reconnect the remote. */
+"connection.error.unsupported_16khz_codec" = "巧麦无法使用这个遥控器的声音。请重新连接遥控器。";
+/* ClickMic cannot use the sound from this remote. Reconnect the remote. */
+"connection.error.unsupported_8khz_codec" = "巧麦无法使用这个遥控器的声音。请重新连接遥控器。";
+/* Could not find the remote’s microphone. Reconnect the remote. Reason: %1$@ */
+"connection.error.voice_channel_discovery_failed" = "找不到遥控器的麦克风。请重新连接遥控器。原因：%1$@";
+/* The remote’s microphone is not working. Reconnect the remote. */
+"connection.error.voice_channel_incomplete" = "遥控器的麦克风不能用。请重新连接遥控器。";
+/* The remote’s microphone is not working. Reconnect the remote. Reason: %1$@ */
+"connection.error.voice_channel_subscription_failed" = "遥控器的麦克风不能用。请重新连接遥控器。原因：%1$@";
+/* The remote’s microphone is not working. Reconnect the remote. */
+"connection.error.voice_channel_subscription_inactive" = "遥控器的麦克风不能用。请重新连接遥控器。";
+/* Could not find the remote’s microphone. Reconnect the remote. Reason: %1$@ */
+"connection.error.voice_service_discovery_failed" = "找不到遥控器的麦克风。请重新连接遥控器。原因：%1$@";
+/* Could not find the remote’s microphone. Reconnect the remote. */
+"connection.error.voice_service_missing" = "找不到遥控器的麦克风。请重新连接遥控器。";
+/* The remote’s microphone took too long to start. Reconnect the remote. */
+"connection.error.voice_service_timeout" = "遥控器的麦克风启动太慢。请重新连接遥控器。";
+/* Cancel */
+"connection.history.cancel" = "取消";
+/* Connect */
+"connection.history.connect" = "连接";
+/* Remote not connected */
+"connection.history.empty" = "遥控器未连接";
+/* Find a Remote */
+"connection.history.find" = "查找遥控器";
+/* Open Bluetooth Settings */
+"connection.history.open_bluetooth" = "打开蓝牙设置";
+/* Connection canceled */
+"connection.history.status.cancelled" = "已取消连接";
+/* Remote not found */
+"connection.history.status.not_found" = "找不到遥控器";
+/* Stopped trying */
+"connection.history.status.paused" = "已停止重试";
+/* Connected */
+"connection.history.status.ready" = "已连接";
+/* Connecting… */
+"connection.history.status.recovering" = "正在连接…";
+/* Remote not connected */
+"connection.history.status.waiting" = "遥控器未连接";
+/* Other Remotes */
+"connection.history.title" = "其他遥控器";
+/* Holding the voice button is like holding Fn */
+"connection.history.voice_key_ready" = "按住语音键就等于按住 Fn";
+/* Volume %1$@ · Backup mode: %2$@ */
+"connection.more.summary" = "音量 %1$@ · 备用模式：%2$@";
+/* More Voice Settings */
+"connection.more.title" = "更多语音设置";
+/* Add a Remote */
+"connection.no_remote.add" = "添加遥控器";
+/* ClickMic uses this Mac’s microphone for now. You can add a remote at any time. */
+"connection.no_remote.detail" = "巧麦现在使用这台 Mac 的麦克风。你可以随时添加遥控器。";
+/* Your remote and the microphones that ClickMic uses */
+"connection.page.subtitle" = "遥控器，以及巧麦使用的麦克风";
+/* Connection */
+"connection.page.title" = "连接";
+/* Remote connected */
+"connection.status.connected_to_device" = "遥控器已连接";
+/* Connecting to your remote… */
+"connection.status.connecting" = "正在连接遥控器…";
+/* Starting the remote’s microphone… */
+"connection.status.initializing_voice" = "正在启动遥控器的麦克风…";
+/* Reconnecting to your remote… */
+"connection.status.reconnecting" = "正在重新连接遥控器…";
+/* Looking for a remote… */
+"connection.status.searching" = "正在查找遥控器…";
+/* Looking for %1$@… */
+"connection.status.searching_for_device" = "正在查找%1$@…";
+/* Listening… */
+"connection.status.voice_active" = "正在收音…";
+/* Hold the voice button and speak. */
+"connection.status.voice_ready" = "按住语音键就能说话。";
+/* Listening… */
+"connection.status.voice_streaming" = "正在收音…";
+/* Allow ClickMic to use Bluetooth in System Settings. */
+"connection.summary.bluetooth_denied" = "请在系统设置里允许巧麦使用蓝牙。";
+/* Turn on Bluetooth so that ClickMic can reach your remote. */
+"connection.summary.bluetooth_off" = "开启蓝牙后，巧麦才能连接遥控器。";
+/* The remote’s buttons are not working */
+"connection.summary.buttons_failed" = "遥控器的按键不能用";
+/* Check Again */
+"connection.summary.check_again" = "重新检查";
+/* Checking the buttons and the microphone… */
+"connection.summary.checking" = "正在检查按键和麦克风…";
+/* The remote’s buttons and microphone are not working */
+"connection.summary.device_failed" = "遥控器的按键和麦克风都不能用";
+/* Could not connect to your remote */
+"connection.summary.failed" = "无法连接遥控器";
+/* No remote yet */
+"connection.summary.no_remote" = "还没有遥控器";
+/* Remote not found */
+"connection.summary.not_found" = "找不到遥控器";
+/* Remote not connected */
+"connection.summary.offline" = "遥控器未连接";
+/* Choose a virtual microphone below. */
+"connection.summary.output" = "请在下面选择虚拟麦克风。";
+/* ClickMic needs the Input Monitoring and %{accessibility} permissions. */
+"connection.summary.permissions" = "巧麦需要“输入监控”和“%{accessibility}”权限。";
+/* Connected and ready */
+"connection.summary.ready" = "已连接，可以使用";
+/* Press any button on the remote, then click “Check Again”. */
+"connection.summary.recheck" = "按一下遥控器上的任意键，再点击“重新检查”。";
+/* Looking for your remote… */
+"connection.summary.searching" = "正在查找你的遥控器…";
+/* Open Settings */
+"connection.summary.show_permissions" = "打开“设置”页";
+/* Connected, but the model is unknown */
+"connection.summary.unrecognized" = "已连接，但型号未知";
+/* Its buttons and microphone may not work with ClickMic. */
+"connection.summary.unrecognized.detail" = "它的按键和麦克风在巧麦里可能不能用。";
+/* The remote’s microphone is not working */
+"connection.summary.voice_failed" = "遥控器的麦克风不能用";
+/* Press any button on the remote to wake it. */
+"connection.summary.wake" = "按一下遥控器上的任意键，唤醒它。";
+/* Press any button on the remote, then click “Connect”. */
+"connection.summary.wake_and_connect" = "按一下遥控器上的任意键，再点击“连接”。";
+/* Voice button */
+"connection.voice_button.title" = "语音键";
+/* Fn */
+"connection.voice_key.mode.fn" = "Fn";
+/* Left Command (⌘) */
+"connection.voice_key.mode.left_command" = "左 Command（⌘）";
+/* Left Option (⌥) */
+"connection.voice_key.mode.left_option" = "左 Option（⌥）";
+/* Right Command (⌘) */
+"connection.voice_key.mode.right_command" = "右 Command（⌘）";
+/* Right Option (⌥) */
+"connection.voice_key.mode.right_option" = "右 Option（⌥）";
+/* Karabiner-Elements may be using the remote. Open “Devices” there and find your remote, for example “小米蓝牙语音遥控器”. Turn off “Modify events” or set it to “Ignore”, then click “Check Voice Button Again”. */
+"connection.voice_key_compatibility.karabiner_detail" = "Karabiner-Elements 可能占用了遥控器。请打开它的“Devices”，找到你的遥控器（例如“小米蓝牙语音遥控器”），关闭“Modify events”或把它设为“Ignore”，再点击“重新检查语音键”。";
+/* Another keyboard or mouse tool may be using the remote. Quit or pause it, then click “Check Voice Button Again”. */
+"connection.voice_key_compatibility.other_detail" = "其他键盘或鼠标工具可能占用了遥控器。请退出或暂停它，再点击“重新检查语音键”。";
+/* Check Voice Button Again */
+"connection.voice_key_compatibility.recheck" = "重新检查语音键";
+/* The voice button is not working */
+"connection.voice_key_compatibility.title" = "语音键不能用";
+/* The voice button needs the %{accessibility} permission */
+"connection.voice_key_mode.command_permission" = "语音键需要“%{accessibility}”权限";
+/* Is your voice typing part of an input source? Switch to it before you speak, or turn on “global shortcut” or “global voice activation” in its settings. */
+"connection.voice_key_mode.input_method_hint" = "用输入法做语音输入时，请先切换到这个输入法，或者在它的设置里开启“全局快捷键”或“全局唤起语音”。";
+
+/* Learn Text Field */
+"custom_application.accessibility.learn" = "学习输入框";
+/* Could not find the text field. Learn it again and click where you type. Also check that %{accessibility} is allowed. */
+"custom_application.accessibility.learn_failed" = "找不到输入框。请重新学习，点击平时打字的地方，并确认已允许“%{accessibility}”。";
+/* When you click “Learn Text Field”, the app opens. Click its text field within 3 seconds. ClickMic remembers only where it is. */
+"custom_application.accessibility.learn_help" = "点击“学习输入框”后会打开这个 App。请在 3 秒内点击它的输入框。巧麦只记住输入框的位置。";
+/* ClickMic can find the text field. */
+"custom_application.accessibility.learn_succeeded" = "巧麦可以找到这个输入框。";
+/* Waiting for you to click the text field… */
+"custom_application.accessibility.learning" = "正在等你点击输入框…";
+/* Not learned yet */
+"custom_application.accessibility.not_recorded" = "还没学习";
+/* Learned */
+"custom_application.accessibility.recorded" = "已学习";
+/* Test Text Field */
+"custom_application.accessibility.test" = "测试输入框";
+/* Add App… */
+"custom_application.add" = "添加 App…";
+/* No button opens this app yet. On the Buttons page, choose it under “Open App”. */
+"custom_application.bindings.empty" = "还没有按键会打开这个 App。可以在“按键”页的“打开 App”里选择它。";
+/* Open Buttons */
+"custom_application.bindings.go_mapping" = "打开“按键”页";
+/* Buttons That Open This App */
+"custom_application.bindings.title" = "打开这个 App 的按键";
+/* Add an app and show ClickMic its text field and scroll area. Then your buttons can use them. */
+"custom_application.empty_hint" = "添加一个 App，让巧麦学习它的输入框和滚动区域，按键就能用到它们。";
+/* No apps added yet */
+"custom_application.empty_title" = "还没有添加 App";
+/* Could not find the app. Install it, or add it again. */
+"custom_application.error.not_installed" = "找不到这个 App。请安装它，或重新添加。";
+/* Could not open the app. Open it yourself, then try again. */
+"custom_application.error.open_failed" = "无法打开这个 App。请自己打开它，然后重试。";
+/* Only open the app */
+"custom_application.focus.none" = "只打开 App";
+/* Go to the text field */
+"custom_application.focus.recorded" = "跳到输入框";
+/* The text field is used when a button opens this app. The scroll area is used whenever this app is in front. */
+"custom_application.focus.scope_note" = "输入框在按键打开这个 App 时使用。滚动区域在它是当前 App 时使用。";
+/* Not learned yet */
+"custom_application.focus.short.needs_learning" = "还没学习";
+/* Not set */
+"custom_application.focus.short.none" = "未设置";
+/* Learned */
+"custom_application.focus.short.recorded" = "已学习";
+/* Shortcut */
+"custom_application.focus.short.shortcut" = "快捷键";
+/* Go to the text field with a shortcut */
+"custom_application.focus.shortcut" = "用快捷键跳到输入框";
+/* Learn the Text Field Instead */
+"custom_application.focus.shortcut_back" = "改为学习输入框";
+/* Some apps have their own shortcut for going to the text field. */
+"custom_application.focus.shortcut_hint" = "有些 App 自带跳到输入框的快捷键。";
+/* Use a Shortcut Instead */
+"custom_application.focus.shortcut_use" = "改用快捷键";
+/* When a Button Opens This App */
+"custom_application.focus_strategy" = "按键打开这个 App 时";
+/* Set Up */
+"custom_application.go_configure" = "去设置";
+/* No app chosen */
+"custom_application.not_configured" = "未选择 App";
+/* Teach ClickMic where each app’s text field and scroll area are. */
+"custom_application.page.subtitle" = "让巧麦知道每个 App 的输入框和滚动区域在哪里。";
+/* Choose an App */
+"custom_application.picker.title" = "选择 App";
+/* Delete This App’s Settings */
+"custom_application.remove" = "删除这个 App 的设置";
+/* To delete this app’s settings, first choose another action for the buttons above (%1$d). */
+"custom_application.remove_blocked" = "要删除这个 App 的设置，请先为上面的按键选择其他动作（%1$d 项）。";
+/* Delete Settings */
+"custom_application.remove_confirm_action" = "删除设置";
+/* This deletes what ClickMic saved for this app: its text field, its shortcut and its scroll area. The app itself stays on your Mac. If buttons of your other remotes open this app, they will show “No app chosen”. */
+"custom_application.remove_confirm_message" = "会删除巧麦为这个 App 保存的输入框、快捷键和滚动区域。App 会留在这台 Mac 上。如果其他遥控器的按键会打开这个 App，它们会显示“未选择 App”。";
+/* Delete the settings for “%1$@”? */
+"custom_application.remove_confirm_title" = "删除“%1$@”的设置？";
+/* Click “Record Shortcut”, then press the shortcut that goes to the text field in this app. ClickMic will open the app first, then press it for you. */
+"custom_application.shortcut.editor_instructions" = "点击“录入快捷键”，再按下这个 App 跳到输入框的快捷键。以后巧麦会先打开这个 App，再替你按下它。";
+/* Text field: %1$@ · Scroll area: %2$@ */
+"custom_application.status.compact" = "输入框：%1$@ · 滚动区域：%2$@";
+/* When opened: %1$@ · Scroll area: %2$@ */
+"custom_application.status.line" = "打开时：%1$@ · 滚动区域：%2$@";
+/* App to Open */
+"custom_application.target" = "要打开的 App";
+/* Test Opening the App */
+"custom_application.test" = "测试打开 App";
+
+/* Copy Problem Report */
+"diagnostics.logs.copy_summary" = "复制问题报告";
+/* Logs are plain text files that stay on this Mac. The problem report has no personal details. */
+"diagnostics.logs.privacy" = "日志以纯文本保存在这台 Mac 上。问题报告不含个人信息。";
+/* Show Logs in Finder */
+"diagnostics.logs.show_in_finder" = "在访达中显示日志";
+/* Logs and problem report */
+"diagnostics.logs.title" = "日志和问题报告";
+
+/* Clear */
+"keyboard.key.clear" = "Clear（清除）";
+/* Delete */
+"keyboard.key.delete" = "Delete（退格）";
+/* Down Arrow */
+"keyboard.key.down" = "下方向键";
+/* End */
+"keyboard.key.end" = "End（结尾）";
+/* Enter */
+"keyboard.key.enter" = "Enter（回车）";
+/* Escape */
+"keyboard.key.escape" = "Escape（退出）";
+/* Help */
+"keyboard.key.help" = "Help（帮助）";
+/* Home */
+"keyboard.key.home" = "Home（开头）";
+/* Left Arrow */
+"keyboard.key.left" = "左方向键";
+/* Page Down */
+"keyboard.key.page_down" = "Page Down（向下翻页）";
+/* Page Up */
+"keyboard.key.page_up" = "Page Up（向上翻页）";
+/* Return */
+"keyboard.key.return" = "Return（回车）";
+/* Right Arrow */
+"keyboard.key.right" = "右方向键";
+/* Space */
+"keyboard.key.space" = "Space（空格）";
+/* Tab */
+"keyboard.key.tab" = "Tab";
+/* Up Arrow */
+"keyboard.key.up" = "上方向键";
+/* Key %1$@ */
+"keyboard.key_code" = "%1$@ 号键";
+/* L */
+"keyboard.modifier.left" = "左";
+/* R */
+"keyboard.modifier.right" = "右";
+
+/* System Default */
+"language.system" = "跟随系统";
+
+/* About ClickMic */
+"menu.about" = "关于巧麦";
+/* Edit */
+"menu.edit" = "编辑";
+/* File */
+"menu.file" = "文件";
+/* Go */
+"menu.go" = "前往";
+/* Language */
+"menu.language" = "语言";
+/* %1$@ battery: %2$@ */
+"menu.named_remote_battery" = "%1$@ 电量：%2$@";
+/* Show Logs in Finder */
+"menu.open_log_folder" = "在访达中显示日志";
+/* Open Main Window */
+"menu.open_settings" = "打开主窗口";
+/* Remote battery: %1$@ */
+"menu.remote_battery" = "遥控器电量：%1$@";
+/* Show Logs in Finder */
+"menu.show_logs" = "在访达中显示日志";
+/* Window */
+"menu.window" = "窗口";
+
+/* Close Message */
+"notice.accessibility.dismiss" = "关闭提示";
+/* Error:  */
+"notice.accessibility.error_prefix" = "错误：";
+/* Warning:  */
+"notice.accessibility.warning_prefix" = "警告：";
+/* Open System Settings */
+"notice.action.open_system_settings" = "打开系统设置";
+/* Try Again */
+"notice.action.retry" = "重试";
+
+/* Back */
+"onboarding.action.back" = "返回";
+/* Continue */
+"onboarding.action.continue" = "继续";
+/* Open ClickMic */
+"onboarding.action.open_app" = "打开巧麦";
+/* Start Setup */
+"onboarding.action.start" = "开始设置";
+/* ClickMic sends your voice to it. Your voice typing app listens to it. */
+"onboarding.audio.detail" = "巧麦把你的声音送到这里，语音输入工具从这里收音。";
+/* Only BlackHole 2ch and ClickMic work here. */
+"onboarding.audio.help" = "这里只能选 BlackHole 2ch 或 ClickMic。";
+/* Open Install Instructions */
+"onboarding.audio.install_instructions" = "打开安装说明";
+/* Choose a virtual microphone. */
+"onboarding.audio.select_required" = "请选择虚拟麦克风。";
+/* Choose a Virtual Microphone */
+"onboarding.audio.title" = "选择虚拟麦克风";
+/* The remote is connected and its buttons work */
+"onboarding.complete.controls" = "遥控器已连接，按键可以使用";
+/* Hold the voice button and speak. You can change all settings later. */
+"onboarding.complete.detail" = "按住语音键就能说话。所有设置以后都能更改。";
+/* Could not find a microphone. Connect one, then choose it on the Connection page. */
+"onboarding.complete.no_microphone.detail" = "找不到麦克风。请先接上一个，再到“连接”页选择它。";
+/* Setup is done, but there is no microphone */
+"onboarding.complete.no_microphone.title" = "设置完成了，但还没有麦克风";
+/* When you get a remote, add it on the Connection page. */
+"onboarding.complete.no_remote.add_remote" = "有了遥控器后，可以在“连接”页添加。";
+/* The microphone turns on by itself. You can change this on the Connection page. */
+"onboarding.complete.no_remote.automatic" = "麦克风会自动开启。可以在“连接”页更改。";
+/* You can now speak with this Mac’s microphone. The first time, macOS asks for permission to use it. */
+"onboarding.complete.no_remote.detail" = "现在可以用这台 Mac 的麦克风说话了。第一次使用时，macOS 会询问麦克风权限。";
+/* Click “%1$@” in the menu bar or on the Connection page. */
+"onboarding.complete.no_remote.turn_on" = "在菜单栏或“连接”页点击“%1$@”。";
+/* In your voice typing app, choose %1$@ as the microphone. */
+"onboarding.complete.no_remote.voice_app" = "在语音输入工具里，把麦克风选为 %1$@。";
+/* Hold %1$@ while you speak. Your voice typing app must use the same key. */
+"onboarding.complete.no_remote.voice_key.hold" = "按住 %1$@ 说话，说完松开。语音输入工具也要设成同一个键。";
+/* Press %1$@ to start, press it again to stop. Your voice typing app must use the same key. */
+"onboarding.complete.no_remote.voice_key.toggle" = "按一下 %1$@ 开始说话，再按一下结束。语音输入工具也要设成同一个键。";
+/* ClickMic is ready */
+"onboarding.complete.title" = "巧麦已准备好";
+/* Almost ready */
+"onboarding.complete.unfinished.title" = "还差一步";
+/* Voice typing works */
+"onboarding.complete.voice" = "语音输入可以使用";
+/* Connected to %1$@ */
+"onboarding.control_source.connected_model" = "已连接%1$@";
+/* ClickMic works with these 2 Xiaomi Bluetooth remotes. */
+"onboarding.control_source.detail" = "巧麦支持这 2 款小米蓝牙遥控器。";
+/* Checking %1$@… */
+"onboarding.control_source.identifying_model" = "正在检查%1$@…";
+/* Press a button again, so that ClickMic can check the model. Use any button except the voice button. */
+"onboarding.control_source.identifying_model_detail" = "再按一下语音键以外的任意键，让巧麦确认型号。";
+/* Use this Mac’s microphone now and add a remote later. */
+"onboarding.control_source.no_remote.detail" = "先用这台 Mac 的麦克风，以后再添加遥控器。";
+/* No remote yet */
+"onboarding.control_source.no_remote.title" = "还没有遥控器";
+/* Looking for %1$@… */
+"onboarding.control_source.searching_model" = "正在查找%1$@…";
+/* Choose Your Remote */
+"onboarding.control_source.title" = "选择你的遥控器";
+/* It has a white light at the bottom. */
+"onboarding.control_source.xiaomi_remote.with_light" = "底部有白色指示灯。";
+/* It has no light at the bottom. */
+"onboarding.control_source.xiaomi_remote.without_light" = "底部没有指示灯。";
+/* The buttons work */
+"onboarding.controls.ready" = "按键可以使用";
+/* Try 3 Buttons */
+"onboarding.controls.title" = "试 3 个按键";
+/* %1$@ more to go */
+"onboarding.controls.waiting" = "还差 %1$@ 个";
+/* Press any 3 different buttons on the remote, except the voice button. */
+"onboarding.controls.xiaomi.detail" = "在遥控器上按 3 个不同的按键，语音键除外。";
+/* Copy Problem Report */
+"onboarding.diagnostics.copy" = "复制问题报告";
+/* Having trouble? */
+"onboarding.help.title" = "遇到问题？";
+/* To start voice typing for you and run the actions of your buttons */
+"onboarding.permissions.accessibility.detail" = "用来替你开始语音输入，并执行按键的动作";
+/* Allow */
+"onboarding.permissions.allow" = "允许";
+/* To find and connect your remote */
+"onboarding.permissions.bluetooth.detail" = "用来查找和连接遥控器";
+/* Your remote works only when all of them are allowed. */
+"onboarding.permissions.detail" = "全部允许后，遥控器才能使用。";
+/* Nothing happens? Go to System Settings > Privacy & Security, choose the permission and turn on ClickMic. Then come back here. */
+"onboarding.permissions.help" = "点击后没有反应？请打开“系统设置”>“隐私与安全性”，在对应的权限里开启巧麦，再回到这里。";
+/* To notice when you press a button on the remote */
+"onboarding.permissions.input.detail" = "用来接收遥控器的按键";
+/* To notice the key that starts voice typing */
+"onboarding.permissions.input.no_remote.detail" = "用来识别开始语音输入的键";
+/* macOS asks for the microphone later, when you first use it. */
+"onboarding.permissions.no_remote.detail" = "第一次使用麦克风时，macOS 会另外询问。";
+/* Allow One Permission */
+"onboarding.permissions.no_remote.title" = "允许一项权限";
+/* Allow 3 Permissions */
+"onboarding.permissions.title" = "允许 3 项权限";
+/* Prepare */
+"onboarding.phase.prepare" = "准备";
+/* Set Up */
+"onboarding.phase.setup" = "设置";
+/* Try It */
+"onboarding.phase.try_it" = "试一下";
+/* Step %1$@ of %2$@: %3$@ */
+"onboarding.progress" = "第 %1$@ 步，共 %2$@ 步：%3$@";
+/* Check Again */
+"onboarding.recovery.audio.no_output_device.action" = "重新检查";
+/* Install the free BlackHole 2ch, or build the ClickMic driver from the source code. Then click “Check Again”. */
+"onboarding.recovery.audio.no_output_device.detail" = "请安装免费的 BlackHole 2ch，或用源代码自己构建 ClickMic 驱动，再点击“重新检查”。";
+/* Virtual microphone not found */
+"onboarding.recovery.audio.no_output_device.title" = "找不到虚拟麦克风";
+/* Try Again */
+"onboarding.recovery.audio.output_not_ready.action" = "重试";
+/* Click “Try Again”, or choose another one in the list above. */
+"onboarding.recovery.audio.output_not_ready.detail" = "请点击“重试”，或在上面的列表里选择另一个。";
+/* The virtual microphone is not working */
+"onboarding.recovery.audio.output_not_ready.title" = "虚拟麦克风不能用";
+/* Check Again */
+"onboarding.recovery.audio.selected_device_missing.action" = "重新检查";
+/* Choose another one in the list above. */
+"onboarding.recovery.audio.selected_device_missing.detail" = "请在上面的列表里选择另一个。";
+/* The virtual microphone you chose is not available */
+"onboarding.recovery.audio.selected_device_missing.title" = "你选的虚拟麦克风不可用";
+/* Go to That Step */
+"onboarding.recovery.complete.runtime_regressed.action" = "回到那一步";
+/* Something has changed since you finished it. Go back and fix it before you open ClickMic. */
+"onboarding.recovery.complete.runtime_regressed.detail" = "完成那一步之后，有些地方变了。请先回去修好，再打开巧麦。";
+/* One step needs to be fixed */
+"onboarding.recovery.complete.runtime_regressed.title" = "有一步需要修复";
+/* Check Again */
+"onboarding.recovery.controls.not_confirmed.action" = "重新检查";
+/* Press 3 different buttons, except the voice button. Nothing happens? Reconnect the remote and press them again. */
+"onboarding.recovery.controls.not_confirmed.detail" = "按 3 个不同的按键，语音键除外。没有反应？请重新连接遥控器，再按一次。";
+/* Check Again */
+"onboarding.recovery.remote.button_not_ready.action" = "重新检查";
+/* Nothing happens? Reconnect the remote, then press any button except the voice button. */
+"onboarding.recovery.remote.button_not_ready.detail" = "没有反应？请重新连接遥控器，再按语音键以外的任意键。";
+/* Try Again */
+"onboarding.recovery.voice.audio_delivery_failed.action" = "重试";
+/* ClickMic heard you, but could not pass everything on. Click “Try Again”, then speak again. */
+"onboarding.recovery.voice.audio_delivery_failed.detail" = "巧麦听到了，但没能全部传过去。请点击“重试”，再说一次。";
+/* Your voice did not fully reach the virtual microphone */
+"onboarding.recovery.voice.audio_delivery_failed.title" = "声音没有完整送到虚拟麦克风";
+/* Try Again */
+"onboarding.recovery.voice.external_tool_no_commit.action" = "重试";
+/* ClickMic heard you, but no text appeared */
+"onboarding.recovery.voice.external_tool_no_commit.title" = "巧麦听到了，但没有出现文字";
+/* Try Again */
+"onboarding.recovery.voice.input_target_focus_lost.action" = "重试";
+/* Click “Try Again”, then speak again. Stay in this window until the text appears. */
+"onboarding.recovery.voice.input_target_focus_lost.detail" = "请点击“重试”，再说一次。文字出现前，不要离开这个窗口。";
+/* The cursor left the text field */
+"onboarding.recovery.voice.input_target_focus_lost.title" = "光标离开了输入框";
+/* Try Again */
+"onboarding.recovery.voice.input_target_not_ready.action" = "重试";
+/* Click “Try Again”. When the cursor is in the text field, speak again. */
+"onboarding.recovery.voice.input_target_not_ready.detail" = "请点击“重试”，等光标出现在输入框里，再说一次。";
+/* The text field was not ready */
+"onboarding.recovery.voice.input_target_not_ready.title" = "输入框还没准备好";
+/* Try Again */
+"onboarding.recovery.voice.manual_input.action" = "重试";
+/* Click “Try Again”, then use only the voice button on the remote. */
+"onboarding.recovery.voice.manual_input.detail" = "请点击“重试”，然后只用遥控器的语音键说话。";
+/* The text was typed on the keyboard */
+"onboarding.recovery.voice.manual_input.title" = "文字是用键盘输入的";
+/* Try Again */
+"onboarding.recovery.voice.no_samples.action" = "重试";
+/* Click “Try Again”, then hold the voice button while you speak. */
+"onboarding.recovery.voice.no_samples.detail" = "请点击“重试”，再按住语音键说话。";
+/* No sound came from the remote */
+"onboarding.recovery.voice.no_samples.title" = "没有收到遥控器的声音";
+/* Button press received */
+"onboarding.remote.button_received" = "已收到按键";
+/* Waiting for a button press… */
+"onboarding.remote.button_waiting" = "正在等待按键…";
+/* Press the OK button in the center or an arrow button. */
+"onboarding.remote.button_waiting_detail" = "按一下中间的确定键或任意方向键。";
+/* Connected to your remote */
+"onboarding.remote.connected" = "已连接你的遥控器";
+/* Pair it, then press one button to check that it works. */
+"onboarding.remote.detail" = "先配对，再按一个键，确认可以使用。";
+/* Hold the Home and Menu buttons together to start pairing. */
+"onboarding.remote.first_pairing.pair" = "同时按住主页键和菜单键，开始配对。";
+/* First time? Pair it like this */
+"onboarding.remote.first_pairing.title" = "第一次使用？这样配对";
+/* Hold the TV button for about 2 seconds until the white light at the bottom starts flashing. */
+"onboarding.remote.first_pairing.wake" = "按住 TV 键约 2 秒，直到底部的白灯开始闪烁。";
+/* Hold the TV button for about 2 seconds. */
+"onboarding.remote.first_pairing.wake_without_light" = "按住 TV 键约 2 秒。";
+/* Quit or pause other keyboard or mouse tools, then click “Check Again”. */
+"onboarding.remote.hid_busy.detail" = "请先退出或暂停其他键盘或鼠标工具，再点击“重新检查”。";
+/* In Karabiner-Elements, open “Devices”. Turn off “Modify events” for this remote or set it to “Ignore”, then click “Check Again”. */
+"onboarding.remote.hid_busy.karabiner_detail" = "请打开 Karabiner-Elements 的“Devices”，关闭这个遥控器的“Modify events”，或把它设为“Ignore”，再点击“重新检查”。";
+/* Another app is using the remote */
+"onboarding.remote.hid_busy.title" = "其他 App 正在使用遥控器";
+/* Open Bluetooth Settings */
+"onboarding.remote.open_bluetooth" = "打开蓝牙设置";
+/* Step 2: hold the 2 lit buttons, Home and Menu, together */
+"onboarding.remote.picture.pair" = "第 2 步：同时按住亮起的主页键和菜单键";
+/* Looking for your remote… */
+"onboarding.remote.searching" = "正在查找你的遥控器…";
+/* Keep it near your Mac. Already paired? Press any button to wake it. */
+"onboarding.remote.searching_detail" = "把它放在 Mac 旁边。已经配对过？按任意键唤醒它。";
+/* Connect Your Remote */
+"onboarding.remote.title" = "连接遥控器";
+/* This step checks the other buttons. Press the OK button in the center or an arrow button. */
+"onboarding.remote.voice_button_mistake.detail" = "这一步检查其他按键。请按一下中间的确定键或任意方向键。";
+/* That was the voice button */
+"onboarding.remote.voice_button_mistake.title" = "刚才按的是语音键";
+/* Choose your remote on the left */
+"onboarding.remote_availability.illustration" = "在左侧选择你的遥控器";
+/* Quit apps that are asking for a password or use “Secure Keyboard Entry”, then click “Check Again”. */
+"onboarding.secure_input.detail" = "请先退出正在要求输入密码或开启了“安全键盘输入”的 App，再点击“重新检查”。";
+/* Still not working? Lock your Mac, unlock it with your password, then click “Check Again”. */
+"onboarding.secure_input.help" = "还是不行？请锁定 Mac，用密码解锁，再点击“重新检查”。";
+/* Check Again */
+"onboarding.secure_input.recheck" = "重新检查";
+/* macOS may be blocking the remote’s buttons */
+"onboarding.secure_input.title" = "macOS 可能挡住了遥控器的按键";
+/* The virtual microphone is not working */
+"onboarding.voice_test.configuration.app_audio_output" = "虚拟麦克风不能用";
+/* Chosen: %1$@ */
+"onboarding.voice_test.configuration.audio_output_not_ready" = "已选择：%1$@";
+/* Check all the boxes above to continue. */
+"onboarding.voice_test.configuration.detail" = "请先勾选上面的每一项。";
+/* Keep this setting. ClickMic presses Fn for you when you start and when you stop. */
+"onboarding.voice_test.configuration.gesture_bridged_hint" = "这项设置不用改。开始和结束时，巧麦会替你各按一下 Fn。";
+/* Its voice key is Fn, set to “hold to talk” */
+"onboarding.voice_test.configuration.gesture_checkbox.hold" = "语音快捷键是 Fn，方式是“按住说话”";
+/* Its voice key is Fn, set to “press to start, press again to stop” */
+"onboarding.voice_test.configuration.gesture_checkbox.toggle" = "语音快捷键是 Fn，方式是“按一下开始，再按一下结束”";
+/* It is ready to use, and ClickMic switches to its input source for you */
+"onboarding.voice_test.configuration.input_method_auto_switch_checkbox" = "它已准备好，巧麦会自动切换到它的输入法";
+/* If it is an input source: it is active, or its “global shortcut” or “global voice activation” is on */
+"onboarding.voice_test.configuration.input_method_checkbox" = "如果它是输入法：已切换到它，或已开启它的“全局快捷键”或“全局唤起语音”";
+/* %1$@: check that it is open with voice typing turned on, that its voice key is set as described above, and that its microphone is “%2$@”. */
+"onboarding.voice_test.configuration.no_commit.no_global" = "%1$@：请确认它已经打开，语音输入已开启，语音快捷键和上面写的一样，麦克风是“%2$@”。";
+/* Its voice key is Fn, set to “Hold to Talk” or “Long Press Mode” */
+"onboarding.voice_test.configuration.other_hold_checkbox" = "语音快捷键是 Fn，方式是“按住说话”或“长按模式”";
+/* %1$@: check these settings first */
+"onboarding.voice_test.configuration.title" = "%1$@：先检查这几项设置";
+/* Hold the voice button while you speak, then release it. */
+"onboarding.voice_test.gesture" = "按住语音键说话，说完松开。";
+/* This text was typed on the keyboard. Hold the voice button and speak. */
+"onboarding.voice_test.manual_input" = "这是用键盘输入的文字。请按住语音键说一句。";
+/* Its microphone is “%1$@” */
+"onboarding.voice_test.microphone_confirmation.checkbox" = "麦克风是“%1$@”";
+/* Try saying: ClickMic is connected */
+"onboarding.voice_test.placeholder" = "试着说：巧麦已经连接成功";
+/* Listening… */
+"onboarding.voice_test.receiving" = "正在收音…";
+/* Voice typing works */
+"onboarding.voice_test.success" = "语音输入可以使用";
+/* Test Voice Typing */
+"onboarding.voice_test.title" = "说一句试试";
+/* Open your voice typing app first */
+"onboarding.voice_test.tool_not_running" = "先打开语音输入工具";
+/* If the app misses quiet speech, try 200–400%. Background noise gets louder, too. */
+"onboarding.voice_test.volume.detail" = "小声说话听不清时，可以先调到 200–400%。背景噪音也会变大。";
+/* Adjust the Volume */
+"onboarding.voice_test.volume.title" = "调整音量";
+/* Voice received. Waiting for the text… */
+"onboarding.voice_test.waiting_text" = "已收到声音，正在等待文字…";
+/* Waiting for you to speak… */
+"onboarding.voice_test.waiting_voice" = "正在等你说话…";
+/* You can change this later on the Voice Typing page. */
+"onboarding.voice_tool.detail" = "以后可以在“语音输入”页更改。";
+/* Set the Voice Key to Fn */
+"onboarding.voice_tool.guide.configure_other" = "把语音快捷键设为 Fn";
+/* In the app’s shortcut settings, set “Hold to Talk” or “Long Press Mode” to Fn. */
+"onboarding.voice_tool.guide.configure_other.detail" = "在它的快捷键设置里，把“按住说话”或“长按模式”设为 Fn。";
+/* Set the Voice Key to Fn */
+"onboarding.voice_tool.guide.configure_typeless" = "把语音快捷键设为 Fn";
+/* In Typeless, set the voice key to Fn: press to start, press again to stop. */
+"onboarding.voice_tool.guide.configure_typeless.detail" = "在 Typeless 里把语音快捷键设为 Fn：按一下开始，再按一下结束。";
+/* Choose the Virtual Microphone in Vokie */
+"onboarding.voice_tool.guide.configure_vokie" = "在 Vokie 里选择虚拟麦克风";
+/* First open every step on the right. */
+"onboarding.voice_tool.guide.continue_hint" = "请先点开右侧的每一步。";
+/* Click each step and follow it. */
+"onboarding.voice_tool.guide.detail" = "点开每一步，照着设置。";
+/* Could not show the picture. Reopen ClickMic. */
+"onboarding.voice_tool.guide.image_missing" = "无法显示图片。请重新打开巧麦。";
+/* First choose an available input source. */
+"onboarding.voice_tool.guide.input_source_hint" = "请先选择可用的输入法。";
+/* Open Your App and Choose Its Microphone */
+"onboarding.voice_tool.guide.open_other" = "打开语音输入工具，选择麦克风";
+/* In the app’s audio settings, choose the virtual microphone (BlackHole 2ch or ClickMic). */
+"onboarding.voice_tool.guide.open_other.detail" = "在它的音频设置里，把麦克风选为虚拟麦克风（BlackHole 2ch 或 ClickMic）。";
+/* Open Typeless and Choose Its Microphone */
+"onboarding.voice_tool.guide.open_typeless" = "打开 Typeless，选择麦克风";
+/* In Typeless’s settings, choose the virtual microphone (BlackHole 2ch or ClickMic). Keep Typeless running in the background. */
+"onboarding.voice_tool.guide.open_typeless.detail" = "在 Typeless 的设置里，把麦克风选为虚拟麦克风（BlackHole 2ch 或 ClickMic）。让 Typeless 在后台运行。";
+/* Open Vokie and Set Its Voice Key to Fn */
+"onboarding.voice_tool.guide.open_vokie" = "打开 Vokie，把语音快捷键设为 Fn";
+/* Opened */
+"onboarding.voice_tool.guide.opened" = "已看过";
+/* Stop macOS From Using the Fn Key */
+"onboarding.voice_tool.guide.release_system_fn" = "让 macOS 不再使用 Fn 键";
+/* Clear the Fn Shortcuts in WeChat and Feishu */
+"onboarding.voice_tool.guide.release_wechat_feishu_fn" = "清除微信和飞书的 Fn 快捷键";
+/* Feishu */
+"onboarding.voice_tool.guide.screenshot.feishu_app" = "飞书";
+/* In Feishu’s shortcut settings (“快捷键设置”), click “语音输入” and clear its Fn shortcut. */
+"onboarding.voice_tool.guide.screenshot.feishu_settings_remove_shortcuts" = "在飞书的“快捷键设置”里点击“语音输入”，清除它的 Fn 快捷键。";
+/* In System Settings > Keyboard (“键盘”), set “Press 🌐 key to” (“按下🌐键时”) to “Do Nothing” (“不执行任何操作”). */
+"onboarding.voice_tool.guide.screenshot.system_fn" = "在“系统设置”>“键盘”里，把“按下🌐键时”设为“不执行任何操作”。";
+/* On Vokie’s home page (“首页”), set the voice key (“普通输入”) to Fn. */
+"onboarding.voice_tool.guide.screenshot.vokie_step_1" = "在 Vokie 的“首页”，把“普通输入”设为 Fn。";
+/* In Vokie’s General settings (“通用”), choose the microphone (“麦克风”) that you chose in ClickMic. The name in the picture is only an example. */
+"onboarding.voice_tool.guide.screenshot.vokie_step_2" = "在 Vokie 的“通用”设置里，把“麦克风”选为你在巧麦里选的那一个。图中的名称只是示例。";
+/* WeChat */
+"onboarding.voice_tool.guide.screenshot.wechat_app" = "微信";
+/* In WeChat’s settings, open Shortcuts (“快捷键”). If Fn is in one of the 2 fields next to “语音输入文字”, clear it. */
+"onboarding.voice_tool.guide.screenshot.wechat_app_shortcuts" = "在微信设置里打开“快捷键”。如果“语音输入文字”旁的两个快捷键里有 Fn，就把它清除。";
+/* Set Up Your Voice Typing App */
+"onboarding.voice_tool.guide.title" = "设置语音输入工具";
+/* Click to enlarge */
+"onboarding.voice_tool.guide.zoom" = "点击查看大图";
+/* Current input source */
+"onboarding.voice_tool.input_source.current" = "当前输入法";
+/* Unknown */
+"onboarding.voice_tool.input_source.unknown" = "未知";
+/* Your app is not listed? Choose “Other app”. */
+"onboarding.voice_tool.none_detected" = "没有列出你用的工具？选择“其他工具”就可以。";
+/* Any app or input source that is not listed below */
+"onboarding.voice_tool.other.detail" = "下面没有列出的工具或输入法";
+/* Other app */
+"onboarding.voice_tool.other.title" = "其他工具";
+/* %1$@ is not running. Click “Open App”, then test again. */
+"onboarding.voice_tool.runtime.not_running" = "%1$@ 没有打开。请点击“打开 App”，再重新测试。";
+/* Open App */
+"onboarding.voice_tool.runtime.reopen" = "打开 App";
+/* %1$@ may not be running. Click “Open App”, then test again. */
+"onboarding.voice_tool.runtime.unknown" = "%1$@ 可能没有打开。请点击“打开 App”，再重新测试。";
+/* Not installed */
+"onboarding.voice_tool.status.not_installed" = "未安装";
+/* macOS still uses the Fn key */
+"onboarding.voice_tool.system_fn.conflict" = "macOS 还在使用 Fn 键";
+/* In System Settings > Keyboard, set “Press 🌐 key to” or “Press fn key to” to “Do Nothing”. */
+"onboarding.voice_tool.system_fn.detail" = "在“系统设置”>“键盘”里，把“按下🌐键时”或“按下fn键时”设为“不执行任何操作”。";
+/* Open Keyboard Settings */
+"onboarding.voice_tool.system_fn.open_settings" = "打开键盘设置";
+/* macOS does not use the Fn key */
+"onboarding.voice_tool.system_fn.ready" = "macOS 没有使用 Fn 键";
+/* Which app do you use for voice typing? */
+"onboarding.voice_tool.title" = "你用哪个语音输入工具？";
+/* Also translates and answers questions */
+"onboarding.voice_tool.typeless.detail" = "还能翻译和回答问题";
+/* Typeless */
+"onboarding.voice_tool.typeless.title" = "Typeless";
+/* Shows the text as you speak and tidies it up */
+"onboarding.voice_tool.vokie.detail" = "边说边出文字，并自动整理";
+/* Vokie */
+"onboarding.voice_tool.vokie.title" = "Vokie";
+/* vokie.com */
+"onboarding.voice_tool.vokie.website" = "vokie.com";
+/* Only a few steps, and each one is checked right away. */
+"onboarding.welcome.detail" = "只需几步，每一步都会马上检查。";
+/* Change the volume, scroll and open apps with the remote. */
+"onboarding.welcome.feature.controls" = "用遥控器调音量、滚动页面、打开 App。";
+/* No remote yet? This Mac’s microphone works too. */
+"onboarding.welcome.feature.no_remote" = "没有遥控器时，可以先用这台 Mac 的麦克风。";
+/* Speak instead of typing, in the apps you already use. */
+"onboarding.welcome.feature.voice" = "在你常用的 App 里，用说话代替打字。";
+/* Turn Your Remote Into a Microphone */
+"onboarding.welcome.title" = "把遥控器变成无线麦克风";
+
+/* Lets ClickMic press keys in the app in front, find its text fields and scroll areas, and read what you said for History. */
+"permission.accessibility.description" = "让巧麦在当前 App 里执行按键动作、查找输入框和滚动区域，并为“历史记录”读取你说的话。";
+/* Accessibility */
+"permission.accessibility.name.accessibility" = "辅助功能";
+/* Device Control and Data Access */
+"permission.accessibility.name.device_control" = "设备控制和数据访问";
+/* System & App Protection Override */
+"permission.accessibility.name.protection_override" = "系统与 App 保护覆盖";
+/* Accessibility (new name: %1$@) */
+"permission.accessibility.renamed" = "辅助功能（新名称：%1$@）";
+/* %{accessibility} */
+"permission.accessibility.title" = "%{accessibility}";
+/* Open System Settings */
+"permission.action.open_settings" = "打开系统设置";
+/* Allow */
+"permission.action.request" = "允许";
+/* In System Settings, under Automation, turn on “System Events” for ClickMic. Then you can switch between light and dark mode. */
+"permission.automation.denied_notice" = "请在系统设置的“自动化”页里，开启巧麦下面的“系统事件”。之后就可以切换深色模式和浅色模式。";
+/* Lets ClickMic switch between light and dark mode. macOS calls this controlling “System Events”. */
+"permission.automation.description" = "让巧麦切换深色模式和浅色模式。macOS 把这叫作控制“系统事件”。";
+/* Automation */
+"permission.automation.title" = "自动化";
+/* Lets ClickMic connect to your remote and receive its button presses and your voice. */
+"permission.bluetooth.description" = "让巧麦连接遥控器，接收按键和你的声音。";
+/* Open Bluetooth Settings */
+"permission.bluetooth.open_connection" = "打开蓝牙设置";
+/* Open Bluetooth Permission */
+"permission.bluetooth.open_privacy" = "打开蓝牙权限";
+/* Bluetooth */
+"permission.bluetooth.title" = "蓝牙";
+/* Steps to allow ClickMic to override system protections in System Settings */
+"permission.guide.accessibility_label" = "在系统设置中允许巧麦覆盖系统保护的步骤";
+/* When you use the remote or a shortcut you set, ClickMic runs the action in the app in front and finds its text fields and scroll areas. With History on, it also reads the text field you speak into, in the apps you add.\nmacOS shows these warnings for every app that can control the whole Mac. */
+"permission.guide.scope.body" = "你使用遥控器或你设置的快捷键时，巧麦会在当前 App 里执行动作，并查找它的输入框和滚动区域。开启“历史记录”后，它还会在你添加的 App 里读取你说话时所用输入框的文字。\n凡是能控制整台 Mac 的 App，macOS 都会显示这些警告。";
+/* How ClickMic Uses This Permission */
+"permission.guide.scope.title" = "巧麦怎样使用这项权限";
+/* Allowed */
+"permission.guide.status.added" = "已允许";
+/* ClickMic checks when you are done */
+"permission.guide.status.idle" = "完成后自动检查";
+/* Click “+” below the list of apps. */
+"permission.guide.step.add" = "点击 App 列表下方的“+”。";
+/* Confirm with Touch ID or your password. */
+"permission.guide.step.authenticate" = "用触控 ID 或密码确认。";
+/* Choose “ClickMic” under “Recently Requested”. */
+"permission.guide.step.choose_app" = "在“最近请求”下面选择“巧麦”。";
+/* Click “OK” for each warning, then click “Allow System & App Protection Override”. */
+"permission.guide.step.confirm" = "每一项警告都点击“好”，然后点击“允许系统与 App 保护覆盖”。";
+/* Click “Override System Protections”. */
+"permission.guide.step.override" = "点击“覆盖系统保护”。";
+/* %{accessibility_name} */
+"permission.guide.title" = "%{accessibility_name}";
+/* Drag ClickMic to the permission list */
+"permission.helper.accessibility_label" = "把巧麦拖到权限列表里";
+/* Allowed */
+"permission.helper.added" = "已允许";
+/* Added. Checking… */
+"permission.helper.checking" = "已添加，正在检查…";
+/* Drag this */
+"permission.helper.drag" = "拖动这个";
+/* Could not add it. Click “+”. */
+"permission.helper.drag_failed" = "无法添加。请点击“+”。";
+/* Drag to the list or click “+” */
+"permission.helper.hint" = "拖到列表里，或点击“+”";
+/* ClickMic checks after you drop it */
+"permission.helper.idle" = "拖入后自动检查";
+/* ClickMic */
+"permission.helper.product" = "巧麦";
+/* Open System Settings */
+"permission.helper.reopen" = "打开系统设置";
+/* Waiting for permission… */
+"permission.helper.waiting" = "正在等待权限…";
+/* Lets ClickMic notice when you press the remote’s buttons or your voice key. */
+"permission.input_monitoring.description" = "让巧麦知道你按了遥控器的按键或语音快捷键。";
+/* Input Monitoring */
+"permission.input_monitoring.title" = "输入监控";
+/* Allowed */
+"permission.status.enabled" = "已允许";
+/* Not needed */
+"permission.status.not_needed" = "不需要";
+/* Not allowed */
+"permission.status.pending" = "未允许";
+
+/* Already allowed in System Settings? Remove ClickMic from the list there, then allow it again. */
+"permissions.upgrade_identity_help" = "系统设置里已经允许了？请在那里的列表中删除巧麦，再重新允许。";
+
+/* Back button */
+"remote.button.full.back" = "返回键";
+/* Down button */
+"remote.button.full.down" = "下键";
+/* Home button */
+"remote.button.full.home" = "主页键";
+/* Left button */
+"remote.button.full.left" = "左键";
+/* Menu button */
+"remote.button.full.menu" = "菜单键";
+/* OK button */
+"remote.button.full.ok" = "确定键";
+/* Power button */
+"remote.button.full.power" = "电源键";
+/* Right button */
+"remote.button.full.right" = "右键";
+/* TV button */
+"remote.button.full.tv" = "TV 键";
+/* Up button */
+"remote.button.full.up" = "上键";
+/* Volume − */
+"remote.button.full.volume_down" = "音量 −";
+/* Volume + */
+"remote.button.full.volume_up" = "音量 +";
+/* Connected, but the buttons are not working. */
+"remote.card.detail.buttons_failed" = "已连接，但按键不能用。";
+/* Canceled. Click “Connect” to try again. */
+"remote.card.detail.cancelled" = "已取消。点击“连接”可以重试。";
+/* Connected. Checking the buttons and the microphone… */
+"remote.card.detail.checking" = "已连接。正在检查按键和麦克风…";
+/* Connected. Checking the buttons and the microphone… */
+"remote.card.detail.confirming" = "已连接。正在检查按键和麦克风…";
+/* Connected and ready. */
+"remote.card.detail.connected" = "已连接，可以使用。";
+/* Connecting… Click “Cancel” to stop. */
+"remote.card.detail.connecting" = "正在连接… 点击“取消”可以停止。";
+/* Connected, but the buttons and the microphone are not working. */
+"remote.card.detail.device_failed" = "已连接，但按键和麦克风都不能用。";
+/* Not connected. */
+"remote.card.detail.disconnected" = "未连接。";
+/* Not found. Press any button on the remote, then click “Connect”. */
+"remote.card.detail.not_found" = "找不到遥控器。按一下遥控器上的任意键，再点击“连接”。";
+/* Stopped trying to connect. Press any button on the remote, then click “Connect”. */
+"remote.card.detail.paused" = "已停止重试。按一下遥控器上的任意键，再点击“连接”。";
+/* Connected, but the microphone is not working. */
+"remote.card.detail.voice_failed" = "已连接，但麦克风不能用。";
+/* Fix */
+"remote.card.recover_voice" = "修复";
+/* Fix Microphone */
+"remote.card.recover_voice.help" = "修复麦克风";
+/* Buttons not working */
+"remote.card.status.buttons_failed" = "按键不能用";
+/* Canceled */
+"remote.card.status.cancelled" = "已取消";
+/* Checking… */
+"remote.card.status.checking" = "正在检查…";
+/* Checking… */
+"remote.card.status.confirming" = "正在检查…";
+/* Connected */
+"remote.card.status.connected" = "已连接";
+/* Connecting… */
+"remote.card.status.connecting" = "正在连接…";
+/* Not working */
+"remote.card.status.device_failed" = "不能用";
+/* Not connected */
+"remote.card.status.disconnected" = "未连接";
+/* Not found */
+"remote.card.status.not_found" = "找不到";
+/* Stopped trying */
+"remote.card.status.paused" = "已停止重试";
+/* Microphone not working */
+"remote.card.status.voice_failed" = "麦克风不能用";
+/* Xiaomi Bluetooth Remote 2 */
+"remote.device.model.rc001" = "小米蓝牙遥控器 2";
+/* Xiaomi Bluetooth Remote 2 Pro */
+"remote.device.model.rc003" = "小米蓝牙遥控器 2 Pro";
+/* Unknown remote */
+"remote.device.model.unknown" = "未知遥控器";
+/* Unknown remote */
+"remote.device.model.unrecognized" = "未知遥控器";
+/* Charging */
+"remote.device.power.charging" = "正在充电";
+/* Plugged in */
+"remote.device.power.external" = "已接电源";
+/* Remote 2 */
+"remote.device.short.rc001" = "遥控器 2";
+/* Remote 2 Pro */
+"remote.device.short.rc003" = "遥控器 2 Pro";
+/* Remote */
+"remote.device.short.unknown" = "遥控器";
+/* Unknown name */
+"remote.device.system_name_unknown" = "未知名称";
+
+/* Clear Scroll Area */
+"scroll_region.clear" = "清除滚动区域";
+/* Click the part that should scroll (%1$d) */
+"scroll_region.countdown" = "请点击要滚动的地方（%1$d）";
+/* Test Scroll to Bottom */
+"scroll_region.edge_bottom" = "测试滚动到底部";
+/* Scrolled to the bottom. */
+"scroll_region.edge_bottom_done" = "已滚动到底部。";
+/* Could not scroll. Open a window in the app, then try again. */
+"scroll_region.edge_failed" = "无法滚动。请在这个 App 里打开一个窗口，然后重试。";
+/* Test Scroll to Top */
+"scroll_region.edge_top" = "测试滚动到顶部";
+/* Scrolled to the top. */
+"scroll_region.edge_top_done" = "已滚动到顶部。";
+/* “Page Up” and “Page Down” scroll this part of the app. */
+"scroll_region.help" = "“向上翻页”和“向下翻页”会滚动 App 的这个部分。";
+/* Learn Scroll Area */
+"scroll_region.learn" = "学习滚动区域";
+/* Could not find a scroll area. Try again and click the content: messages, a document or a terminal. */
+"scroll_region.learn_failed" = "找不到滚动区域。请重试，并点击内容，例如消息、文章或终端。";
+/* Scroll area learned. Test it with the buttons above. */
+"scroll_region.learn_succeeded" = "已学习滚动区域。可以用上面的按钮测试。";
+/* Use Built-in Scroll Area */
+"scroll_region.reset" = "使用内置滚动区域";
+/* Learned */
+"scroll_region.status_learned" = "已学习";
+/* Not learned yet */
+"scroll_region.status_needs_calibration" = "还没学习";
+/* Built-in */
+"scroll_region.status_preset" = "内置";
+/* Test Page Down */
+"scroll_region.test_down" = "测试向下翻页";
+/* Could not scroll. Open a window in the app, and check that %{accessibility} is allowed. */
+"scroll_region.test_failed" = "无法滚动。请在这个 App 里打开一个窗口，并确认已允许“%{accessibility}”。";
+/* It works. The content moved. */
+"scroll_region.test_moved" = "可以使用，内容已滚动。";
+/* ClickMic does not know this app’s scroll area yet. Click “Learn Scroll Area” first. */
+"scroll_region.test_needs_calibration" = "巧麦还不知道这个 App 的滚动区域。请先点击“学习滚动区域”。";
+/* ClickMic scrolled. Check whether the content moved. */
+"scroll_region.test_sent" = "巧麦已滚动。看一下内容有没有移动。";
+/* The content did not move. It may already be at the top or bottom. If not, learn the scroll area again. */
+"scroll_region.test_unconfirmed" = "内容没有移动。可能已经在顶部或底部。如果不是，请重新学习滚动区域。";
+/* Test Page Up */
+"scroll_region.test_up" = "测试向上翻页";
+/* Scroll Area */
+"scroll_region.title" = "滚动区域";
+
+/* Always */
+"settings.general.action_feedback.all" = "始终";
+/* Only errors */
+"settings.general.action_feedback.failures" = "仅出错时";
+/* A small message appears when you press a button on the remote. */
+"settings.general.action_feedback.help" = "按下遥控器的按键后，会出现一条小提示。";
+/* Never */
+"settings.general.action_feedback.off" = "从不";
+/* Show if an action worked */
+"settings.general.action_feedback.title" = "显示动作是否成功";
+/* General */
+"settings.general.title" = "通用";
+/* virtual microphone */
+"settings.import_notice.item.audio_device" = "虚拟麦克风";
+/* button actions */
+"settings.import_notice.item.button_mapping" = "按键动作";
+/* app settings */
+"settings.import_notice.item.custom_application" = "App 设置";
+/* other settings */
+"settings.import_notice.item.other" = "其他设置";
+/* Not installed on this Mac: %1$@. Buttons that open these apps will work once you install them. */
+"settings.import_notice.missing_app" = "这台 Mac 没有安装：%1$@。安装后，打开这些 App 的按键就能用了。";
+/* This message disappears when you quit ClickMic. */
+"settings.import_notice.next_step" = "退出巧麦后，这条提示就会消失。";
+/* Not imported: %1$@. Set these up again. */
+"settings.import_notice.rejected" = "没有导入：%1$@。请重新设置这些内容。";
+/* ,  */
+"settings.import_notice.separator" = "、";
+/* Some settings need your attention */
+"settings.import_notice.title" = "有些设置需要处理";
+/* Action results, export and import, setup guide, logs */
+"settings.more.summary" = "动作结果、导出和导入、设置向导、日志";
+/* More Settings */
+"settings.more.title" = "更多设置";
+/* Permissions, language, icons and startup */
+"settings.page.subtitle" = "权限、语言、图标和启动方式";
+/* Settings */
+"settings.page.title" = "设置";
+/* All Permissions */
+"settings.permissions.all" = "全部权限";
+/* ClickMic still needs these permissions */
+"settings.permissions.missing" = "巧麦还需要这些权限";
+/* Other Permissions */
+"settings.permissions.others" = "其他权限";
+/* ClickMic has all the permissions it needs */
+"settings.permissions.ready" = "巧麦需要的权限都已允许";
+/* Apps */
+"settings.section.applications" = "App";
+/* Apps */
+"settings.section.applications.sidebar" = "App";
+/* Buttons */
+"settings.section.buttons" = "按键";
+/* Connection */
+"settings.section.connection" = "连接";
+/* Permissions */
+"settings.section.permissions" = "权限";
+/* Settings */
+"settings.section.settings" = "设置";
+/* Statistics */
+"settings.section.statistics" = "使用统计";
+/* History */
+"settings.section.transcripts" = "历史记录";
+/* Voice Typing */
+"settings.section.voice_input" = "语音输入";
+
+/* Let a friend scan this code, or send them the link. Both open ClickMic’s GitHub page. */
+"share.card.title" = "让朋友扫描二维码，或者把链接发给他们。两种方式都会打开巧麦的 GitHub 页面。";
+/* Copies the link that is also in the QR code. */
+"share.copy.accessibility_hint" = "复制二维码里的链接。";
+/* Copy Link */
+"share.copy_action" = "复制链接";
+/* Could not copy the link. Try again. */
+"share.copy_failed" = "无法复制链接。请重试。";
+/* Link copied */
+"share.copy_succeeded" = "链接已复制";
+/* Invite friends to try voice typing with a remote. */
+"share.description" = "邀请朋友用遥控器体验语音输入。";
+/* Scan it with a phone to open the page. */
+"share.qr.accessibility_hint" = "用手机扫码就能打开这个页面。";
+/* QR code for ClickMic’s GitHub page */
+"share.qr.accessibility_label" = "巧麦 GitHub 页面的二维码";
+/* Share ClickMic */
+"share.title" = "分享巧麦";
+
+/* Record Shortcut */
+"shortcut.action.record" = "录入快捷键";
+/* Record Again */
+"shortcut.action.record_again" = "重新录入";
+/* Could not record the shortcut. Check that %{accessibility} and Input Monitoring are allowed, then try again. If that does not help, reopen ClickMic. */
+"shortcut.editor.capture_unavailable" = "无法录入快捷键。请检查“%{accessibility}”和“输入监控”权限是否已允许，然后重试。如果还是不行，重新打开巧麦。";
+/* Choose a shortcut below, or record one by pressing it on your keyboard. */
+"shortcut.editor.click_first_help" = "可以在下面选择快捷键，也可以在键盘上按一遍来录入。";
+/* Not set */
+"shortcut.editor.not_recorded" = "未设置";
+/* To record a shortcut, ClickMic needs the %{accessibility} permission. Allow it in System Settings, then try again. */
+"shortcut.editor.permission_required" = "录入快捷键需要“%{accessibility}”权限。请在系统设置里允许，然后重试。";
+/* Now press the shortcut: one key or several together. */
+"shortcut.editor.recording_prompt" = "现在按下快捷键，一个键或几个键一起按都可以。";
+/* Shortcut recorded */
+"shortcut.editor.success" = "已录入快捷键";
+/* Command */
+"shortcut.modifier.command" = "Command";
+/* Control */
+"shortcut.modifier.control" = "Control";
+/* Fn */
+"shortcut.modifier.function" = "Fn";
+/* Option */
+"shortcut.modifier.option" = "Option";
+/* Shift */
+"shortcut.modifier.shift" = "Shift";
+/* F13–F20 Keys */
+"shortcut.picker.keyboard.extended_functions" = "F13–F20 键";
+/* Choose shortcut %1$@ */
+"shortcut.picker.keyboard.key_accessibility" = "选择快捷键 %1$@";
+/* Main Keyboard */
+"shortcut.picker.keyboard.main" = "主键区";
+/* Arrow and Page Keys */
+"shortcut.picker.keyboard.navigation" = "方向键和翻页键";
+/* Number Pad */
+"shortcut.picker.keyboard.number_pad" = "数字键盘";
+/* On-Screen Keyboard */
+"shortcut.picker.mode.keyboard" = "屏幕键盘";
+/* Common Shortcuts */
+"shortcut.picker.mode.presets" = "常用快捷键";
+/* In order: Control, Option, Shift, Command and Fn. Click the ones your shortcut includes, then click one key below. */
+"shortcut.picker.modifiers.help" = "依次是 Control、Option、Shift、Command 和 Fn。先点击快捷键里包含的键，再点击下面的一个键。";
+/* Modifier Keys */
+"shortcut.picker.modifiers.title" = "修饰键";
+/* Click a shortcut to save it for this button. */
+"shortcut.picker.presets.help" = "点击一个快捷键，把它保存到这个按键上。";
+/* How to choose the shortcut */
+"shortcut.picker.selection_method" = "选择快捷键的方式";
+/* For a shortcut that is just one of these keys. */
+"shortcut.picker.standalone_modifiers.help" = "快捷键只有一个修饰键时，在这里选。";
+/* One Modifier Key Alone */
+"shortcut.picker.standalone_modifiers.title" = "只用一个修饰键";
+/* Fn */
+"shortcut.standalone_modifier.function" = "Fn";
+/* Left Command */
+"shortcut.standalone_modifier.left_command" = "左 Command";
+/* Left Control */
+"shortcut.standalone_modifier.left_control" = "左 Control";
+/* Left Option */
+"shortcut.standalone_modifier.left_option" = "左 Option";
+/* Left Shift */
+"shortcut.standalone_modifier.left_shift" = "左 Shift";
+/* Right Command */
+"shortcut.standalone_modifier.right_command" = "右 Command";
+/* Right Control */
+"shortcut.standalone_modifier.right_control" = "右 Control";
+/* Right Option */
+"shortcut.standalone_modifier.right_option" = "右 Option";
+/* Right Shift */
+"shortcut.standalone_modifier.right_shift" = "右 Shift";
+
+/* Click a day to see its numbers. */
+"statistics.calendar.hint" = "点击某一天，查看当天的数据。";
+/* Open History */
+"statistics.calendar.open_reflections" = "打开“历史记录”页";
+/* %1$@\nHistory entries: %2$@\nButton presses: %3$@\nSpeaking time: %4$@ */
+"statistics.calendar.summary" = "%1$@\n历史记录：%2$@ 条\n按键次数：%3$@ 次\n说话时长：%4$@";
+/* Usage Calendar */
+"statistics.calendar.title" = "使用日历";
+/*  */
+"statistics.metric.count_unit" = "次";
+/* Longest speaking time */
+"statistics.metric.longest_voice" = "最长一次说话时长";
+/* Total button presses */
+"statistics.metric.total_button_count" = "累计按键次数";
+/* Total speaking time */
+"statistics.metric.total_voice_duration" = "累计说话时长";
+/* Button presses this week */
+"statistics.metric.week_button_count" = "本周按键次数";
+/* Button presses and speaking time, saved only on this Mac */
+"statistics.page.subtitle" = "按键次数和说话时长，只保存在这台 Mac 上";
+/* Statistics */
+"statistics.page.title" = "使用统计";
+/* Most-Used Actions */
+"statistics.ranking.actions" = "常用动作";
+/* Most-Used Buttons */
+"statistics.ranking.buttons" = "常用按键";
+/* No data yet. Press a button on the remote and it will appear here. */
+"statistics.ranking.empty" = "还没有数据。按一下遥控器的按键，这里就会显示。";
+/* Show All */
+"statistics.ranking.show_all" = "显示全部";
+/* Show Less */
+"statistics.ranking.show_less" = "收起";
+/* Rankings */
+"statistics.ranking.title" = "排行榜";
+/* Unknown app */
+"statistics.ranking.unknown_app" = "未知 App";
+/* Open History */
+"statistics.ranking.view_all" = "打开“历史记录”页";
+/* Longest Speaking Times */
+"statistics.ranking.voice_sessions" = "说话时长排行";
+/* Recording-%1$@.m4a */
+"statistics.recordings.export_filename" = "录音-%1$@.m4a";
+/* All apps */
+"statistics.transcripts.all_applications" = "全部 App";
+/* Last 7 Days */
+"statistics.transcripts.all_records" = "最近 7 天";
+/* Add App… */
+"statistics.transcripts.allowed_apps.add" = "添加 App…";
+/* Choose App… */
+"statistics.transcripts.allowed_apps.add_confirm.confirm" = "选择 App…";
+/* ClickMic can only save text from ordinary text fields. Websites, some chat apps and some editors may not work. WeChat, QQ and other Tencent apps cannot be added. */
+"statistics.transcripts.allowed_apps.add_confirm.message" = "巧麦只能保存普通输入框里的文字。网页、部分聊天工具和部分编辑器里的文字可能无法保存。微信、QQ 等腾讯的 App 不能添加。";
+/* Some apps do not work with History */
+"statistics.transcripts.allowed_apps.add_confirm.title" = "有些 App 无法使用历史记录";
+/* Add the apps where you use voice typing. History saves what you say there. */
+"statistics.transcripts.allowed_apps.empty_detail" = "添加你会用语音输入的 App。你在里面说的话会保存到历史记录。";
+/* No apps added yet */
+"statistics.transcripts.allowed_apps.empty_title" = "还没有添加 App";
+/* Only what you say in these apps is saved. */
+"statistics.transcripts.allowed_apps.note" = "只保存你在这些 App 里说的话。";
+/* Add */
+"statistics.transcripts.allowed_apps.picker_prompt" = "添加";
+/* Add Apps to History */
+"statistics.transcripts.allowed_apps.picker_title" = "添加 App 到历史记录";
+/* Delete from History */
+"statistics.transcripts.allowed_apps.remove" = "从历史记录中删除";
+/* Delete %1$@ from History */
+"statistics.transcripts.allowed_apps.remove_app" = "从历史记录中删除 %1$@";
+/* All text and recordings from this app go to the Trash. Nothing new is saved. The app itself stays on your Mac. */
+"statistics.transcripts.allowed_apps.remove_confirm.message" = "这个 App 的所有文字和录音会移到废纸篓，并停止保存新的内容。App 会留在这台 Mac 上。";
+/* Delete %1$@ from History? */
+"statistics.transcripts.allowed_apps.remove_confirm.title" = "从历史记录中删除 %1$@？";
+/* Apps you added */
+"statistics.transcripts.allowed_apps.title" = "已添加的 App";
+/* Show entries from */
+"statistics.transcripts.application_filter" = "显示哪个 App 的记录";
+/* Copy text */
+"statistics.transcripts.copy" = "复制文字";
+/* Delete All */
+"statistics.transcripts.delete_all" = "全部删除";
+/* All entries and recordings from all apps go to the Trash, including those not shown now. */
+"statistics.transcripts.delete_all_confirm.message" = "所有 App 的记录和录音都会移到废纸篓，包括现在没有显示的。";
+/* Delete all entries and recordings? */
+"statistics.transcripts.delete_all_confirm.title" = "删除全部记录和录音？";
+/* Delete entry and recording */
+"statistics.transcripts.delete_entry" = "删除记录和录音";
+/* Both go to the Trash. The text in the app stays as it is. */
+"statistics.transcripts.delete_entry_confirm.message" = "记录和录音都会移到废纸篓。App 里的文字会保留。";
+/* Delete this entry and its recording? */
+"statistics.transcripts.delete_entry_confirm.title" = "删除这条记录和录音？";
+/* Delete entry */
+"statistics.transcripts.delete_record" = "删除记录";
+/* It goes to the Trash. The text in the app stays as it is. */
+"statistics.transcripts.delete_record_confirm.message" = "记录会移到废纸篓。App 里的文字会保留。";
+/* Delete this entry? */
+"statistics.transcripts.delete_record_confirm.title" = "删除这条记录？";
+/* Text and recordings stay on this Mac. */
+"statistics.transcripts.description" = "文字和录音只保存在这台 Mac 上。";
+/* Turn it on, then add apps. */
+"statistics.transcripts.disabled_detail" = "先开启，再添加 App。";
+/* Entries you saved before are still on this Mac. Turn on History to see or delete them. */
+"statistics.transcripts.disabled_kept" = "以前保存的记录还在这台 Mac 上。开启历史记录后，就能查看或删除。";
+/* History is off */
+"statistics.transcripts.disabled_title" = "历史记录已关闭";
+/* The next time you speak in an app you added, the text will appear here. */
+"statistics.transcripts.empty" = "下次在已添加的 App 里说话后，文字会显示在这里。";
+/* No entries yet */
+"statistics.transcripts.empty_title" = "还没有记录";
+/* Save to History */
+"statistics.transcripts.enable" = "保存到历史记录";
+/* %1$@ entries */
+"statistics.transcripts.entry_count" = "%1$@ 条记录";
+/* %1$@ entry */
+"statistics.transcripts.entry_count_one" = "%1$@ 条记录";
+/* Only what you say in apps you added is saved. */
+"statistics.transcripts.fact.apps" = "只保存你在已添加的 App 里说的话。";
+/* Text and recordings stay on this Mac. */
+"statistics.transcripts.fact.local" = "文字和录音只保存在这台 Mac 上。";
+/* Deleted entries go to the Trash, and you can restore them from there. */
+"statistics.transcripts.fact.trash" = "删除的记录会移到废纸篓，可以从那里恢复。";
+/* No entries in the last 7 days. Choose an app above to see older ones. */
+"statistics.transcripts.no_recent_records" = "最近 7 天没有记录。在上方选择一个 App，就能看到更早的记录。";
+/* ,  */
+"statistics.transcripts.options.app_separator" = "、";
+/* No apps added yet */
+"statistics.transcripts.options.no_apps" = "还没有添加 App";
+/* Text and recordings */
+"statistics.transcripts.options.text_and_audio" = "文字和录音";
+/* Text only */
+"statistics.transcripts.options.text_only" = "仅文字";
+/* What Is Saved */
+"statistics.transcripts.options.title" = "保存哪些内容";
+/* History cannot save text without this permission. */
+"statistics.transcripts.permission_detail" = "没有这项权限，历史记录无法保存文字。";
+/* Only what you say in apps you added is saved. Deleted entries go to the Trash. */
+"statistics.transcripts.privacy" = "只保存你在已添加的 App 里说的话。删除的记录会移到废纸篓。";
+/* Delete recording */
+"statistics.transcripts.recording_delete" = "删除录音";
+/* It goes to the Trash. The text in the app stays as it is. */
+"statistics.transcripts.recording_delete_confirm.message" = "录音会移到废纸篓。App 里的文字会保留。";
+/* Delete this recording? */
+"statistics.transcripts.recording_delete_confirm.title" = "删除这段录音？";
+/* %1$d sec */
+"statistics.transcripts.recording_duration" = "%1$d 秒";
+/* Save recordings */
+"statistics.transcripts.recording_enable" = "保存录音";
+/* Keeps your voice with the text, so you can listen to it again. */
+"statistics.transcripts.recording_enable.detail" = "把你的声音和文字一起保存，以后可以重听。";
+/* Export recording */
+"statistics.transcripts.recording_export" = "导出录音";
+/* Pause playback */
+"statistics.transcripts.recording_pause" = "暂停播放";
+/* Play recording */
+"statistics.transcripts.recording_play" = "播放录音";
+/* Could not play this recording. The file may be damaged. You can delete it. */
+"statistics.transcripts.recording_playback_error.invalid" = "无法播放这段录音。文件可能已损坏，可以删除它。";
+/* Could not play this recording. The file may have been moved or deleted. Look in the Trash. */
+"statistics.transcripts.recording_playback_error.missing" = "无法播放这段录音。文件可能已被移动或删除，请到废纸篓里找一找。";
+/* Could not play this recording. Try again later. */
+"statistics.transcripts.recording_playback_error.unavailable" = "无法播放这段录音。请稍后重试。";
+/* Resume playback */
+"statistics.transcripts.recording_resume" = "继续播放";
+/* Stop playback */
+"statistics.transcripts.recording_stop" = "停止播放";
+/* Look back at what you said with voice typing */
+"statistics.transcripts.subtitle" = "回看你用语音输入说过的话";
+/* History */
+"statistics.transcripts.title" = "历史记录";
+/* Turn On History */
+"statistics.transcripts.turn_on" = "开启历史记录";
+/* Unknown app */
+"statistics.transcripts.unknown_application" = "未知 App";
+/* No data yet. Use voice typing once and it will appear here. */
+"statistics.voice_ranking.empty" = "还没有数据。用一次语音输入，这里就会显示。";
+
+/* %1$@: remote connected */
+"status_item.state.connected" = "%1$@：遥控器已连接";
+/* %1$@: remote not connected */
+"status_item.state.disconnected" = "%1$@：遥控器未连接";
+/* %1$@: listening… */
+"status_item.state.streaming" = "%1$@：正在收音…";
+
+/* Double Press */
+"trigger.double_click" = "双击";
+/* Long Press */
+"trigger.long_press" = "长按";
+/* Single Press */
+"trigger.single_click" = "单击";
+
+/* %1$@ h %2$@ min */
+"usage.duration.compact_hours_minutes" = "%1$@ 小时 %2$@ 分";
+/* %1$@ min %2$@ sec */
+"usage.duration.compact_minutes_seconds" = "%1$@ 分 %2$@ 秒";
+/* %1$@ sec */
+"usage.duration.seconds" = "%1$@ 秒";
+
+/* Holding the voice button is like holding Fn */
+"voice_button.status.fn_enabled" = "按住语音键就等于按住 Fn";
+/* Fn is held. Release the voice button to stop. */
+"voice_button.status.fn_pressed" = "正在按住 Fn。松开语音键就会结束。";
+/* Fn released */
+"voice_button.status.fn_released" = "已松开 Fn";
+/* The text field is ready */
+"voice_button.status.input_ready" = "输入框已准备好";
+/* Voice typing did not start because the text field was not ready. Click in the field, then speak again. */
+"voice_button.status.input_unavailable" = "输入框还没准备好，所以没有开始语音输入。请点击输入框，再说一次。";
+/* Holding the voice button is like holding Left Command */
+"voice_button.status.left_command_enabled" = "按住语音键就等于按住左 Command";
+/* Left Command is held. Release the voice button to stop. */
+"voice_button.status.left_command_pressed" = "正在按住左 Command。松开语音键就会结束。";
+/* Left Command released */
+"voice_button.status.left_command_released" = "已松开左 Command";
+/* Holding the voice button is like holding Left Option */
+"voice_button.status.left_option_enabled" = "按住语音键就等于按住左 Option";
+/* Left Option is held. Release the voice button to stop. */
+"voice_button.status.left_option_pressed" = "正在按住左 Option。松开语音键就会结束。";
+/* Left Option released */
+"voice_button.status.left_option_released" = "已松开左 Option";
+/* Setting up the voice button… */
+"voice_button.status.preparing" = "正在设置语音键…";
+/* Holding the voice button is like holding Right Command */
+"voice_button.status.right_command_enabled" = "按住语音键就等于按住右 Command";
+/* Right Command is held. Release the voice button to stop. */
+"voice_button.status.right_command_pressed" = "正在按住右 Command。松开语音键就会结束。";
+/* Right Command released */
+"voice_button.status.right_command_released" = "已松开右 Command";
+/* Holding the voice button is like holding Right Option */
+"voice_button.status.right_option_enabled" = "按住语音键就等于按住右 Option";
+/* Right Option is held. Release the voice button to stop. */
+"voice_button.status.right_option_pressed" = "正在按住右 Option。松开语音键就会结束。";
+/* Right Option released */
+"voice_button.status.right_option_released" = "已松开右 Option";
+/* The voice button is not ready yet */
+"voice_button.status.waiting" = "语音键还没准备好";
+/* Waiting for the text field… */
+"voice_button.status.waiting_for_input" = "正在等待输入框…";
+
+/* Current input source */
+"voice_input.auto_switch.current" = "当前输入法";
+/* Unknown */
+"voice_input.auto_switch.current_unknown" = "未知";
+/* No input sources to choose from */
+"voice_input.auto_switch.empty" = "没有可以选择的输入法";
+/* Switch the input source when you speak */
+"voice_input.auto_switch.enable" = "开始说话时切换输入法";
+/* Could not switch the input source. Try speaking again. */
+"voice_input.auto_switch.failed_hint_target_label" = "无法切换输入法。请再说一次。";
+/* No input source chosen yet */
+"voice_input.auto_switch.no_target" = "还没有选择输入法";
+/* ClickMic does not switch the input source. */
+"voice_input.auto_switch.off_hint" = "巧麦不会切换输入法。";
+/* Choose Input Source */
+"voice_input.auto_switch.placeholder" = "选择输入法";
+/* ClickMic switches the input source when you start to speak. */
+"voice_input.auto_switch.ready" = "开始说话时，巧麦会切换输入法。";
+/* Switch back when you stop speaking */
+"voice_input.auto_switch.restore" = "说完后切换回原来的输入法";
+/* **%1$@** must use **%2$@** for “hold to talk”, and no other app may use **%3$@**. */
+"voice_input.auto_switch.shortcut_hint" = "在“**%1$@**”里，把“按住说话”的快捷键设为 **%2$@**。其他 App 不能再使用 **%3$@**。";
+/* The chosen input source */
+"voice_input.auto_switch.shortcut_hint_unavailable_target" = "所选的输入法";
+/* Off */
+"voice_input.auto_switch.summary_off" = "已关闭";
+/* Input source for voice typing */
+"voice_input.auto_switch.target_label" = "语音输入用的输入法";
+/* Switch Input Source Automatically */
+"voice_input.auto_switch.title" = "自动切换输入法";
+/* Not available */
+"voice_input.auto_switch.unavailable" = "不可用";
+/* The chosen input source is not available */
+"voice_input.auto_switch.unavailable_hint" = "所选的输入法不可用";
+/* Not available */
+"voice_input.auto_switch.unavailable_short" = "不可用";
+/* Turn it on in the menu bar or on the Connection page, then press the voice key to speak. */
+"voice_input.capability.mac_microphone.detail" = "在菜单栏或“连接”页开启它，再按语音快捷键说话。";
+/* This Mac’s microphone is off */
+"voice_input.capability.mac_microphone.title" = "这台 Mac 的麦克风已关闭";
+/* Connect it, or turn on this Mac’s microphone. */
+"voice_input.capability.no_remote.detail" = "请连接遥控器，或开启这台 Mac 的麦克风。";
+/* Remote not connected */
+"voice_input.capability.no_remote.title" = "遥控器未连接";
+/* %1$@ + Space */
+"voice_input.mode.ask.subtitle_key" = "%1$@ + Space";
+/* Ask Anything */
+"voice_input.mode.ask.title" = "问任何问题";
+/* The same shortcut starts and stops */
+"voice_input.mode.custom.subtitle" = "开始和结束用同一个快捷键";
+/* Custom */
+"voice_input.mode.custom.title" = "自定义";
+/* %1$@ key */
+"voice_input.mode.dictation.subtitle_key" = "%1$@ 键";
+/* Voice typing */
+"voice_input.mode.dictation.title" = "语音输入";
+/* Typeless mode */
+"voice_input.mode.title" = "Typeless 模式";
+/* %1$@ + Left Shift */
+"voice_input.mode.translate.subtitle_key" = "%1$@ + 左 Shift";
+/* Translate */
+"voice_input.mode.translate.title" = "翻译";
+/* Open System Settings */
+"voice_input.permission.action" = "打开系统设置";
+/* ClickMic needs it to press Command or Option for you. Some apps do not tell the left key from the right key. */
+"voice_input.permission.detail" = "有了这个权限，巧麦才能替你按 Command 或 Option。有些 App 不区分左右两侧的键。";
+/* ClickMic needs it to press Fn for you. Typeless works as soon as you allow it. */
+"voice_input.permission.fn_tap_detail" = "有了这个权限，巧麦才能替你按 Fn。允许后马上就能使用 Typeless。";
+/* ClickMic needs the %{accessibility_name} permission */
+"voice_input.permission.title" = "巧麦需要“%{accessibility_name}”权限";
+/* Listening… */
+"voice_input.readiness.listening" = "正在收音…";
+/* This Mac’s microphone is not working */
+"voice_input.readiness.mac_microphone_failed.title" = "这台 Mac 的麦克风不能用";
+/* Open Connection */
+"voice_input.readiness.open_connection" = "打开“连接”页";
+/* Choose one on the Connection page so that your voice typing app can hear you. */
+"voice_input.readiness.output_missing.detail" = "请在“连接”页选择虚拟麦克风，语音输入工具才能听到你的声音。";
+/* The virtual microphone is not available */
+"voice_input.readiness.output_missing.title" = "虚拟麦克风不可用";
+/* Hold the voice button on the remote, speak, then release it. */
+"voice_input.readiness.ready.detail" = "按住遥控器的语音键说话，说完松开。";
+/* Using this Mac’s microphone. Press the voice key to speak. */
+"voice_input.readiness.ready.mac_microphone" = "正在使用这台 Mac 的麦克风。按语音快捷键就能说话。";
+/* ClickMic is ready */
+"voice_input.readiness.ready.title" = "巧麦已准备好";
+/* The Connection page shows what to do. */
+"voice_input.readiness.remote_voice.detail" = "请到“连接”页查看解决办法。";
+/* The remote’s microphone is not working */
+"voice_input.readiness.remote_voice.title" = "遥控器的麦克风不能用";
+/* Open it before you speak. */
+"voice_input.readiness.tool_closed.detail" = "说话前先打开它。";
+/* %1$@ is not running */
+"voice_input.readiness.tool_closed.title" = "%1$@ 没有打开";
+/* Open %1$@’s settings from the menu bar. */
+"voice_input.settings.app_only_hint" = "%1$@ 的设置要从菜单栏打开。";
+/* Open %1$@ */
+"voice_input.settings.open_app" = "打开 %1$@";
+/* If no text appears, check these steps */
+"voice_input.setup.summary" = "没有出现文字时，检查这几步";
+/* Setup Steps */
+"voice_input.setup.title" = "设置步骤";
+/* Set the **same shortcut** in **%1$@**. */
+"voice_input.steps.custom_shortcut" = "在 **%1$@** 里设置**同一个快捷键**。";
+/* Set its voice key to **%1$@**, the same key as in ClickMic. */
+"voice_input.steps.hold_align_key" = "把它的语音快捷键设为 **%1$@**，和巧麦里的一样。";
+/* **%1$@**: choose “hold to talk”. */
+"voice_input.steps.hold_shortcut" = "在“**%1$@**”里选择“按住说话”。";
+/* In **%1$@**, choose the **virtual microphone** (BlackHole 2ch or ClickMic) as the microphone. */
+"voice_input.steps.microphone" = "在 **%1$@** 里，把麦克风设为**虚拟麦克风**（BlackHole 2ch 或 ClickMic）。";
+/* In your voice typing app, choose the **virtual microphone** (BlackHole 2ch or ClickMic) as the microphone. */
+"voice_input.steps.microphone.other" = "在语音输入工具里，把麦克风设为**虚拟麦克风**（BlackHole 2ch 或 ClickMic）。";
+/* In **Typeless**, set the shortcut for “Ask Anything” to **%1$@ + Space**. */
+"voice_input.steps.typeless_ask_shortcut_key" = "在 **Typeless** 里，把“问任何问题”的快捷键设为 **%1$@ + Space**。";
+/* In **Typeless**, set the voice key to **%1$@**. */
+"voice_input.steps.typeless_keep_key" = "在 **Typeless** 里，把语音快捷键设为 **%1$@**。";
+/* In **Typeless**, set the shortcut for “Translate” to **%1$@ + Left Shift**. */
+"voice_input.steps.typeless_translate_shortcut_key" = "在 **Typeless** 里，把“翻译”的快捷键设为 **%1$@ + 左 Shift**。";
+/* Speak instead of typing. The text appears where your cursor is. */
+"voice_input.subtitle" = "用说话代替打字，文字会出现在光标所在的位置。";
+/* Close Message */
+"voice_input.switch_hint.close" = "关闭提示";
+/* Hide Steps */
+"voice_input.switch_hint.hide_steps" = "隐藏步骤";
+/* Open the voice typing app that you used before. */
+"voice_input.switch_hint.other.step1" = "打开上一个语音输入工具。";
+/* If the voice key there is %1$@, choose another key or turn it off. */
+"voice_input.switch_hint.other.step2" = "如果那里的语音快捷键是 %1$@，就换一个键，或把它关闭。";
+/* If your previous app also uses %1$@, both apps may listen at the same time. Choose another key in that app, or turn its voice key off. */
+"voice_input.switch_hint.other.text" = "如果上一个工具也用 %1$@，两个工具可能会同时收音。请在那个工具里换一个键，或关闭它的语音快捷键。";
+/* Check the voice key in your previous app */
+"voice_input.switch_hint.other.title" = "检查上一个工具的语音快捷键";
+/* Show Steps */
+"voice_input.switch_hint.show_steps" = "显示步骤";
+/* the previous input source */
+"voice_input.switch_hint.target.fallback_name" = "上一个输入法";
+/* Open the settings of %1$@. */
+"voice_input.switch_hint.target.step1" = "打开“%1$@”的设置。";
+/* If the voice key there is %1$@, choose another key or turn it off. */
+"voice_input.switch_hint.target.step2" = "如果那里的语音快捷键是 %1$@，就换一个键，或把它关闭。";
+/* If %1$@ also uses %2$@, both input sources may listen at the same time. Choose another key in its settings, or turn its voice key off. */
+"voice_input.switch_hint.target.text" = "如果“%1$@”也用 %2$@，两个输入法可能会同时收音。请在它的设置里换一个键，或关闭它的语音快捷键。";
+/* Check the voice key in %1$@ */
+"voice_input.switch_hint.target.title" = "检查“%1$@”的语音快捷键";
+/* Open Typeless, then open its shortcut settings. */
+"voice_input.switch_hint.typeless.step1" = "打开 Typeless，再打开它的快捷键设置。";
+/* If the voice key there is %1$@, choose another key or turn it off. */
+"voice_input.switch_hint.typeless.step2" = "如果那里的语音快捷键是 %1$@，就换一个键，或把它关闭。";
+/* Do the same for the shortcuts of “Translate” and “Ask Anything”. */
+"voice_input.switch_hint.typeless.step3" = "用同样的方法检查“翻译”和“问任何问题”的快捷键。";
+/* If Typeless also uses %1$@, both apps may listen at the same time. Choose another key in Typeless, or turn its voice key off. Check “Translate” and “Ask Anything” too. */
+"voice_input.switch_hint.typeless.text" = "如果 Typeless 也用 %1$@，两个工具可能会同时收音。请在 Typeless 里换一个键，或关闭它的语音快捷键。“翻译”和“问任何问题”也要检查。";
+/* Check the voice key in Typeless */
+"voice_input.switch_hint.typeless.title" = "检查 Typeless 的语音快捷键";
+/* Open Vokie, then open its settings from the menu bar. */
+"voice_input.switch_hint.vokie.step1" = "打开 Vokie，再从菜单栏打开它的设置。";
+/* If the voice key there is %1$@, choose another key or turn it off. */
+"voice_input.switch_hint.vokie.step2" = "如果那里的语音快捷键是 %1$@，就换一个键，或把它关闭。";
+/* If Vokie also uses %1$@, both apps may listen at the same time. Choose another key in Vokie, or turn its voice key off. */
+"voice_input.switch_hint.vokie.text" = "如果 Vokie 也用 %1$@，两个工具可能会同时收音。请在 Vokie 里换一个键，或关闭它的语音快捷键。";
+/* Check the voice key in Vokie */
+"voice_input.switch_hint.vokie.title" = "检查 Vokie 的语音快捷键";
+/* Clear */
+"voice_input.test.clear" = "清除";
+/* Text field to try voice typing */
+"voice_input.test.field_label" = "试用语音输入的输入框";
+/* Try it here: say something and see if the text appears */
+"voice_input.test.placeholder" = "在这里试一试：说一句话，看看文字会不会出现";
+/* Voice Typing */
+"voice_input.title" = "语音输入";
+/* Could not open %1$@. Try again. */
+"voice_input.tool.activate.failed" = "无法打开 %1$@。请重试。";
+/* Could not find %1$@. Install it again. */
+"voice_input.tool.activate.unavailable" = "找不到 %1$@。请重新安装。";
+/* Download */
+"voice_input.tool.install" = "前往下载";
+/* Any app with hold to talk */
+"voice_input.tool.other.detail" = "任何支持按住说话的工具";
+/* Your voice typing app */
+"voice_input.tool.other.in_text" = "你的语音输入工具";
+/* Other app */
+"voice_input.tool.other.title" = "其他工具";
+/* Not installed */
+"voice_input.tool.status.not_installed" = "未安装";
+/* Not running */
+"voice_input.tool.status.not_opened" = "没有打开";
+/* Running */
+"voice_input.tool.status.opened" = "已打开";
+/* Your voice typing app */
+"voice_input.tool.title" = "你的语音输入工具";
+/* Also translates and answers questions */
+"voice_input.tool.typeless.detail" = "还能翻译和回答问题";
+/* Typeless */
+"voice_input.tool.typeless.title" = "Typeless";
+/* Install it, or choose another voice typing app below. */
+"voice_input.tool.unavailable.app_detail" = "请先安装它，或在下面选择其他语音输入工具。";
+/* %1$@ is not installed */
+"voice_input.tool.unavailable.title" = "%1$@ 未安装";
+/* Text appears as you speak */
+"voice_input.tool.vokie.detail" = "边说边出文字";
+/* Vokie */
+"voice_input.tool.vokie.title" = "Vokie";
+/* Fn */
+"voice_input.trigger.key.short.fn" = "Fn";
+/* Left Command */
+"voice_input.trigger.key.short.left_command" = "左 Command";
+/* Left Option */
+"voice_input.trigger.key.short.left_option" = "左 Option";
+/* Right Command */
+"voice_input.trigger.key.short.right_command" = "右 Command";
+/* Right Option */
+"voice_input.trigger.key.short.right_option" = "右 Option";
+/* This key starts voice typing. Set the same key in your voice typing app. */
+"voice_input.voice_key.detail" = "这个键用来开始语音输入。语音输入工具里也要设为同一个键。";
+/* Switch to Fn */
+"voice_input.voice_key.fn_required.action" = "切换到 Fn";
+/* Switch the voice key to Fn to use Typeless. */
+"voice_input.voice_key.fn_required.detail" = "把语音快捷键切换到 Fn，就能使用 Typeless。";
+/* Typeless needs the Fn key */
+"voice_input.voice_key.fn_required.title" = "Typeless 需要 Fn 键";
+/* Voice key */
+"voice_input.voice_key.title" = "语音快捷键";
+/* Open Website */
+"voice_input.website" = "打开官网";

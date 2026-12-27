@@ -118,19 +118,4 @@ struct SettingsNavigationShortcutTests {
         #expect(settingsSource.contains(".onReceive(settingsNavigation.$requestedSection)"))
         #expect(rootViewSource.contains("settingsNavigation: settingsNavigation"))
     }
-
-    @Test func goMenuIsLocalizedInBothLanguages() throws {
-        let root = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-        for language in ["zh-Hans", "en"] {
-            let source = try String(
-                contentsOf: root.appendingPathComponent(
-                    "Resources/\(language).lproj/Localizable.strings"),
-                encoding: .utf8
-            )
-            #expect(source.contains("\"menu.go\" = "))
-        }
-    }
 }

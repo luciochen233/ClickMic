@@ -133,8 +133,8 @@ struct PermissionDragHelperTests {
 
         #expect(helper.contains("Bundle.main.bundleURL"))
         #expect(helper.contains("CGWindowListCopyWindowInfo"))
-        #expect(helper.contains("\"System Settings\""))
-        #expect(helper.contains("\"系统设置\""))
+        #expect(helper.contains("com.apple.systempreferences"))
+        #expect(!helper.contains("kCGWindowOwnerName"), "The name differs on a Mac in another language")
         #expect(helper.contains("PERMISSION_HELPER"))
         #expect(helper.contains("action=hidden reason=system_modal"))
         #expect(helper.contains("action=permission_granted"))

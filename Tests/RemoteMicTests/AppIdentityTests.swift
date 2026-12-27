@@ -57,11 +57,9 @@ struct AppIdentityTests {
             #expect(!text.localizedCaseInsensitiveContains("sayall"), "\(source.lastPathComponent)")
             #expect(!text.localizedCaseInsensitiveContains("hd838a"), "\(source.lastPathComponent)")
         }
-        for language in ["en", "zh-Hans"] {
-            let url = Self.root.appendingPathComponent("Resources/\(language).lproj/Localizable.strings")
-            let strings = try #require(NSDictionary(contentsOf: url) as? [String: String])
-            let mentions = strings.filter { $0.value.localizedCaseInsensitiveContains("sayall") }.keys.sorted()
-            #expect(mentions == ["about.support.credit", "about.support.credit_description"])
+        for (language, texts) in try allTexts() {
+            let mentions = texts.filter { $0.value.localizedCaseInsensitiveContains("sayall") }.keys.sorted()
+            #expect(mentions == ["about.support.credit", "about.support.credit_description"], "\(language)")
         }
     }
 

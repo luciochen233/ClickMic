@@ -330,6 +330,7 @@ final class AppSettings: ObservableObject {
         static let mouseClickOnOKEnabled = "mouseClickOnOKEnabled"
         static let mouseCursorIndicatorEnabled = "mouseCursorIndicatorEnabled"
         static let openMainWindowAtLaunch = "openMainWindowAtLaunch"
+        static let showsAllButtonSettings = "showsAllButtonSettings"
         static let voiceFnTapModeEnabled = "voiceFnTapModeEnabled"
         static let voiceKeyMode = "voiceKeyMode"
         static let voiceTriggerShortcut = "voiceTriggerShortcut"
@@ -738,6 +739,11 @@ final class AppSettings: ObservableObject {
         }
     }
 
+    /// Whether the settings of all buttons are open next to the remote. Remembered on this Mac only.
+    @Published var showsAllButtonSettings: Bool {
+        didSet { defaults.set(showsAllButtonSettings, forKey: Keys.showsAllButtonSettings) }
+    }
+
     @Published var openMainWindowAtLaunch: Bool {
         didSet { defaults.set(openMainWindowAtLaunch, forKey: Keys.openMainWindowAtLaunch) }
     }
@@ -1009,6 +1015,19 @@ final class AppSettings: ObservableObject {
         !isUsedWithoutRemote || customMappingEnabled || localTranscriptHistoryEnabled
     }
 
+    /// Automation only serves the button action that switches between light and dark.
+    var needsAutomation: Bool {
+        guard customMappingEnabled else { return false }
+        let profileIDs = [selectedRemoteProfileID] + remoteDeviceProfiles.map(\.id)
+        return profileIDs.contains { profileID in
+            RemoteButton.allCases.contains { button in
+                ButtonTrigger.allCases.contains { trigger in
+                    configuredAction(for: button, trigger: trigger, profileID: profileID).action == .toggleDarkMode
+                }
+            }
+        }
+    }
+
     var mayStartBluetoothAutomatically: Bool {
         RemoteBluetoothStartPolicy.mayStartAutomatically(
             remoteAvailability: onboardingRemoteAvailability,
@@ -1271,6 +1290,8 @@ final class AppSettings: ObservableObject {
         mouseCursorIndicatorEnabled = defaults.object(
             forKey: Keys.mouseCursorIndicatorEnabled
         ) == nil ? true : defaults.bool(forKey: Keys.mouseCursorIndicatorEnabled)
+        showsAllButtonSettings = defaults.object(forKey: Keys.showsAllButtonSettings) == nil
+            || defaults.bool(forKey: Keys.showsAllButtonSettings)
         openMainWindowAtLaunch = defaults.object(forKey: Keys.openMainWindowAtLaunch) == nil
             ? true
             : defaults.bool(forKey: Keys.openMainWindowAtLaunch)

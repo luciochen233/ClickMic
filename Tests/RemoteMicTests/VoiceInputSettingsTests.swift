@@ -1243,14 +1243,6 @@ struct AutomaticInputSourceSettingsTests {
             contentsOf: root.appendingPathComponent("Sources/RemoteMic/VoiceInputSettingsView.swift"),
             encoding: .utf8
         )
-        let zh = try String(
-            contentsOf: root.appendingPathComponent("Resources/zh-Hans.lproj/Localizable.strings"),
-            encoding: .utf8
-        )
-        let en = try String(
-            contentsOf: root.appendingPathComponent("Resources/en.lproj/Localizable.strings"),
-            encoding: .utf8
-        )
 
         let copyStart = try #require(voiceSource.range(of: "private func switchHintCopy"))
         let copyEnd = try #require(voiceSource.range(
@@ -1264,45 +1256,14 @@ struct AutomaticInputSourceSettingsTests {
             "format: localization.text(\"voice_input.switch_hint.target.text\"),\n                    previousName,\n                    keyName"
         ))
 
-        let zhVokieText = "如果 Vokie 的语音快捷键也是「%@」，请改为其他按键或取消该快捷键；如果不同，无需修改。"
-        let zhTargetText = "如果「%@」的语音快捷键也是「%@」，请改为其他按键或取消该快捷键；如果不同，无需修改。"
-        #expect(zh.contains("\"voice_input.switch_hint.vokie.title\" = \"检查 Vokie 的语音快捷键\";"))
-        #expect(zh.contains("\"voice_input.switch_hint.vokie.text\" = \"\(zhVokieText)\";"))
-        #expect(
-            String(format: zhVokieText, "左 Option")
-                == "如果 Vokie 的语音快捷键也是「左 Option」，请改为其他按键或取消该快捷键；如果不同，无需修改。"
-        )
-        #expect(zh.contains("\"voice_input.switch_hint.typeless.title\" = \"检查 Typeless 的语音快捷键\";"))
-        #expect(zh.contains("\"voice_input.switch_hint.other.title\" = \"检查之前工具的语音快捷键\";"))
-        #expect(zh.contains("\"voice_input.switch_hint.target.title\" = \"检查「%@」的语音快捷键\";"))
-        #expect(zh.contains("\"voice_input.switch_hint.target.text\" = \"\(zhTargetText)\";"))
-        #expect(
-            String(format: zhTargetText, "来源 A", "Fn")
-                == "如果「来源 A」的语音快捷键也是「Fn」，请改为其他按键或取消该快捷键；如果不同，无需修改。"
-        )
-        #expect(!zh.contains("先关闭 Vokie"))
-        #expect(!zh.contains("先关闭 Typeless"))
-        #expect(!zh.contains("先取消之前工具"))
-
-        let enVokieText = "If Vokie also uses %@ to start voice input, change it to another key or turn it off; if it uses a different shortcut, no change is needed."
-        let enTargetText = "If “%@” also uses %@ to start voice input, change it to another key or turn it off; if it uses a different shortcut, no change is needed."
-        #expect(en.contains("\"voice_input.switch_hint.vokie.title\" = \"Check Vokie's voice shortcut\";"))
-        #expect(en.contains("\"voice_input.switch_hint.vokie.text\" = \"\(enVokieText)\";"))
-        #expect(
-            String(format: enVokieText, "Left Option")
-                == "If Vokie also uses Left Option to start voice input, change it to another key or turn it off; if it uses a different shortcut, no change is needed."
-        )
-        #expect(en.contains("\"voice_input.switch_hint.typeless.title\" = \"Check Typeless's voice shortcut\";"))
-        #expect(en.contains("\"voice_input.switch_hint.other.title\" = \"Check the previous tool's voice shortcut\";"))
-        #expect(en.contains("\"voice_input.switch_hint.target.title\" = \"Check the voice shortcut for “%@”\";"))
-        #expect(en.contains("\"voice_input.switch_hint.target.text\" = \"\(enTargetText)\";"))
-        #expect(
-            String(format: enTargetText, "Source A", "Fn")
-                == "If “Source A” also uses Fn to start voice input, change it to another key or turn it off; if it uses a different shortcut, no change is needed."
-        )
-        #expect(!en.contains("Turn off Vokie's Fn shortcut first"))
-        #expect(!en.contains("Turn off Typeless's Fn shortcut first"))
-        #expect(!en.contains("Clear the Fn shortcut from the previous tool first"))
+        // The hint is only true for the key that is set now, so every text has a place for it.
+        let texts = try englishTexts()
+        for previous in ["vokie", "typeless", "other"] {
+            #expect(texts["voice_input.switch_hint.\(previous).text"]?.contains("%1$@") == true, "\(previous)")
+        }
+        #expect(texts["voice_input.switch_hint.target.title"]?.contains("%1$@") == true)
+        #expect(texts["voice_input.switch_hint.target.text"]?.contains("%1$@") == true)
+        #expect(texts["voice_input.switch_hint.target.text"]?.contains("%2$@") == true)
     }
 
     @Test func automaticSwitchLabelAndDynamicShortcutHintFollowSelection() throws {
@@ -1314,47 +1275,13 @@ struct AutomaticInputSourceSettingsTests {
             contentsOf: root.appendingPathComponent("Sources/RemoteMic/VoiceInputSettingsView.swift"),
             encoding: .utf8
         )
-        let zh = try String(
-            contentsOf: root.appendingPathComponent("Resources/zh-Hans.lproj/Localizable.strings"),
-            encoding: .utf8
-        )
-        let en = try String(
-            contentsOf: root.appendingPathComponent("Resources/en.lproj/Localizable.strings"),
-            encoding: .utf8
-        )
-
-        #expect(zh.contains("\"voice_input.auto_switch.target_label\" = \"语音输入法\";"))
-        #expect(en.contains("\"voice_input.auto_switch.target_label\" = \"Voice input source\";"))
-
-        let zhTemplate = "**%@**按住说话快捷键需要是**%@**，且**%@**不能被其他应用使用"
-        #expect(zh.contains("\"voice_input.auto_switch.shortcut_hint\" = \"\(zhTemplate)\";"))
-        #expect(
-            String(format: zhTemplate, "来源 B", "左 Option", "左 Option")
-                == "**来源 B**按住说话快捷键需要是**左 Option**，且**左 Option**不能被其他应用使用"
-        )
-        #expect(zh.contains("\"voice_input.auto_switch.shortcut_hint_unavailable_target\" = \"所选语音输入法\";"))
-        #expect(zh.contains("\"voice_input.auto_switch.failed_hint_target_label\" = \"未能确认语音输入法已选中，请重试\";"))
         #expect(voiceSource.contains("voice_input.auto_switch.failed_hint_target_label"))
-        #expect(!zh.contains("\"voice_input.trigger.key.default\""))
-        #expect(!en.contains("\"voice_input.trigger.key.default\""))
-        #expect(!zh.contains("\"voice_input.switch_hint.dismissed\""))
-        #expect(!en.contains("\"voice_input.switch_hint.dismissed\""))
-        #expect(!zh.contains("我已关闭"))
-        #expect(!en.contains("I've turned it off"))
-        #expect(zh.contains("\"voice_input.column.instructions.title\" = \"检查并修改\";"))
-        #expect(en.contains("\"voice_input.column.instructions.title\" = \"Check and adjust\";"))
-        #expect(!zh.contains("\"voice_input.auto_switch.current_tag\""))
-        #expect(!en.contains("\"voice_input.auto_switch.current_tag\""))
         #expect(!voiceSource.contains("voice_input.auto_switch.current_tag"))
         #expect(!voiceSource.contains("let isCurrent = source.id == currentInputSourceID"))
 
-        let enTemplate = "**%@** hold-to-talk shortcut must be **%@**, and **%@** must not be used by other apps"
-        #expect(en.contains("\"voice_input.auto_switch.shortcut_hint\" = \"\(enTemplate)\";"))
-        #expect(
-            String(format: enTemplate, "来源 B", "Left Option", "Left Option")
-                == "**来源 B** hold-to-talk shortcut must be **Left Option**, and **Left Option** must not be used by other apps"
-        )
-
+        // The hint names the input source and the key, both in bold.
+        let hint = try #require(try englishTexts()["voice_input.auto_switch.shortcut_hint"])
+        #expect(hint.contains("**%1$@**") && hint.contains("**%2$@**"))
         #expect(voiceSource.contains("Text(\"voice_input.auto_switch.target_label\")"))
         #expect(voiceSource.contains("localization.text(\"voice_input.auto_switch.target_label\")"))
         #expect(voiceSource.contains("private var automaticInputSourceShortcutHint"))
@@ -1393,7 +1320,7 @@ struct AutomaticInputSourceSettingsTests {
 
         let switchHintStart = try #require(voiceSource.range(of: "private var switchHintCard"))
         let switchHintEnd = try #require(voiceSource.range(
-            of: "private func switchHintActionButton",
+            of: "private var optionsCard",
             range: switchHintStart.upperBound..<voiceSource.endIndex
         ))
         let switchHintSource = voiceSource[switchHintStart.lowerBound..<switchHintEnd.lowerBound]
@@ -1406,7 +1333,7 @@ struct AutomaticInputSourceSettingsTests {
             range: instructionStart.upperBound..<voiceSource.endIndex
         ))
         let instructionSource = voiceSource[instructionStart.lowerBound..<instructionEnd.lowerBound]
-        #expect(instructionSource.contains(".foregroundStyle(.secondary)"))
-        #expect(!instructionSource.contains(".foregroundStyle(.primary)"))
+        #expect(instructionSource.contains("Text(attributedInstruction(step))"))
+        #expect(instructionSource.contains(".fixedSize(horizontal: false, vertical: true)"))
     }
 }

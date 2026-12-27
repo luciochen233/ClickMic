@@ -476,14 +476,11 @@ struct OnboardingWithoutRemoteTests {
     // MARK: - After setup
 
     @Test func settingsPagesDoNotTreatTheMissingRemoteAsAProblem() throws {
-        let voice = try sourceText("Sources/RemoteMic/VoiceInputSettingsView.swift")
-        for name in ["private var stepsHint: String {", "private var voicePlan: VoicePlan {"] {
-            let start = try #require(voice.range(of: name))
-            let body = voice[start.upperBound...].prefix(1_200)
-            let without = try #require(body.range(of: "if settings.isUsedWithoutRemote {"))
-            let disconnected = try #require(body.range(of: "if !selectedRemoteConnected {"))
-            #expect(without.lowerBound < disconnected.lowerBound)
-        }
+        #expect(VoiceInputReadiness.resolve(.init(isUsedWithoutRemote: true)) == .macMicrophoneOff)
+        #expect(!VoiceInputReadiness.macMicrophoneOff.isProblem)
+        #expect(VoiceInputReadiness.resolve(.init(isUsedWithoutRemote: true, macMicrophone: .on))
+            == .ready(usesMacMicrophone: true))
+        #expect(VoiceInputReadiness.resolve(.init()) == .remoteDisconnected)
         let settings = try sourceText("Sources/RemoteMic/SettingsView.swift")
         #expect(settings.contains("return settings.isUsedWithoutRemote ? .notNeeded : .pending"))
         // Adding a remote runs setup, so that its permissions, voice test and button test follow.
@@ -496,7 +493,7 @@ struct OnboardingWithoutRemoteTests {
 
     // MARK: - Texts
 
-    @Test func textsExistInBothLanguagesAndPromiseNothingAboutARemote() throws {
+    @Test func textsExistAndPromiseNothingAboutARemote() throws {
         let keys = [
             "onboarding.control_source.no_remote.title",
             "onboarding.control_source.no_remote.detail",
@@ -512,29 +509,27 @@ struct OnboardingWithoutRemoteTests {
             "onboarding.complete.no_remote.voice_key.toggle",
             "onboarding.complete.no_remote.automatic",
             "onboarding.complete.no_remote.add_remote",
-            "onboarding.recovery.permission.input_monitoring_denied.no_remote.title",
-            "onboarding.recovery.permission.input_monitoring_denied.no_remote.detail",
-            "onboarding.recovery.permission.input_monitoring_denied.no_remote.action",
+            "onboarding.welcome.feature.no_remote",
+            "onboarding.permissions.allow",
+            "onboarding.permissions.help",
             "connection.no_remote.detail",
             "connection.no_remote.add",
             "permission.status.not_needed",
             "voice_input.capability.mac_microphone.title",
             "voice_input.capability.mac_microphone.detail",
-            "voice_input.steps.hint.mac_microphone",
+            "voice_input.readiness.ready.mac_microphone",
         ]
+        let texts = try englishTexts()
+        for key in keys { #expect(texts[key] != nil, "\(key)") }
         // The last page of this path must not claim what only the remote's path tests.
-        let claims = ["button", "Bluetooth", "tested", "按键已", "蓝牙", "已通过"]
-        for language in ["en", "zh-Hans"] {
-            let table = try strings(language)
-            for key in keys {
-                #expect(table[key]?.isEmpty == false, "\(language) \(key)")
-            }
-            for (key, text) in table where key.hasPrefix("onboarding.complete.no_") {
-                for claim in claims { #expect(!text.contains(claim), "\(language) \(key)") }
-            }
+        let view = try sourceText("Sources/RemoteMic/OnboardingView.swift")
+        let start = try #require(view.range(of: "private var macMicrophoneGuideContent"))
+        let end = try #require(view.range(of: "private func recoveryCard", range: start.upperBound..<view.endIndex))
+        let page = view[start.lowerBound..<end.lowerBound]
+        #expect(page.contains("onboarding.complete.no_remote."))
+        for claim in ["onboarding.complete.voice", "onboarding.complete.controls", "state: .done"] {
+            #expect(!page.contains(claim), "\(claim)")
         }
-        #expect(try strings("en")["onboarding.control_source.no_remote.title"] == "I don’t have a remote yet")
-        #expect(try strings("zh-Hans")["onboarding.control_source.no_remote.title"] == "我还没有遥控器")
         // Two of the keys above are built from these values.
         #expect(VoiceGestureMode.hold.rawValue == "hold")
         #expect(VoiceGestureMode.toggle.rawValue == "toggle")
@@ -589,10 +584,5 @@ struct OnboardingWithoutRemoteTests {
 
     private func sourceText(_ path: String) throws -> String {
         try String(contentsOf: root.appendingPathComponent(path), encoding: .utf8)
-    }
-
-    private func strings(_ language: String) throws -> [String: String] {
-        let url = root.appendingPathComponent("Resources/\(language).lproj/Localizable.strings")
-        return try #require(NSDictionary(contentsOf: url) as? [String: String])
     }
 }

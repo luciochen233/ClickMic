@@ -23,6 +23,8 @@ enum VoiceInputTool: String, Codable, CaseIterable, Identifiable {
     }
 
     var titleKey: String { "voice_input.tool.\(rawValue).title" }
+    /// The name inside a sentence. “Other app” is only the name of the choice.
+    var nameKey: String { self == .other ? "voice_input.tool.other.in_text" : titleKey }
     var detailKey: String { "voice_input.tool.\(rawValue).detail" }
 
     var websiteURL: URL? {
@@ -94,14 +96,6 @@ enum VoiceInputMode: String, Codable, CaseIterable, Identifiable {
     var id: String { rawValue }
 
     var titleKey: String { "voice_input.mode.\(rawValue).title" }
-    var icon: String {
-        switch self {
-        case .dictation: "说"
-        case .translate: "译"
-        case .ask: "问"
-        case .custom: "自"
-        }
-    }
 }
 
 enum VoiceInputToolInstallationState: Equatable {

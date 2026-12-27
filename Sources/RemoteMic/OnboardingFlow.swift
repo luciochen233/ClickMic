@@ -224,10 +224,12 @@ enum OnboardingVoiceTool: String, CaseIterable, Codable, Identifiable {
         "onboarding.voice_tool.\(rawValue).title"
     }
 
+    /// The name inside a sentence. “Other app” is only the name of the choice.
+    var nameKey: String { self == .other ? "voice_input.tool.other.in_text" : titleKey }
+
     var detailKey: String {
         "onboarding.voice_tool.\(rawValue).detail"
     }
-
 
     var publicLaunchURL: URL? {
         switch self {
@@ -245,15 +247,6 @@ enum OnboardingVoiceTool: String, CaseIterable, Codable, Identifiable {
         case .unselected, .vokie, .other:
             return nil
         }
-    }
-}
-
-/// The remote's voice button is held while speaking, whichever gesture the voice app expects.
-enum OnboardingVoiceGesturePrompt {
-    static func text(locale: Locale) -> String {
-        locale.identifier.lowercased().hasPrefix("zh")
-            ? "按住语音键说话，说完松开"
-            : "Hold the voice button while speaking, then release it"
     }
 }
 
@@ -489,7 +482,13 @@ enum OnboardingXiaomiRemoteModel: String, Codable, CaseIterable, Identifiable {
     }
 
     var titleKey: String { model.localizationKey }
-    var detailKey: String { "onboarding.control_source.xiaomi_remote.detail" }
+    /// The two look alike, so the text names what tells them apart.
+    var detailKey: String {
+        switch self {
+        case .rc003: return "onboarding.control_source.xiaomi_remote.with_light"
+        case .rc001: return "onboarding.control_source.xiaomi_remote.without_light"
+        }
+    }
 }
 
 enum OnboardingControlSourceSelectionPolicy {
@@ -702,11 +701,10 @@ struct OnboardingVoicePairingPlan: Equatable {
     }
 }
 
-/// Onboarding 右栏使用的遥控器图片来源。
-///
-/// 物理遥控器的图片必须跟随用户选择的来源，不能把一张小米图片当成所有硬件的占位图。
-enum OnboardingRemotePhotoKind: Equatable {
-    case bundled(resourceName: String)
+/// What the guide shows for the chosen remote.
+enum OnboardingRemotePictureKind: Equatable {
+    case model(XiaomiRemoteModel)
+    /// Nothing has been chosen, or the remote is not recognized.
     case placeholder
 
     static func resolve(
@@ -714,20 +712,11 @@ enum OnboardingRemotePhotoKind: Equatable {
         selectedModel: XiaomiRemoteModel?,
         onboardingXiaomiModel: OnboardingXiaomiRemoteModel? = nil
     ) -> Self {
-        switch source {
-        case .xiaomiRemote:
-            let preferredModel = onboardingXiaomiModel?.model ?? selectedModel
-            if let preferredModel,
-               preferredModel == .rc001 || preferredModel == .rc003 {
-                guard let resource = VoiceRemoteCatalog.photoResource(for: preferredModel) else {
-                    return .placeholder
-                }
-                return .bundled(resourceName: resource)
-            }
-            return .bundled(resourceName: VoiceRemoteCatalog.photoResource(for: .rc003)
-                ?? "RC003-remote-photo")
-        case .unselected:
-            return .placeholder
+        guard source == .xiaomiRemote else { return .placeholder }
+        switch onboardingXiaomiModel?.model ?? selectedModel {
+        case .rc001?: return .model(.rc001)
+        case .rc003?: return .model(.rc003)
+        case .unknown?, nil: return .placeholder
         }
     }
 }

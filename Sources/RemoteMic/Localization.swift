@@ -1,5 +1,6 @@
 import Combine
 import Foundation
+import SwiftUI
 
 /// Resolves the resource bundle used by the running app and by the SwiftPM
 /// screenshot executable. Release apps always win; the repository fallback is
@@ -50,22 +51,48 @@ enum RemoteMicResourceBundle {
     }
 
     private static func hasLocalizedResources(in bundle: Bundle) -> Bool {
-        bundle.path(forResource: "en", ofType: "lproj") != nil ||
-            bundle.path(forResource: "zh-Hans", ofType: "lproj") != nil
+        bundle.path(forResource: AppLanguage.english.rawValue, ofType: "lproj") != nil
     }
 }
 
-enum AppLanguage: String, CaseIterable, Codable, Identifiable {
-    case system
-    case simplifiedChinese = "zh-Hans"
-    case english = "en"
+/// A language the app can be shown in. There is no list to keep up to date: every
+/// `<language>.lproj` folder in Resources is one. Translations/README.md says how to add one.
+struct AppLanguage: RawRepresentable, Hashable, Codable, Identifiable {
+    static let system = AppLanguage("system")
+    static let english = AppLanguage("en")
+    static let simplifiedChinese = AppLanguage("zh-Hans")
 
+    /// Every translation, sorted by its own name.
+    static let translations: [AppLanguage] = RemoteMicResourceBundle.mainOrDevelopment.localizations
+        .filter { $0 != "Base" }
+        .map { AppLanguage($0) }
+        .sorted {
+            $0.nativeDisplayName.compare(
+                $1.nativeDisplayName, options: [], range: nil, locale: Locale(identifier: "en")
+            ) == .orderedAscending
+        }
+
+    /// The choices in the language menus.
+    static var allCases: [AppLanguage] { [.system] + translations }
+
+    let rawValue: String
     var id: String { rawValue }
 
+    private init(_ identifier: String) { rawValue = identifier }
+
+    /// A saved language that this version does not have is refused.
+    init?(rawValue: String) {
+        guard let known = Self.allCases.first(where: { $0.rawValue == rawValue }) else { return nil }
+        self = known
+    }
+
+    /// The language's name in the language itself, so everyone can find their own.
     var nativeDisplayName: String {
-        guard self != .system else { return rawValue }
-        let nativeLocale = Locale(identifier: rawValue)
-        return nativeLocale.localizedString(forIdentifier: rawValue) ?? rawValue
+        let locale = Locale(identifier: rawValue)
+        guard self != .system, let name = locale.localizedString(forIdentifier: rawValue) else {
+            return rawValue
+        }
+        return name.prefix(1).uppercased(with: locale) + name.dropFirst()
     }
 }
 
@@ -142,12 +169,18 @@ final class LocalizationStore: ObservableObject {
     func text(_ key: String) -> String {
         let template = rawText(key)
         guard template.contains("%{accessibility") else { return template }
-        let isEnglish = locale.language.languageCode?.identifier == "en"
-        let name = accessibilityPermissionEra.systemName(isEnglish: isEnglish)
-        let title = accessibilityPermissionEra.displayTitle(isEnglish: isEnglish)
+        let name = rawText(accessibilityPermissionEra.nameKey)
+        let title = accessibilityPermissionEra.isRenamed
+            ? rawText("permission.accessibility.renamed").replacingOccurrences(of: "%1$@", with: name)
+            : name
         return template
             .replacingOccurrences(of: "%{accessibility_name}", with: name)
             .replacingOccurrences(of: "%{accessibility}", with: title)
+    }
+
+    /// “80%”, or “80 %” in languages such as German.
+    func percent(_ value: Int) -> String {
+        (Double(value) / 100).formatted(.percent.precision(.fractionLength(0)).grouping(.never).locale(locale))
     }
 
     private func rawText(_ key: String) -> String {
@@ -188,18 +221,24 @@ final class LocalizationStore: ObservableObject {
         for language: AppLanguage,
         resourceBundle: Bundle
     ) -> Locale {
-        switch language {
-        case .simplifiedChinese:
-            return Locale(identifier: "zh-Hans")
-        case .english:
-            return Locale(identifier: "en")
-        case .system:
-            let supportedLocalizations = resourceBundle.localizations.filter { $0 != "Base" }
-            let preferredLocalization = Bundle.preferredLocalizations(
-                from: supportedLocalizations,
-                forPreferences: Locale.preferredLanguages
-            ).first ?? AppLanguage.english.rawValue
-            return Locale(identifier: preferredLocalization)
+        guard language == .system else { return Locale(identifier: language.rawValue) }
+        let supportedLocalizations = resourceBundle.localizations.filter { $0 != "Base" }
+        let preferredLocalization = Bundle.preferredLocalizations(
+            from: supportedLocalizations,
+            forPreferences: Locale.preferredLanguages
+        ).first ?? AppLanguage.english.rawValue
+        return Locale(identifier: preferredLocalization)
+    }
+}
+
+extension View {
+    /// Numbers and dates, but also quotation marks and Chinese characters look different from language to language.
+    /// The language of the app is not always the one of the Mac, so SwiftUI has to be told.
+    @ViewBuilder func textLanguage(_ locale: Locale) -> some View {
+        if #available(macOS 14, *) {
+            environment(\.locale, locale).typesettingLanguage(locale.language)
+        } else {
+            environment(\.locale, locale)
         }
     }
 }

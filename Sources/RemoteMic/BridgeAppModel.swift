@@ -892,6 +892,10 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
             return self.settings.localTranscriptHistoryEnabled &&
                 !self.settings.localTranscriptAllowedBundleIdentifiers.isEmpty
         },
+        snapshot: { [weak self] in
+            guard let policy = self?.settings.transcriptAccessPolicy else { return nil }
+            return TranscriptCaptureSnapshot.system(mayRead: policy.isAllowed(bundleIdentifier:))
+        },
         onCapture: { [weak self] capture in
             self?.archiveCapturedTranscript(capture)
         }
@@ -6619,8 +6623,8 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
 
     func configureMacMicrophoneForSettingsScreenshot(_ state: String) {
         guard ProcessInfo.processInfo.environment["REMOTE_MIC_SETTINGS_SCREENSHOT_DIR"] != nil else { return }
-        let builtInName = settings.applicationLanguage == .english
-            ? "MacBook Pro Microphone" : "MacBook Pro 麦克风"
+        let builtInName = settings.applicationLanguage == .simplifiedChinese
+            ? "MacBook Pro 麦克风" : "MacBook Pro Microphone"
         macMicrophoneDevices = [
             AudioDeviceInfo(id: 0, uid: "screenshot-mic", name: builtInName),
         ]
@@ -6649,7 +6653,7 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
             audioDevices = [AudioDeviceInfo(
                 id: 0,
                 uid: "screenshot-speaker",
-                name: settings.applicationLanguage == .english ? "Mac Speakers" : "Mac 扬声器"
+                name: settings.applicationLanguage == .simplifiedChinese ? "Mac 扬声器" : "Mac Speakers"
             )]
             settings.selectedAudioDeviceUID = ""
             audioStatus = LocalizedMessage("audio.output.none_selected")
@@ -6682,6 +6686,11 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
         remoteSystemDeviceNames = systemNames
         remoteBatteryLevels = batteryLevels
         remotePowerStates = powerStates
+    }
+
+    func configureHeldButtonsForSettingsScreenshot(_ buttons: Set<RemoteButton>) {
+        guard ProcessInfo.processInfo.environment["REMOTE_MIC_SETTINGS_SCREENSHOT_DIR"] != nil else { return }
+        activeRemoteButtons = buttons
     }
 
     func configureRemoteRecoveryForSettingsScreenshot(_ scenario: String) {
