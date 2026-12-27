@@ -1,10 +1,22 @@
-# ClickMic
+<p align="center">
+  <img src="Resources/AppIcons/dark.png" width="120" alt="">
+</p>
 
-[简体中文](README.zh-Hans.md)
+<h1 align="center">ClickMic</h1>
 
-ClickMic turns a Xiaomi Bluetooth remote into a wireless microphone and shortcut pad for your Mac. Hold the voice button, speak, and your voice typing app turns it into text.
+<p align="center">Turns a Xiaomi Bluetooth remote into a wireless microphone and shortcut pad for your Mac.</p>
 
-It is free and open source, and works without an account. Your voice, text and settings stay on your Mac. Your voice typing app may work online, so check its own privacy policy.
+<p align="center">
+  <a href="https://github.com/luciochen233/remote-mic-app/releases/latest"><b>Download for Mac</b></a> · <a href="README.zh-Hans.md">简体中文</a>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/en/buttons.png" width="860" alt="The Buttons page of ClickMic, with the action of every button in one table">
+</p>
+
+Hold the voice button on the remote, speak, and your voice typing app turns it into text.
+
+ClickMic is free and open source, and works without an account. Your voice, text and settings stay on your Mac. Your voice typing app may work online, so check its own privacy policy.
 
 ## What it does
 
@@ -14,6 +26,21 @@ It is free and open source, and works without an account. Your voice, text and s
 - **Apps.** Go straight to an app's text field or scroll its page from the remote.
 - **History.** Optionally keep the text and recordings of what you said, only for the apps you add.
 - **9 languages.** English, German, Spanish, French, Brazilian Portuguese, Japanese, Korean, Simplified and Traditional Chinese. [Add yours](Translations/README.md) with the help of AI, without writing code.
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/en/button.png" alt="The settings of the OK button, with a list of actions"><br>Choose what a button does on a single, double or long press.</td>
+    <td width="50%"><img src="docs/screenshots/en/voice.png" alt="The Voice Typing page with a field to try it"><br>Pick your voice typing app and the key that starts it, then try it out.</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/en/statistics.png" alt="The Statistics page with a usage calendar"><br>See how often you used the remote and how long you spoke.</td>
+    <td width="50%"><img src="docs/screenshots/en/settings.png" alt="The Settings page in dark mode"><br>Permissions, language, icons and startup, here in dark mode.</td>
+  </tr>
+</table>
+
+The screenshots show example data.
 
 ## What you need
 

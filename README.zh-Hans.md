@@ -1,8 +1,20 @@
-# 巧麦（ClickMic）
+<p align="center">
+  <img src="Resources/AppIcons/dark.png" width="120" alt="">
+</p>
 
-[English](README.md)
+<h1 align="center">巧麦（ClickMic）</h1>
 
-巧麦把小米蓝牙遥控器变成 Mac 的无线麦克风和快捷键盘。按住语音键说话，语音输入工具就会把它变成文字。
+<p align="center">把小米蓝牙遥控器变成 Mac 的无线麦克风和快捷键盘。</p>
+
+<p align="center">
+  <a href="https://github.com/luciochen233/remote-mic-app/releases/latest"><b>下载 Mac 版</b></a> · <a href="README.md">English</a>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/zh-Hans/buttons.png" width="860" alt="巧麦的“按键”页，一张表格列出每个按键的动作">
+</p>
+
+按住遥控器的语音键说话，语音输入工具就会把它变成文字。
 
 巧麦免费、开源，不用注册账号。你的声音、文字和设置都留在这台 Mac 上。语音输入工具可能会联网，请查看它自己的隐私政策。
 
@@ -14,6 +26,21 @@
 - **App。** 用遥控器直接跳到某个 App 的输入框，或滚动它的页面。
 - **历史记录。** 可以保存你说的话和录音，只针对你添加的 App。
 - **9 种语言。** 简体中文、繁体中文、英语、日语、韩语、德语、法语、西班牙语和巴西葡萄牙语。借助 AI 就能[添加新的语言](Translations/README.md)（英文说明），不用写代码。
+
+## 截图
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/zh-Hans/button.png" alt="确定键的设置和动作列表"><br>设置按键在单击、双击和长按时做什么。</td>
+    <td width="50%"><img src="docs/screenshots/zh-Hans/voice.png" alt="“语音输入”页和试用输入框"><br>选择语音输入工具和语音快捷键，然后试一试。</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/zh-Hans/statistics.png" alt="“使用统计”页和使用日历"><br>查看按键次数和说话时长。</td>
+    <td width="50%"><img src="docs/screenshots/zh-Hans/settings.png" alt="深色模式下的“设置”页"><br>权限、语言、图标和启动方式（图为深色模式）。</td>
+  </tr>
+</table>
+
+截图中的数据为示例。
 
 ## 准备
 
