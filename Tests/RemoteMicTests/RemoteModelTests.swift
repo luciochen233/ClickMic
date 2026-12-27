@@ -329,7 +329,7 @@ struct RemoteModelFileTests {
         #expect(Set(remote.signs.keys) == [.home])
     }
 
-    /// Everyone who has only the app gets this. It is not a mistake, so nothing is logged.
+    /// An app that was built from the source code has no remotes. It is not a mistake, so nothing is logged.
     @Test func withoutAFolderThereIsNoRemote() throws {
         let lines = Lines()
         let missing = FileManager.default.temporaryDirectory.appendingPathComponent("ClickMicNoRemotes-\(UUID().uuidString)")
@@ -339,6 +339,27 @@ struct RemoteModelFileTests {
         #expect(lines.all.isEmpty)
         // Tests never read the folder of the user.
         #expect(Bundle.main.bundleIdentifier != AppIdentity.bundleIdentifier)
+    }
+
+    @Test func theFolderOfTheUserComesBeforeTheRemotesInTheApp() throws {
+        guard MTLCreateSystemDefaultDevice() != nil else { return }
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("ClickMicTwoFolders-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: root) }
+        let own = root.appendingPathComponent("own"), builtIn = root.appendingPathComponent("app")
+        // A thicker remote tells the two apart.
+        try TestRemote.write(id: "rc003", to: own, changing: { $0["size"] = [40, 150, 12] })
+        for id in ["rc001", "rc003"] { try TestRemote.write(id: id, to: builtIn) }
+
+        let library = RemoteModelLibrary(folder: own, builtIn: builtIn, log: { _ in })
+        #expect(library.remote(for: .rc003)?.size.z == 12)
+        #expect(library.remote(for: .rc001)?.size.z == 10)
+
+        // A broken remote of the user is logged, and the one in the app is shown.
+        try Data("{".utf8).write(to: own.appendingPathComponent("rc003/remote.json"))
+        let lines = Lines()
+        #expect(RemoteModelLibrary(folder: own, builtIn: builtIn, log: lines.add).remote(for: .rc003)?.size.z == 10)
+        #expect(lines.all == ["REMOTE MODEL id=rc003 result=not_used reason=unreadable", "REMOTE MODEL id=rc003 result=loaded"])
+        #expect(RemoteModelLibrary(folder: nil, builtIn: builtIn, log: { _ in }).remote(for: .rc001)?.id == "rc001")
     }
 
     @Test func oneRemoteDoesNotStandInForAnother() throws {

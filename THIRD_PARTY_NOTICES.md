@@ -58,7 +58,7 @@ The virtual microphone design is informed by MiRemoteVoice: a separate device ma
 
 ## Product names and setup pictures
 
-RC001 and RC003 are model numbers of Xiaomi remotes. The pictures of them are simplified drawings made for ClickMic.
+RC001 and RC003 are model numbers of Xiaomi remotes. The 3D remotes in the downloads were made for ClickMic and show no name or logo of Xiaomi.
 
 `Resources/Onboarding` contains cropped pictures of settings screens in macOS, Vokie, Feishu and WeChat, used only to explain setup. They have been edited: most have green frames around the settings to change, and the two `vokie-step-2` pictures show "BlackHole 2ch" as the microphone name.
 

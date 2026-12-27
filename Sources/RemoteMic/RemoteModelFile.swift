@@ -209,19 +209,21 @@ final class RemoteModelAsset {
     }
 }
 
-/// The 3D remotes on this Mac: one folder per remote, each with a `remote.json` and a model.
+/// The 3D remotes: one folder per remote, each with a `remote.json` and a model.
 ///
-/// ClickMic comes without them. A remote whose folder is missing or cannot be used is not shown in 3D.
+/// They are not open source, so an app that is built from the source code has none. The downloads have them inside.
+/// A remote in the folder of the user is used instead of the one inside the app.
+/// Without a folder that can be used, the remote is not shown in 3D.
 final class RemoteModelLibrary: @unchecked Sendable {
-    static let shared = RemoteModelLibrary(folder: defaultFolder)
+    static let shared = RemoteModelLibrary(folder: defaultFolder, builtIn: builtInFolder)
 
-    private let folder: URL?
+    private let folders: [URL]
     private let log: (String) -> Void
     private let lock = NSLock()
     private var loaded: [String: RemoteModelAsset?] = [:]
 
-    init(folder: URL?, log: @escaping (String) -> Void = AppLogger.shared.write) {
-        self.folder = folder
+    init(folder: URL?, builtIn: URL? = nil, log: @escaping (String) -> Void = AppLogger.shared.write) {
+        folders = [folder, builtIn].compactMap { $0 }
         self.log = log
     }
 
@@ -234,6 +236,12 @@ final class RemoteModelLibrary: @unchecked Sendable {
         return FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?
             .appendingPathComponent(AppIdentity.dataDirectoryName, isDirectory: true)
             .appendingPathComponent("Remotes", isDirectory: true)
+    }
+
+    /// Where scripts/build-app.sh puts the remotes. A test or a picture that names its own folder gets only that one.
+    private static var builtInFolder: URL? {
+        guard ProcessInfo.processInfo.environment["REMOTE_MIC_REMOTES_FOLDER"] == nil else { return nil }
+        return Bundle.main.resourceURL?.appendingPathComponent("Remotes", isDirectory: true)
     }
 
     /// The 3D remote for a model, or nil if there is none on this Mac.
@@ -257,16 +265,18 @@ final class RemoteModelLibrary: @unchecked Sendable {
 
     private func load(_ id: String) -> RemoteModelAsset? {
         // Without a graphics chip nothing could be drawn.
-        guard let folder, MTLCreateSystemDefaultDevice() != nil else { return nil }
-        let place = folder.appendingPathComponent(id, isDirectory: true)
-        guard FileManager.default.fileExists(atPath: place.path) else { return nil }
-        do {
-            let asset = try RemoteModelAsset(folder: place)
-            log("REMOTE MODEL id=\(id) result=loaded")
-            return asset
-        } catch {
-            log("REMOTE MODEL id=\(id) result=not_used reason=\((error as? RemoteModelProblem)?.rawValue ?? "unreadable")")
-            return nil
+        guard MTLCreateSystemDefaultDevice() != nil else { return nil }
+        for folder in folders {
+            let place = folder.appendingPathComponent(id, isDirectory: true)
+            guard FileManager.default.fileExists(atPath: place.path) else { continue }
+            do {
+                let asset = try RemoteModelAsset(folder: place)
+                log("REMOTE MODEL id=\(id) result=loaded")
+                return asset
+            } catch {
+                log("REMOTE MODEL id=\(id) result=not_used reason=\((error as? RemoteModelProblem)?.rawValue ?? "unreadable")")
+            }
         }
+        return nil
     }
 }

@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/en/buttons.png" width="860" alt="The Buttons page of ClickMic, with the action of every button in one table">
+  <img src="docs/screenshots/en/buttons.png" width="860" alt="The Buttons page of ClickMic, with the remote in 3D and the action of every button in a table">
 </p>
 
 Hold the voice button on the remote, speak, and your voice typing app turns it into text.
@@ -22,7 +22,7 @@ ClickMic is free and open source, and works without an account. Your voice, text
 
 - **Voice from the remote.** The remote's microphone is sent to a virtual microphone that any voice typing app can use if it lets you choose the microphone.
 - **Backup microphone.** Use a Mac microphone when the remote isn't at hand: switched on by hand, only while an app is listening (needs a recent macOS), or always on. In the last two modes, pressing the remote's voice button switches to the remote.
-- **Custom buttons.** Give every button except the voice button an action for a single press, a double press and a long press: keys, shortcuts, opening apps, scrolling, moving the pointer. All buttons are in one table. Click an action to change it.
+- **Custom buttons.** Give every button except the voice button an action for a single press, a double press and a long press: keys, shortcuts, opening apps, scrolling, moving the pointer. Click a button on the 3D remote, or pick it from the table with all buttons.
 - **Apps.** Go straight to an app's text field or scroll its page from the remote.
 - **History.** Optionally keep the text and recordings of what you said, only for the apps you add.
 - **9 languages.** English, German, Spanish, French, Brazilian Portuguese, Japanese, Korean, Simplified and Traditional Chinese. [Add yours](Translations/README.md) with the help of AI, without writing code.
@@ -31,12 +31,12 @@ ClickMic is free and open source, and works without an account. Your voice, text
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/en/button.png" alt="The settings of the OK button, with a list of actions"><br>Choose what a button does on a single, double or long press.</td>
-    <td width="50%"><img src="docs/screenshots/en/voice.png" alt="The Voice Typing page with a field to try it"><br>Pick your voice typing app and the key that starts it, then try it out.</td>
+    <td width="50%"><img src="docs/screenshots/en/button.png" alt="The OK button is selected on the 3D remote, next to a list of actions"><br>Click a button on the remote and choose what it does on a single, double or long press.</td>
+    <td width="50%"><img src="docs/screenshots/en/connection.png" alt="The Connection page with the 3D remote in dark mode"><br>Check the remote and choose the virtual microphone, here in dark mode.</td>
   </tr>
   <tr>
+    <td width="50%"><img src="docs/screenshots/en/voice.png" alt="The Voice Typing page with a field to try it"><br>Pick your voice typing app and the key that starts it, then try it out.</td>
     <td width="50%"><img src="docs/screenshots/en/statistics.png" alt="The Statistics page with a usage calendar"><br>See how often you used the remote and how long you spoke.</td>
-    <td width="50%"><img src="docs/screenshots/en/settings.png" alt="The Settings page in dark mode"><br>Permissions, language, icons and startup, here in dark mode.</td>
   </tr>
 </table>
 
@@ -74,7 +74,7 @@ git clone https://github.com/luciochen233/ClickMic.git
 cd ClickMic && ./scripts/install-app.sh
 ```
 
-This puts ClickMic in the Applications folder of your home folder and opens it.
+This puts ClickMic in the Applications folder of your home folder and opens it. An app you build yourself does not show the remote in 3D, because the 3D remotes are not open source. Everything else is the same.
 
 To update later, run `git pull` in the same folder, then `./scripts/install-app.sh` again.
 
@@ -147,12 +147,14 @@ Everything is stored on your Mac:
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md). It is written so that a coding agent can follow it and check its own work.
 
 ## License and credit
 
 ClickMic is based on SayAll by HD838A.
 
 It is released under the [GNU General Public License v3.0](LICENSE.md). See [COPYRIGHT.md](COPYRIGHT.md) for copyright and the changes made, and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the other projects it builds on.
+
+The 3D remotes in the downloads and in the screenshots are the exception: they are not open source, and all rights are reserved. You may use them by running ClickMic. [COPYRIGHT.md](COPYRIGHT.md#3d-remotes) has the details.
 
 ClickMic is not affiliated with or endorsed by SayAll or Xiaomi. Xiaomi is a trademark of its owner.

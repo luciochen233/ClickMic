@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/zh-Hans/buttons.png" width="860" alt="巧麦的“按键”页，一张表格列出每个按键的动作">
+  <img src="docs/screenshots/zh-Hans/buttons.png" width="860" alt="巧麦的“按键”页，左边是 3D 遥控器，右边的表格列出每个按键的动作">
 </p>
 
 按住遥控器的语音键说话，语音输入工具就会把它变成文字。
@@ -22,7 +22,7 @@
 
 - **遥控器收音。** 把遥控器的麦克风声音送进虚拟麦克风，只要语音输入工具可以选择麦克风就能使用。
 - **备用麦克风。** 遥控器不在手边时使用 Mac 的麦克风：可手动开启、仅在有 App 收音时开启（需要较新的 macOS），或始终开启。使用后两种方式时，按下遥控器语音键会切换到遥控器。
-- **自定义按键。** 除语音键外，每个按键的单击、双击和长按都能设置动作：键盘按键、快捷键、打开 App、滚动、移动鼠标指针。全部按键列在一张表格里，点击动作就能更改。
+- **自定义按键。** 除语音键外，每个按键的单击、双击和长按都能设置动作：键盘按键、快捷键、打开 App、滚动、移动鼠标指针。点击 3D 遥控器上的按键，或从全部按键的表格里选择。
 - **App。** 用遥控器直接跳到某个 App 的输入框，或滚动它的页面。
 - **历史记录。** 可以保存你说的话和录音，只针对你添加的 App。
 - **9 种语言。** 简体中文、繁体中文、英语、日语、韩语、德语、法语、西班牙语和巴西葡萄牙语。借助 AI 就能[添加新的语言](Translations/README.md)（英文说明），不用写代码。
@@ -31,12 +31,12 @@
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/zh-Hans/button.png" alt="确定键的设置和动作列表"><br>设置按键在单击、双击和长按时做什么。</td>
-    <td width="50%"><img src="docs/screenshots/zh-Hans/voice.png" alt="“语音输入”页和试用输入框"><br>选择语音输入工具和语音快捷键，然后试一试。</td>
+    <td width="50%"><img src="docs/screenshots/zh-Hans/button.png" alt="3D 遥控器上选中了确定键，旁边是动作列表"><br>点击遥控器上的按键，设置单击、双击和长按时做什么。</td>
+    <td width="50%"><img src="docs/screenshots/zh-Hans/connection.png" alt="深色模式下的“连接”页和 3D 遥控器"><br>查看遥控器状态，选择虚拟麦克风（图为深色模式）。</td>
   </tr>
   <tr>
+    <td width="50%"><img src="docs/screenshots/zh-Hans/voice.png" alt="“语音输入”页和试用输入框"><br>选择语音输入工具和语音快捷键，然后试一试。</td>
     <td width="50%"><img src="docs/screenshots/zh-Hans/statistics.png" alt="“使用统计”页和使用日历"><br>查看按键次数和说话时长。</td>
-    <td width="50%"><img src="docs/screenshots/zh-Hans/settings.png" alt="深色模式下的“设置”页"><br>权限、语言、图标和启动方式（图为深色模式）。</td>
   </tr>
 </table>
 
@@ -74,7 +74,7 @@ git clone https://github.com/luciochen233/ClickMic.git
 cd ClickMic && ./scripts/install-app.sh
 ```
 
-脚本会把巧麦装进个人目录的“应用程序”文件夹并打开它。
+脚本会把巧麦装进个人目录的“应用程序”文件夹并打开它。自己构建的版本没有 3D 遥控器，因为 3D 模型不开源；其他功能都一样。
 
 以后要更新时，在同一文件夹里先运行 `git pull`，再运行一次 `./scripts/install-app.sh`。
 
@@ -147,12 +147,14 @@ macOS 会请求以下权限。没有遥控器时，只需要输入监控和麦�
 
 ## 参与开发
 
-见 [CONTRIBUTING.md](CONTRIBUTING.md)（英文）。
+见 [CONTRIBUTING.md](CONTRIBUTING.md)（英文）。编程 AI 可以按它一步步操作，并自己检查结果。
 
 ## 许可与致谢
 
 巧麦基于 HD838A 的 SayAll 修改而来。
 
 本项目以 [GNU 通用公共许可证 v3.0](LICENSE.md) 发布。版权和修改说明见 [COPYRIGHT.md](COPYRIGHT.md)，其他使用到的项目见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+
+下载版本和截图中的 3D 遥控器除外：它们不开源，保留所有权利。你可以通过运行巧麦来使用它们，详见 [COPYRIGHT.md](COPYRIGHT.md#3d-remotes)（英文）。
 
 巧麦与 SayAll 和小米没有关联，也未获得它们的认可。“小米”商标归其权利人所有。

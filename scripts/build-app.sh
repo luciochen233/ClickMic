@@ -4,6 +4,7 @@
 #   RELEASE_VARIANT=intel           build for Intel Macs (macOS 13 or later)
 #   CODE_SIGN_IDENTITY="..."        sign with your own certificate instead of ad hoc
 #   APP_BUILD=<number>              override the build number
+#   CLICKMIC_REMOTES=<folder>       put the 3D remotes from this folder into the app
 #   CLICKMIC_BUILD_CHANNEL=release  build for other people, see scripts/package-release.sh
 set -euo pipefail
 
@@ -49,6 +50,15 @@ done
 for document in LICENSE.md COPYRIGHT.md THIRD_PARTY_NOTICES.md; do
   copy "$ROOT/$document" "$RESOURCES/$document"
 done
+
+# The 3D remotes are not open source and not in this repository. Only their finished files go in, with their license.
+if [[ -n "${CLICKMIC_REMOTES:-}" ]]; then
+  for item in LICENSE.md rc001 rc003; do
+    [[ -e "$CLICKMIC_REMOTES/$item" ]] || { print -u2 "$item is missing in $CLICKMIC_REMOTES"; exit 1; }
+    copy "$CLICKMIC_REMOTES/$item" "$RESOURCES/Remotes/$item"
+  done
+  find "$RESOURCES/Remotes" -name .DS_Store -delete
+fi
 
 PLIST="$APP/Contents/Info.plist"
 copy "$ROOT/Resources/Info.plist" "$PLIST"

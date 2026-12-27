@@ -6718,7 +6718,7 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
         let xiaomi = settings.registerBluetoothRemote(identifier: UUID())
         settings.updateRemoteProfileModel(xiaomi, model: .rc003)
         settings.bindHIDFingerprint("settings-unified-xiaomi", to: xiaomi)
-        remoteSystemDeviceNames = [xiaomi: "客厅遥控器"]
+        remoteSystemDeviceNames = [xiaomi: settings.applicationLanguage == .simplifiedChinese ? "客厅遥控器" : "Living Room"]
         remoteBatteryLevels = [xiaomi: 81]
         remotePowerStates = [xiaomi: scenario == "charging" ? .charging : .onBattery]
         let active = xiaomi
