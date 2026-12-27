@@ -7,7 +7,7 @@
 <p align="center">Turns a Xiaomi Bluetooth remote into a wireless microphone and shortcut pad for your Mac.</p>
 
 <p align="center">
-  <a href="https://github.com/luciochen233/remote-mic-app/releases/latest"><b>Download for Mac</b></a> · <a href="README.zh-Hans.md">简体中文</a>
+  <a href="https://github.com/luciochen233/ClickMic/releases/latest"><b>Download for Mac</b></a> · <a href="README.zh-Hans.md">简体中文</a>
 </p>
 
 <p align="center">
@@ -54,7 +54,7 @@ To use ClickMic:
 ## Install
 
 1. Install a [virtual microphone](#virtual-microphone).
-2. Download ClickMic from the [latest release](https://github.com/luciochen233/remote-mic-app/releases/latest). Choose the **apple-silicon** file for a Mac with an Apple chip (M1 or later) and the **intel** file for an Intel Mac. Apple menu > About This Mac shows which one you have.
+2. Download ClickMic from the [latest release](https://github.com/luciochen233/ClickMic/releases/latest). Choose the **apple-silicon** file for a Mac with an Apple chip (M1 or later) and the **intel** file for an Intel Mac. Apple menu > About This Mac shows which one you have.
 3. Open the file and drag ClickMic to Applications.
 4. Open ClickMic. The first time, macOS blocks it, because it is not signed with a certificate from Apple. Open System Settings > Privacy & Security, scroll down and click **Open Anyway**.
 
@@ -67,11 +67,11 @@ To update, quit ClickMic, download the new version and replace the old one. Your
 You need a Mac with Apple silicon and Xcode 27 or later. It was tested with Xcode 27.3, which needs macOS 26.6 or later. Open Xcode once so that it can finish its own setup. Then open the Terminal app and run these two commands, one after the other. They get the source, then build and install the app:
 
 ```bash
-git clone https://github.com/luciochen233/remote-mic-app.git
+git clone https://github.com/luciochen233/ClickMic.git
 ```
 
 ```bash
-cd remote-mic-app && ./scripts/install-app.sh
+cd ClickMic && ./scripts/install-app.sh
 ```
 
 This puts ClickMic in the Applications folder of your home folder and opens it.

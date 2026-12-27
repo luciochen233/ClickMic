@@ -7,7 +7,7 @@
 <p align="center">把小米蓝牙遥控器变成 Mac 的无线麦克风和快捷键盘。</p>
 
 <p align="center">
-  <a href="https://github.com/luciochen233/remote-mic-app/releases/latest"><b>下载 Mac 版</b></a> · <a href="README.md">English</a>
+  <a href="https://github.com/luciochen233/ClickMic/releases/latest"><b>下载 Mac 版</b></a> · <a href="README.md">English</a>
 </p>
 
 <p align="center">
@@ -54,7 +54,7 @@
 ## 安装
 
 1. 安装一个[虚拟麦克风](#虚拟麦克风)。
-2. 从[最新版本](https://github.com/luciochen233/remote-mic-app/releases/latest)下载巧麦。Apple 芯片（M1 或更新）的 Mac 选 **apple-silicon**，Intel Mac 选 **intel**。在苹果菜单 >“关于本机”里可以看到是哪一种。
+2. 从[最新版本](https://github.com/luciochen233/ClickMic/releases/latest)下载巧麦。Apple 芯片（M1 或更新）的 Mac 选 **apple-silicon**，Intel Mac 选 **intel**。在苹果菜单 >“关于本机”里可以看到是哪一种。
 3. 打开下载的文件，把 ClickMic 拖到“应用程序”。
 4. 打开巧麦。它没有 Apple 的证书签名，所以第一次会被 macOS 拦下。请前往“系统设置”>“隐私与安全性”（macOS 27.3 中叫“隐私与安全”），滚动到下方，点击“仍要打开”。
 
@@ -67,11 +67,11 @@
 需要一台搭载 Apple 芯片的 Mac 和 Xcode 27 或更高版本。测试时使用的是 Xcode 27.3，它需要 macOS 26.6 或更高版本。先打开一次 Xcode，让它完成自己的初始设置。然后打开“终端”，依次运行下面两条命令，下载源码、构建并安装：
 
 ```bash
-git clone https://github.com/luciochen233/remote-mic-app.git
+git clone https://github.com/luciochen233/ClickMic.git
 ```
 
 ```bash
-cd remote-mic-app && ./scripts/install-app.sh
+cd ClickMic && ./scripts/install-app.sh
 ```
 
 脚本会把巧麦装进个人目录的“应用程序”文件夹并打开它。

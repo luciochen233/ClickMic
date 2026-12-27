@@ -9,7 +9,7 @@ This program is free software: you can redistribute it and/or modify it under th
 
 This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See [LICENSE.md](LICENSE.md) for the full license and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the other projects this one builds on.
 
-ClickMic's source code: <https://github.com/luciochen233/remote-mic-app>
+ClickMic's source code: <https://github.com/luciochen233/ClickMic>
 
 ## Changes from SayAll
 
