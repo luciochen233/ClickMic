@@ -46,8 +46,8 @@
 "about.support.github" = "Open GitHub Page";
 /* Settings page, label. After the app’s name in the last card. Keep it the same as app.version_with_build. %1$@ = version number, for example 1.0.0; %2$@ = build number, for example 1. */
 "about.version.current_with_build" = "Version %1$@ (Build %2$@)";
-/* Settings page, hint. Below the version. There are no downloads: a new version has to be built from the source code. */
-"about.version.manual_updates" = "To update ClickMic, get the latest source code from GitHub and build the app again.";
+/* Settings page, hint. Below the version. The app does not update itself. “Get” fits both a download and building it from the source code. */
+"about.version.manual_updates" = "To update ClickMic, get the latest version from GitHub.";
 
 /* Buttons page, action name. Shows the row of open apps, like Command + Tab, so that you can go to another app. [max 20] */
 "action.app_switcher" = "Switch App";

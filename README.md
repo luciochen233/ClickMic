@@ -24,16 +24,20 @@ To use ClickMic:
 - A voice typing app, such as Typeless, Vokie or Qianwen Input
 - A [virtual microphone](#virtual-microphone)
 
-To build it:
-
-- A Mac with Apple silicon
-- Xcode 27 or later. It was tested with Xcode 27.3, which needs macOS 26.6 or later.
-
-There are no ready-made downloads yet, so you have to build the app yourself. You can build it on one Mac and use it on another.
-
 ## Install
 
-Install a [virtual microphone](#virtual-microphone) first, and open Xcode once so that it can finish its own setup. Then open the Terminal app and run these two commands, one after the other. They get the source, then build and install the app:
+1. Install a [virtual microphone](#virtual-microphone).
+2. Download ClickMic from the [latest release](https://github.com/luciochen233/remote-mic-app/releases/latest). Choose the **apple-silicon** file for a Mac with an Apple chip (M1 or later) and the **intel** file for an Intel Mac. Apple menu > About This Mac shows which one you have.
+3. Open the file and drag ClickMic to Applications.
+4. Open ClickMic. The first time, macOS blocks it, because it is not signed with a certificate from Apple. Open System Settings > Privacy & Security, scroll down and click **Open Anyway**.
+
+The setup guide then walks you through the permissions and, if you have a remote, pairing and a voice test.
+
+To update, quit ClickMic, download the new version and replace the old one. Your settings stay. macOS blocks the new version once as well and asks for the permissions again. If a permission is already in the list, remove it there first.
+
+### Build it yourself
+
+You need a Mac with Apple silicon and Xcode 27 or later. It was tested with Xcode 27.3, which needs macOS 26.6 or later. Open Xcode once so that it can finish its own setup. Then open the Terminal app and run these two commands, one after the other. They get the source, then build and install the app:
 
 ```bash
 git clone https://github.com/luciochen233/remote-mic-app.git
@@ -43,7 +47,7 @@ git clone https://github.com/luciochen233/remote-mic-app.git
 cd remote-mic-app && ./scripts/install-app.sh
 ```
 
-This puts ClickMic in the Applications folder of your home folder and opens it. The setup guide then walks you through the permissions and, if you have a remote, pairing and a voice test.
+This puts ClickMic in the Applications folder of your home folder and opens it.
 
 To update later, run `git pull` in the same folder, then `./scripts/install-app.sh` again.
 
@@ -61,7 +65,7 @@ For another Mac with Apple silicon:
 ./scripts/build-app.sh
 ```
 
-Then copy `dist/ClickMic.app` to the Applications folder of the other Mac and open it there. If macOS blocks it the first time, open System Settings > Privacy & Security and click **Open Anyway**.
+Then copy `dist/ClickMic.app` to the Applications folder of the other Mac and open it there. macOS may block it the first time, as it does with a download.
 
 ### Permissions
 
@@ -80,6 +84,8 @@ Newer versions of macOS use another name for Accessibility: **Device Control and
 ### Signing
 
 The scripts sign the app without a certificate ("ad hoc") and with a fixed app ID, so macOS keeps your permissions when you rebuild. The price is that macOS could mistake another program on your Mac for ClickMic if it is signed with the same ID. If you have a signing certificate, you can avoid this by putting `CODE_SIGN_IDENTITY="name of your certificate"` in front of the command.
+
+The downloads have no certificate either, but they do not rely on the app ID, so no other program can pass for them. That is why macOS asks for the permissions again after an update.
 
 ## Virtual microphone
 

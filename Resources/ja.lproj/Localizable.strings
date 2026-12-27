@@ -46,8 +46,8 @@
 "about.support.github" = "GitHubページを開く";
 /* Version %1$@ (Build %2$@) */
 "about.version.current_with_build" = "バージョン%1$@（ビルド%2$@）";
-/* To update ClickMic, get the latest source code from GitHub and build the app again. */
-"about.version.manual_updates" = "ClickMicをアップデートするには、GitHubから最新のソースコードを入手して、アプリをもう一度ビルドしてください。";
+/* To update ClickMic, get the latest version from GitHub. */
+"about.version.manual_updates" = "ClickMicをアップデートするには、GitHubから最新バージョンを入手してください。";
 
 /* Switch App */
 "action.app_switcher" = "アプリを切り替える";

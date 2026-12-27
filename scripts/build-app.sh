@@ -4,7 +4,7 @@
 #   RELEASE_VARIANT=intel           build for Intel Macs (macOS 13 or later)
 #   CODE_SIGN_IDENTITY="..."        sign with your own certificate instead of ad hoc
 #   APP_BUILD=<number>              override the build number
-#   CLICKMIC_BUILD_CHANNEL=release  log the build as a release instead of a local build
+#   CLICKMIC_BUILD_CHANNEL=release  build for other people, see scripts/package-release.sh
 set -euo pipefail
 
 ROOT="${0:A:h:h}"
@@ -66,7 +66,10 @@ find "$APP" -type d -exec chmod 755 {} +
 find "$APP" -type f -exec chmod 644 {} +
 chmod 755 "$APP/Contents/MacOS/RemoteMic"
 
-if [[ "$SIGN" == - ]]; then
+if [[ "$SIGN" == - && "${CLICKMIC_BUILD_CHANNEL:-local}" == release ]]; then
+  # On other people's Macs, no other program may pass for ClickMic. macOS asks again after an update instead.
+  codesign --force --timestamp=none --sign - --entitlements "$ROOT/Resources/app.entitlements" "$APP"
+elif [[ "$SIGN" == - ]]; then
   # A fixed requirement lets macOS keep the granted permissions across local rebuilds.
   identifier="$(plutil -extract CFBundleIdentifier raw -o - "$PLIST")"
   codesign --force --timestamp=none --sign - \

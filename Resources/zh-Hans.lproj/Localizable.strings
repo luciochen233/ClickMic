@@ -46,8 +46,8 @@
 "about.support.github" = "打开 GitHub 页面";
 /* Version %1$@ (Build %2$@) */
 "about.version.current_with_build" = "版本 %1$@（Build %2$@）";
-/* To update ClickMic, get the latest source code from GitHub and build the app again. */
-"about.version.manual_updates" = "要更新巧麦，请从 GitHub 获取最新的源代码，再重新构建 App。";
+/* To update ClickMic, get the latest version from GitHub. */
+"about.version.manual_updates" = "要更新巧麦，请从 GitHub 获取最新版本。";
 
 /* Switch App */
 "action.app_switcher" = "切换 App";

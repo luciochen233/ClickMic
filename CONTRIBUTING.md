@@ -10,7 +10,8 @@ ClickMic is a Swift package with no outside dependencies. To build it you need a
 | Build `dist/ClickMic.app` | `./scripts/build-app.sh` |
 | Build `dist/ClickMic.app` for Intel Macs | `RELEASE_VARIANT=intel ./scripts/build-app.sh` |
 | Build and install | `./scripts/install-app.sh` |
-| Redraw icons and remote pictures | `swift scripts/generate-artwork.swift` |
+| Build the downloads for a release | `./scripts/package-release.sh` |
+| Redraw icons | `swift scripts/generate-artwork.swift` |
 
 `--disable-keychain` keeps SwiftPM from asking for access to your login keychain.
 

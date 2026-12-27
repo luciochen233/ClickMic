@@ -46,8 +46,8 @@
 "about.support.github" = "GitHub 페이지 열기";
 /* Version %1$@ (Build %2$@) */
 "about.version.current_with_build" = "버전 %1$@(빌드 %2$@)";
-/* To update ClickMic, get the latest source code from GitHub and build the app again. */
-"about.version.manual_updates" = "ClickMic을 업데이트하려면 GitHub에서 최신 소스 코드를 받아 앱을 다시 빌드하십시오.";
+/* To update ClickMic, get the latest version from GitHub. */
+"about.version.manual_updates" = "ClickMic을 업데이트하려면 GitHub에서 최신 버전을 받으십시오.";
 
 /* Switch App */
 "action.app_switcher" = "앱 전환";
