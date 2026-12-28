@@ -37,18 +37,25 @@ final class ScreenshotSpeechEngine: SpeechEngine, SpeechLanguageInstaller, @unch
     private let lock = NSLock()
     private var installed: Set<SpeechLanguage>
 
-    init(_ scenario: Scenario, id: SpeechEngineID = .tinyASR, features: SpeechEngineFeatures? = nil) {
+    /// `own` is the language of the person in the picture. With languages installed, theirs is there too.
+    init(
+        _ scenario: Scenario, id: SpeechEngineID = .tinyASR, features: SpeechEngineFeatures? = nil, own: SpeechLanguage? = nil
+    ) {
         self.scenario = scenario
         self.id = id
         self.features = features ?? SpeechEngineFeatures(
             languages: TinyASRCatalog.languages, modes: [.live, .recording], usesHotWords: true, detectsLanguage: true
         )
         installed = Set(scenario.installed)
+        if scenario == .installed, let own { installed.formUnion([own] + languagesSharingDownload(with: own)) }
     }
 
     /// Fills a page: the languages that are on, and the downloads that run or fail.
-    @MainActor static func show(_ scenario: Scenario, in voiceTyping: BuiltInVoiceTyping, settings: AppSettings) {
+    @MainActor static func show(
+        _ scenario: Scenario, in voiceTyping: BuiltInVoiceTyping, settings: AppSettings, own: SpeechLanguage? = nil
+    ) {
         settings.voiceTyping.languages = scenario.chosen
+        if scenario == .installed, let own, !scenario.chosen.contains(own) { settings.voiceTyping.languages.insert(own, at: 0) }
         guard let library = voiceTyping.library else { return }
         Task {
             await library.refresh()

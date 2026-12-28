@@ -356,13 +356,14 @@ enum SettingsScreenshotRenderer {
         )
         if let languageScenario {
             // All recognizers with their own abilities. "apple-speech" and "qwen3-asr" choose one of them.
+            let own = ProcessInfo.processInfo.environment["REMOTE_MIC_SETTINGS_SCREENSHOT_LANGUAGE"].map(SpeechLanguage.init(_:))
             model.makeSpeechEngines = {
-                SpeechEngines.all().map { ScreenshotSpeechEngine(languageScenario, id: $0.id, features: $0.features) }
+                SpeechEngines.all().map { ScreenshotSpeechEngine(languageScenario, id: $0.id, features: $0.features, own: own) }
             }
             if let engine = ProcessInfo.processInfo.environment["REMOTE_MIC_SETTINGS_SCREENSHOT_ENGINE"] {
                 settings.voiceTyping.engine = SpeechEngineID(rawValue: engine)
             }
-            ScreenshotSpeechEngine.show(languageScenario, in: model.builtInVoiceTyping, settings: settings)
+            ScreenshotSpeechEngine.show(languageScenario, in: model.builtInVoiceTyping, settings: settings, own: own)
         }
         if let rawModel = ProcessInfo.processInfo.environment[
             "REMOTE_MIC_SETTINGS_SCREENSHOT_REMOTE_MODEL"
