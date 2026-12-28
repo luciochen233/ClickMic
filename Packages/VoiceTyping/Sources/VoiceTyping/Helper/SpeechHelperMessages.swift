@@ -78,7 +78,7 @@ package struct SpeechHelperLine: Decodable, Sendable {
 
     /// For the log.
     var failure: SpeechEngineError {
-        .failed([error ?? "failed", message].compactMap(\.self).joined(separator: ": "))
+        .failed([error ?? "failed", message ?? ""].filter { !$0.isEmpty }.joined(separator: ": "))
     }
 }
 
