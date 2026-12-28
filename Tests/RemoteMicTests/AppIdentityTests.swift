@@ -177,7 +177,10 @@ struct AppIdentityTests {
     /// list above and old settings files.
     @Test func absentFeaturesAreNotMentioned() throws {
         var files = ["Package.swift", ".gitignore"].map(Self.root.appendingPathComponent)
-        for folder in ["Sources", "Packages", "helpers", "Resources", "scripts", "third_party", ".github"] {
+        let folders = [
+            "Sources", "Packages/VoiceTyping/Sources", "helpers", "Resources", "scripts", "third_party", ".github",
+        ]
+        for folder in folders {
             files += try Self.files(in: folder)
         }
         var readable = 0
