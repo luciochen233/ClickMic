@@ -2271,7 +2271,7 @@
 /* Could not find %1$@. Install it again. */
 "voice_input.tool.activate.unavailable" = "%1$@が見つかりませんでした。もう一度インストールしてください。";
 /* Works without another app */
-"voice_input.tool.built_in.detail" = "ほかのアプリは不要です";
+"voice_input.tool.built_in.detail" = "ほかのアプリは不要";
 /* ClickMic */
 "voice_input.tool.built_in.title" = "ClickMic";
 /* Download */
@@ -2394,7 +2394,7 @@
 /* Usually fewer mistakes */
 "voice_typing.mode.recording.detail" = "間違いが少なめです";
 /* After each pause */
-"voice_typing.mode.recording.title" = "間が空くたび";
+"voice_typing.mode.recording.title" = "間が空いたとき";
 /* How the Text Appears */
 "voice_typing.mode.title" = "テキストの表示方法";
 /* The text appears when you are quiet for this long. */

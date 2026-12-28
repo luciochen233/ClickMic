@@ -3,14 +3,18 @@ import VoiceTyping
 
 extension Vocabulary {
     static let maximumCount = 200
-    static let maximumLength = 60
+    static let maximumLetters = 60
 
     var isFull: Bool { entries.count >= Self.maximumCount }
 
     /// The newest word comes first. A word that is there already takes the new spelling and keeps its corrections.
-    mutating func add(_ word: String, replacing misheard: String) {
-        let word = Self.tidy(word)
-        guard !word.isEmpty else { return }
+    /// "Rust, Claude" adds two words, unless there is something to replace.
+    mutating func add(_ text: String, replacing misheard: String) {
+        let words = Self.spellings(in: misheard).isEmpty ? Self.spellings(in: text) : [Self.tidy(text)]
+        for word in words.reversed() where !word.isEmpty { addOne(word, replacing: misheard) }
+    }
+
+    private mutating func addOne(_ word: String, replacing misheard: String) {
         var entry = VocabularyEntry(word: word)
         if let index = entries.firstIndex(where: { $0.word.caseInsensitiveCompare(word) == .orderedSame }) {
             entry = entries.remove(at: index)
@@ -18,9 +22,7 @@ extension Vocabulary {
         } else if isFull {
             return
         }
-        for spelling in Self.spellings(in: misheard, of: word) where !entry.misheard.contains(spelling) {
-            entry.misheard.append(spelling)
-        }
+        entry.misheard = Self.spellings(in: (entry.misheard + [misheard]).joined(separator: ","), of: word)
         entries.insert(entry, at: 0)
     }
 
@@ -36,15 +38,16 @@ extension Vocabulary {
         return entry
     }
 
-    /// Several spellings can be entered with commas between them.
-    static func spellings(in text: String, of word: String) -> [String] {
-        text.split(whereSeparator: { ",;，；、".contains($0) }).map { tidy(String($0)) }.reduce(into: []) { result, spelling in
-            if !spelling.isEmpty, spelling != word, !result.contains(spelling) { result.append(spelling) }
+    /// Several spellings can be entered with commas between them. The word itself is not a mistake.
+    static func spellings(in text: String, of word: String? = nil) -> [String] {
+        text.split(whereSeparator: { ",;，；、\n\r".contains($0) }).map { tidy(String($0)) }.reduce(into: []) { result, spelling in
+            let isKnown = result.contains { $0.caseInsensitiveCompare(spelling) == .orderedSame }
+            if !spelling.isEmpty, spelling != word, !isKnown { result.append(spelling) }
         }
     }
 
     private static func tidy(_ text: String) -> String {
-        String(text.split(whereSeparator: \.isWhitespace).joined(separator: " ").prefix(maximumLength))
+        String(text.split(whereSeparator: \.isWhitespace).joined(separator: " ").prefix(maximumLetters))
     }
 }
 
@@ -55,7 +58,7 @@ struct VoiceTypingWords: View {
     @EnvironmentObject private var localization: LocalizationStore
     @State private var word = ""
     @State private var misheard = ""
-    @FocusState private var isWordFocused: Bool
+    @FocusState private var focus: WordColumn?
 
     private var words: Vocabulary { settings.voiceTyping.vocabulary }
 
@@ -104,11 +107,14 @@ struct VoiceTypingWords: View {
 
     private var newWord: some View {
         HStack(spacing: WordColumns.spacing) {
-            TextField("voice_typing.words.word", text: $word, prompt: Text("voice_typing.words.word.prompt"))
-                .focused($isWordFocused)
-                .onSubmit(add)
-            TextField("voice_typing.words.misheard", text: $misheard, prompt: Text("voice_typing.words.misheard.prompt"))
-                .onSubmit(add)
+            TextField("voice_typing.words.word", text: $word, prompt: placeholder("voice_typing.words.word.prompt"))
+                .focused($focus, equals: .word)
+                .modifier(WordField(isFocused: focus == .word))
+            TextField(
+                "voice_typing.words.misheard", text: $misheard, prompt: placeholder("voice_typing.words.misheard.prompt")
+            )
+                .focused($focus, equals: .misheard)
+                .modifier(WordField(isFocused: focus == .misheard))
             Button(action: add) {
                 Image(systemName: "plus.circle.fill")
                     .font(.system(size: 18))
@@ -122,9 +128,11 @@ struct VoiceTypingWords: View {
             .accessibilityLabel(Text("voice_typing.words.add"))
         }
         .labelsHidden()
-        .textFieldStyle(.roundedBorder)
-        .controlSize(.large)
-        .font(.system(size: 13))
+        .onSubmit(add)
+    }
+
+    private func placeholder(_ key: LocalizedStringKey) -> Text {
+        Text(key).foregroundColor(Color(nsColor: .placeholderTextColor))
     }
 
     private var canAdd: Bool { !word.trimmingCharacters(in: .whitespaces).isEmpty }
@@ -135,7 +143,30 @@ struct VoiceTypingWords: View {
         settings.voiceTyping.vocabulary.add(word, replacing: misheard)
         word = ""
         misheard = ""
-        DispatchQueue.main.async { isWordFocused = true }
+        DispatchQueue.main.async { focus = .word }
+    }
+}
+
+private enum WordColumn { case word, misheard }
+
+/// The same look as the field at the top of the page.
+private struct WordField: ViewModifier {
+    let isFocused: Bool
+
+    func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 8)
+        content
+            .textFieldStyle(.plain)
+            .font(.system(size: 13))
+            .padding(.horizontal, 10)
+            .frame(minHeight: 32)
+            .background(Color(nsColor: .textBackgroundColor), in: shape)
+            .overlay {
+                shape.stroke(
+                    isFocused ? Color.accentColor.opacity(0.65) : Color(nsColor: .separatorColor),
+                    lineWidth: isFocused ? 1.5 : 1
+                )
+            }
     }
 }
 
@@ -153,9 +184,7 @@ private struct VoiceTypingWordRow: View {
     @EnvironmentObject private var localization: LocalizationStore
     @State private var word: String
     @State private var misheard: String
-    @FocusState private var focus: Field?
-
-    private enum Field { case word, misheard }
+    @FocusState private var focus: WordColumn?
 
     init(entry: VocabularyEntry, onChange: @escaping (String, String) -> VocabularyEntry?, onRemove: @escaping () -> Void) {
         self.entry = entry
