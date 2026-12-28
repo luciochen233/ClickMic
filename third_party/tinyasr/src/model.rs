@@ -1445,6 +1445,10 @@ fn file_langs(w: &Tensors, n: usize) -> R<Vec<LangInfo>> {
             }
             l.ends = w.text.get(&crate::compat::cat_idx("lang.", k, ".ends")).cloned().unwrap_or_default();
             l.trim = w.text.get(&crate::compat::cat_idx("lang.", k, ".trim")).cloned().unwrap_or_default();
+            // the Japanese file (ja, ja-Hira, ja-Kana) names no marks, but its model writes them
+            if (code == "ja" || code.starts_with("ja-")) && l.ends.is_empty() {
+                (l.full_stop, l.ends, l.trim) = ('。', "。？！".into(), "、".into());
+            }
             Ok(l)
         })
         .collect()

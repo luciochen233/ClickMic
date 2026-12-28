@@ -18,3 +18,4 @@ Each one is a commit of its own in ClickMic's history.
 3. **Live mode keeps very short words that it hears late.** By MykhailoMS, [pull request 33](https://github.com/dkaraush/tinyasr/pull/33), unchanged. It only makes a difference in the languages with an end-of-turn detector: English, Spanish, Italian and Portuguese.
 4. **Live mode keeps the first word after a sentence.** Reported by AlphaMiro9 with an idea for the fix, [issue 30](https://github.com/dkaraush/tinyasr/issues/30). The version here also looks at where the last finished word ends, so that it cannot come twice.
 5. **Live mode keeps short words that only the first pass heard, also at the end of the recording.** By ClickMic. Before, this only worked when a pause ended the sentence.
+6. **Japanese sentences no longer end in `。.`** By ClickMic. The Japanese model file does not say which marks end a sentence, so a full stop was added after a pause.
