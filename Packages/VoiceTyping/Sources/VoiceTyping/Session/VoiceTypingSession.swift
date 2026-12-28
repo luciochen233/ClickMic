@@ -82,6 +82,8 @@ public final class VoiceTypingSession {
         var perSecond: TimeInterval = 1
         /// For the next words of a live recognition after the person has let go.
         var lastWords: TimeInterval = 5
+        /// A part is only recognized together with its sentence if that is faster than this.
+        var sentence: TimeInterval = 1.5
     }
 
     /// Called for every change, also of the level.
@@ -99,6 +101,7 @@ public final class VoiceTypingSession {
 
     private let engine: any SpeechEngine
     private let configuration: VoiceTypingConfiguration
+    private let corrections: Corrections
     private let limits: Limits
     private let languages: [SpeechLanguage]
     /// Finds out by listening which of the languages is spoken.
@@ -149,6 +152,7 @@ public final class VoiceTypingSession {
     init(engine: any SpeechEngine, configuration: VoiceTypingConfiguration, limits: Limits) {
         self.engine = engine
         self.configuration = configuration
+        corrections = Corrections(configuration.vocabulary)
         self.limits = limits
         languages = configuration.languages.filter(engine.features.languages.contains)
         choosesLanguage = languages.count > 1 && engine.features.detectsLanguage
@@ -194,8 +198,10 @@ public final class VoiceTypingSession {
             state = .over
             return VoiceTypingResult(text: "")
         }
+        // Together, so that the worker never sees the end without the last sound.
         state = .finishing
-        let task = Task { await finishWork() }
+        if failure == nil { finishSound() }
+        let task = Task { await lastResult() }
         result = task
         return await task.value
     }
@@ -325,9 +331,9 @@ public final class VoiceTypingSession {
         return text
     }
 
-    /// True if the engine needs about a second for it, so that nobody has to wait.
+    /// True if nobody has to wait long for it.
     private func isFast(for audio: SpeechAudio) -> Bool {
-        (timePerSecond ?? 0) * audio.duration <= 1.5
+        (timePerSecond ?? 0) * audio.duration <= limits.sentence
     }
 
     // MARK: - Live mode
@@ -481,9 +487,7 @@ public final class VoiceTypingSession {
     }
 
     private func corrected(_ text: LiveText) -> LiveText {
-        LiveText(
-            settled: configuration.vocabulary.corrected(text.settled),
-            open: configuration.vocabulary.corrected(text.open))
+        LiveText(settled: corrections.applied(to: text.settled), open: corrections.applied(to: text.open))
     }
 
     /// What is known so far. The text of a failed live recognition stays until there is more of the new one.
@@ -503,30 +507,30 @@ public final class VoiceTypingSession {
         }
     }
 
-    private func finishWork() async -> VoiceTypingResult {
-        if failure == nil {
-            update {
-                $0.phase = .finishing
-                $0.level = 0
-            }
-            if isLive {
-                if soundFrames < 3, liveUpdates == 0 {
-                    // Nobody spoke, so nobody has to wait.
-                    live?.cancel()
-                    worker?.cancel()
-                } else {
-                    finishLive()
-                }
-            } else if let part = segmenter.finish() {
-                parts.append(part)
-            }
-            if !isLive, parts.isEmpty { worker?.cancel() }
-            wake()
+    private func finishSound() {
+        update {
+            $0.phase = .finishing
+            $0.level = 0
         }
+        if !isLive {
+            if let part = segmenter.finish() { parts.append(part) }
+            // With nothing left to do, a model that is still loading does not matter.
+            if parts.isEmpty { worker?.cancel() }
+        } else if soundFrames < 3, liveUpdates == 0 {
+            // Nobody spoke.
+            live?.cancel()
+            worker?.cancel()
+        } else {
+            finishLive()
+        }
+        wake()
+    }
+
+    private func lastResult() async -> VoiceTypingResult {
         await worker?.value
         guard state == .finishing else { return VoiceTypingResult(text: "") }
 
-        let text = configuration.vocabulary.corrected(finalText)
+        let text = corrections.applied(to: finalText)
         update {
             $0.phase = failure.map { .failed($0) } ?? .finished
             $0.text = LiveText(settled: text)

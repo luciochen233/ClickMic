@@ -27,27 +27,7 @@ public struct Vocabulary: Codable, Equatable, Sendable {
     public var hotWords: [String] { Self.withoutDoubles(entries.map { Self.tidied($0.word) }) }
 
     /// The text with every misheard spelling replaced.
-    public func corrected(_ text: String) -> String {
-        var found: [(range: Range<String.Index>, word: String)] = []
-        for (spelling, word) in corrections {
-            var rest = text.startIndex..<text.endIndex
-            while let range = text.range(of: spelling, options: .caseInsensitive, range: rest), !range.isEmpty {
-                let isFree = !found.contains { $0.range.overlaps(range) }
-                if isFree, Self.isWhole(range, in: text), !Self.isPart(range, of: word, in: text) {
-                    found.append((range, word))
-                    rest = range.upperBound..<text.endIndex
-                } else {
-                    rest = text.index(after: range.lowerBound)..<text.endIndex
-                }
-            }
-        }
-        var result = "", end = text.startIndex
-        for (range, word) in found.sorted(by: { $0.range.lowerBound < $1.range.lowerBound }) {
-            result += text[end..<range.lowerBound] + word
-            end = range.upperBound
-        }
-        return result + text[end...]
-    }
+    public func corrected(_ text: String) -> String { Corrections(self).applied(to: text) }
 
     /// The vocabulary without spaces around words, empty words and doubles, and not longer than allowed.
     /// "Rust, Claude" typed as one word becomes two.
@@ -72,10 +52,11 @@ public struct Vocabulary: Codable, Equatable, Sendable {
 
     /// The words of a list a person typed, separated by commas or lines.
     public static func words(in typed: String) -> [String] {
-        withoutDoubles(typed.split { ",，、;；\n\r".contains($0) }.map { tidied(String($0)) })
+        let words = withoutDoubles(typed.split { ",，、;；\n\r".contains($0) }.map { tidied(String($0)) })
+        return Array(words.prefix(maximumEntries))
     }
 
-    private static func tidied(_ word: String) -> String {
+    fileprivate static func tidied(_ word: String) -> String {
         let words = word.split(whereSeparator: \.isWhitespace).joined(separator: " ")
         return String(words.prefix(maximumLength)).trimmingCharacters(in: .whitespaces)
     }
@@ -84,15 +65,67 @@ public struct Vocabulary: Codable, Equatable, Sendable {
         var known: Set<String> = []
         return words.filter { !$0.isEmpty && known.insert($0.lowercased()).inserted }
     }
+}
 
-    /// What to replace by what: the longest spelling first, and always in the same order.
-    private var corrections: [(spelling: String, word: String)] {
-        entries.flatMap { entry in
-            entry.misheard.map { (spelling: Self.tidied($0), word: Self.tidied(entry.word)) }
+/// The spellings to replace, prepared once for many texts.
+struct Corrections {
+    private struct Correction {
+        var spelling: String
+        var word: String
+        /// The spelling as it is looked up first, which is much faster than a real comparison.
+        var key: [UInt8]
+    }
+
+    /// The longest spelling first, and always in the same order.
+    private let corrections: [Correction]
+
+    init(_ vocabulary: Vocabulary) {
+        corrections = vocabulary.entries.flatMap { entry in
+            entry.misheard.map { spelling in
+                let spelling = Vocabulary.tidied(spelling)
+                return Correction(spelling: spelling, word: Vocabulary.tidied(entry.word), key: Self.key(spelling))
+            }
         }
         .filter { !$0.spelling.isEmpty && !$0.word.isEmpty && $0.spelling != $0.word }
-        .sorted {
-            ($1.spelling.count, $0.spelling.lowercased(), $0.word) < ($0.spelling.count, $1.spelling.lowercased(), $1.word)
+        .sorted { one, other in
+            if one.spelling.count != other.spelling.count { return one.spelling.count > other.spelling.count }
+            return one.key == other.key ? one.word < other.word : one.key.lexicographicallyPrecedes(other.key)
+        }
+    }
+
+    func applied(to text: String) -> String {
+        guard !corrections.isEmpty, !text.isEmpty else { return text }
+        let textKey = Self.key(text)
+        var found: [(range: Range<String.Index>, word: String)] = []
+        for correction in corrections where Self.contains(textKey, correction.key) {
+            var rest = text.startIndex..<text.endIndex
+            while let range = text.range(of: correction.spelling, options: .caseInsensitive, range: rest), !range.isEmpty {
+                let isFree = !found.contains { $0.range.overlaps(range) }
+                if isFree, Self.isWhole(range, in: text), !Self.isPart(range, of: correction.word, in: text) {
+                    found.append((range, correction.word))
+                    rest = range.upperBound..<text.endIndex
+                } else {
+                    rest = text.index(after: range.lowerBound)..<text.endIndex
+                }
+            }
+        }
+        var result = "", end = text.startIndex
+        for (range, word) in found.sorted(by: { $0.range.lowerBound < $1.range.lowerBound }) {
+            result += text[end..<range.lowerBound] + word
+            end = range.upperBound
+        }
+        return result + text[end...]
+    }
+
+    private static func key(_ text: String) -> [UInt8] {
+        Array(text.lowercased().precomposedStringWithCanonicalMapping.utf8)
+    }
+
+    private static func contains(_ text: [UInt8], _ key: [UInt8]) -> Bool {
+        text.withUnsafeBytes { text in
+            key.withUnsafeBytes { key in
+                memmem(text.baseAddress!, text.count, key.baseAddress!, key.count) != nil
+            }
         }
     }
 
