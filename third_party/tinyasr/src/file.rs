@@ -269,6 +269,7 @@ impl Transcription<'_> {
         // the same or better (FLEURS, LibriSpeech, Golos, VOA: WER within +-0.3 of decoding the piece again with the
         // silence added, no last words lost)
         let share = self.m.asr.has_head();
+        let pause = self.m.asr.langs[self.lang].pause;
         loop {
             let Some(first) = self.speech_from(self.open0) else {
                 if !self.audio_eof && self.ctx == 0 {
@@ -299,7 +300,7 @@ impl Transcription<'_> {
                         self.eou_tried_to = b;
                         let p = if share && self.ctx == 0 {
                             // the turn as a decoding hears it (long silences cut), up to this point of the pause
-                            let (mut x, map) = compress(self.audio_slice(self.open0, b), self.vf_slice(self.open0, b), self.open0 as i64);
+                            let (mut x, map) = compress(self.audio_slice(self.open0, b), self.vf_slice(self.open0, b), self.open0 as i64, pause);
                             x.truncate(map.len() * FR as usize);
                             let e = self.m.asr.encode_audio(&x, self.lang);
                             let p = e.as_ref().and_then(|(enc, te)| self.m.asr.head_on(enc, *te, self.lang).1);
@@ -335,7 +336,7 @@ impl Transcription<'_> {
             let (tk, map) = match pre {
                 Some((map, (enc, te))) => (self.m.asr.search(&enc, te, self.lang, self.beam, false, cg), map),
                 None => {
-                    let (x, map) = compress(self.audio_slice(a, b), self.vf_slice(a, b), a as i64);
+                    let (x, map) = compress(self.audio_slice(a, b), self.vf_slice(a, b), a as i64, pause);
                     (self.m.asr.full(&x, self.lang, self.beam, false, cg), map)
                 }
             };
