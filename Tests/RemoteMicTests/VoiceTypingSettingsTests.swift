@@ -19,8 +19,8 @@ import VoiceTyping
 
     @Test func aListThatIsTooLongForTheRecognizerSaysSo() throws {
         let suite = "VoiceTypingSettingsTests.\(UUID().uuidString)"
-        let defaults = try #require(UserDefaults(suiteName: suite))
-        defer { defaults.removePersistentDomain(forName: suite) }
+        let defaults = try #require(TestUserDefaults(suiteName: suite))
+        defer { TestUserDefaults.cleanupForTesting(suite) }
         let localization = LocalizationStore(
             settings: AppSettings(defaults: defaults), resourceBundle: RemoteMicResourceBundle.mainOrDevelopment)
         func detail(_ count: Int, limit: Int?, usesHotWords: Bool = true) -> String {
