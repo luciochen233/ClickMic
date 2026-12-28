@@ -8,14 +8,20 @@ public struct ModelFile: Hashable, Sendable {
     /// Places to download it from, tried in this order.
     public var sources: [URL]
     public var compression: Compression
+    /// The size of the download, to show progress. A mirror can have packed the same file a little differently.
     public var downloadBytes: Int64
-    public var downloadSHA256: String
-    public init(name: String, sources: [URL], compression: Compression, downloadBytes: Int64, downloadSHA256: String) {
+    /// The unpacked file. These two decide whether a download is the right one.
+    public var bytes: Int64
+    public var sha256: String
+    public init(
+        name: String, sources: [URL], compression: Compression, downloadBytes: Int64, bytes: Int64, sha256: String
+    ) {
         self.name = name
         self.sources = sources
         self.compression = compression
         self.downloadBytes = downloadBytes
-        self.downloadSHA256 = downloadSHA256
+        self.bytes = bytes
+        self.sha256 = sha256
     }
 }
 
