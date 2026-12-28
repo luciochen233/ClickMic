@@ -2387,6 +2387,12 @@
 "voice_typing.announcement.nothing_heard" = "沒有聽到聲音。請再說一次。";
 /* Turn it on in the menu bar or on the Connection page, then hold the voice key while you speak. */
 "voice_typing.capability.mac_microphone.detail" = "請在選單列或「連線」頁面開啟它，再按住語音快速鍵說話。";
+/* Simplified */
+"voice_typing.chinese.simplified" = "簡體";
+/* Chinese characters */
+"voice_typing.chinese.title" = "中文寫成";
+/* Traditional */
+"voice_typing.chinese.traditional" = "繁體";
 /* Part of macOS, one language at a time */
 "voice_typing.engine.apple_speech.detail" = "macOS 內建，一次用一種語言";
 /* The languages come from Apple. Your speech becomes text on this Mac. */
@@ -2441,6 +2447,8 @@
 "voice_typing.language.stop" = "停止下載";
 /* Add the languages you speak. If you add several, ClickMic notices which one you are speaking. */
 "voice_typing.languages.detail" = "加入你說的語言。有多種語言時，ClickMic 會聽出你說的是哪一種。";
+/* One download for all languages. ClickMic notices which one you are speaking. */
+"voice_typing.languages.detail_every" = "下載一次，所有語言都能用。ClickMic 會聽出你說的是哪一種。";
 /* Choose the language you speak. */
 "voice_typing.languages.detail_one" = "選擇你說的語言。";
 /* Languages */

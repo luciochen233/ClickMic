@@ -125,6 +125,20 @@ import Testing
             == ["de", "en", "en", "en"])
     }
 
+    @Test func anEngineThatKnowsEveryLanguageIsAlwaysAskedForTheSame() async {
+        let engine = FakeEngine(modes: [.recording], detectsLanguage: false, recognizesEveryLanguage: true)
+        engine.spoken = { $0 < 4 ? .german : .english }
+        let (session, preview) = session(engine, .recording, languages: [.simplifiedChinese])
+        session.start()
+        await speak(TestSound().say(1, 2, 3).silence(2).say(4, 5, 6).silence(0.6).say(7, 8), to: session)
+        let result = await session.finish()
+        #expect(result == VoiceTypingResult(text: "One two three. Four five six seven eight.", language: .english))
+        #expect(preview.seen.contains { $0.language == .german })
+        // It says how Chinese is written, whatever was heard before.
+        #expect(engine.calls.allSatisfy { if case .transcribe(_, let language) = $0 { language == "zh-Hans" } else { true } })
+        #expect(!engine.calls.contains { if case .detect = $0 { true } else { false } })
+    }
+
     @Test func theFirstLanguageIsUsedIfDetectionDoesNotWork() async {
         let engine = FakeEngine()
         engine.detect = { _ in .fails(.failed("no model")) }

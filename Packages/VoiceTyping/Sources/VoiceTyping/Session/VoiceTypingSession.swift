@@ -307,16 +307,21 @@ public final class VoiceTypingSession {
 
     private func recognize(_ part: PauseSegmenter.Part, first: SpeechLanguage) async throws {
         let language = try await language(of: part, first: first)
-        if part.speech > 0, let audio = transcript.passage(with: part, language: language), isFast(for: audio) {
+        // An engine that knows every language says afterwards which one it was.
+        let findsLanguage = engine.features.recognizesEveryLanguage
+        let expected = findsLanguage ? snapshot.language ?? first : language
+        if part.speech > 0, let audio = transcript.passage(with: part, language: expected), isFast(for: audio) {
             let text = try await transcribe(audio, language: language)
             if transcript.extend(with: text, audio: audio, part: part) { return }
         }
         let text = try await transcribe(part.audio, language: language)
-        transcript.add(text, of: part, language: language)
-        if !text.text.isEmpty { update { $0.language = language } }
+        let spoken = findsLanguage ? text.language : language
+        transcript.add(text, of: part, language: spoken)
+        if !text.text.isEmpty { update { $0.language = spoken } }
     }
 
     private func language(of part: PauseSegmenter.Part, first: SpeechLanguage) async throws -> SpeechLanguage {
+        if engine.features.recognizesEveryLanguage { return first }
         let before = snapshot.language
         guard choosesLanguage else { return before ?? first }
         if let before, isRecovering || part.speech < Self.shortestSpeechForLanguage { return before }

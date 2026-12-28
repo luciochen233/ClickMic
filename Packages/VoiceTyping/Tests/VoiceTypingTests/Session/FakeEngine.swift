@@ -45,10 +45,12 @@ final class FakeEngine: SpeechEngine, @unchecked Sendable {
 
     init(
         languages: [SpeechLanguage] = [.english, .german, .simplifiedChinese],
-        modes: Set<RecognitionMode> = [.live, .recording], detectsLanguage: Bool = true, isAvailable: Bool = true
+        modes: Set<RecognitionMode> = [.live, .recording], detectsLanguage: Bool = true,
+        recognizesEveryLanguage: Bool = false, isAvailable: Bool = true
     ) {
         features = SpeechEngineFeatures(
-            languages: languages, modes: modes, usesHotWords: true, detectsLanguage: detectsLanguage)
+            languages: languages, modes: modes, usesHotWords: true, detectsLanguage: detectsLanguage,
+            recognizesEveryLanguage: recognizesEveryLanguage)
         self.isAvailable = isAvailable
     }
 
@@ -91,7 +93,8 @@ final class FakeEngine: SpeechEngine, @unchecked Sendable {
         begin()
         defer { end() }
         try await follow(transcribe(count))
-        return RecognizedText(text: write(words, options), language: options.language)
+        let heard = features.recognizesEveryLanguage ? words.lazy.compactMap(spoken).first : nil
+        return RecognizedText(text: write(words, options), language: heard ?? options.language)
     }
 
     func startLive(options: RecognitionOptions) async throws -> any LiveRecognition {

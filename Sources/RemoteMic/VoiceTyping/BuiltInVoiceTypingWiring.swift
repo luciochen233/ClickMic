@@ -10,6 +10,8 @@ enum SpeechEngines {
         return [
             TinyASREngine(helper: helper("clickmic-tinyasr"), store: store, log: log),
             AppleSpeechEngine(),
+            // The app for Intel Macs does not have this helper, so the engine is not offered there.
+            Qwen3ASREngine(helper: helper("clickmic-qwen3-asr"), store: store, log: log),
         ]
     }
 
@@ -56,8 +58,10 @@ extension BridgeAppModel {
             )
         )
         for library in voiceTyping.libraries {
-            library.onChange = { [weak self, weak library] language, isInstalled in
+            library.onChange = { [weak self, weak library, weak voiceTyping] language, isInstalled in
                 guard let self, let library else { return }
+                // It always knows every language, so there is nothing to switch on.
+                if library.engine.features.recognizesEveryLanguage { return voiceTyping?.choicesChanged() ?? () }
                 if isInstalled, !library.engine.features.detectsLanguage {
                     // Somebody who adds a language wants to speak it.
                     return self.settings.voiceTyping.putFirst(language)

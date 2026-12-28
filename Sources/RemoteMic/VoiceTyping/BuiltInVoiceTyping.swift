@@ -97,6 +97,9 @@ final class BuiltInVoiceTyping: ObservableObject {
     var readyLanguages: [SpeechLanguage] {
         guard let library else { return [] }
         // Right after the start nobody has looked yet. The engine says so if one is missing.
+        if library.engine.features.recognizesEveryLanguage {
+            return library.states.isEmpty ? library.languages : library.installed
+        }
         guard !library.states.isEmpty else { return preferences().languages.filter(library.languages.contains) }
         return preferences().languages.filter(library.isInstalled)
     }
@@ -153,7 +156,7 @@ final class BuiltInVoiceTyping: ObservableObject {
             engine: engine,
             configuration: VoiceTypingConfiguration(
                 mode: mode,
-                languages: engine.features.detectsLanguage ? languages : Array(languages.prefix(1)),
+                languages: Self.languages(for: engine.features, ready: languages, choices: choices),
                 vocabulary: choices.vocabulary,
                 pause: choices.pause
             )
@@ -168,8 +171,16 @@ final class BuiltInVoiceTyping: ObservableObject {
         session.start()
         AppLogger.shared.write(
             "VOICE TYPING phase=start engine=\(engine.id.rawValue) mode=\(mode.rawValue) " +
-                "languages=\(languages.map(\.rawValue).joined(separator: ","))"
+                "languages=\(engine.features.recognizesEveryLanguage ? "all" : languages.map(\.rawValue).joined(separator: ","))"
         )
+    }
+
+    private static func languages(
+        for features: SpeechEngineFeatures, ready: [SpeechLanguage], choices: VoiceTypingPreferences
+    ) -> [SpeechLanguage] {
+        // It hears the language by itself. The one it is given only says how to write Chinese.
+        if features.recognizesEveryLanguage { return [choices.chinese()] }
+        return features.detectsLanguage ? ready : Array(ready.prefix(1))
     }
 
     func append(_ samples: [Int16]) {

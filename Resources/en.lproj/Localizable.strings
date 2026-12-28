@@ -2387,6 +2387,12 @@
 "voice_typing.announcement.nothing_heard" = "Nothing heard. Speak again.";
 /* Voice Typing page, hint in the card at the top, under “This Mac’s microphone is off”, with ClickMic’s own voice typing. The menu bar means ClickMic’s menu at the top of the screen. [quotes settings.section.connection] */
 "voice_typing.capability.mac_microphone.detail" = "Turn it on in the menu bar or on the Connection page, then hold the voice key while you speak.";
+/* Voice Typing page, choice for “Chinese characters”. [max 14] */
+"voice_typing.chinese.simplified" = "Simplified";
+/* Voice Typing page, setting below the languages: how ClickMic writes Chinese. The choices are voice_typing.chinese.simplified and voice_typing.chinese.traditional. */
+"voice_typing.chinese.title" = "Chinese characters";
+/* Voice Typing page, choice for “Chinese characters”. [max 14] */
+"voice_typing.chinese.traditional" = "Traditional";
 /* Voice Typing page, choice under voice_typing.engine.title, short description of the engine Apple Speech, which is part of macOS. */
 "voice_typing.engine.apple_speech.detail" = "Part of macOS, one language at a time";
 /* Voice Typing page and Setup guide, hint below the list of languages, for the engine Apple Speech. The first sentence says where the downloads come from, the second one where speech is turned into text. */
@@ -2441,6 +2447,8 @@
 "voice_typing.language.stop" = "Stop Download";
 /* Voice Typing page, hint under the title “Languages”. Several languages can be on at the same time. */
 "voice_typing.languages.detail" = "Add the languages you speak. If you add several, ClickMic notices which one you are speaking.";
+/* Voice Typing page, hint under the heading “Languages”, with a speech recognizer that has all languages in one download, for example Qwen3-ASR. */
+"voice_typing.languages.detail_every" = "One download for all languages. ClickMic notices which one you are speaking.";
 /* Voice Typing page, hint under the title “Languages”, for an engine that can only use one language at a time. */
 "voice_typing.languages.detail_one" = "Choose the language you speak.";
 /* Voice Typing page, title of the list of languages that ClickMic can turn into text. */

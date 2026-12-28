@@ -100,7 +100,8 @@ import Testing
 
     @Test func aFullDiskIsNoticedBeforeTheDownload() async throws {
         let transport = working
-        let needed = 100_000 + Int64(second.count)
+        // Only a packed file is there twice for a moment.
+        let needed = 100_000 + Int64(first.gzipped.count)
         let full = store(transport, freeBytes: needed - 1)
         #expect(await installError { try await full.install(pack) { _ in } } == .diskFull(neededBytes: needed))
         #expect(transport.requests.isEmpty)
@@ -112,7 +113,7 @@ import Testing
     @Test func aDiskThatGetsFullDuringTheDownloadStopsIt() async throws {
         let transport = StubTransport { _, _ in throw LanguageInstallError.diskFull(neededBytes: 1) }
         let store = store(transport)
-        #expect(await installError { try await store.install(pack) { _ in } } == .diskFull(neededBytes: 160_000))
+        #expect(await installError { try await store.install(pack) { _ in } } == .diskFull(neededBytes: 100_000 + Int64(first.gzipped.count)))
         #expect(transport.requests.count == 1)
     }
 

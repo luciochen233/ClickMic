@@ -206,6 +206,28 @@ struct BuiltInVoiceTypingTests {
         try await stage.wait { settings.voiceTyping.languages.isEmpty }
     }
 
+    @Test func anEngineWithEveryLanguageLeavesTheChosenLanguagesAlone() async throws {
+        let engine = FakeEngine(texts: [], installed: [])
+        engine.features = SpeechEngineFeatures(
+            languages: [.english, .german], modes: [.recording], usesHotWords: true, detectsLanguage: false,
+            recognizesEveryLanguage: true
+        )
+        let defaults = try #require(TestUserDefaults(suiteName: "BuiltInVoiceTypingTests.\(UUID().uuidString)"))
+        let settings = AppSettings(defaults: defaults)
+        settings.voiceInputTool = .builtIn
+        settings.voiceTyping.languages = [.german]
+        let model = BridgeAppModel(settings: settings)
+        model.makeSpeechEngines = { [engine] }
+        let library = try #require(model.builtInVoiceTyping.library)
+        #expect(library.choices == [.english])
+        await library.refresh()
+        #expect(model.needsSpeechLanguage)
+        library.install(.english)
+        try await Stage(engine: engine).wait { library.isInstalled(.english) }
+        #expect(!model.needsSpeechLanguage)
+        #expect(settings.voiceTyping.languages == [.german])
+    }
+
     @Test func aFailedDownloadSaysWhyAndCanBeRepeated() async throws {
         let engine = FakeEngine(texts: [], installed: [])
         engine.installError = .offline
@@ -329,7 +351,7 @@ private final class FakeEngine: SpeechEngine, SpeechLanguageInstaller, @unchecke
 
     let id = SpeechEngineID.tinyASR
     let isAvailable = true
-    let features = SpeechEngineFeatures(
+    var features = SpeechEngineFeatures(
         languages: [.english, .german], modes: [.recording], usesHotWords: false, detectsLanguage: false
     )
     var installer: any SpeechLanguageInstaller { self }

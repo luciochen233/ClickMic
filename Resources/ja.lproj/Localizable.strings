@@ -2387,6 +2387,12 @@
 "voice_typing.announcement.nothing_heard" = "聞き取れませんでした。もう一度話してください。";
 /* Turn it on in the menu bar or on the Connection page, then hold the voice key while you speak. */
 "voice_typing.capability.mac_microphone.detail" = "メニューバーまたは「接続」ページでオンにしてから、話す間、音声キーを押し続けてください。";
+/* Simplified */
+"voice_typing.chinese.simplified" = "簡体字";
+/* Chinese characters */
+"voice_typing.chinese.title" = "中国語の文字";
+/* Traditional */
+"voice_typing.chinese.traditional" = "繁体字";
 /* Part of macOS, one language at a time */
 "voice_typing.engine.apple_speech.detail" = "macOSの機能、言語は一度に1つ";
 /* The languages come from Apple. Your speech becomes text on this Mac. */
@@ -2441,6 +2447,8 @@
 "voice_typing.language.stop" = "ダウンロードを停止";
 /* Add the languages you speak. If you add several, ClickMic notices which one you are speaking. */
 "voice_typing.languages.detail" = "話す言語を追加してください。複数ある場合は、どの言語かをClickMicが聞き分けます。";
+/* One download for all languages. ClickMic notices which one you are speaking. */
+"voice_typing.languages.detail_every" = "1回のダウンロードですべての言語に対応します。どの言語かはClickMicが聞き分けます。";
 /* Choose the language you speak. */
 "voice_typing.languages.detail_one" = "話す言語を選択してください。";
 /* Languages */

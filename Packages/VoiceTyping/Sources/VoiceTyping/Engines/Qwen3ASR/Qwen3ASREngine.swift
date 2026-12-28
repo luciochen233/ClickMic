@@ -1,4 +1,5 @@
 import Foundation
+import NaturalLanguage
 
 /// The model Qwen3-ASR 0.6B: slower and with a much bigger download than TinyASR, but it makes fewer mistakes, above
 /// all with several languages in one sentence. Pinned to one version by its checksums.
@@ -64,7 +65,9 @@ public final class Qwen3ASREngine: SpeechEngine {
         let (client, model) = try await ready(for: options.language)
         let (text, endsSentence) = try await client.transcribe(
             audio, language: TinyASRCatalog.modelCode(for: options.language), hotWords: options.hotWords, model: model)
-        return RecognizedText(text: text, language: options.language, endsSentence: endsSentence)
+        return RecognizedText(
+            text: text, language: Self.language(of: text, chinese: options.language) ?? options.language,
+            endsSentence: endsSentence)
     }
 
     public func startLive(options: RecognitionOptions) async throws -> any LiveRecognition {
@@ -81,6 +84,22 @@ public final class Qwen3ASREngine: SpeechEngine {
         let roles = ["config.json": "config", "vocab.json": "vocab", "merges.txt": "merges", "model.safetensors": "weights"]
         let files = pack.files.compactMap { file in roles[file.name].map { ($0, store.url(of: file, in: pack)) } }
         return (client, .init(name: "qwen3-asr", files: Dictionary(uniqueKeysWithValues: files)))
+    }
+
+    /// The model does not say which language it heard, but the text shows it. `chinese` is how Chinese is written.
+    static func language(of text: String, chinese: SpeechLanguage) -> SpeechLanguage? {
+        let recognizer = NLLanguageRecognizer()
+        recognizer.languageConstraints = [
+            .english, .german, .spanish, .french, .portuguese, .japanese, .korean, .simplifiedChinese, .traditionalChinese,
+        ]
+        recognizer.processString(text)
+        guard let found = recognizer.dominantLanguage else { return nil }
+        switch found {
+        case .portuguese: return .brazilianPortuguese
+        case .simplifiedChinese, .traditionalChinese:
+            return chinese == .traditionalChinese ? .traditionalChinese : .simplifiedChinese
+        default: return SpeechLanguage(found.rawValue)
+        }
     }
 
     /// The fast cores. More than eight do not help.

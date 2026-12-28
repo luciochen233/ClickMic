@@ -526,12 +526,20 @@ struct VoiceInputSettingsView: View {
         case .ready: return localization.text("voice_input.readiness.ready.title")
         case .engineMissing: return localization.text("voice_typing.readiness.engine_missing.title")
         case .languageNeeded:
+            if let library = ownLibrary, library.engine.features.recognizesEveryLanguage, let language = library.choices.first {
+                return String(
+                    format: localization.text("voice_typing.language.add.named"),
+                    library.name(of: language, using: localization)
+                )
+            }
             return localization.text(suggestedLanguage == nil
                 ? "voice_typing.readiness.language_off.title" : "voice_typing.readiness.language.title")
         case .languageOnItsWay:
             return String(
                 format: localization.text("voice_typing.readiness.downloading.title"),
-                ownLibrary?.downloading?.name(in: localization.locale) ?? ""
+                ownLibrary.flatMap { library in
+                    library.downloading.map { library.name(of: $0, using: localization) }
+                } ?? ""
             )
         case .toolMissing:
             return String(format: localization.text("voice_input.tool.unavailable.title"), selectedToolName)
@@ -580,7 +588,7 @@ struct VoiceInputSettingsView: View {
     /// The first language to add. Nil if there are languages on this Mac that only have to be switched on.
     private var suggestedLanguage: SpeechLanguage? {
         guard let library = ownLibrary, library.installed.isEmpty else { return nil }
-        return SpeechLanguage.suggestedFirst(library.languages, appLanguage: localization.locale).first
+        return SpeechLanguage.suggestedFirst(library.choices, appLanguage: localization.locale).first
     }
 
     private var languageNeededDetail: String? {
@@ -591,7 +599,7 @@ struct VoiceInputSettingsView: View {
         guard case let .notInstalled(bytes?) = library.states[language] else { return nil }
         return String(
             format: localization.text("voice_typing.readiness.language.detail"),
-            language.name(in: localization.locale), localization.size(bytes)
+            library.name(of: language, using: localization), localization.size(bytes)
         )
     }
 
@@ -617,7 +625,8 @@ struct VoiceInputSettingsView: View {
         case .languageNeeded:
             if let library = ownLibrary, let language = suggestedLanguage {
                 Button(String(
-                    format: localization.text("voice_typing.language.add.named"), language.name(in: localization.locale)
+                    format: localization.text("voice_typing.language.add.named"),
+                    library.name(of: language, using: localization)
                 )) { library.install(language) }
                     .compatibilityButtonStyle(.prominent)
                     .fixedSize()

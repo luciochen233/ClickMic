@@ -11,6 +11,8 @@ struct VoiceTypingPreferences: Codable, Equatable {
     var pause: TimeInterval = 0.4
     var showsPreview = true
     var vocabulary = Vocabulary()
+    /// How Chinese is written by a recognizer that knows every language. Nil until the person has chosen.
+    var writesTraditionalChinese: Bool?
 
     init() {}
 
@@ -26,6 +28,7 @@ struct VoiceTypingPreferences: Codable, Equatable {
         pause = value(.pause, or: pause)
         showsPreview = value(.showsPreview, or: showsPreview)
         vocabulary = value(.vocabulary, or: vocabulary)
+        writesTraditionalChinese = try? container.decodeIfPresent(Bool.self, forKey: .writesTraditionalChinese)
         self = sanitized
     }
 
@@ -55,7 +58,16 @@ struct VoiceTypingPreferences: Codable, Equatable {
         languages.insert(language, at: 0)
     }
 
+    /// Without a choice, the languages that the person has added decide, then the ones of this Mac.
+    func chinese(macLanguages: [String] = Locale.preferredLanguages) -> SpeechLanguage {
+        if let writesTraditionalChinese { return writesTraditionalChinese ? .traditionalChinese : .simplifiedChinese }
+        let variants: [SpeechLanguage] = [.simplifiedChinese, .traditionalChinese]
+        if let added = languages.first(where: variants.contains) { return added }
+        return macLanguages.lazy.map { Locale.Language(identifier: $0) }.first { $0.languageCode == .chinese }
+            .map { $0.maximalIdentifier.contains("Hant") ? .traditionalChinese : .simplifiedChinese } ?? .simplifiedChinese
+    }
+
     private enum CodingKeys: String, CodingKey {
-        case engine, mode, languages, pause, showsPreview, vocabulary
+        case engine, mode, languages, pause, showsPreview, vocabulary, writesTraditionalChinese
     }
 }

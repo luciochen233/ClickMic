@@ -2387,6 +2387,12 @@
 "voice_typing.announcement.nothing_heard" = "Rien entendu. Parlez à nouveau.";
 /* Turn it on in the menu bar or on the Connection page, then hold the voice key while you speak. */
 "voice_typing.capability.mac_microphone.detail" = "Activez-le dans la barre des menus ou sur la page Connexion, puis maintenez la touche vocale enfoncée pendant que vous parlez.";
+/* Simplified */
+"voice_typing.chinese.simplified" = "Simplifiés";
+/* Chinese characters */
+"voice_typing.chinese.title" = "Caractères chinois";
+/* Traditional */
+"voice_typing.chinese.traditional" = "Traditionnels";
 /* Part of macOS, one language at a time */
 "voice_typing.engine.apple_speech.detail" = "Inclus dans macOS, une langue à la fois";
 /* The languages come from Apple. Your speech becomes text on this Mac. */
@@ -2441,6 +2447,8 @@
 "voice_typing.language.stop" = "Arrêter le téléchargement";
 /* Add the languages you speak. If you add several, ClickMic notices which one you are speaking. */
 "voice_typing.languages.detail" = "Ajoutez les langues que vous parlez. S’il y en a plusieurs, ClickMic reconnaît celle que vous utilisez.";
+/* One download for all languages. ClickMic notices which one you are speaking. */
+"voice_typing.languages.detail_every" = "Un seul téléchargement pour toutes les langues. ClickMic reconnaît celle que vous utilisez.";
 /* Choose the language you speak. */
 "voice_typing.languages.detail_one" = "Choisissez la langue que vous parlez.";
 /* Languages */

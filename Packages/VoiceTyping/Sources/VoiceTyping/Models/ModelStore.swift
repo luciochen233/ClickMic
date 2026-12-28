@@ -237,7 +237,12 @@ public actor ModelStore {
                     throw error
                 }
                 await remember(source, isSilent: false)
-                try ModelUnpacker.unpack(packed, as: file, to: target)
+                if file.compression == .none {
+                    try ModelUnpacker.check(packed, as: file)
+                    try FileManager.default.moveItem(at: packed, to: target)
+                } else {
+                    try ModelUnpacker.unpack(packed, as: file, to: target)
+                }
                 return
             } catch {
                 try Task.checkCancellation()
@@ -295,9 +300,9 @@ public actor ModelStore {
         WorkFolder.removeLeftOvers(in: directory)
     }
 
-    /// All unpacked files, and one download at a time next to them.
+    /// All unpacked files, and one packed download at a time next to them.
     private static func neededBytes(for files: [ModelFile]) -> Int64 {
-        files.reduce(0) { $0 + $1.bytes } + (files.map(\.downloadBytes).max() ?? 0)
+        files.reduce(0) { $0 + $1.bytes } + (files.filter { $0.compression != .none }.map(\.downloadBytes).max() ?? 0)
     }
 
     private static let freeBytes: @Sendable (URL) -> Int64? = { directory in

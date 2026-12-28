@@ -79,6 +79,20 @@ struct VoiceTypingPreferencesTests {
         #expect(choices.languages == [.korean, .german, .english])
     }
 
+    @Test func chineseIsWrittenAsThePersonIsUsedTo() throws {
+        var preferences = VoiceTypingPreferences()
+        #expect(preferences.chinese(macLanguages: ["en-US"]) == .simplifiedChinese)
+        #expect(preferences.chinese(macLanguages: ["en-US", "zh-TW"]) == .traditionalChinese)
+        #expect(preferences.chinese(macLanguages: ["zh-Hant-HK", "zh-Hans"]) == .traditionalChinese)
+        #expect(preferences.chinese(macLanguages: ["zh-Hans-CN"]) == .simplifiedChinese)
+        preferences.languages = [.english, .traditionalChinese]
+        #expect(preferences.chinese(macLanguages: ["zh-Hans-CN"]) == .traditionalChinese)
+        preferences.writesTraditionalChinese = false
+        #expect(preferences.chinese(macLanguages: ["zh-TW"]) == .simplifiedChinese)
+        let copy = try JSONDecoder().decode(VoiceTypingPreferences.self, from: JSONEncoder().encode(preferences))
+        #expect(copy == preferences)
+    }
+
     @Test func builtInToolNeedsNoOtherApp() {
         let tool = VoiceInputTool.builtIn
         #expect(tool.onboardingTool == .builtIn)

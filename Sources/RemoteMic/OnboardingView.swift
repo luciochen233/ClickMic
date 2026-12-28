@@ -2852,7 +2852,8 @@ struct OnboardingView: View {
 
     /// One language is on this Mac and switched on, so ClickMic can type.
     private var hasLanguage: Bool {
-        settings.voiceTyping.languages.contains(where: installedLanguages.contains)
+        if voiceTypingLibrary?.engine.features.recognizesEveryLanguage == true { return !installedLanguages.isEmpty }
+        return settings.voiceTyping.languages.contains(where: installedLanguages.contains)
     }
 
     private var usesNoRemote: Bool {

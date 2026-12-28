@@ -21,6 +21,17 @@ final class SpeechLanguageLibrary: ObservableObject {
 
     var languages: [SpeechLanguage] { engine.features.languages }
 
+    /// What a person can add. A recognizer that knows every language is one download, and its first language stands for it.
+    var choices: [SpeechLanguage] {
+        engine.features.recognizesEveryLanguage ? Array(languages.prefix(1)) : languages
+    }
+
+    /// The name of a language, or of the recognizer if it has all of them in one download.
+    func name(of language: SpeechLanguage, using localization: LocalizationStore) -> String {
+        engine.features.recognizesEveryLanguage
+            ? localization.text(engine.id.textKey("name")) : language.name(in: localization.locale)
+    }
+
     var installed: [SpeechLanguage] {
         languages.filter { if case .installed = states[$0] { true } else { false } }
     }

@@ -44,6 +44,14 @@ enum ModelUnpacker {
         try output.synchronize()
     }
 
+    /// For a file that is not packed: throws `damaged` if it is not the expected one.
+    static func check(_ url: URL, as file: ModelFile) throws {
+        let output = try FileHandle(forUpdating: url)
+        defer { try? output.close() }
+        guard try output.seekToEnd() == UInt64(file.bytes), try isIntact(url, file) else { throw LanguageInstallError.damaged }
+        try output.synchronize()
+    }
+
     /// True if the unpacked file on disk is exactly the expected one.
     static func isIntact(_ url: URL, _ file: ModelFile) throws -> Bool {
         var hash = SHA256()

@@ -2387,6 +2387,12 @@
 "voice_typing.announcement.nothing_heard" = "아무 소리도 들리지 않았습니다. 다시 말하십시오.";
 /* Turn it on in the menu bar or on the Connection page, then hold the voice key while you speak. */
 "voice_typing.capability.mac_microphone.detail" = "메뉴 막대 또는 ‘연결’ 페이지에서 마이크를 켠 다음, 말하는 동안 음성 키를 누르고 계십시오.";
+/* Simplified */
+"voice_typing.chinese.simplified" = "간체";
+/* Chinese characters */
+"voice_typing.chinese.title" = "중국어 글자";
+/* Traditional */
+"voice_typing.chinese.traditional" = "번체";
 /* Part of macOS, one language at a time */
 "voice_typing.engine.apple_speech.detail" = "macOS 내장, 한 번에 한 언어";
 /* The languages come from Apple. Your speech becomes text on this Mac. */
@@ -2441,6 +2447,8 @@
 "voice_typing.language.stop" = "다운로드 중단";
 /* Add the languages you speak. If you add several, ClickMic notices which one you are speaking. */
 "voice_typing.languages.detail" = "말하는 언어를 추가하십시오. 언어가 여러 개이면 ClickMic이 어떤 언어인지 알아냅니다.";
+/* One download for all languages. ClickMic notices which one you are speaking. */
+"voice_typing.languages.detail_every" = "한 번 다운로드하면 모든 언어를 쓸 수 있습니다. ClickMic이 어떤 언어인지 알아냅니다.";
 /* Choose the language you speak. */
 "voice_typing.languages.detail_one" = "말하는 언어를 선택하십시오.";
 /* Languages */

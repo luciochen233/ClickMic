@@ -43,14 +43,38 @@ struct VoiceTypingSettings: View {
                 VStack(alignment: .leading, spacing: 6) {
                     CardHeading(
                         title: localization.text("voice_typing.languages.title"),
-                        detail: localization.text(features.detectsLanguage
-                            ? "voice_typing.languages.detail" : "voice_typing.languages.detail_one")
+                        detail: localization.text(languagesDetailKey)
                     )
                     VoiceTypingLanguageList(library: library, settings: settings, highlightsSuggestion: false)
                         .id(library.engine.id)
+                    if features.recognizesEveryLanguage { chineseRow }
                 }
             }
         }
+    }
+
+    private var languagesDetailKey: String {
+        if features.recognizesEveryLanguage { return "voice_typing.languages.detail_every" }
+        return features.detectsLanguage ? "voice_typing.languages.detail" : "voice_typing.languages.detail_one"
+    }
+
+    private var chineseRow: some View {
+        SettingRow(localization.text("voice_typing.chinese.title")) {
+            Picker("voice_typing.chinese.title", selection: Binding(
+                get: { settings.voiceTyping.chinese() },
+                set: { settings.voiceTyping.writesTraditionalChinese = $0 == .traditionalChinese }
+            )) {
+                ForEach([SpeechLanguage.simplifiedChinese, .traditionalChinese]) { variant in
+                    Text(localization.text(variant == .traditionalChinese
+                        ? "voice_typing.chinese.traditional" : "voice_typing.chinese.simplified")).tag(variant)
+                }
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .fixedSize()
+        }
+        .padding(.top, 4)
+        .padding(.bottom, -8)
     }
 
     private func engineButton(_ engine: SpeechEngineID) -> some View {

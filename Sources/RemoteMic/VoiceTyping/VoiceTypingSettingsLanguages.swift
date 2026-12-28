@@ -61,7 +61,7 @@ struct VoiceTypingLanguageList: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             VStack(spacing: 0) {
-                let languages = SpeechLanguage.suggestedFirst(library.languages, appLanguage: localization.locale)
+                let languages = SpeechLanguage.suggestedFirst(library.choices, appLanguage: localization.locale)
                     .filter { library.states[$0] != .unsupported }
                 ForEach(languages) { language in
                     if language != languages.first { Divider() }
@@ -89,7 +89,7 @@ struct VoiceTypingLanguageList: View {
             Button(localization.text("common.action.cancel"), role: .cancel) {}
         } message: { language in
             let others = library.installedTogether(with: language)
-            if !others.isEmpty {
+            if !others.isEmpty, !knowsEveryLanguage {
                 Text(text(
                     "voice_typing.language.remove.shared",
                     others.map { name(of: $0) }.formatted(.list(type: .and).locale(localization.locale))
@@ -102,11 +102,13 @@ struct VoiceTypingLanguageList: View {
         String(format: localization.text(key), argument)
     }
 
-    private func name(of language: SpeechLanguage) -> String { language.name(in: localization.locale) }
+    private var knowsEveryLanguage: Bool { library.engine.features.recognizesEveryLanguage }
+
+    private func name(of language: SpeechLanguage) -> String { library.name(of: language, using: localization) }
 
     private func row(_ language: SpeechLanguage, isSuggested: Bool) -> some View {
-        let title = language.nativeName
-        let translated = language.name(in: localization.locale, atStart: true)
+        let title = knowsEveryLanguage ? name(of: language) : language.nativeName
+        let translated = knowsEveryLanguage ? title : language.name(in: localization.locale, atStart: true)
         return HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -116,6 +118,13 @@ struct VoiceTypingLanguageList: View {
                     }
                 }
                 .accessibilityElement(children: .combine)
+                if knowsEveryLanguage {
+                    Text(verbatim: library.languages.map { $0.name(in: localization.locale) }
+                        .formatted(.list(type: .and).locale(localization.locale)))
+                        .font(.system(size: 12))
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 if let error = library.errors[language] {
                     HStack(alignment: .firstTextBaseline, spacing: 5) {
                         Image(systemName: "exclamationmark.triangle.fill")
@@ -157,7 +166,9 @@ struct VoiceTypingLanguageList: View {
                     if library.engine.features.removesLanguages {
                         iconButton("trash", title: text("voice_typing.language.remove", name)) { languageToRemove = language }
                     }
-                    if library.engine.features.detectsLanguage {
+                    if knowsEveryLanguage {
+                        EmptyView()
+                    } else if library.engine.features.detectsLanguage {
                         onOffSwitch(language)
                     } else {
                         useButton(language)
