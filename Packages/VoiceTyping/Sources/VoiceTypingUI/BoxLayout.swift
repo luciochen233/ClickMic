@@ -1,0 +1,164 @@
+import AppKit
+import VoiceTyping
+
+/// All sizes, for a text size of 15 points. They grow with the text.
+package struct PreviewMetrics: Equatable, Sendable {
+    package static let standardTextSize: CGFloat = 15
+    package static let mostRows = 4
+
+    package let textSize: CGFloat
+    package let scale: CGFloat
+    /// The tiny remote.
+    package let remote: CGSize
+    package let rowHeight: CGFloat
+    /// The box with one line. Its ends are half circles, and higher boxes keep their radius.
+    package let rowBoxHeight: CGFloat
+    package let smallestBoxWidth: CGFloat
+    package let widestBoxWidth: CGFloat
+    /// Where the text starts, seen from the left end.
+    package let textStart: CGFloat
+    package let textEnd: CGFloat
+    /// Free space between the newest word and the end of the box while it grows.
+    package let lead: CGFloat
+
+    package init(textSize: CGFloat = standardTextSize) {
+        self.textSize = textSize
+        scale = textSize / Self.standardTextSize
+        func scaled(_ value: CGFloat) -> CGFloat { (value * textSize / Self.standardTextSize).rounded() }
+        remote = CGSize(width: scaled(132), height: scaled(32))
+        rowHeight = scaled(21)
+        rowBoxHeight = scaled(40)
+        smallestBoxWidth = scaled(210)
+        widestBoxWidth = scaled(640)
+        textStart = scaled(96)
+        textEnd = scaled(20)
+        lead = scaled(22)
+    }
+
+    func boxHeight(rows: Double) -> CGFloat {
+        rowBoxHeight + (min(max(rows, 1), Double(Self.mostRows)) - 1) * rowHeight
+    }
+
+    var font: NSFont { .systemFont(ofSize: textSize, weight: .medium) }
+}
+
+/// One line of the text in the box.
+package struct PreviewLine: Equatable, Identifiable, Sendable {
+    /// Its place from the top.
+    package let id: Int
+    package let text: String
+    /// How many of its characters no longer change.
+    package let settled: Int
+    package let width: CGFloat
+}
+
+/// What to show and how large. Always the same for the same input: how it gets there is up to `PreviewMotion`.
+package struct BoxLayout: Equatable, Sendable {
+    package enum Form: Equatable, Sendable {
+        case nothing
+        /// The tiny remote.
+        case remote
+        /// The remote with text in its long body.
+        case box
+    }
+
+    package let form: Form
+    package let lines: [PreviewLine]
+    /// Decides how some Chinese and Japanese characters are drawn, and how wide they are.
+    package let language: String
+    /// In the coordinates of the screen.
+    package let frame: CGRect
+    /// As wide as it can become here.
+    package let widest: CGFloat
+
+    /// Between the box and the Dock or the edge of the screen.
+    static let gap: CGFloat = 20
+    static let sideMargin: CGFloat = 24
+    package static let unknownLanguage = "en"
+
+    /// `screen` is the part of the screen without the Dock and the menu bar. `failure` is the text for a failure.
+    package init(snapshot: VoiceTypingSnapshot, failure: String = "", textSize: CGFloat, screen: CGRect) {
+        let metrics = PreviewMetrics(textSize: textSize)
+        let widest = Self.widestBox(metrics, on: screen)
+        self.widest = widest
+
+        let settled: String, open: String
+        switch snapshot.phase {
+        case .idle: (settled, open) = ("", "")
+        case .failed: (settled, open) = (failure, "")
+        case .listening, .finishing, .finished: (settled, open) = (snapshot.text.settled, snapshot.text.open)
+        }
+        language = snapshot.language?.rawValue ?? Self.unknownLanguage
+        lines = Self.lines(
+            settled: settled, open: open, language: language,
+            width: widest - metrics.textStart - metrics.textEnd, font: metrics.font
+        )
+
+        let size: CGSize
+        if snapshot.phase == .idle {
+            form = .nothing
+            size = metrics.remote
+        } else if lines.isEmpty {
+            form = .remote
+            size = metrics.remote
+        } else {
+            form = .box
+            let isGrowing = snapshot.phase == .listening
+            let text = lines.count > 1 ? widest : lines[0].width.rounded(.up)
+            let width = metrics.textStart + text + metrics.textEnd + (isGrowing ? metrics.lead : 0)
+            size = CGSize(
+                width: min(max(width, metrics.smallestBoxWidth), widest),
+                height: metrics.boxHeight(rows: Double(lines.count))
+            )
+        }
+        frame = CGRect(
+            x: (screen.midX - size.width / 2).rounded(), y: screen.minY + Self.gap,
+            width: size.width, height: size.height
+        )
+    }
+
+    static func widestBox(_ metrics: PreviewMetrics, on screen: CGRect) -> CGFloat {
+        min(metrics.widestBoxWidth, max(screen.width - 2 * sideMargin, metrics.smallestBoxWidth))
+    }
+
+    /// Breaks the text into lines the way each language does it. The width is always the same while a box grows,
+    /// so words stay in their line.
+    static func lines(
+        settled: String, open: String, language: String, width: CGFloat, font: NSFont
+    ) -> [PreviewLine] {
+        func onOneLine(_ text: String) -> String {
+            String(text.map { $0.isNewline ? " " : $0 })
+        }
+        let whole = onOneLine(settled) + onOneLine(open)
+        let start = whole.prefix { $0.isWhitespace }.count
+        let text = String(whole.dropFirst(start))
+        guard text.contains(where: { !$0.isWhitespace }) else { return [] }
+        let settledCount = max(settled.count - start, 0)
+
+        let paragraph = NSMutableParagraphStyle()
+        paragraph.lineBreakMode = .byWordWrapping
+        // Korean is broken between words, as in books.
+        paragraph.lineBreakStrategy = .hangulWordPriority
+        let storage = NSTextStorage(string: text, attributes: [
+            .font: font, .paragraphStyle: paragraph, NSAttributedString.Key(kCTLanguageAttributeName as String): language,
+        ])
+        let container = NSTextContainer(size: CGSize(width: width, height: .greatestFiniteMagnitude))
+        container.lineFragmentPadding = 0
+        let manager = NSLayoutManager()
+        manager.addTextContainer(container)
+        storage.addLayoutManager(manager)
+
+        var lines: [PreviewLine] = []
+        var characters = 0
+        let source = text as NSString
+        manager.enumerateLineFragments(forGlyphRange: manager.glyphRange(for: container)) { _, used, _, glyphs, _ in
+            let line = source.substring(with: manager.characterRange(forGlyphRange: glyphs, actualGlyphRange: nil))
+            lines.append(PreviewLine(
+                id: lines.count, text: line,
+                settled: min(max(settledCount - characters, 0), line.count), width: min(used.width, width)
+            ))
+            characters += line.count
+        }
+        return lines
+    }
+}

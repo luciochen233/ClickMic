@@ -14,6 +14,8 @@ let package = Package(
         .target(name: "VoiceTypingUI", dependencies: ["VoiceTyping"]),
         // Stands in for a real speech helper in the tests. Not part of any product.
         .executableTarget(name: "FakeSpeechHelper", dependencies: ["VoiceTyping"]),
+        // Draws the preview into pictures: swift run PreviewStudio <folder>
+        .executableTarget(name: "PreviewStudio", dependencies: ["VoiceTypingUI"]),
         .testTarget(name: "VoiceTypingTests", dependencies: ["VoiceTyping", "FakeSpeechHelper"]),
         .testTarget(name: "VoiceTypingUITests", dependencies: ["VoiceTypingUI"]),
     ],
