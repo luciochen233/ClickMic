@@ -2298,7 +2298,7 @@ struct OnboardingView: View {
     }
 
     private var isReadyToUse: Bool {
-        canContinue && !microphoneIsMissing && !languageIsMissing
+        canContinue && !microphoneIsMissing && !languageIsMissing && !voiceTestIsMissing
     }
 
     private var microphoneIsMissing: Bool {
@@ -2310,10 +2310,15 @@ struct OnboardingView: View {
         usesBuiltIn && settings.onboardingSkipsVoiceTest && !hasLanguage
     }
 
+    private var voiceTestIsMissing: Bool {
+        usesBuiltIn && settings.onboardingSkipsVoiceTest && hasLanguage
+    }
+
     private var completeTitleKey: String {
         if !canContinue { return "onboarding.complete.unfinished.title" }
         if microphoneIsMissing { return "onboarding.complete.no_microphone.title" }
-        return languageIsMissing ? "onboarding.complete.no_language.title" : "onboarding.complete.title"
+        if languageIsMissing { return "onboarding.complete.no_language.title" }
+        return voiceTestIsMissing ? "onboarding.complete.no_voice_test.title" : "onboarding.complete.title"
     }
 
     /// The card below says what is wrong when something is.
@@ -2326,6 +2331,7 @@ struct OnboardingView: View {
         return [
             microphoneIsMissing ? "onboarding.complete.no_microphone.detail" : nil,
             languageIsMissing ? "onboarding.complete.no_language.detail" : nil,
+            voiceTestIsMissing ? "onboarding.complete.no_voice_test.detail" : nil,
         ].compactMap { $0.map(localization.text) }.joined(separator: "\n")
     }
 
@@ -4487,7 +4493,7 @@ struct OnboardingView: View {
             }
         }
         if settings.onboardingStep == .complete {
-            model.completeOnboarding(opening: languageIsMissing ? .voiceTyping : nil)
+            model.completeOnboarding(opening: languageIsMissing || voiceTestIsMissing ? .voiceTyping : nil)
             return
         }
         if let next = path.next(after: settings.onboardingStep) {

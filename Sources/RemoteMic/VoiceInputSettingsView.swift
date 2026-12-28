@@ -567,7 +567,8 @@ struct VoiceInputSettingsView: View {
                 : "voice_input.permission.detail")
         case .remoteDisconnected: return localization.text("voice_input.capability.no_remote.detail")
         case .remoteVoiceFailed: return localization.text("voice_input.readiness.remote_voice.detail")
-        case .macMicrophoneOff: return localization.text("voice_input.capability.mac_microphone.detail")
+        case .macMicrophoneOff: return localization.text(typesItself
+            ? "voice_typing.capability.mac_microphone.detail" : "voice_input.capability.mac_microphone.detail")
         case .macMicrophoneFailed: return localization.text(model.backupMicrophoneStatus.statusKey)
         case .voiceOutputMissing: return localization.text("voice_input.readiness.output_missing.detail")
         case .inputSourceUnavailable: return nil

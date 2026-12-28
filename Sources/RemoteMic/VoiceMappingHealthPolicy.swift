@@ -24,13 +24,15 @@ enum VoiceMappingHealthPolicy {
     /// Fn long-press uses the physical F5→Fn mapping unless Fn tap or the
     /// automatic input-source switch needs software Fn hold. Fn tap, automatic
     /// Fn hold, and modifier modes neutralize the physical key and inject the
-    /// trigger in software after the input source is ready.
+    /// trigger in software after the input source is ready. ClickMic's own voice
+    /// typing needs no key at all.
     static func expectedNeutralize(
         voiceKeyMode: VoiceKeyMode,
         fnTapModeEnabled: Bool,
-        softwareFnHoldEnabled: Bool = false
+        softwareFnHoldEnabled: Bool = false,
+        typesItself: Bool = false
     ) -> Bool {
-        voiceKeyMode != .function || fnTapModeEnabled || softwareFnHoldEnabled
+        typesItself || voiceKeyMode != .function || fnTapModeEnabled || softwareFnHoldEnabled
     }
 
     enum RepairDisposition: Equatable {

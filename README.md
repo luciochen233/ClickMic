@@ -138,10 +138,10 @@ The setup guide does the first two steps with you.
 
 The languages in one row come together. The first download is 6 MB larger, because it also has the part that all languages share. The files come from [TinyASR](https://github.com/dkaraush/tinyasr), an open-source speech recognizer, on GitHub. If GitHub does not work, ClickMic gets them from Hugging Face. After that, voice typing works without the internet. You can remove a language on the same page.
 
-Under **How the Text Appears**, choose what suits you:
+While you speak, the text is at the bottom of the screen. When you release the button, it goes into the text field. Under **How the Text Appears**, choose what suits you:
 
 - **While you speak:** you see every word at once. The last words can still change.
-- **After each pause:** the text appears when you are quiet for a moment, usually with fewer mistakes.
+- **After each pause:** a part appears when you are quiet for a moment, usually with fewer mistakes.
 
 Under **Names and Special Words**, add words that ClickMic should know. If it often writes one of them wrong, enter the wrong spelling too, and ClickMic replaces it.
 

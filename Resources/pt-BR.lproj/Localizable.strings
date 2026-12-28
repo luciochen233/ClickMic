@@ -1155,6 +1155,10 @@
 "onboarding.complete.no_remote.voice_key.hold" = "Segure a tecla %1$@ enquanto fala. Seu app de digitação por voz precisa usar a mesma tecla.";
 /* Press %1$@ to start, press it again to stop. Your voice typing app must use the same key. */
 "onboarding.complete.no_remote.voice_key.toggle" = "Pressione a tecla %1$@ para começar e de novo para parar. Seu app de digitação por voz precisa usar a mesma tecla.";
+/* Try it on the Voice Typing page. */
+"onboarding.complete.no_voice_test.detail" = "Teste na página Voz.";
+/* Setup is done, but voice typing is not tested */
+"onboarding.complete.no_voice_test.title" = "A configuração terminou, mas falta testar a digitação por voz";
 /* ClickMic is ready */
 "onboarding.complete.title" = "O ClickMic está pronto";
 /* Almost ready */
@@ -2381,6 +2385,8 @@
 "voice_typing.announcement.finished" = "Você disse: %1$@";
 /* Nothing heard. Speak again. */
 "voice_typing.announcement.nothing_heard" = "Nada foi ouvido. Fale novamente.";
+/* Turn it on in the menu bar or on the Connection page, then hold the voice key while you speak. */
+"voice_typing.capability.mac_microphone.detail" = "Ative-o na barra de menus ou na página Conexão e mantenha a tecla de voz pressionada enquanto fala.";
 /* Made by Apple, many languages */
 "voice_typing.engine.apple_speech.detail" = "Da Apple, muitos idiomas";
 /* The languages come from Apple. Your speech becomes text on this Mac. */
@@ -2441,8 +2447,6 @@
 "voice_typing.languages.title" = "Idiomas";
 /* You see every word at once */
 "voice_typing.mode.live.detail" = "Você vê cada palavra na hora";
-/* The text is ready sooner */
-"voice_typing.mode.live.detail_hidden" = "O texto fica pronto antes";
 /* While you speak */
 "voice_typing.mode.live.title" = "Enquanto você fala";
 /* Usually fewer mistakes */
@@ -2472,7 +2476,7 @@
 /* Your text is copied. Allow %{accessibility} so that ClickMic can type it. */
 "voice_typing.problem.no_permission" = "Texto copiado. Ative a permissão %{accessibility} para o ClickMic digitar.";
 /* Voice typing does not work in password fields. */
-"voice_typing.problem.secure_field" = "Digitação por voz não funciona em campo de senha.";
+"voice_typing.problem.secure_field" = "Digitação por voz não funciona em campos de senha.";
 /* Voice typing stopped. Speak again. */
 "voice_typing.problem.stopped" = "A digitação por voz parou. Fale novamente.";
 /* You can speak as soon as it is done. */

@@ -1155,6 +1155,10 @@
 "onboarding.complete.no_remote.voice_key.hold" = "說話時按住 %1$@。語音輸入 App 也必須使用同一個鍵。";
 /* Press %1$@ to start, press it again to stop. Your voice typing app must use the same key. */
 "onboarding.complete.no_remote.voice_key.toggle" = "按一下 %1$@ 開始，再按一下停止。語音輸入 App 也必須使用同一個鍵。";
+/* Try it on the Voice Typing page. */
+"onboarding.complete.no_voice_test.detail" = "你可以在「語音輸入」頁面試試看。";
+/* Setup is done, but voice typing is not tested */
+"onboarding.complete.no_voice_test.title" = "設定已完成，但語音輸入還沒有測試";
 /* ClickMic is ready */
 "onboarding.complete.title" = "ClickMic 準備就緒";
 /* Almost ready */
@@ -2381,6 +2385,8 @@
 "voice_typing.announcement.finished" = "你說的是：%1$@";
 /* Nothing heard. Speak again. */
 "voice_typing.announcement.nothing_heard" = "沒有聽到聲音。請再說一次。";
+/* Turn it on in the menu bar or on the Connection page, then hold the voice key while you speak. */
+"voice_typing.capability.mac_microphone.detail" = "請在選單列或「連線」頁面開啟它，再按住語音快速鍵說話。";
 /* Made by Apple, many languages */
 "voice_typing.engine.apple_speech.detail" = "Apple 內建，語言多";
 /* The languages come from Apple. Your speech becomes text on this Mac. */
@@ -2441,8 +2447,6 @@
 "voice_typing.languages.title" = "語言";
 /* You see every word at once */
 "voice_typing.mode.live.detail" = "每個字馬上就能看到";
-/* The text is ready sooner */
-"voice_typing.mode.live.detail_hidden" = "文字出現得更快";
 /* While you speak */
 "voice_typing.mode.live.title" = "邊說邊顯示";
 /* Usually fewer mistakes */

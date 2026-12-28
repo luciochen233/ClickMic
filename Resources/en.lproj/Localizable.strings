@@ -1155,6 +1155,10 @@
 "onboarding.complete.no_remote.voice_key.hold" = "Hold %1$@ while you speak. Your voice typing app must use the same key.";
 /* Setup guide (last page), step 3 in the list for a person without a remote whose app works with “press to start, press again to stop”. %1$@ is a key on the Mac’s keyboard, for example Fn or Left Option (⌥). */
 "onboarding.complete.no_remote.voice_key.toggle" = "Press %1$@ to start, press it again to stop. Your voice typing app must use the same key.";
+/* Setup guide, hint on the last page, under onboarding.complete.no_voice_test.title. The button below opens the Voice Typing page. [quotes settings.section.voice_input] */
+"onboarding.complete.no_voice_test.detail" = "Try it on the Voice Typing page.";
+/* Setup guide, title of the last page, if the voice test was skipped. A language is there. */
+"onboarding.complete.no_voice_test.title" = "Setup is done, but voice typing is not tested";
 /* Setup guide (last page), page title. Shows when everything works. The same words as voice_input.readiness.ready.title. */
 "onboarding.complete.title" = "ClickMic is ready";
 /* Setup guide (last page), page title. Shows when something that worked before has stopped working; the card below says what to fix. */
@@ -2381,6 +2385,8 @@
 "voice_typing.announcement.finished" = "You said: %1$@";
 /* What VoiceOver says when voice typing is done and there was no speech. */
 "voice_typing.announcement.nothing_heard" = "Nothing heard. Speak again.";
+/* Voice Typing page, hint in the card at the top, under “This Mac’s microphone is off”, with ClickMic’s own voice typing. The menu bar means ClickMic’s menu at the top of the screen. [quotes settings.section.connection] */
+"voice_typing.capability.mac_microphone.detail" = "Turn it on in the menu bar or on the Connection page, then hold the voice key while you speak.";
 /* Voice Typing page, choice under voice_typing.engine.title, short description of the engine Apple Speech, which is part of macOS. */
 "voice_typing.engine.apple_speech.detail" = "Made by Apple, many languages";
 /* Voice Typing page and Setup guide, hint below the list of languages, for the engine Apple Speech. The first sentence says where the downloads come from, the second one where speech is turned into text. */
@@ -2441,8 +2447,6 @@
 "voice_typing.languages.title" = "Languages";
 /* Voice Typing page, choice under “How the Text Appears”, short description of “While you speak”. */
 "voice_typing.mode.live.detail" = "You see every word at once";
-/* Voice Typing page, choice under “How the Text Appears”, short description of “While you speak” if the switch voice_typing.preview.title is off. The text then goes into the text field a little sooner than with the other choice. */
-"voice_typing.mode.live.detail_hidden" = "The text is ready sooner";
 /* Voice Typing page, choice under “How the Text Appears”. The preview at the bottom of the screen shows the words while they are spoken. */
 "voice_typing.mode.live.title" = "While you speak";
 /* Voice Typing page, choice under “How the Text Appears”, short description of “After each pause”. */

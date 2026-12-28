@@ -107,8 +107,9 @@ struct VoiceTypingSettings: View {
         } label: {
             ChoiceLabel(
                 title: localization.text("voice_typing.mode.\(mode.rawValue).title"),
-                detail: localization.text(mode == .live && !settings.voiceTyping.showsPreview
-                    ? "voice_typing.mode.live.detail_hidden" : "voice_typing.mode.\(mode.rawValue).detail"),
+                // Nobody sees every word at once if the text on the screen is off.
+                detail: mode == .live && !settings.voiceTyping.showsPreview
+                    ? nil : localization.text("voice_typing.mode.\(mode.rawValue).detail"),
                 symbol: mode == .live ? "waveform" : "pause", isSelected: isSelected
             )
         }

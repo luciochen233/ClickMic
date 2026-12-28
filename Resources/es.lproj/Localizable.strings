@@ -1155,6 +1155,10 @@
 "onboarding.complete.no_remote.voice_key.hold" = "Mantén pulsada la tecla %1$@ mientras hablas. Tu app de voz a texto debe usar la misma tecla.";
 /* Press %1$@ to start, press it again to stop. Your voice typing app must use the same key. */
 "onboarding.complete.no_remote.voice_key.toggle" = "Pulsa la tecla %1$@ para empezar y púlsala otra vez para terminar. Tu app de voz a texto debe usar la misma tecla.";
+/* Try it on the Voice Typing page. */
+"onboarding.complete.no_voice_test.detail" = "Pruébalo en la página Voz a texto.";
+/* Setup is done, but voice typing is not tested */
+"onboarding.complete.no_voice_test.title" = "Todo está configurado, pero falta probar voz a texto";
 /* ClickMic is ready */
 "onboarding.complete.title" = "ClickMic está listo";
 /* Almost ready */
@@ -2381,6 +2385,8 @@
 "voice_typing.announcement.finished" = "Has dicho: %1$@";
 /* Nothing heard. Speak again. */
 "voice_typing.announcement.nothing_heard" = "No se ha oído nada. Habla de nuevo.";
+/* Turn it on in the menu bar or on the Connection page, then hold the voice key while you speak. */
+"voice_typing.capability.mac_microphone.detail" = "Actívalo en la barra de menús o en la página Conexión y mantén pulsada la tecla de voz mientras hablas.";
 /* Made by Apple, many languages */
 "voice_typing.engine.apple_speech.detail" = "De Apple, muchos idiomas";
 /* The languages come from Apple. Your speech becomes text on this Mac. */
@@ -2441,8 +2447,6 @@
 "voice_typing.languages.title" = "Idiomas";
 /* You see every word at once */
 "voice_typing.mode.live.detail" = "Ves cada palabra al momento";
-/* The text is ready sooner */
-"voice_typing.mode.live.detail_hidden" = "El texto está listo antes";
 /* While you speak */
 "voice_typing.mode.live.title" = "Mientras hablas";
 /* Usually fewer mistakes */

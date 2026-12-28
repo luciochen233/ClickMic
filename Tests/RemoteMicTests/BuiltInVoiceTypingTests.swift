@@ -77,7 +77,32 @@ struct BuiltInVoiceTypingTests {
         try await stage.wait { stage.problems == [.secureField] }
         #expect(stage.copied.isEmpty)
         #expect(stage.history.isEmpty)
-        #expect(stage.typing.lastText == nil)
+        // The person can still copy it, if ClickMic was wrong about the field.
+        #expect(stage.typing.lastText == "Secret.")
+    }
+
+    @Test func twoQuickTextsStayOnTheClipboardTogether() async throws {
+        let stage = Stage(engine: FakeEngine(texts: ["One.", "Two."]), insertion: .noTextField)
+        await stage.typing.refresh()
+        stage.speak()
+        // The person holds the button again before the first text is there.
+        stage.typing.begin(stage.utterance())
+        try await stage.wait { stage.copied == ["One."] }
+        #expect(stage.problems.isEmpty)
+        stage.typing.append(Stage.sound)
+        stage.typing.finish()
+        try await stage.wait { stage.problems == [.copiedInstead] }
+        #expect(stage.copied.last == "One.\nTwo.")
+    }
+
+    @Test func aCanceledSecondPressStillTellsAboutTheFirstText() async throws {
+        let stage = Stage(engine: FakeEngine(texts: ["One."]), insertion: .noTextField)
+        await stage.typing.refresh()
+        stage.speak()
+        stage.typing.begin(stage.utterance())
+        try await stage.wait { stage.copied == ["One."] }
+        stage.typing.cancel()
+        #expect(stage.problems == [.copiedInstead])
     }
 
     @Test func aMissingLanguageIsReportedAtOnce() async throws {

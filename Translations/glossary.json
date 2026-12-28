@@ -111,7 +111,7 @@
   {
     "id": "voice_key",
     "meaning": "The key on the Mac's keyboard (Fn, Command or Option) that starts voice typing; the voice button presses it for you, and the voice typing app must be set to the same key.",
-    "note": "Use the same word for the setting inside the voice typing app. Speaking with the remote: “hold the voice button”; speaking with this Mac’s microphone: “press the voice key”. In Chinese 语音键 is only the button on the remote; until now it was used for both.",
+    "note": "Use the same word for the setting inside the voice typing app. Speaking with the remote: “hold the voice button”; speaking with this Mac’s microphone: “press the voice key”, or with ClickMic’s own voice typing “hold the voice key”, because it stops when the key goes up. In Chinese 语音键 is only the button on the remote; until now it was used for both.",
     "avoid": {
       "en": [
         "voice shortcut",

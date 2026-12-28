@@ -1155,6 +1155,10 @@
 "onboarding.complete.no_remote.voice_key.hold" = "Halte %1$@ gedrückt, während du sprichst. Deine Diktier-App muss dieselbe Taste verwenden.";
 /* Press %1$@ to start, press it again to stop. Your voice typing app must use the same key. */
 "onboarding.complete.no_remote.voice_key.toggle" = "Drücke %1$@, um zu starten, und noch einmal, um zu stoppen. Deine Diktier-App muss dieselbe Taste verwenden.";
+/* Try it on the Voice Typing page. */
+"onboarding.complete.no_voice_test.detail" = "Probiere es auf der Seite „Diktieren“ aus.";
+/* Setup is done, but voice typing is not tested */
+"onboarding.complete.no_voice_test.title" = "Fertig eingerichtet, aber Diktieren ist nicht getestet";
 /* ClickMic is ready */
 "onboarding.complete.title" = "ClickMic ist bereit";
 /* Almost ready */
@@ -2381,6 +2385,8 @@
 "voice_typing.announcement.finished" = "Du hast gesagt: %1$@";
 /* Nothing heard. Speak again. */
 "voice_typing.announcement.nothing_heard" = "Nichts gehört. Sprich noch einmal.";
+/* Turn it on in the menu bar or on the Connection page, then hold the voice key while you speak. */
+"voice_typing.capability.mac_microphone.detail" = "Aktiviere es in der Menüleiste oder auf der Seite „Verbindung“. Halte dann die Diktiertaste gedrückt, während du sprichst.";
 /* Made by Apple, many languages */
 "voice_typing.engine.apple_speech.detail" = "Von Apple, viele Sprachen";
 /* The languages come from Apple. Your speech becomes text on this Mac. */
@@ -2441,8 +2447,6 @@
 "voice_typing.languages.title" = "Sprachen";
 /* You see every word at once */
 "voice_typing.mode.live.detail" = "Du siehst jedes Wort sofort";
-/* The text is ready sooner */
-"voice_typing.mode.live.detail_hidden" = "Der Text ist schneller da";
 /* While you speak */
 "voice_typing.mode.live.title" = "Während du sprichst";
 /* Usually fewer mistakes */

@@ -3610,11 +3610,7 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
     private func applyVoiceFunctionMappingAfterWake() -> Bool {
         // 与 `applyHIDSettings` 的模式判定保持一致：Fn 点按模式需要中和物理按键，
         // 非 Fn 模式同样中和后由软件注入。
-        let neutralize = VoiceMappingHealthPolicy.expectedNeutralize(
-            voiceKeyMode: settings.voiceKeyMode,
-            fnTapModeEnabled: settings.voiceFnTapModeEnabled,
-            softwareFnHoldEnabled: softwareFnHoldRequested
-        )
+        let neutralize = voiceKeyIsNeutral
         // 与 `applyHIDSettings` 的顺序一致：先写语音键映射，再准备普通键原生中和。
         // 同一张 `UserKeyMapping` 表被重置时两者都会丢失；如果只恢复语音映射，
         // 语音正常但 OK 等普通键会回退到遥控器默认行为。
@@ -3685,11 +3681,7 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
             }
             return
         }
-        let expectedNeutralize = VoiceMappingHealthPolicy.expectedNeutralize(
-            voiceKeyMode: settings.voiceKeyMode,
-            fnTapModeEnabled: settings.voiceFnTapModeEnabled,
-            softwareFnHoldEnabled: softwareFnHoldRequested
-        )
+        let expectedNeutralize = voiceKeyIsNeutral
         let verification = voiceFunctionMapper.verify(
             expectedNeutralized: expectedNeutralize
         )
@@ -3748,11 +3740,7 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
             cancelVoiceMappingRepair(reason: "not_authorized")
             return
         }
-        let expectedNeutralize = VoiceMappingHealthPolicy.expectedNeutralize(
-            voiceKeyMode: settings.voiceKeyMode,
-            fnTapModeEnabled: settings.voiceFnTapModeEnabled,
-            softwareFnHoldEnabled: softwareFnHoldRequested
-        )
+        let expectedNeutralize = voiceKeyIsNeutral
         let before = voiceFunctionMapper.verify(
             expectedNeutralized: expectedNeutralize
         )
@@ -4084,11 +4072,7 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
                 if !voiceActive {
                     self.voiceFunctionMapper.apply(
                         suppressPowerKey: false,
-                        neutralizeVoiceKey: VoiceMappingHealthPolicy.expectedNeutralize(
-                            voiceKeyMode: self.settings.voiceKeyMode,
-                            fnTapModeEnabled: self.settings.voiceFnTapModeEnabled,
-                            softwareFnHoldEnabled: self.softwareFnHoldRequested
-                        ),
+                        neutralizeVoiceKey: self.voiceKeyIsNeutral,
                         preservePowerKeyMapping: true
                     )
                 }
@@ -4267,8 +4251,11 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
         preferredInputSourceMonitor.endVoiceSession()
         preferredInputSourceMonitor.finishAfterAudioDrain(reason: "configuration_restore")
         automaticInputSourceSwitchFailed = false
+        applyBackupMicrophoneMode()
         applyAudioSettings(reason: "configuration_import")
         applyHIDSettings()
+        // The file can name languages that are not on this Mac.
+        wakeUpBuiltInVoiceTyping()
     }
 
     func importConfiguration(from data: Data) throws {
@@ -4291,8 +4278,11 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
             preferredInputSourceMonitor.finishAfterAudioDrain(reason: "configuration_import")
         }
         automaticInputSourceSwitchFailed = false
+        applyBackupMicrophoneMode()
         applyAudioSettings(reason: "configuration_import")
         applyHIDSettings()
+        // The file can name languages that are not on this Mac.
+        wakeUpBuiltInVoiceTyping()
     }
 
     func setVoiceKeyMode(_ mode: VoiceKeyMode) {
@@ -4359,6 +4349,17 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
             settings.voiceInputTool == .other &&
             settings.automaticInputSourceSwitchEnabled &&
             !settings.voiceFnTapModeEnabled
+    }
+
+    /// Whether the voice button of the remote must press no key by itself. Everything that writes
+    /// or checks the mapping asks here, so that nothing maps the button back to Fn.
+    private var voiceKeyIsNeutral: Bool {
+        VoiceMappingHealthPolicy.expectedNeutralize(
+            voiceKeyMode: settings.voiceKeyMode,
+            fnTapModeEnabled: settings.voiceFnTapModeEnabled,
+            softwareFnHoldEnabled: softwareFnHoldRequested,
+            typesItself: usesBuiltInVoiceTyping
+        )
     }
 
     func setVoiceInputTool(_ tool: VoiceInputTool) {

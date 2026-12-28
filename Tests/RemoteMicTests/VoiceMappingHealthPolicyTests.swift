@@ -33,6 +33,23 @@ struct VoiceMappingHealthPolicyTests {
         ))
     }
 
+    @Test func ownVoiceTypingNeverMapsTheVoiceButtonToFn() throws {
+        #expect(VoiceMappingHealthPolicy.expectedNeutralize(
+            voiceKeyMode: .function,
+            fnTapModeEnabled: false,
+            typesItself: true
+        ))
+        // The checks after a release, a wake and a new connection write the mapping again.
+        // Each of them has to use the one property that knows about ClickMic's own voice typing.
+        let source = try String(
+            contentsOf: URL(fileURLWithPath: #filePath)
+                .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+                .appendingPathComponent("Sources/RemoteMic/BridgeAppModel.swift"),
+            encoding: .utf8
+        )
+        #expect(source.components(separatedBy: "VoiceMappingHealthPolicy.expectedNeutralize(").count == 2)
+    }
+
     @Test func repairWaitsForVoiceToFinishAndHonorsCooldown() {
         let now = Date()
         #expect(VoiceMappingHealthPolicy.repairDisposition(

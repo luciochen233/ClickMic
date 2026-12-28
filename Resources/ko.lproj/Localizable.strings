@@ -1155,6 +1155,10 @@
 "onboarding.complete.no_remote.voice_key.hold" = "%1$@ 키를 누른 채로 말하십시오. 음성 입력 앱에서도 같은 키를 사용해야 합니다.";
 /* Press %1$@ to start, press it again to stop. Your voice typing app must use the same key. */
 "onboarding.complete.no_remote.voice_key.toggle" = "%1$@ 키를 눌러 시작하고, 다시 눌러 중단하십시오. 음성 입력 앱에서도 같은 키를 사용해야 합니다.";
+/* Try it on the Voice Typing page. */
+"onboarding.complete.no_voice_test.detail" = "‘음성 입력’ 페이지에서 사용해 보십시오.";
+/* Setup is done, but voice typing is not tested */
+"onboarding.complete.no_voice_test.title" = "설정은 완료되었지만 음성 입력을 테스트하지 않음";
 /* ClickMic is ready */
 "onboarding.complete.title" = "ClickMic 준비 완료";
 /* Almost ready */
@@ -2381,6 +2385,8 @@
 "voice_typing.announcement.finished" = "말한 내용: %1$@";
 /* Nothing heard. Speak again. */
 "voice_typing.announcement.nothing_heard" = "아무 소리도 들리지 않았습니다. 다시 말하십시오.";
+/* Turn it on in the menu bar or on the Connection page, then hold the voice key while you speak. */
+"voice_typing.capability.mac_microphone.detail" = "메뉴 막대 또는 ‘연결’ 페이지에서 마이크를 켠 다음, 말하는 동안 음성 키를 누르고 계십시오.";
 /* Made by Apple, many languages */
 "voice_typing.engine.apple_speech.detail" = "Apple 제공, 다양한 언어";
 /* The languages come from Apple. Your speech becomes text on this Mac. */
@@ -2441,8 +2447,6 @@
 "voice_typing.languages.title" = "언어";
 /* You see every word at once */
 "voice_typing.mode.live.detail" = "단어가 바로 보임";
-/* The text is ready sooner */
-"voice_typing.mode.live.detail_hidden" = "텍스트가 더 빨리 입력됨";
 /* While you speak */
 "voice_typing.mode.live.title" = "말하는 동안";
 /* Usually fewer mistakes */
