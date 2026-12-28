@@ -266,7 +266,7 @@ struct VoiceInputSettingsView: View {
 
     /// The remote's voice button needs no key with ClickMic's own voice typing. The microphone of this Mac does.
     private var usesVoiceKey: Bool {
-        !typesItself || settings.backupMicrophoneMode == .manual &&
+        !typesItself || model.backupMicrophoneMode == .manual &&
             (settings.isUsedWithoutRemote || model.macMicrophoneEnabled)
     }
 
@@ -291,7 +291,7 @@ struct VoiceInputSettingsView: View {
     }
 
     private var macMicrophone: VoiceInputReadiness.MacMicrophone {
-        guard settings.backupMicrophoneMode != .manual else {
+        guard model.backupMicrophoneMode != .manual else {
             return model.macMicrophoneEnabled ? .on : .off
         }
         switch model.backupMicrophoneStatus {
@@ -552,7 +552,7 @@ struct VoiceInputSettingsView: View {
         switch readiness {
         case let .ready(usesMacMicrophone):
             return localization.text(usesMacMicrophone
-                ? "voice_input.readiness.ready.mac_microphone"
+                ? typesItself ? "voice_typing.readiness.ready.mac_microphone" : "voice_input.readiness.ready.mac_microphone"
                 : "voice_input.readiness.ready.detail")
         case .engineMissing: return localization.text("voice_typing.readiness.engine_missing.detail")
         case .languageNeeded: return languageNeededDetail
@@ -567,7 +567,8 @@ struct VoiceInputSettingsView: View {
                 : "voice_input.permission.detail")
         case .remoteDisconnected: return localization.text("voice_input.capability.no_remote.detail")
         case .remoteVoiceFailed: return localization.text("voice_input.readiness.remote_voice.detail")
-        case .macMicrophoneOff: return localization.text("voice_input.capability.mac_microphone.detail")
+        case .macMicrophoneOff: return localization.text(typesItself
+            ? "voice_typing.capability.mac_microphone.detail" : "voice_input.capability.mac_microphone.detail")
         case .macMicrophoneFailed: return localization.text(model.backupMicrophoneStatus.statusKey)
         case .voiceOutputMissing: return localization.text("voice_input.readiness.output_missing.detail")
         case .inputSourceUnavailable: return nil

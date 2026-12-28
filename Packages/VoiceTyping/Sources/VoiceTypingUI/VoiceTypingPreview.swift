@@ -111,6 +111,11 @@ public final class VoiceTypingPreview {
         motion.reducesMotion = model.look.reducesMotion
     }
 
+    /// For a person who does not want to see the preview: VoiceOver still says what was understood.
+    public func announceEnd(of snapshot: VoiceTypingSnapshot) {
+        if case .finished = snapshot.phase { announceEnd(of: snapshot, failure: "") }
+    }
+
     private func announceEnd(of snapshot: VoiceTypingSnapshot, failure: String) {
         switch snapshot.phase {
         case .idle, .listening, .finishing: break

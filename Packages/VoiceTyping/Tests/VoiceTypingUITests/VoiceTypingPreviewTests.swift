@@ -53,6 +53,16 @@ import VoiceTyping
         #expect(announced().last != "Add a language first.")
     }
 
+    @Test func withoutThePictureTheTextIsStillAnnounced() {
+        let (preview, announced) = preview()
+        preview.announceEnd(of: VoiceTypingSnapshot(phase: .listening))
+        preview.announceEnd(of: VoiceTypingSnapshot(phase: .finished, text: LiveText(settled: "Hello.")))
+        // The app shows the reason of a failure, and that is announced already.
+        preview.announceEnd(of: VoiceTypingSnapshot(phase: .failed(.engineStopped)))
+        #expect(announced().count == 1)
+        #expect(announced().first?.contains("Hello.") == true)
+    }
+
     @Test func theWindowStaysOutOfTheWay() {
         let metrics = PreviewMetrics()
         let look = PreviewLook(material: .solid)

@@ -176,7 +176,7 @@ import VoiceTyping
 
     @Test func everyProblemHasAShortText() throws {
         let problems: [BuiltInVoiceTyping.Problem] = [
-            .noLanguage, .copiedInstead, .noPermission, .secureField, .engine(.engineUnavailable),
+            .noLanguage, .copiedInstead, .noPermission, .secureField, .nothingHeard, .engine(.engineUnavailable),
             .engine(.languageNotInstalled(.english)),
             .engine(.languageNotSupported(.english)), .engine(.engineStopped), .engine(.timedOut), .engine(.failed("")),
         ]
@@ -187,7 +187,7 @@ import VoiceTyping
                 #expect(text.count <= (problem == .noPermission ? 90 : 60), "\(language) \(problem.textKey)")
             }
         }
-        #expect(Set(problems.map(\.textKey)).count == 6)
+        #expect(Set(problems.map(\.textKey)).count == 7)
     }
 
     @Test func everyEngineHasItsTexts() throws {

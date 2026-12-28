@@ -882,8 +882,8 @@
 "connection.summary.device_failed" = "リモコンのボタンとマイクが動作していません";
 /* Could not connect to your remote */
 "connection.summary.failed" = "リモコンに接続できませんでした";
-/* Add a language to use voice typing. */
-"connection.summary.language_needed" = "音声入力を使うには、言語を追加してください。";
+/* Choose a language to use voice typing. */
+"connection.summary.language_needed" = "音声入力を使うには、言語を選んでください。";
 /* No remote yet */
 "connection.summary.no_remote" = "リモコンはまだありません";
 /* Remote not found */
@@ -1155,6 +1155,10 @@
 "onboarding.complete.no_remote.voice_key.hold" = "%1$@を押しながら話します。音声入力アプリにも同じキーを設定してください。";
 /* Press %1$@ to start, press it again to stop. Your voice typing app must use the same key. */
 "onboarding.complete.no_remote.voice_key.toggle" = "%1$@を押して開始し、もう一度押して停止します。音声入力アプリにも同じキーを設定してください。";
+/* Try it on the Voice Typing page. */
+"onboarding.complete.no_voice_test.detail" = "「音声入力」ページで試してみてください。";
+/* Setup is done, but voice typing is not tested */
+"onboarding.complete.no_voice_test.title" = "設定は完了しましたが、音声入力はまだ試していません";
 /* ClickMic is ready */
 "onboarding.complete.title" = "ClickMicの準備ができました";
 /* Almost ready */
@@ -1528,8 +1532,8 @@
 /* Turn Your Remote Into a Microphone */
 "onboarding.welcome.title" = "リモコンをマイクに";
 
-/* Lets ClickMic press keys in the app in front, find its text fields and scroll areas, and read what you said for History. */
-"permission.accessibility.description" = "ClickMicが、使用中のアプリでキーを押し、入力欄とスクロール領域を見つけ、「履歴」のために話した内容を読み取れるようにします。";
+/* Lets ClickMic type what you say, press keys in the app in front and find its text fields and scroll areas. If another app does the voice typing, ClickMic also reads what you said for History. */
+"permission.accessibility.description" = "ClickMicが、話した内容を入力し、使用中のアプリでキーを押し、入力欄とスクロール領域を見つけられるようにします。ほかのアプリで音声入力するときは、「履歴」のために話した内容も読み取ります。";
 /* Accessibility */
 "permission.accessibility.name.accessibility" = "アクセシビリティ";
 /* Device Control and Data Access */
@@ -1560,8 +1564,8 @@
 "permission.bluetooth.title" = "Bluetooth";
 /* Steps to allow ClickMic to override system protections in System Settings */
 "permission.guide.accessibility_label" = "システム設定で、ClickMicにシステム保護の上書きを許可する手順";
-/* When you use the remote or a shortcut you set, ClickMic runs the action in the app in front and finds its text fields and scroll areas. With History on, it also reads the text field you speak into, in the apps you add.\nmacOS shows these warnings for every app that can control the whole Mac. */
-"permission.guide.scope.body" = "リモコンまたは自分で設定したショートカットを使うと、ClickMicが使用中のアプリでアクションを実行し、入力欄とスクロール領域を探します。「履歴」をオンにすると、追加したアプリで、話した内容が入る入力欄も読み取ります。\nmacOSは、Mac全体を制御できるすべてのアプリに対して、これらの警告を表示します。";
+/* When you use the remote or a shortcut you set, ClickMic runs the action in the app in front and finds its text fields and scroll areas.\nWhen you speak, ClickMic types the text for you. It looks at the few characters before the cursor and uses the clipboard for a moment. Then it puts back what was on the clipboard. If another app does the voice typing and History is on, ClickMic reads the text field you speak into, in the apps you add.\nmacOS shows these warnings for every app that can control the whole Mac. */
+"permission.guide.scope.body" = "リモコンまたは自分で設定したショートカットを使うと、ClickMicが使用中のアプリでアクションを実行し、入力欄とスクロール領域を探します。\n話すと、ClickMicが代わりに文字を入力します。そのとき、カーソルの前の数文字を確認し、クリップボードを一瞬使って、元の内容に戻します。ほかのアプリで音声入力し、「履歴」がオンのときは、追加したアプリで、話した内容が入る入力欄を読み取ります。\nmacOSは、Mac全体を制御できるすべてのアプリに対して、これらの警告を表示します。";
 /* How ClickMic Uses This Permission */
 "permission.guide.scope.title" = "この権限の使いみち";
 /* Allowed */
@@ -2381,6 +2385,8 @@
 "voice_typing.announcement.finished" = "話した内容: %1$@";
 /* Nothing heard. Speak again. */
 "voice_typing.announcement.nothing_heard" = "聞き取れませんでした。もう一度話してください。";
+/* Turn it on in the menu bar or on the Connection page, then hold the voice key while you speak. */
+"voice_typing.capability.mac_microphone.detail" = "メニューバーまたは「接続」ページでオンにしてから、話す間、音声キーを押し続けてください。";
 /* Part of macOS, one language at a time */
 "voice_typing.engine.apple_speech.detail" = "macOSの機能、言語は一度に1つ";
 /* The languages come from Apple. Your speech becomes text on this Mac. */
@@ -2433,7 +2439,7 @@
 "voice_typing.language.shared" = "%1$@と一緒に追加";
 /* Stop Download */
 "voice_typing.language.stop" = "ダウンロードを停止";
-/* Add the languages you speak. With several, ClickMic notices which one it is. */
+/* Add the languages you speak. If you add several, ClickMic notices which one you are speaking. */
 "voice_typing.languages.detail" = "話す言語を追加してください。複数ある場合は、どの言語かをClickMicが聞き分けます。";
 /* Choose the language you speak. */
 "voice_typing.languages.detail_one" = "話す言語を選択してください。";
@@ -2457,8 +2463,8 @@
 "voice_typing.pause.value" = "%1$@秒";
 /* ClickMic needs it to type for you. */
 "voice_typing.permission.detail" = "ClickMicが代わりに文字を入力するために必要です。";
-/* When you release the voice button, the text goes where your cursor is. */
-"voice_typing.preview.detail" = "音声ボタンを放すと、テキストがカーソルの位置に入ります。";
+/* When you are done speaking, the text goes where your cursor is. */
+"voice_typing.preview.detail" = "話し終わると、テキストがカーソルの位置に入ります。";
 /* Show the text at the bottom of the screen */
 "voice_typing.preview.title" = "画面の下にテキストを表示";
 /* Your text is copied. Press Command-V to paste it. */
@@ -2489,8 +2495,10 @@
 "voice_typing.readiness.language_off.detail" = "下で、話す言語をオンにしてください。";
 /* No language is on */
 "voice_typing.readiness.language_off.title" = "オンになっている言語がありません";
-/* Press it when you speak with this Mac’s microphone. */
-"voice_typing.voice_key.detail" = "このMacのマイクで話すときに押します。";
+/* Using this Mac’s microphone. Hold the voice key while you speak. */
+"voice_typing.readiness.ready.mac_microphone" = "このMacのマイクを使用しています。話す間、音声キーを押し続けてください。";
+/* Hold it while you speak with this Mac’s microphone. */
+"voice_typing.voice_key.detail" = "このMacのマイクで話す間、押し続けてください。";
 /* Add Word */
 "voice_typing.words.add" = "単語を追加";
 /* ClickMic listens for these words and writes them your way. */

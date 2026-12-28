@@ -121,10 +121,10 @@ private final class FakeMac: TextInserterClipboard {
         schedule(readingTakes) { completion(result) }
     }
 
-    func write(_ text: String, temporary: Bool) -> Int? {
+    func write(_ text: String, as writing: ClipboardWriting) -> Int? {
         userCopies(text)
         if !writingWorks { contents = ClipboardContents() }
-        if temporary { temporaryWrites += 1 }
+        if writing == .temporary { temporaryWrites += 1 }
         return writingWorks ? changeCount : nil
     }
 
@@ -591,7 +591,7 @@ struct TextInserterTestsClipboard {
         #expect(old.items.map(\.count) == [3, 1, 2])
 
         let clipboard = SystemClipboard(pasteboard: pasteboard)
-        let count = try #require(clipboard.write("spoken", temporary: true))
+        let count = try #require(clipboard.write("spoken", as: .temporary))
         #expect(count == pasteboard.changeCount)
         #expect(pasteboard.string(forType: .string) == "spoken")
         let types = try #require(pasteboard.types)
@@ -603,7 +603,7 @@ struct TextInserterTestsClipboard {
 
     @Test func anOrdinaryCopyHasNoMarks() throws {
         defer { pasteboard.releaseGlobally() }
-        #expect(SystemClipboard(pasteboard: pasteboard).write("copied", temporary: false) != nil)
+        #expect(SystemClipboard(pasteboard: pasteboard).write("copied", as: .copy) != nil)
         #expect(pasteboard.string(forType: .string) == "copied")
         #expect(pasteboard.pasteboardItems?.first?.types == [.string])
     }
@@ -614,7 +614,7 @@ struct TextInserterTestsClipboard {
         let old = try #require(await read())
         #expect(old.items.isEmpty)
         let clipboard = SystemClipboard(pasteboard: pasteboard)
-        _ = clipboard.write("spoken", temporary: true)
+        _ = clipboard.write("spoken", as: .temporary)
         #expect(clipboard.restore(old))
         #expect(pasteboard.pasteboardItems?.isEmpty == true)
     }
