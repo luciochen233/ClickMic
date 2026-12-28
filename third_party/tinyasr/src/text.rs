@@ -49,7 +49,7 @@ pub fn words(pieces: &[String], tk: &[Token], t0: f64) -> Vec<W> {
 }
 
 /// A letter of a script written without spaces between words: Thai, Lao, Myanmar, Khmer, and [`wide`] without Hangul.
-fn unspaced(c: char) -> bool {
+pub fn unspaced(c: char) -> bool {
     let spaced = matches!(c, '\u{3130}'..='\u{318F}' | '\u{A960}'..='\u{A97F}' | '\u{AC00}'..='\u{D7FF}');
     c.is_alphabetic() && (matches!(c, '\u{0E00}'..='\u{0EFF}' | '\u{1000}'..='\u{109F}' | '\u{1780}'..='\u{17FF}') || wide(c) && !spaced)
 }
