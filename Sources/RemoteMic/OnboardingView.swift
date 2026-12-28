@@ -4451,7 +4451,7 @@ struct OnboardingView: View {
             }
         }
         if settings.onboardingStep == .complete {
-            model.completeOnboarding()
+            model.completeOnboarding(opening: languageIsMissing ? .voiceTyping : nil)
             return
         }
         if let next = path.next(after: settings.onboardingStep) {

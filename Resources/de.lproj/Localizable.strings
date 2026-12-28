@@ -1399,8 +1399,8 @@
 "onboarding.voice_test.waiting_text" = "Stimme empfangen. Wartet auf den Text …";
 /* Waiting for you to speak… */
 "onboarding.voice_test.waiting_voice" = "Wartet darauf, dass du sprichst …";
-/* Works right away. You only have to add your language. */
-"onboarding.voice_tool.built_in.detail" = "Funktioniert sofort. Du musst nur deine Sprache hinzufügen.";
+/* You need no other app. Just add your language. */
+"onboarding.voice_tool.built_in.detail" = "Ohne andere App. Füge nur deine Sprache hinzu.";
 /* ClickMic */
 "onboarding.voice_tool.built_in.title" = "ClickMic";
 /* You can change this later on the Voice Typing page. */

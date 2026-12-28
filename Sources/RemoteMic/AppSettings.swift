@@ -1968,12 +1968,12 @@ final class AppSettings: ObservableObject {
         AppLogger.shared.write("ONBOARDING BINDING discarded reason=trial_not_verified")
     }
 
-    func completeOnboarding() {
+    func completeOnboarding(opening destination: OnboardingReturnDestination? = nil) {
         recordFirstUseEvent(.completed, step: .complete)
         onboardingStep = .complete
         onboardingCompletedVersion = Self.currentOnboardingVersion
         onboardingRerunSnapshot = nil
-        lastOnboardingExitDestination = nil
+        lastOnboardingExitDestination = destination
     }
 
     func restartOnboarding(returnDestination: OnboardingReturnDestination = .settings) {

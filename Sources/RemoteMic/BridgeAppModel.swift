@@ -3325,8 +3325,8 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
         refreshVoiceKeyCompatibilityWarning()
     }
 
-    func completeOnboarding() {
-        settings.completeOnboarding()
+    func completeOnboarding(opening destination: OnboardingReturnDestination? = nil) {
+        settings.completeOnboarding(opening: destination)
     }
 
     /// 只切换遥控器鼠标定位圈的可见性；鼠标移动本身不受影响。

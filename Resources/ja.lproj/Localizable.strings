@@ -1399,8 +1399,8 @@
 "onboarding.voice_test.waiting_text" = "音声を受信しました。テキストを待っています…";
 /* Waiting for you to speak… */
 "onboarding.voice_test.waiting_voice" = "話し始めるのを待っています…";
-/* Works right away. You only have to add your language. */
-"onboarding.voice_tool.built_in.detail" = "すぐに使えます。話す言語を追加するだけです。";
+/* You need no other app. Just add your language. */
+"onboarding.voice_tool.built_in.detail" = "ほかのアプリは必要ありません。言語を追加するだけで使えます。";
 /* ClickMic */
 "onboarding.voice_tool.built_in.title" = "ClickMic";
 /* You can change this later on the Voice Typing page. */

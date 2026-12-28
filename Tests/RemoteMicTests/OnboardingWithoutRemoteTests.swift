@@ -552,6 +552,8 @@ struct OnboardingWithoutRemoteTests {
         fixture.probe.invoke("continue")
         #expect(fixture.settings.isOnboardingComplete)
         #expect(fixture.settings.voiceInputTool == .builtIn)
+        // The page where the language can be added opens next.
+        #expect(fixture.settings.lastOnboardingExitDestination == .voiceTyping)
     }
 
     @Test @MainActor func permissionsPageAsksOnlyForInputMonitoring() throws {

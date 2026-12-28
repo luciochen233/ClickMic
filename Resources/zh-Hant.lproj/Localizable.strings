@@ -1399,8 +1399,8 @@
 "onboarding.voice_test.waiting_text" = "已收到聲音，正在等待文字⋯";
 /* Waiting for you to speak… */
 "onboarding.voice_test.waiting_voice" = "正在等你說話⋯";
-/* Works right away. You only have to add your language. */
-"onboarding.voice_tool.built_in.detail" = "馬上就能用，只需要加入你說的語言。";
+/* You need no other app. Just add your language. */
+"onboarding.voice_tool.built_in.detail" = "不用安裝別的 App，加入語言就能用。";
 /* ClickMic */
 "onboarding.voice_tool.built_in.title" = "ClickMic";
 /* You can change this later on the Voice Typing page. */

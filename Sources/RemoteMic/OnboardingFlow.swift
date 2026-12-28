@@ -77,6 +77,8 @@ struct OnboardingPath: Equatable {
 enum OnboardingReturnDestination: String, Codable, Equatable {
     case settings
     case connection
+    /// The person finished the guide without a language, and adds one there.
+    case voiceTyping
 }
 
 /// 从主页面重新进入 Onboarding 前保存的正式向导状态。

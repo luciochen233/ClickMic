@@ -1400,7 +1400,7 @@
 /* Setup guide (voice test step), status under the text field before the person speaks. */
 "onboarding.voice_test.waiting_voice" = "Waiting for you to speak…";
 /* Setup guide (voice typing app step), hint in the choice ClickMic. The person adds a language from the list at the right. */
-"onboarding.voice_tool.built_in.detail" = "Works right away. You only have to add your language.";
+"onboarding.voice_tool.built_in.detail" = "You need no other app. Just add your language.";
 /* Setup guide (voice typing app step), choice, the first one. ClickMic’s own voice typing, without another app. Name of the app. */
 "onboarding.voice_tool.built_in.title" = "ClickMic";
 /* Setup guide (voice typing app step), hint under the page title. [quotes settings.section.voice_input] */

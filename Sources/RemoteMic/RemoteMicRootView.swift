@@ -72,6 +72,8 @@ struct RemoteMicRootView: View {
             return .about
         case .connection:
             return .connection
+        case .voiceTyping:
+            return .voiceInput
         case nil:
             return initialSettingsSection
         }
