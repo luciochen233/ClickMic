@@ -10,8 +10,8 @@ final class ScreenshotSpeechEngine: SpeechEngine, SpeechLanguageInstaller, @unch
 
         fileprivate var installed: [SpeechLanguage] {
             switch self {
-            case .empty: []
-            case .downloading, .error: [.french, .german]
+            case .empty, .downloading: []
+            case .error: [.french, .german]
             case .installed: [.english, .spanish, .brazilianPortuguese, .french, .german, .japanese]
             }
         }
@@ -23,8 +23,8 @@ final class ScreenshotSpeechEngine: SpeechEngine, SpeechLanguageInstaller, @unch
         /// The languages that are switched on.
         fileprivate var chosen: [SpeechLanguage] {
             switch self {
-            case .empty: []
-            case .downloading, .error: [.german]
+            case .empty, .downloading: []
+            case .error: [.german]
             case .installed: [.english, .german, .japanese]
             }
         }

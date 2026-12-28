@@ -54,6 +54,19 @@ struct ConnectionSummaryTests {
         }
     }
 
+    /// The buttons work without a language, speaking does not.
+    @Test func aMissingLanguageLeadsToThePageThatAddsIt() {
+        let summary = ConnectionSummary.connected(
+            .settled(.connected), isRecognized: true, isStreaming: false,
+            voiceButton: LocalizedMessage("voice_button.status.built_in_enabled"), voiceKeyWarning: nil,
+            hasPermissions: true, outputHasProblem: false, canRecoverVoice: false, needsLanguage: true
+        )
+        #expect(summary.title.key == "connection.summary.ready")
+        #expect(summary.detail?.key == "connection.summary.language_needed")
+        #expect(summary.fix == .openVoiceTyping)
+        #expect(connected(voiceButton: "voice_button.status.built_in_enabled").detail?.key == "connection.status.voice_ready")
+    }
+
     @Test func anUnrecognizedRemoteIsNeverPresentedAsWorking() {
         for status in [RemoteDeviceCardStatus.connected, .checking, .confirming] {
             let summary = connected(.settled(status), isRecognized: false)

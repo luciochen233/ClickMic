@@ -90,6 +90,11 @@ struct VoiceInputSettingsScreenshotFixture {
     let expandsHint: Bool
     let expandsInputSourceList: Bool
 
+    /// Nil outside of pictures.
+    static let isAccessibilityGranted: Bool? = ProcessInfo.processInfo
+        .environment["REMOTE_MIC_SETTINGS_SCREENSHOT_PERMISSIONS"]
+        .map { $0 == "all" || $0.split(separator: ",").contains("accessibility") }
+
     static var current: VoiceInputSettingsScreenshotFixture? {
         let environment = ProcessInfo.processInfo.environment
         let names = environment["REMOTE_MIC_SETTINGS_SCREENSHOT_INPUT_SOURCE_NAMES"]?

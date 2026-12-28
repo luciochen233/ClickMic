@@ -781,8 +781,11 @@ struct SettingsPageRegressionTests {
         // 模式在 Fn 点按关闭时禁用；Typeless 在 Fn 语音键下自动启用 Fn 点按，不显示重复开关。
         // Tools, keys and modes share one button, which is off while a voice session is running.
         #expect(voiceSource.contains("choiceButton(selected: selected, enabled: fnTapReadyForVoiceInput)"))
-        #expect(voiceSource.contains("let isEnabled = enabled && !model.isVoiceTriggerShortcutEditingBlocked"))
-        #expect(voiceSource.contains(".disabled(!isEnabled)"))
+        #expect(voiceSource.contains("isEnabled: enabled && !model.isVoiceTriggerShortcutEditingBlocked"))
+        let choiceSource = try String(
+            contentsOf: root.appendingPathComponent("Sources/RemoteMic/PageComponents.swift"), encoding: .utf8
+        )
+        #expect(choiceSource.contains(".disabled(!isEnabled)"))
         #expect(!voiceSource.contains("copySummary"))
         #expect(!voiceSource.contains("resetButton"))
 

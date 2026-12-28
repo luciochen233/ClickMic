@@ -7,7 +7,7 @@ struct ConnectionSummary: Equatable {
     enum Fix {
         case addRemote, openBluetoothSettings
         case connect, cancelConnect, find, cancelSearch
-        case recoverVoice, recheckVoiceKey, recheck, allowAccessibility, showPermissions
+        case recoverVoice, recheckVoiceKey, recheck, allowAccessibility, showPermissions, openVoiceTyping
     }
 
     let tone: Tone
@@ -36,7 +36,8 @@ struct ConnectionSummary: Equatable {
         voiceKeyWarning: VoiceKeyCompatibilityWarning?,
         hasPermissions: Bool,
         outputHasProblem: Bool,
-        canRecoverVoice: Bool
+        canRecoverVoice: Bool,
+        needsLanguage: Bool = false
     ) -> Self {
         if isStreaming { return Self(.good, "connection.status.voice_streaming") }
         if let voiceKeyWarning {
@@ -67,6 +68,10 @@ struct ConnectionSummary: Equatable {
         }
         guard display == .settled(.connected) else {
             return Self(.busy, "remote.card.status.connected", "connection.summary.checking")
+        }
+        // The buttons work. Speaking has to wait for a language.
+        if needsLanguage {
+            return Self(.good, "connection.summary.ready", "connection.summary.language_needed", .openVoiceTyping)
         }
         switch voiceButton.key {
         case "voice_button.status.preparing", "voice_button.status.waiting":

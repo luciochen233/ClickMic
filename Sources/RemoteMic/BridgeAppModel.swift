@@ -880,6 +880,12 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
 
     /// ClickMic turns speech into text itself, without another app.
     var usesBuiltInVoiceTyping: Bool { settings.voiceInputTool == .builtIn }
+    /// Only other apps listen to the virtual microphone. The backup microphone is there for them.
+    var needsVirtualMicrophone: Bool { !usesBuiltInVoiceTyping || settings.backupMicrophoneMode != .manual }
+    private var voiceButtonReadyKey: String {
+        usesBuiltInVoiceTyping
+            ? "voice_button.status.built_in_enabled" : "voice_button.status.\(settings.voiceKeyMode.rawValue)_enabled"
+    }
     /// The current voice session goes to ClickMic's own voice typing.
     private var builtInVoiceSessionActive = false
     private var builtInVoiceTypingWasUsed = false
@@ -3736,7 +3742,7 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
         if !isStreaming {
             voiceShortcutStatus = LocalizedMessage(
                 voiceMappingEnabled
-                    ? "voice_button.status.\(settings.voiceKeyMode.rawValue)_enabled"
+                    ? voiceButtonReadyKey
                     : "voice_button.status.waiting"
             )
         }
@@ -6544,13 +6550,14 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
 
         let voice: RemoteFunctionReadiness
         let voiceReason: String
-        if settings.selectedAudioDeviceUID.isEmpty {
+        let typesItself = usesBuiltInVoiceTyping
+        if !typesItself, settings.selectedAudioDeviceUID.isEmpty {
             voice = .failed
             voiceReason = "audio_selection_empty"
-        } else if audioStatus.key.contains("failed") || audioStatus.key.contains("unavailable") {
+        } else if !typesItself, audioStatus.key.contains("failed") || audioStatus.key.contains("unavailable") {
             voice = .failed
             voiceReason = "audio_status_error"
-        } else if !Self.canStartBluetoothVoice(
+        } else if !typesItself, !Self.canStartBluetoothVoice(
             mode: settings.voiceKeyMode, voiceFnTapModeEnabled: settings.voiceFnTapModeEnabled,
             isVoiceKeyNeutralized: voiceFunctionMapper.isVoiceKeyNeutralized
         ) {
@@ -6561,7 +6568,7 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
                 voice = .checking
                 voiceReason = "voice_key_mapping_checking"
             }
-        } else if audioStatus.key != "audio.output.current_format" && !isAudioOutputReady {
+        } else if !typesItself, audioStatus.key != "audio.output.current_format" && !isAudioOutputReady {
             voice = .unknown
             voiceReason = "audio_not_ready"
         } else if profile.bluetoothIdentifier == nil {
@@ -7928,7 +7935,7 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
         if !isStreaming {
             voiceShortcutStatus = LocalizedMessage(
                 applied
-                    ? "voice_button.status.\(settings.voiceKeyMode.rawValue)_enabled"
+                    ? voiceButtonReadyKey
                     : "voice_button.status.waiting"
             )
         }

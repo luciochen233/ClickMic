@@ -26,10 +26,35 @@ extension SpeechLanguage {
     }
 }
 
+extension LocalizationStore {
+    /// The size of a download, for example “38 MB”. Parts of a megabyte would only be noise.
+    func size(_ bytes: Int64) -> String {
+        let megabyte: Int64 = 1_000_000
+        let rounded = bytes < 10 * megabyte ? bytes : (bytes + megabyte / 2) / megabyte * megabyte
+        return rounded.formatted(.byteCount(style: .file).locale(locale))
+    }
+}
+
+extension LanguageInstallError {
+    /// What did not work and what to do.
+    func text(using localization: LocalizationStore) -> String {
+        switch self {
+        case .offline: return localization.text("voice_typing.language.error.offline")
+        case .server: return localization.text("voice_typing.language.error.server")
+        case .damaged: return localization.text("voice_typing.language.error.damaged")
+        case let .diskFull(bytes):
+            return String(format: localization.text("voice_typing.language.error.disk_full"), localization.size(bytes))
+        case .cancelled, .failed: return localization.text("voice_typing.language.error.failed")
+        }
+    }
+}
+
 /// Every language of a recognizer: add it, switch it on or off, remove it.
 struct VoiceTypingLanguageList: View {
     @ObservedObject var library: SpeechLanguageLibrary
     @ObservedObject var settings: AppSettings
+    /// Draws the eye to the first language as long as there is none.
+    var highlightsSuggestion = true
     @EnvironmentObject private var localization: LocalizationStore
     @State private var languageToRemove: SpeechLanguage?
 
@@ -40,7 +65,10 @@ struct VoiceTypingLanguageList: View {
                     .filter { library.states[$0] != .unsupported }
                 ForEach(languages) { language in
                     if language != languages.first { Divider() }
-                    row(language, isSuggested: language == languages.first && library.installed.isEmpty)
+                    row(
+                        language,
+                        isSuggested: highlightsSuggestion && language == languages.first && library.installed.isEmpty
+                    )
                 }
             }
             Text(localization.text(library.engine.id.textKey("download")))
@@ -89,10 +117,13 @@ struct VoiceTypingLanguageList: View {
                 }
                 .accessibilityElement(children: .combine)
                 if let error = library.errors[language] {
-                    Text(errorText(error, of: language))
-                        .font(.system(size: 12))
-                        .foregroundStyle(.orange)
-                        .fixedSize(horizontal: false, vertical: true)
+                    HStack(alignment: .firstTextBaseline, spacing: 5) {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .foregroundStyle(.orange)
+                            .accessibilityHidden(true)
+                        Text(errorText(error, of: language)).fixedSize(horizontal: false, vertical: true)
+                    }
+                    .font(.system(size: 12))
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -124,18 +155,22 @@ struct VoiceTypingLanguageList: View {
             case .installed:
                 HStack(spacing: 10) {
                     iconButton("trash", title: text("voice_typing.language.remove", name)) { languageToRemove = language }
-                    onOffSwitch(language)
+                    if library.engine.features.detectsLanguage {
+                        onOffSwitch(language)
+                    } else {
+                        useButton(language)
+                    }
                 }
             case let .notInstalled(bytes):
                 HStack(spacing: 10) {
-                    if let bytes { note(bytes.formatted(.byteCount(style: .file).locale(localization.locale))) }
+                    if let bytes { note(localization.size(bytes)) }
                     Button(localization.text(library.errors[language] == nil
                         ? "voice_typing.language.add" : "voice_typing.language.retry")) {
                         library.install(language)
                     }
                     .compatibilityButtonStyle(isSuggested ? .prominent : .standard)
                     .fixedSize()
-                    .accessibilityLabel(text("voice_typing.language.add.label", name))
+                    .accessibilityLabel(text("voice_typing.language.add.named", name))
                 }
             case .unsupported, nil:
                 EmptyView()
@@ -171,19 +206,27 @@ struct VoiceTypingLanguageList: View {
         .accessibilityLabel(name(of: language))
     }
 
-    private func errorText(_ error: LanguageInstallError, of language: SpeechLanguage) -> String {
-        if library.isInstalled(language) { return localization.text("voice_typing.language.error.remove") }
-        switch error {
-        case .offline: return localization.text("voice_typing.language.error.offline")
-        case .server: return localization.text("voice_typing.language.error.server")
-        case .damaged: return localization.text("voice_typing.language.error.damaged")
-        case let .diskFull(bytes):
-            return text(
-                "voice_typing.language.error.disk_full",
-                bytes.formatted(.byteCount(style: .file).locale(localization.locale))
-            )
-        case .cancelled, .failed: return localization.text("voice_typing.language.error.failed")
+    /// A recognizer that cannot tell languages apart uses one of them.
+    private func useButton(_ language: SpeechLanguage) -> some View {
+        let isUsed = settings.voiceTyping.languages.first(where: library.isInstalled) == language
+        return Button {
+            settings.voiceTyping.languages.removeAll { $0 == language }
+            settings.voiceTyping.languages.insert(language, at: 0)
+        } label: {
+            Image(systemName: isUsed ? "checkmark.circle.fill" : "circle")
+                .font(.system(size: 17))
+                .foregroundStyle(isUsed ? Color.accentColor : Color.secondary)
+                .frame(width: 28, height: 24)
+                .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
+        .accessibilityLabel(name(of: language))
+        .accessibilityAddTraits(isUsed ? .isSelected : [])
+    }
+
+    private func errorText(_ error: LanguageInstallError, of language: SpeechLanguage) -> String {
+        library.isInstalled(language)
+            ? localization.text("voice_typing.language.error.remove") : error.text(using: localization)
     }
 }
 
