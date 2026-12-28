@@ -20,7 +20,7 @@ ClickMic is free and open source, and works without an account. Your voice, text
 
 ## What it does
 
-- **Voice typing.** Speak in any app. The text appears while you speak, or after each pause. If you add several languages, ClickMic notices which one you are speaking. [How to start](#start-voice-typing)
+- **Voice typing.** Speak in any app. You see the text at the bottom of the screen while you speak, or after each pause. When you release the button, it goes into the text field. If you add several languages, ClickMic notices which one you are speaking. [How to start](#start-voice-typing)
 - **Your own words.** Add names and special words, and enter what ClickMic should correct.
 - **Other voice typing apps.** You can keep using Typeless, Vokie or another app. ClickMic then sends it the remote's voice through a [virtual microphone](#virtual-microphone).
 - **Mac microphone.** Speak without the remote, with any microphone of your Mac.
@@ -124,7 +124,7 @@ The downloads have no certificate either, but they do not rely on the app ID, so
 
 1. On ClickMic's Voice Typing page, choose **ClickMic** under **Your voice typing app**.
 2. Click **Add** next to each language you speak.
-3. Click a text field in any app, hold the voice button on the remote and speak. Release it when you are done.
+3. Click a text field in any app, hold the voice button on the remote and speak. When you release it, the text goes into the text field.
 
 The setup guide does the first two steps with you.
 
@@ -143,7 +143,7 @@ Under **How the Text Appears**, choose what suits you:
 - **While you speak:** you see every word at once. The last words can still change.
 - **After each pause:** the text appears when you are quiet for a moment, usually with fewer mistakes.
 
-Under **Names and Special Words**, add words that ClickMic should know, such as names. If it keeps writing one of them wrong, enter the wrong spelling too, and ClickMic replaces it.
+Under **Names and Special Words**, add words that ClickMic should know. If it often writes one of them wrong, enter the wrong spelling too, and ClickMic replaces it.
 
 ## Virtual microphone
 
