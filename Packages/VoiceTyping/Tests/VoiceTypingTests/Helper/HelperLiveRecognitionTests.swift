@@ -65,7 +65,7 @@ import Testing
         live.append(SpeechAudio(samples: [1]))
         live.finish()
         live.cancel()
-        let time = try await seconds { for try await _ in live.updates {} }
+        let time = try await FakeHelper.seconds { for try await _ in live.updates {} }
         #expect(time < 1)
     }
 

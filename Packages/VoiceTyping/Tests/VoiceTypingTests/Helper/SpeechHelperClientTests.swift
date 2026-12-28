@@ -38,7 +38,7 @@ import Testing
         live.finish()
         for try await _ in live.updates {}
         // Free again. The release comes a moment after the end of the stream.
-        #expect(await eventually {
+        #expect(await FakeHelper.eventually {
             _ = try? await client.load(FakeHelper.model("c"))
             _ = try? await client.load(FakeHelper.model("d"))
             _ = try? await client.load(FakeHelper.model("b"))

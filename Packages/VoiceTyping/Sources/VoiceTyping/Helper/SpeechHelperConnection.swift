@@ -163,11 +163,17 @@ package final class SpeechHelperConnection: @unchecked Sendable {
 
     // MARK: - The end
 
-    /// Asks the helper to end after the requests it already has, and stops it if it takes too long.
+    /// Lets the helper answer the requests it already has and then end, and stops it if it takes too long.
     package func close(within seconds: TimeInterval) {
         state.withLockUnchecked { $0.isClosed = true }
-        writing.async { [self] in closeInput() }
+        closeInputIfDone()
         reading.asyncAfter(deadline: .now() + seconds) { [weak self] in self?.kill() }
+    }
+
+    /// The helper ends when its input does, also in the middle of a request.
+    private func closeInputIfDone() {
+        let isDone = state.withLockUnchecked { $0.isClosed && $0.waiting.isEmpty }
+        if isDone { writing.async { [self] in closeInput() } }
     }
 
     /// Stops a helper that is of no use.
@@ -214,7 +220,7 @@ package final class SpeechHelperConnection: @unchecked Sendable {
             log("The speech helper ended with \(reason) \(process.terminationStatus)")
         }
         failEverything(isFailure: !wasAsked)
-        writing.async { [self] in closeInput() }
+        closeInputIfDone()
         let waiters = state.withLockUnchecked { state in
             state.hasExited = true
             defer { state.exitWaiters = [] }
@@ -275,6 +281,7 @@ package final class SpeechHelperConnection: @unchecked Sendable {
             state.withLockUnchecked { $0.hasWorked = true }
         }
         waiting.completion(result)
+        closeInputIfDone()
     }
 
     private func take(_ id: Int) -> Waiting? {

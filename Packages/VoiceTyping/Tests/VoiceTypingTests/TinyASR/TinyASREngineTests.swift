@@ -140,7 +140,7 @@ import Testing
         let second = try await setup.report(.english)
         #expect(second.history == ["load tinyasr-en-es-it-pt"])
         await setup.engine.unload()
-        #expect(!processExists(second.pid))
+        #expect(!FakeHelper.processExists(second.pid))
         #expect(try await setup.report(.english).pid != second.pid)
     }
 }

@@ -26,16 +26,16 @@ import Testing
     }
 
     @Test func linesThatAreNoAnswersAreSkippedAndNotLogged() async throws {
-        let log = TestLog()
+        let log = FakeHelper.Log()
         #expect(try await FakeHelper.client(log: log).report("garbage").samples == [1])
         #expect(log.lines.contains("The speech helper sent 7 bytes that are not an answer"))
         #expect(!log.lines.contains { $0.contains("json") })
     }
 
     @Test func messagesOfTheHelperAreLogged() async throws {
-        let log = TestLog()
+        let log = FakeHelper.Log()
         try await FakeHelper.client(log: log).load(FakeHelper.model("a"))
-        #expect(await eventually { log.lines.contains("Speech helper: ready for tests") })
+        #expect(await FakeHelper.eventually { log.lines.contains("Speech helper: ready for tests") })
         #expect(log.lines.contains("Speech helper fake 1 is running"))
     }
 
@@ -54,7 +54,7 @@ import Testing
         try await Task.sleep(nanoseconds: 50_000_000)
         // These two wait behind it.
         let others = [Task { try await client.report() }, Task { try await client.report() }]
-        let time = await seconds {
+        let time = await FakeHelper.seconds {
             for call in [crash] + others {
                 await #expect(throws: SpeechEngineError.engineStopped) { try await call.value }
             }
@@ -63,7 +63,7 @@ import Testing
         let second = try await client.report()
         #expect(second.pid != first.pid)
         #expect(second.history == ["load a"])
-        #expect(!processExists(first.pid))
+        #expect(!FakeHelper.processExists(first.pid))
     }
 
     @Test func aDeadHelperIsCleanedUp() async throws {
@@ -71,13 +71,13 @@ import Testing
         kill(connection.processID, SIGKILL)
         await connection.waitForExit()
         #expect(!connection.isUsable)
-        #expect(!processExists(connection.processID))
+        #expect(!FakeHelper.processExists(connection.processID))
     }
 
     /// The write fails, and must not end the app with SIGPIPE.
     @Test func aHelperThatStopsListeningIsReplaced() async throws {
         let connection = try await FakeHelper.connection(["--deaf"])
-        let time = await seconds {
+        let time = await FakeHelper.seconds {
             await #expect(throws: SpeechEngineError.engineStopped) {
                 try await connection.answer(to: SpeechHelperRequest(.unload, model: "a"), timeout: 10)
             }
@@ -87,7 +87,7 @@ import Testing
     }
 
     @Test func aHelperThatDiesAgainAndAgainIsStartedLessOften() async throws {
-        let log = TestLog()
+        let log = FakeHelper.Log()
         let process = FakeHelper.process(["--crash-on", "hello"], log: log)
         func starts() -> Int { log.lines.filter { $0.contains("ended with signal 9") }.count }
         for expected in [1, 2] {
@@ -95,14 +95,14 @@ import Testing
             #expect(starts() == expected)
         }
         // The third start has to wait, and the calls until then fail at once.
-        let time = await seconds {
+        let time = await FakeHelper.seconds {
             for _ in 0..<20 {
                 await #expect(throws: SpeechEngineError.engineStopped) { try await process.connection() }
             }
         }
         #expect(time < 0.2)
         #expect(starts() == 2)
-        #expect(await eventually {
+        #expect(await FakeHelper.eventually {
             _ = try? await process.connection()
             return starts() == 3
         })
@@ -132,7 +132,7 @@ import Testing
     @Test func aHelperThatDoesNotAnswerIsReplaced() async throws {
         var timing = FakeHelper.timing
         timing.answer = 0.3
-        let log = TestLog()
+        let log = FakeHelper.Log()
         let client = FakeHelper.client(timing: timing, log: log)
         let first = try await client.report()
         let waiting = Task {
@@ -143,7 +143,7 @@ import Testing
         await #expect(throws: SpeechEngineError.engineStopped) { try await waiting.value }
         #expect(log.lines.contains("The speech helper did not answer to transcribe in time and is stopped"))
         #expect(try await client.report().pid != first.pid)
-        #expect(await eventually { !processExists(first.pid) })
+        #expect(await FakeHelper.eventually { !FakeHelper.processExists(first.pid) })
     }
 
     @Test func aHelperThatDoesNotSayHelloTimesOut() async throws {
@@ -158,14 +158,14 @@ import Testing
         let connection = try await FakeHelper.connection(["--hang-on", "live.cancel"])
         connection.send(SpeechHelperRequest(.liveCancel, session: 1))
         let sound = SpeechAudio(samples: Array(repeating: 1, count: 100_000))
-        let time = await seconds {
+        let time = await FakeHelper.seconds {
             for _ in 0..<30 { connection.send(SpeechHelperRequest(.liveAudio, session: 1), audio: sound) }
         }
         #expect(time < 0.5)
         // The helper still has not read anything, and ends all the same.
         connection.close(within: 0.1)
         await connection.waitForExit()
-        #expect(!processExists(connection.processID))
+        #expect(!FakeHelper.processExists(connection.processID))
     }
 
     @Test func aCancelledCallReturnsAtOnce() async throws {
@@ -181,13 +181,13 @@ import Testing
     // MARK: - The end
 
     @Test func closingWaitsForTheAnswersThatAreOnTheirWay() async throws {
-        let log = TestLog()
+        let log = FakeHelper.Log()
         let client = FakeHelper.client(log: log)
         let first = try await client.report()
         async let last = client.report("slow")
         try await Task.sleep(nanoseconds: 100_000_000)
         await client.stop()
-        #expect(!processExists(first.pid))
+        #expect(!FakeHelper.processExists(first.pid))
         #expect(try await last.pid == first.pid)
         // It ended by itself, because its input was closed.
         #expect(!log.lines.contains { $0.contains("ended with") })
@@ -208,15 +208,15 @@ import Testing
             arguments.forEach { free($0) }
         }
         // If its input stayed open, it would have to be killed after two seconds.
-        #expect(await seconds { await client.stop() } < 1.5)
-        #expect(!processExists(report.pid))
+        #expect(await FakeHelper.seconds { await client.stop() } < 1.5)
+        #expect(!FakeHelper.processExists(report.pid))
     }
 
     @Test func theHelperEndsWithItsOwner() async throws {
         var client: SpeechHelperClient? = FakeHelper.client()
         let id = try #require(try await client?.report().pid)
         client = nil
-        #expect(await eventually { !processExists(id) })
+        #expect(await FakeHelper.eventually { !FakeHelper.processExists(id) })
     }
 
     @Test func theHelperEndsWhenTheAppCrashes() async throws {
@@ -228,8 +228,8 @@ import Testing
         try app.run()
         let line = String(decoding: output.fileHandleForReading.availableData, as: UTF8.self)
         let helper = try #require(Int32(line.trimmingCharacters(in: .whitespacesAndNewlines)))
-        #expect(processExists(helper))
+        #expect(FakeHelper.processExists(helper))
         kill(app.processIdentifier, SIGKILL)
-        #expect(await eventually { !processExists(helper) })
+        #expect(await FakeHelper.eventually { !FakeHelper.processExists(helper) })
     }
 }

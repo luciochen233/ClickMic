@@ -18,7 +18,7 @@ enum FakeHelper {
     }()
 
     static func process(
-        _ arguments: [String] = [], timing: SpeechHelperTiming = timing, log: TestLog = TestLog()
+        _ arguments: [String] = [], timing: SpeechHelperTiming = timing, log: Log = Log()
     ) -> SpeechHelperProcess {
         SpeechHelperProcess(program: program, arguments: arguments, timing: timing, log: { log.add($0) })
     }
@@ -31,7 +31,7 @@ enum FakeHelper {
     }
 
     static func client(
-        _ arguments: [String] = [], timing: SpeechHelperTiming = timing, log: TestLog = TestLog()
+        _ arguments: [String] = [], timing: SpeechHelperTiming = timing, log: Log = Log()
     ) -> SpeechHelperClient {
         SpeechHelperClient(process: process(arguments, timing: timing, log: log), threads: 3, mostModels: 3)
     }
@@ -52,6 +52,32 @@ enum FakeHelper {
         var leakedFiles: [Int32]
         init(_ text: String) throws { self = try JSONDecoder().decode(Self.self, from: Data(text.utf8)) }
     }
+
+    // MARK: - Tools
+
+    final class Log: Sendable {
+        private let storage = OSAllocatedUnfairLock(initialState: [String]())
+        var lines: [String] { storage.withLock { $0 } }
+        func add(_ line: String) { storage.withLock { $0.append(line) } }
+    }
+
+    /// Waits until something is true, at most five seconds.
+    static func eventually(_ condition: () async -> Bool) async -> Bool {
+        for _ in 0..<500 {
+            if await condition() { return true }
+            try? await Task.sleep(nanoseconds: 10_000_000)
+        }
+        return await condition()
+    }
+
+    /// Also true for a dead process that nobody has cleaned up.
+    static func processExists(_ id: Int32) -> Bool { kill(id, 0) == 0 }
+
+    static func seconds(_ work: () async throws -> Void) async rethrows -> Double {
+        let start = DispatchTime.now()
+        try await work()
+        return Double(DispatchTime.now().uptimeNanoseconds - start.uptimeNanoseconds) / 1e9
+    }
 }
 
 extension SpeechHelperClient {
@@ -59,28 +85,4 @@ extension SpeechHelperClient {
         try FakeHelper.Report(await transcribe(
             SpeechAudio(samples: samples), language: "en", hotWords: order, model: FakeHelper.model(model)).text)
     }
-}
-
-final class TestLog: Sendable {
-    private let storage = OSAllocatedUnfairLock(initialState: [String]())
-    var lines: [String] { storage.withLock { $0 } }
-    func add(_ line: String) { storage.withLock { $0.append(line) } }
-}
-
-/// Waits until something is true, at most five seconds.
-func eventually(_ condition: () async -> Bool) async -> Bool {
-    for _ in 0..<500 {
-        if await condition() { return true }
-        try? await Task.sleep(nanoseconds: 10_000_000)
-    }
-    return await condition()
-}
-
-/// Also true for a dead process that nobody has cleaned up.
-func processExists(_ id: Int32) -> Bool { kill(id, 0) == 0 }
-
-func seconds(_ work: () async throws -> Void) async rethrows -> Double {
-    let start = DispatchTime.now()
-    try await work()
-    return Double(DispatchTime.now().uptimeNanoseconds - start.uptimeNanoseconds) / 1e9
 }

@@ -1,5 +1,6 @@
 import Darwin
 import Foundation
+import os
 import VoiceTyping
 
 // Speaks docs/speech-helper-protocol.md for the tests, without recognizing anything.
@@ -47,6 +48,17 @@ private struct Report: Encodable {
     var leakedFiles: [Int32]
 }
 
+private let isHanging = OSAllocatedUnfairLock(initialState: false)
+
+/// Like a real helper, it ends when its input does, also in the middle of a request.
+private func endWithInput() {
+    Thread.detachNewThread {
+        var input = pollfd(fd: STDIN_FILENO, events: 0, revents: 0)
+        while poll(&input, 1, -1) >= 0, input.revents & Int16(POLLHUP) == 0 {}
+        if !isHanging.withLock({ $0 }) { exit(0) }
+    }
+}
+
 private struct Helper {
     var crashOn: String?
     var hangOn: String?
@@ -65,6 +77,7 @@ private struct Helper {
 
     mutating func run() {
         FileHandle.standardError.write(Data("ready for tests\n".utf8))
+        if !isDeaf { endWithInput() }
         while let lengths = readExactly(8) {
             let numbers = lengths.withUnsafeBytes { [$0.loadUnaligned(as: UInt32.self),
                                                      $0.loadUnaligned(fromByteOffset: 4, as: UInt32.self)] }
@@ -196,6 +209,7 @@ private struct Helper {
 
     /// Reads nothing and answers nothing any more.
     private func hang() -> Never {
+        isHanging.withLock { $0 = true }
         while true { pause() }
     }
 }
