@@ -4337,6 +4337,20 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
         )
     }
 
+    /// The setup guide changed the tool in the settings. What the voice button does for another app
+    /// follows when the person goes on to the next page.
+    func applyVoiceToolChosenInGuide(insteadOf previousTool: VoiceInputTool) {
+        let usedBuiltIn = previousTool == .builtIn
+        guard usedBuiltIn != usesBuiltInVoiceTyping else { return }
+        if usesBuiltInVoiceTyping {
+            applyVoiceInputToolRuntime(.builtIn)
+        } else {
+            applyHIDSettings()
+            onMain { self.builtInVoiceTyping.shutDown() }
+        }
+        applyAudioSettings(reason: "onboarding_voice_tool_change")
+    }
+
     func setVoiceInputMode(_ mode: VoiceInputMode) {
         guard settings.voiceInputTool.requiresFunctionTap else { return }
         guard !isVoiceTriggerShortcutEditingBlocked else {

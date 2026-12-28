@@ -2,6 +2,7 @@ import AppKit
 import Combine
 import CoreBluetooth
 import SwiftUI
+import VoiceTyping
 
 private struct OnboardingInputMethodGuideStep: Identifiable {
     struct ScreenshotItem: Identifiable {
@@ -98,7 +99,8 @@ enum OnboardingProblemPolicy {
             return !hasSupportedAudioDevice
         case .audioSelectedDeviceMissing, .audioOutputNotReady,
              .voiceNoSamples, .voiceManualInput, .voiceInputTargetNotReady, .voiceInputTargetFocusLost,
-             .voiceAudioDeliveryFailed, .voiceExternalToolNoCommit, .completeRuntimeRegressed:
+             .voiceAudioDeliveryFailed, .voiceExternalToolNoCommit, .voiceNoLanguage, .voiceTypingFailed,
+             .voiceNoText, .completeRuntimeRegressed:
             return true
         }
     }
@@ -350,6 +352,11 @@ struct OnboardingView: View {
     @State private var secureInputWaitStartedAtUptime: TimeInterval?
     @State private var lastLoggedSecureInputState: Bool?
     @State private var isPermissionQueryPending = false
+    @State private var permissionsAreKnown = false
+    /// Languages of ClickMic's own voice typing. The library is not observed, because it also
+    /// reports every step of a download.
+    @State private var installedLanguages = Set<SpeechLanguage>()
+    @State private var isDownloadingLanguage = false
 
     // 权限轮询降频不改变运行状态检查的响应周期。
     private let runtimeRefreshTimer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
@@ -478,8 +485,10 @@ struct OnboardingView: View {
             .onReceive(runtimeRefreshTimer) { _ in
                 refreshSecureInputState()
                 if settings.onboardingStep == .voiceTool {
-                    refreshSystemFunctionKeyUsage()
                     refreshInputSourceState()
+                }
+                if settings.onboardingStep == .audio {
+                    refreshSystemFunctionKeyUsage()
                 }
                 if settings.onboardingStep == .voiceTest {
                     refreshSelectedVoiceToolRuntimeState()
@@ -495,7 +504,6 @@ struct OnboardingView: View {
             switch settings.onboardingStep {
             case .voiceTool:
                 refreshVoiceToolAvailability()
-                refreshSystemFunctionKeyUsage()
                 refreshInputSourceState()
             case .voiceTest:
                 refreshInputSourceState()
@@ -505,11 +513,13 @@ struct OnboardingView: View {
             case .remote:
                 prepareSelectedControlConnection()
             case .audio:
+                refreshSystemFunctionKeyUsage()
                 model.refreshAudioDevices()
                 if audioOutputSelected {
                     model.prepareOnboardingAudioOutput(reason: "onboarding_audio_became_active")
                 }
             case .complete:
+                refreshSystemFunctionKeyUsage()
                 prepareSelectedControlConnection()
                 model.refreshAudioDevices()
             default:
@@ -584,6 +594,17 @@ struct OnboardingView: View {
                 )
             }
         }
+        .onReceive(languageStates) { states in
+            let installed = Set(states.filter { if case .installed = $0.value { true } else { false } }.keys)
+            let isDownloading = states.values.contains { if case .installing = $0 { true } else { false } }
+            if installedLanguages != installed { installedLanguages = installed }
+            if isDownloadingLanguage != isDownloading { isDownloadingLanguage = isDownloading }
+        }
+        .onReceive(model.builtInVoiceTyping.$problem) { problem in
+            guard settings.onboardingStep == .voiceTest, voiceAttempt.phase == .awaitingTranscript,
+                  let result = builtInFailure(problem) else { return }
+            finishVoiceAttempt(result: result)
+        }
         .onChange(of: settings.onboardingStep) { step in
             prepareForStep(step)
         }
@@ -648,7 +669,7 @@ struct OnboardingView: View {
                   voiceSessionEnded,
                   !manualTranscriptInputObserved else { return }
             refreshVoiceAttemptObservableState(atDeadline: false)
-            if voiceAttempt.audioDelivery.result == .deliveredToSelectedDevice {
+            if voiceAttempt.audioDelivery.result.isDelivered {
                 finishVoiceAttempt(result: .passed)
             } else {
                 scheduleVoiceCompletionEvaluation(attemptID: voiceAttempt.attemptID)
@@ -795,6 +816,8 @@ struct OnboardingView: View {
         switch settings.onboardingStep {
         case .voiceTool:
             return voiceToolContinueHint
+        case .audio where onboardingAudioReady:
+            return localization.text("onboarding.voice_tool.guide.continue_hint")
         case .voiceTest where verifiedTranscriptionAppeared && !voiceTestChecklistCompleted:
             return localization.text("onboarding.voice_test.configuration.detail")
         default:
@@ -949,8 +972,45 @@ struct OnboardingView: View {
                 }
             }
 
+            if asksForAccessibilityWithTool {
+                ContentCard { accessibilityPermissionRow }
+            }
             if settings.onboardingVoiceTool == .other {
                 automaticInputSourceSection
+            }
+        }
+    }
+
+    /// Without a remote only ClickMic's own voice typing needs this permission. Someone who picks it
+    /// in place of another app has passed the page for permissions already.
+    private var asksForAccessibilityWithTool: Bool {
+        settings.onboardingVoiceTool == .builtIn && permissionsAreKnown && !accessibilityGranted
+    }
+
+    /// The languages belong to ClickMic as the numbered steps belong to another app.
+    private func languageGuide(_ library: SpeechLanguageLibrary) -> some View {
+        ContentCard {
+            VStack(alignment: .leading, spacing: 12) {
+                CardHeading(
+                    title: localization.text("onboarding.voice_tool.languages.title"),
+                    detail: localization.text("onboarding.voice_tool.languages.detail")
+                )
+                VoiceTypingLanguageList(library: library, settings: settings)
+                if !hasLanguage {
+                    Divider()
+                    HStack(spacing: 12) {
+                        Text(verbatim: localization.text("onboarding.voice_tool.languages.skip.detail"))
+                            .font(.system(size: 12))
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        onboardingActionButton(id: "voice-tool.languages.skip", action: continueWithoutLanguage) {
+                            Text(verbatim: localization.text("onboarding.voice_tool.languages.skip"))
+                        }
+                        .buttonStyle(.bordered)
+                        .disabled(!accessibilityGranted)
+                    }
+                }
             }
         }
     }
@@ -1036,6 +1096,7 @@ struct OnboardingView: View {
         title: String,
         detail: String? = nil,
         note: String? = nil,
+        badge: String? = nil,
         isSelected: Bool,
         action: @escaping () -> Void,
         @ViewBuilder leading: () -> Leading
@@ -1045,8 +1106,18 @@ struct OnboardingView: View {
             HStack(alignment: .center, spacing: 12) {
                 leading
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(verbatim: title)
-                        .font(.system(size: 13, weight: .medium))
+                    HStack(spacing: 8) {
+                        Text(verbatim: title)
+                            .font(.system(size: 13, weight: .medium))
+                        if let badge {
+                            Text(verbatim: badge)
+                                .font(.system(size: 11, weight: .medium))
+                                .foregroundStyle(Color.accentColor)
+                                .padding(.horizontal, 7)
+                                .padding(.vertical, 2)
+                                .background(Color.accentColor.opacity(0.12), in: Capsule())
+                        }
+                    }
                     if let detail {
                         Text(verbatim: detail)
                             .font(.system(size: 12))
@@ -1094,6 +1165,7 @@ struct OnboardingView: View {
                 note: voiceToolAvailability[tool] == .notInstalled
                     ? localization.text("onboarding.voice_tool.status.not_installed")
                     : nil,
+                badge: tool == .builtIn ? localization.text("onboarding.voice_tool.recommended") : nil,
                 isSelected: isSelected,
                 action: { selectVoiceTool(tool) }
             ) {
@@ -1285,12 +1357,18 @@ struct OnboardingView: View {
         automaticInputSourceWarningText == nil
     }
 
-    private var voiceToolContinueHint: String {
-        if settings.onboardingVoiceTool == .other,
-           !automaticInputSourceConfigurationValid {
+    private var voiceToolContinueHint: String? {
+        switch settings.onboardingVoiceTool {
+        case .builtIn:
+            if asksForAccessibilityWithTool { return nil }
+            return localization.text(isDownloadingLanguage && !hasLanguage
+                ? "onboarding.voice_tool.languages.downloading_hint"
+                : "onboarding.voice_tool.languages.continue_hint")
+        case .other:
             return localization.text("onboarding.voice_tool.guide.input_source_hint")
+        case .unselected, .typeless, .vokie:
+            return nil
         }
-        return localization.text("onboarding.voice_tool.guide.continue_hint")
     }
 
     private var automaticInputSourceAccessibilityStatus: String {
@@ -1621,7 +1699,8 @@ struct OnboardingView: View {
     private var permissionsContent: some View {
         VStack(alignment: .leading, spacing: OnboardingStyle.pageSpacing) {
             onboardingPageHeader(
-                usesNoRemote ? "onboarding.permissions.no_remote.title" : "onboarding.permissions.title",
+                !usesNoRemote ? "onboarding.permissions.title" : requiredPermissions.accessibility
+                    ? "onboarding.permissions.no_remote.built_in.title" : "onboarding.permissions.no_remote.title",
                 detail: localization.text(usesNoRemote
                     ? "onboarding.permissions.no_remote.detail"
                     : "onboarding.permissions.detail")
@@ -1656,19 +1735,30 @@ struct OnboardingView: View {
                     }
                     if requiredPermissions.accessibility {
                         Divider()
-                        permissionRow(
-                            id: "permission.accessibility",
-                            icon: "hand.point.up.left",
-                            titleKey: "permission.accessibility.title",
-                            detailKey: "onboarding.permissions.accessibility.detail",
-                            granted: accessibilityGranted,
-                            isNext: failureReason == .accessibilityPermissionDenied,
-                            action: requestAccessibilityPermission
-                        )
+                        accessibilityPermissionRow
                     }
                 }
             }
         }
+    }
+
+    private var accessibilityPermissionRow: some View {
+        permissionRow(
+            id: "permission.accessibility",
+            icon: "hand.point.up.left",
+            titleKey: "permission.accessibility.title",
+            detailKey: accessibilityPurposeKey,
+            granted: accessibilityGranted,
+            isNext: settings.onboardingStep == .voiceTool || failureReason == .accessibilityPermissionDenied,
+            action: requestAccessibilityPermission
+        )
+    }
+
+    private var accessibilityPurposeKey: String {
+        guard guideVoiceTool == .builtIn else { return "onboarding.permissions.accessibility.detail" }
+        return usesNoRemote
+            ? "onboarding.permissions.accessibility.built_in.no_remote.detail"
+            : "onboarding.permissions.accessibility.built_in.detail"
     }
 
     private var physicalRemoteContent: some View {
@@ -1867,18 +1957,14 @@ struct OnboardingView: View {
         VStack(alignment: .leading, spacing: OnboardingStyle.pageSpacing) {
             onboardingPageHeader("onboarding.voice_test.title", detail: voiceGestureInstruction)
 
-            // 「音频输出设备」是这一侧的状态，不是在语音工具里要核对的东西，所以放在核对卡外面。
-            if !onboardingAudioReady {
-                externalToolAudioOutputRow
-            }
-
-            externalToolConfigurationConfirmationCard
+            if !usesBuiltIn { externalToolChecks }
 
             ContentCard {
                 VStack(alignment: .leading, spacing: 12) {
                     OnboardingTranscriptEditor(
                         text: $transcript,
-                        placeholder: localization.text("onboarding.voice_test.placeholder"),
+                        placeholder: localization.text(usesBuiltIn
+                            ? "onboarding.voice_test.built_in.placeholder" : "onboarding.voice_test.placeholder"),
                         focusRequest: transcriptFocusRequest,
                         isActive: settings.onboardingStep == .voiceTest,
                         commitRequest: transcriptCommitRequest,
@@ -1902,7 +1988,7 @@ struct OnboardingView: View {
                                 lineWidth: transcriptFirstResponder ? 1.5 : 1
                             )
                     }
-                    .frame(height: 80)
+                    .frame(height: usesBuiltIn ? 120 : 80)
 
                     if let failureReason {
                         problemContent(for: failureReason)
@@ -1912,12 +1998,27 @@ struct OnboardingView: View {
                 }
             }
 
-            moreOptions(
-                "onboarding.voice_test.volume.title",
-                summary: localization.percent(Int(settings.outputVolumePercent.rounded()))
-            ) {
-                onboardingGainCard
+            // The volume only changes what another app hears.
+            if !usesBuiltIn {
+                moreOptions(
+                    "onboarding.voice_test.volume.title",
+                    summary: localization.percent(Int(settings.outputVolumePercent.rounded()))
+                ) {
+                    onboardingGainCard
+                }
             }
+        }
+    }
+
+    /// The virtual microphone and the settings of the other app.
+    private var externalToolChecks: some View {
+        Group {
+            // 「音频输出设备」是这一侧的状态，不是在语音工具里要核对的东西，所以放在核对卡外面。
+            if !onboardingAudioReady {
+                externalToolAudioOutputRow
+            }
+
+            externalToolConfigurationConfirmationCard
         }
     }
 
@@ -2176,7 +2277,9 @@ struct OnboardingView: View {
             } else {
                 ContentCard {
                     VStack(alignment: .leading, spacing: 12) {
-                        checkRow(title: localization.text("onboarding.complete.voice"), state: .done)
+                        if !settings.onboardingSkipsVoiceTest {
+                            checkRow(title: localization.text("onboarding.complete.voice"), state: .done)
+                        }
                         checkRow(title: localization.text("onboarding.complete.controls"), state: .done)
                     }
                 }
@@ -2185,21 +2288,35 @@ struct OnboardingView: View {
     }
 
     private var isReadyToUse: Bool {
-        canContinue && !(usesNoRemote && macMicrophoneGuide == .noMicrophone)
+        canContinue && !microphoneIsMissing && !languageIsMissing
+    }
+
+    private var microphoneIsMissing: Bool {
+        usesNoRemote && macMicrophoneGuide == .noMicrophone
+    }
+
+    /// The person went on without a language, and none has been added since.
+    private var languageIsMissing: Bool {
+        usesBuiltIn && settings.onboardingSkipsVoiceTest && !hasLanguage
     }
 
     private var completeTitleKey: String {
         if !canContinue { return "onboarding.complete.unfinished.title" }
-        return isReadyToUse ? "onboarding.complete.title" : "onboarding.complete.no_microphone.title"
+        if microphoneIsMissing { return "onboarding.complete.no_microphone.title" }
+        return languageIsMissing ? "onboarding.complete.no_language.title" : "onboarding.complete.title"
     }
 
     /// The card below says what is wrong when something is.
     private var completeDetail: String? {
         guard canContinue else { return nil }
-        guard usesNoRemote else { return localization.text("onboarding.complete.detail") }
-        return localization.text(macMicrophoneGuide == .noMicrophone
-            ? "onboarding.complete.no_microphone.detail"
-            : "onboarding.complete.no_remote.detail")
+        if isReadyToUse {
+            return localization.text(usesNoRemote
+                ? "onboarding.complete.no_remote.detail" : "onboarding.complete.detail")
+        }
+        return [
+            microphoneIsMissing ? "onboarding.complete.no_microphone.detail" : nil,
+            languageIsMissing ? "onboarding.complete.no_language.detail" : nil,
+        ].compactMap { $0.map(localization.text) }.joined(separator: "\n")
     }
 
     private var macMicrophoneGuide: OnboardingMacMicrophoneGuide {
@@ -2210,34 +2327,50 @@ struct OnboardingView: View {
         )
     }
 
+    private var macMicrophoneSteps: [String] {
+        var steps: [String] = []
+        if !usesBuiltIn {
+            steps.append(LocalizedMessage(
+                "onboarding.complete.no_remote.voice_app",
+                arguments: [selectedAudioDevice?.name ?? VirtualMicrophonePolicy.deviceName]
+            ).text(using: localization))
+        }
+        switch macMicrophoneGuide {
+        case .noMicrophone:
+            break
+        case let .voiceKey(gesture):
+            steps.append(LocalizedMessage(
+                "onboarding.complete.no_remote.turn_on",
+                arguments: [model.macMicrophoneButtonTitle(using: localization)]
+            ).text(using: localization))
+            steps.append(LocalizedMessage(
+                usesBuiltIn
+                    ? "onboarding.complete.no_remote.built_in.voice_key"
+                    : "onboarding.complete.no_remote.voice_key.\(gesture.rawValue)",
+                arguments: [localization.text(settings.voiceKeyMode.localizationKey)]
+            ).text(using: localization))
+        case .automatic:
+            steps.append(localization.text("onboarding.complete.no_remote.automatic"))
+        }
+        return steps
+    }
+
     /// How to use this Mac's microphone, with the names that the user will see in the app.
     private var macMicrophoneGuideContent: some View {
         VStack(alignment: .leading, spacing: OnboardingStyle.pageSpacing) {
-            ContentCard {
-                VStack(alignment: .leading, spacing: 12) {
-                    let chooseMicrophone = LocalizedMessage(
-                        "onboarding.complete.no_remote.voice_app",
-                        arguments: [selectedAudioDevice?.name ?? VirtualMicrophonePolicy.deviceName]
-                    ).text(using: localization)
-                    switch macMicrophoneGuide {
-                    case .noMicrophone:
-                        checkRow(title: chooseMicrophone, state: .waiting)
-                    case let .voiceKey(gesture):
-                        numberedRow(1, chooseMicrophone)
-                        numberedRow(2, LocalizedMessage(
-                            "onboarding.complete.no_remote.turn_on",
-                            arguments: [model.macMicrophoneButtonTitle(using: localization)]
-                        ).text(using: localization))
-                        numberedRow(3, LocalizedMessage(
-                            "onboarding.complete.no_remote.voice_key.\(gesture.rawValue)",
-                            arguments: [localization.text(settings.voiceKeyMode.localizationKey)]
-                        ).text(using: localization))
-                    case .automatic:
-                        numberedRow(1, chooseMicrophone)
-                        numberedRow(2, localization.text("onboarding.complete.no_remote.automatic"))
+            if !macMicrophoneSteps.isEmpty {
+                ContentCard {
+                    VStack(alignment: .leading, spacing: 12) {
+                        ForEach(Array(macMicrophoneSteps.enumerated()), id: \.offset) { index, step in
+                            if macMicrophoneGuide == .noMicrophone {
+                                checkRow(title: step, state: .waiting)
+                            } else {
+                                numberedRow(index + 1, step)
+                            }
+                        }
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
             }
 
             if macMicrophoneGuide != .noMicrophone, settings.voiceKeyMode == .function,
@@ -2355,27 +2488,17 @@ struct OnboardingView: View {
                 }
                 .clipShape(RoundedRectangle(cornerRadius: OnboardingStyle.stageCornerRadius, style: .continuous))
 
-            if settings.onboardingStep == .voiceTool {
-                GeometryReader { proxy in
-                    ScrollViewReader { scroller in
-                        ScrollView(.vertical) {
-                            inputMethodGuide(for: settings.onboardingVoiceTool)
-                                .frame(maxWidth: 440)
-                                .padding(.horizontal, 24)
-                                .frame(
-                                    maxWidth: .infinity,
-                                    minHeight: max(0, proxy.size.height - 56),
-                                    alignment: .center
-                                )
-                                .padding(.vertical, 28)
-                        }
+            if settings.onboardingStep == .voiceTool, usesBuiltIn, let voiceTypingLibrary {
+                rightPaneScroll { languageGuide(voiceTypingLibrary) }
+            } else if settings.onboardingStep == .audio, !inputMethodGuideSteps(for: settings.onboardingVoiceTool).isEmpty {
+                ScrollViewReader { scroller in
+                    rightPaneScroll { inputMethodGuide(for: settings.onboardingVoiceTool) }
                         .onChange(of: selectedInputMethodGuideStep) { index in
                             // A step near the end opens below the edge of a small window.
                             let steps = inputMethodGuideSteps(for: settings.onboardingVoiceTool)
                             guard let index, steps.indices.contains(index) else { return }
                             DispatchQueue.main.async { scroller.scrollTo(steps[index].id) }
                         }
-                    }
                 }
             } else {
                 stepPicture
@@ -2386,6 +2509,23 @@ struct OnboardingView: View {
         .padding(.trailing, 16)
         .padding(.bottom, 16)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    /// In the middle as long as there is room, and scrolls when there is not.
+    private func rightPaneScroll<Content: View>(@ViewBuilder _ content: @escaping () -> Content) -> some View {
+        GeometryReader { proxy in
+            ScrollView(.vertical) {
+                content()
+                    .frame(maxWidth: 440)
+                    .padding(.horizontal, 24)
+                    .frame(
+                        maxWidth: .infinity,
+                        minHeight: max(0, proxy.size.height - 56),
+                        alignment: .center
+                    )
+                    .padding(.vertical, 28)
+            }
+        }
     }
 
     @ViewBuilder
@@ -2664,7 +2804,31 @@ struct OnboardingView: View {
     }
 
     private var path: OnboardingPath {
-        .path(for: settings.onboardingRemoteAvailability)
+        .path(
+            for: settings.onboardingRemoteAvailability,
+            voiceTool: guideVoiceTool,
+            skipsVoiceTest: settings.onboardingSkipsVoiceTest
+        )
+    }
+
+    /// The chosen tool, or the one that its page is going to select.
+    private var guideVoiceTool: OnboardingVoiceTool {
+        settings.onboardingVoiceTool == .unselected
+            ? settings.suggestedOnboardingVoiceTool(builtInIsAvailable: voiceTypingLibrary != nil)
+            : settings.onboardingVoiceTool
+    }
+
+    private var usesBuiltIn: Bool { settings.onboardingVoiceTool == .builtIn }
+
+    private var voiceTypingLibrary: SpeechLanguageLibrary? { model.builtInVoiceTyping.library }
+
+    private var languageStates: AnyPublisher<[SpeechLanguage: LanguageInstallState], Never> {
+        voiceTypingLibrary?.$states.eraseToAnyPublisher() ?? Empty().eraseToAnyPublisher()
+    }
+
+    /// One language is on this Mac and switched on, so ClickMic can type.
+    private var hasLanguage: Bool {
+        settings.voiceTyping.languages.contains(where: installedLanguages.contains)
     }
 
     private var usesNoRemote: Bool {
@@ -2674,7 +2838,8 @@ struct OnboardingView: View {
     private var requiredPermissions: OnboardingPermissionRequirements {
         .required(
             remoteAvailability: settings.onboardingRemoteAvailability,
-            controlMethod: settings.onboardingControlMethod
+            controlMethod: settings.onboardingControlMethod,
+            voiceTool: guideVoiceTool
         )
     }
 
@@ -2707,7 +2872,7 @@ struct OnboardingView: View {
         }
         let policyAllowsContinue = OnboardingFlowPolicy.canContinue(
             from: settings.onboardingStep,
-            voiceTool: settings.onboardingVoiceTool,
+            voiceTool: guideVoiceTool,
             remoteAvailability: settings.onboardingRemoteAvailability,
             controlMethod: settings.onboardingControlMethod,
             capabilities: capabilities
@@ -2715,7 +2880,7 @@ struct OnboardingView: View {
         if settings.onboardingStep == .voiceTest {
             return OnboardingVoiceTestCompletionPolicy.canContinue(
                 policyAllowsContinue: policyAllowsContinue,
-                configurationConfirmed: externalToolConfigurationConfirmed,
+                configurationConfirmed: usesBuiltIn || externalToolConfigurationConfirmed,
                 requiresInputMethodAcknowledgment: settings.onboardingVoiceTool == .other,
                 inputMethodAcknowledged: inputMethodSwitchAcknowledged,
                 verifiedTranscriptionAppeared: verifiedTranscriptionAppeared,
@@ -2736,23 +2901,27 @@ struct OnboardingView: View {
                 xiaomiModel: settings.onboardingXiaomiRemoteModel
             )
         }
-        return policyAllowsContinue &&
-            (settings.onboardingStep != .voiceTool ||
-                (voiceToolSelectionIsValid &&
-                    proposedPairingPlan != nil &&
-                    inputMethodGuideStepsCompleted &&
-                    automaticInputSourceConfigurationValid))
+        switch settings.onboardingStep {
+        case .voiceTool:
+            return policyAllowsContinue && voiceToolSelectionIsValid && automaticInputSourceConfigurationValid
+        case .audio:
+            return policyAllowsContinue && inputMethodGuideStepsCompleted
+        default:
+            return policyAllowsContinue
+        }
     }
 
     private var inputMethodGuideStepsCompleted: Bool {
-        let steps = inputMethodGuideSteps(for: settings.onboardingVoiceTool)
-        return !steps.isEmpty && steps.allSatisfy {
+        inputMethodGuideSteps(for: settings.onboardingVoiceTool).allSatisfy {
             completedInputMethodGuideSteps.contains($0.id)
         }
     }
 
     private var visibleVoiceTools: [OnboardingVoiceTool] {
-        OnboardingVoiceToolVisibilityPolicy.visibleTools(availability: voiceToolAvailability)
+        OnboardingVoiceToolVisibilityPolicy.visibleTools(
+            availability: voiceToolAvailability,
+            builtInIsAvailable: voiceTypingLibrary != nil
+        )
     }
 
     private var allRecognizedVoiceToolsUnavailable: Bool {
@@ -2765,12 +2934,15 @@ struct OnboardingView: View {
         switch settings.onboardingVoiceTool {
         case .unselected:
             return false
-        case .builtIn, .other:
-            return true
+        case .builtIn:
+            return hasLanguage && accessibilityGranted
+        case .other:
+            return usesNoRemote || proposedPairingPlan != nil
         case .vokie:
-            return true
+            return usesNoRemote || proposedPairingPlan != nil
         case .typeless:
-            return voiceToolAvailability[settings.onboardingVoiceTool] == .available
+            return voiceToolAvailability[settings.onboardingVoiceTool] == .available &&
+                (usesNoRemote || proposedPairingPlan != nil)
         }
     }
 
@@ -2801,6 +2973,7 @@ struct OnboardingView: View {
             step: settings.onboardingStep,
             remoteAvailability: settings.onboardingRemoteAvailability,
             controlMethod: settings.onboardingControlMethod,
+            voiceTool: guideVoiceTool,
             capabilities: capabilities,
             hasSelectedAudioUID: !settings.selectedAudioDeviceUID.isEmpty,
             voiceAttempt: settings.onboardingStep == .voiceTest ? voiceAttempt : nil,
@@ -2903,8 +3076,9 @@ struct OnboardingView: View {
     }
 
     /// The voice key setup that was tested is the one the remote sends; without a remote there is none.
+    /// ClickMic's own voice typing needs no key.
     private var completionVoiceConfigurationReady: Bool {
-        usesNoRemote || appVoiceKeyConfigurationReady
+        usesNoRemote || usesBuiltIn || appVoiceKeyConfigurationReady
     }
 
     /// 用户实际要执行的操作提示必须跟随控制设备的能力。
@@ -3148,6 +3322,9 @@ struct OnboardingView: View {
         case .unselected, .builtIn:
             return []
         }
+        // The steps set up the Fn key. Without a remote the person can use another voice key,
+        // and the last page names it.
+        if usesNoRemote, settings.voiceKeyMode != .function { return [] }
 
         return toolSteps + [
             OnboardingInputMethodGuideStep(
@@ -3195,12 +3372,15 @@ struct OnboardingView: View {
     private func selectVoiceTool(_ tool: OnboardingVoiceTool) {
         guard !model.isVoiceTriggerShortcutEditingBlocked else { return }
         if settings.onboardingVoiceTool != tool {
+            let previousTool = settings.voiceInputTool
             settings.setOnboardingVoiceTool(tool)
+            model.applyVoiceToolChosenInGuide(insteadOf: previousTool)
             model.resetAutomaticInputSourceSwitchFeedback()
         }
         isInputSourceListExpanded = false
         if tool == .other {
             refreshInputSourceState()
+            applyAutomaticInputSourceSwitchDefaultIfNeeded()
             // The section only notices later changes by itself.
             if !automaticInputSourceConfigurationValid { automaticInputSourceNeededAttention = true }
         }
@@ -3212,8 +3392,26 @@ struct OnboardingView: View {
         refreshSystemFunctionKeyUsage()
     }
 
+    private func applyAutomaticInputSourceSwitchDefaultIfNeeded() {
+        model.applyAutomaticInputSourceSwitchDefaultIfNeeded(
+            currentInputSourceID: currentInputSourceID,
+            availableInputSourceIDs: Set(availableInputSources.map(\.id))
+        )
+    }
+
+    /// The person can add a language later. Without one there is nothing to test.
+    private func continueWithoutLanguage() {
+        settings.onboardingSkipsVoiceTest = true
+        settings.recordFirstUseEvent(.passed, step: .voiceTool)
+        AppLogger.shared.write("ONBOARDING VOICE_TOOL language=skipped")
+        if let next = path.next(after: .voiceTool) {
+            settings.setOnboardingStep(next)
+        }
+    }
+
     private func stageCurrentDocumentedPairingPlanIfPossible() {
-        guard let plan = proposedPairingPlan else { return }
+        // ClickMic's own voice typing leaves the voice key as it is.
+        guard !usesBuiltIn, let plan = proposedPairingPlan else { return }
         settings.beginOnboardingVoiceTrial(plan)
         model.setVoiceKeyMode(plan.binding.shortcut)
         model.setVoiceFnTapModeEnabled(plan.fnTapModeEnabled)
@@ -3300,6 +3498,7 @@ struct OnboardingView: View {
         isPermissionQueryPending = true
         permissionProbe.fetch { snapshot in
             isPermissionQueryPending = false
+            permissionsAreKnown = true
             guard snapshot.bluetooth != bluetoothAuthorization
                 || snapshot.inputMonitoring != inputMonitoringGranted
                 || snapshot.accessibility != accessibilityGranted
@@ -3424,14 +3623,12 @@ struct OnboardingView: View {
         }
         switch step {
         case .voiceTool:
-            settings.prepareOnboardingVoiceToolSelectionIfNeeded()
+            let previousTool = settings.voiceInputTool
+            settings.prepareOnboardingVoiceToolSelectionIfNeeded(builtInIsAvailable: voiceTypingLibrary != nil)
+            model.applyVoiceToolChosenInGuide(insteadOf: previousTool)
             refreshVoiceToolAvailability()
-            refreshSystemFunctionKeyUsage()
             refreshInputSourceState()
-            model.applyAutomaticInputSourceSwitchDefaultIfNeeded(
-                currentInputSourceID: currentInputSourceID,
-                availableInputSourceIDs: Set(availableInputSources.map(\.id))
-            )
+            if !usesBuiltIn { applyAutomaticInputSourceSwitchDefaultIfNeeded() }
             if settings.onboardingVoiceTool != .other {
                 isInputSourceListExpanded = false
             }
@@ -3447,6 +3644,7 @@ struct OnboardingView: View {
             secureInputWaitStartedAtUptime = nil
             prepareSelectedControlConnection()
         case .audio:
+            refreshSystemFunctionKeyUsage()
             model.refreshAudioDevices()
             if audioOutputSelected {
                 model.prepareOnboardingAudioOutput(reason: "onboarding_audio_entered")
@@ -3460,6 +3658,7 @@ struct OnboardingView: View {
             if settings.stagedVoiceToolBinding == nil || !appVoiceKeyConfigurationReady {
                 stageCurrentDocumentedPairingPlanIfPossible()
             }
+            if usesBuiltIn { loadBuiltInVoiceTyping() }
             resetVoiceTestForRetry()
             applyPreviewVoiceResult()
         case .controls:
@@ -3469,11 +3668,7 @@ struct OnboardingView: View {
             secureInputActive = nil
             secureInputWaitStartedAtUptime = nil
             lastLoggedSecureInputState = nil
-            if usesNoRemote {
-                // The voice app page was skipped, but the Mac's microphone still needs to know
-                // whether the app chosen in Settings listens while a key is held.
-                settings.prepareOnboardingVoiceToolSelectionIfNeeded()
-            }
+            if usesBuiltIn { loadBuiltInVoiceTyping() }
             prepareSelectedControlConnection()
             model.refreshAudioDevices()
         default:
@@ -3486,6 +3681,15 @@ struct OnboardingView: View {
         lastRecordedFailure = nil
         DispatchQueue.main.async {
             recordFailureTransition(failureReason)
+        }
+    }
+
+    /// The recognizer is ready before the first words then.
+    private func loadBuiltInVoiceTyping() {
+        let voiceTyping = model.builtInVoiceTyping
+        Task {
+            await voiceTyping.refresh()
+            voiceTyping.prepare()
         }
     }
 
@@ -3540,14 +3744,19 @@ struct OnboardingView: View {
         case .voiceManualInput,
              .voiceInputTargetNotReady,
              .voiceInputTargetFocusLost,
-             .voiceExternalToolNoCommit:
+             .voiceExternalToolNoCommit,
+             .voiceTypingFailed,
+             .voiceNoText:
             resetVoiceTestForRetry()
+        case .voiceNoLanguage:
+            settings.setOnboardingStep(.voiceTool)
         case .voiceNoSamples, .voiceAudioDeliveryFailed:
             model.applyAudioSettings(reason: "onboarding_voice_retry")
             resetVoiceTestForRetry()
         case .completeRuntimeRegressed:
             let recoveryStep = OnboardingCompletionRecoveryPolicy.recoveryStep(
                 capabilityRecoveryStep: OnboardingFlowPolicy.recoveryStep(
+                    voiceTool: guideVoiceTool,
                     remoteAvailability: settings.onboardingRemoteAvailability,
                     controlMethod: settings.onboardingControlMethod,
                     capabilities: capabilities
@@ -3695,8 +3904,8 @@ struct OnboardingView: View {
                 "trigger_path=\(triggerPath) trigger_ready=\(targetReady) " +
                 "editor_mounted=\(transcriptEditorMounted) window_key=\(transcriptWindowKey) " +
                 "first_responder=\(transcriptFirstResponder) " +
-                "external_microphone_observable=false " +
-                "external_microphone_user_confirmed=\(externalToolMicrophoneConfirmed) " +
+                (usesBuiltIn ? "" : "external_microphone_observable=false " +
+                    "external_microphone_user_confirmed=\(externalToolMicrophoneConfirmed) ") +
                 "audio_generation=\(voiceAttempt.audioDelivery.generation) " +
                 "audio_selected=\(voiceAttempt.audioDelivery.outputAtStart.selectedDeviceKind.rawValue) " +
                 "audio_actual=\(voiceAttempt.audioDelivery.outputAtStart.actualDeviceKind.rawValue) " +
@@ -3726,6 +3935,10 @@ struct OnboardingView: View {
         }
         voiceTranscriptWaitStartedAtUptime = ProcessInfo.processInfo.systemUptime
 
+        // Without a language it is known before the first word that there will be no text.
+        if usesBuiltIn, let result = builtInFailure(model.builtInVoiceTyping.problem) {
+            return finishVoiceAttempt(result: result)
+        }
         let result = FirstUseVoiceAttemptPolicy.terminalResultAfterSession(
             manualInputObserved: manualTranscriptInputObserved,
             samplesReceived: voiceSamplesReceived,
@@ -3742,6 +3955,17 @@ struct OnboardingView: View {
             // 文字可能先于松键出现；音频仍在排空时也要继续观察，排空完成后立即通过。
             scheduleVoiceCompletionEvaluation(attemptID: voiceAttempt.attemptID)
             scheduleVoiceTranscriptDeadline(attemptID: voiceAttempt.attemptID)
+        }
+    }
+
+    /// ClickMic's own voice typing says why there is no text. Other apps say nothing.
+    private func builtInFailure(_ problem: BuiltInVoiceTyping.Problem?) -> FirstUseVoiceAttemptResult? {
+        switch problem {
+        case nil: return nil
+        case .noLanguage, .engine(.languageNotInstalled): return .noLanguage
+        // There was a text, but the cursor was somewhere else.
+        case .copiedInstead, .secureField: return .inputTargetFocusLost
+        default: return .typingFailed
         }
     }
 
@@ -3776,7 +4000,7 @@ struct OnboardingView: View {
                     return
                 }
                 refreshVoiceAttemptObservableState(atDeadline: false)
-                if voiceAttempt.audioDelivery.result == .deliveredToSelectedDevice {
+                if voiceAttempt.audioDelivery.result.isDelivered {
                     finishVoiceAttempt(result: .passed)
                 }
             }
@@ -3799,6 +4023,7 @@ struct OnboardingView: View {
                 triggerReady: voiceAttempt.triggerReady,
                 focusReadyAtDeadline: voiceAttempt.focusReadyAtDeadline == true,
                 audioDeliveryResult: voiceAttempt.audioDelivery.result,
+                voiceTool: settings.onboardingVoiceTool,
                 finalObservation: true
             )
             finishVoiceAttempt(result: result)
@@ -3879,17 +4104,21 @@ struct OnboardingView: View {
                 "focus_ready_at_end=\(voiceAttempt.focusReadyAtEnd) " +
                 "focus_ready_at_deadline=\(voiceAttempt.focusReadyAtDeadline.map(String.init) ?? "unknown") " +
                 "focus_total_loss_ms=\(voiceAttempt.totalFocusLossMilliseconds) " +
-                "external_voice_key_observable=false " +
-                "external_voice_key_user_confirmed=\(voiceAttempt.externalToolVoiceKeyUserConfirmed) " +
-                "external_expected_voice_key=\(voiceAttempt.externalToolExpectedVoiceKey) " +
-                "external_microphone_observable=false " +
-                "external_microphone_user_confirmed=\(voiceAttempt.externalToolMicrophoneUserConfirmed) " +
-                "external_next_checks=trigger_matches_binding,microphone_matches_selected_device " +
+                (usesBuiltIn ? "" : externalToolDiagnosticFields) +
                 "first_sample_latency_ms=\(voiceAttempt.firstSampleLatencyMilliseconds.map(String.init) ?? "unavailable") " +
                 "session_duration_ms=\(voiceAttempt.sessionDurationMilliseconds.map(String.init) ?? "unavailable") " +
                 "session_under_1s=\((voiceAttempt.sessionDurationMilliseconds ?? 1_000) < 1_000) " +
                 "transcript_wait_ms=\(voiceAttempt.transcriptWaitMilliseconds.map(String.init) ?? "unavailable")"
         )
+    }
+
+    private var externalToolDiagnosticFields: String {
+        "external_voice_key_observable=false " +
+            "external_voice_key_user_confirmed=\(voiceAttempt.externalToolVoiceKeyUserConfirmed) " +
+            "external_expected_voice_key=\(voiceAttempt.externalToolExpectedVoiceKey) " +
+            "external_microphone_observable=false " +
+            "external_microphone_user_confirmed=\(voiceAttempt.externalToolMicrophoneUserConfirmed) " +
+            "external_next_checks=trigger_matches_binding,microphone_matches_selected_device "
     }
 
     private func refreshVoiceAttemptObservableState(atDeadline: Bool) {
@@ -3949,7 +4178,8 @@ struct OnboardingView: View {
             events: settings.firstUseEvents,
             appLanguage: localization.locale.identifier,
             controlSource: settings.onboardingControlSource,
-            voiceBinding: settings.stagedVoiceToolBinding ?? settings.verifiedVoiceToolBinding
+            voiceBinding: usesBuiltIn ? nil : settings.stagedVoiceToolBinding ?? settings.verifiedVoiceToolBinding,
+            voiceTyping: usesBuiltIn ? voiceTypingDiagnostic : nil
         )
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(snapshot.redactedText, forType: .string)
@@ -3960,6 +4190,16 @@ struct OnboardingView: View {
         AppLogger.shared.writeDiagnosticSummary(
             snapshot.redactedText,
             event: "ONBOARDING DIAGNOSTICS"
+        )
+    }
+
+    private var voiceTypingDiagnostic: VoiceTypingDiagnostic {
+        VoiceTypingDiagnostic(
+            engine: voiceTypingLibrary?.engine.id.rawValue ?? "none",
+            mode: settings.voiceTyping.mode.rawValue,
+            installedLanguages: installedLanguages.map(\.rawValue).sorted(),
+            chosenLanguages: settings.voiceTyping.languages.map(\.rawValue),
+            problem: builtInFailure(model.builtInVoiceTyping.problem)?.observedFailure ?? "none"
         )
     }
 
@@ -4192,6 +4432,7 @@ struct OnboardingView: View {
     private func continueFlow() {
         guard canContinue else { return }
         if settings.onboardingStep == .voiceTool {
+            settings.onboardingSkipsVoiceTest = false
             stageCurrentDocumentedPairingPlanIfPossible()
         }
         if settings.onboardingStep == .voiceTest {
@@ -4241,6 +4482,7 @@ struct OnboardingView: View {
                 "to=main_surface reason=user_close"
         )
         let audioDeviceBeforeClose = settings.selectedAudioDeviceUID
+        let toolBeforeClose = settings.voiceInputTool
         if settings.cancelOnboardingRerun() {
             model.updateOutputVolumePercent(settings.outputVolumePercent)
             if settings.selectedAudioDeviceUID != audioDeviceBeforeClose {
@@ -4248,6 +4490,7 @@ struct OnboardingView: View {
                 model.applyAudioSettings(reason: "onboarding_closed_audio_restore")
             }
             model.resetAutomaticInputSourceSwitchFeedback()
+            model.applyVoiceToolChosenInGuide(insteadOf: toolBeforeClose)
             model.applyHIDSettings()
         }
     }

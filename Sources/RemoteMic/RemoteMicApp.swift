@@ -290,6 +290,7 @@ private final class RemoteMicAppDelegate: NSObject, NSApplicationDelegate, NSMen
             isOnboardingComplete: model.settings.isOnboardingComplete,
             completedUpdate: completedUpdate,
             remoteAvailability: model.settings.isUsedWithoutRemote ? .noRemote : .hasRemote,
+            voiceTool: model.settings.voiceInputTool.onboardingTool,
             bluetoothGranted: CBManager.authorization == .allowedAlways,
             inputMonitoringGranted: inputMonitoringGranted,
             accessibilityGranted: accessibilityGranted

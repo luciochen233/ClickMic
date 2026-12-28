@@ -1123,6 +1123,10 @@
 "onboarding.complete.controls" = "遥控器已连接，按键可以使用";
 /* Hold the voice button and speak. You can change all settings later. */
 "onboarding.complete.detail" = "按住语音键就能说话。所有设置以后都能更改。";
+/* Add a language on the Voice Typing page. Then ClickMic can type what you say. */
+"onboarding.complete.no_language.detail" = "请在“语音输入”页添加一种语言，之后就可以使用语音输入。";
+/* Setup is done, but a language is missing */
+"onboarding.complete.no_language.title" = "设置完成了，但还没有添加语言";
 /* Could not find a microphone. Connect one, then choose it on the Connection page. */
 "onboarding.complete.no_microphone.detail" = "找不到麦克风。请先接上一个，再到“连接”页选择它。";
 /* Setup is done, but there is no microphone */
@@ -1131,6 +1135,8 @@
 "onboarding.complete.no_remote.add_remote" = "有了遥控器后，可以在“连接”页添加。";
 /* The microphone turns on by itself. You can change this on the Connection page. */
 "onboarding.complete.no_remote.automatic" = "麦克风会自动开启。可以在“连接”页更改。";
+/* Click into a text field, then hold %1$@ while you speak. */
+"onboarding.complete.no_remote.built_in.voice_key" = "点击输入框，再按住 %1$@ 说话。";
 /* You can now speak with this Mac’s microphone. The first time, macOS asks for permission to use it. */
 "onboarding.complete.no_remote.detail" = "现在可以用这台 Mac 的麦克风说话了。第一次使用时，macOS 会询问麦克风权限。";
 /* Click “%1$@” in the menu bar or on the Connection page. */
@@ -1179,6 +1185,10 @@
 "onboarding.diagnostics.copy" = "复制问题报告";
 /* Having trouble? */
 "onboarding.help.title" = "遇到问题？";
+/* To type what you say and run the actions of your buttons */
+"onboarding.permissions.accessibility.built_in.detail" = "用来输入你说的话，并执行按键的动作";
+/* To type what you say */
+"onboarding.permissions.accessibility.built_in.no_remote.detail" = "用来输入你说的话";
 /* To start voice typing for you and run the actions of your buttons */
 "onboarding.permissions.accessibility.detail" = "用来替你开始语音输入，并执行按键的动作";
 /* Allow */
@@ -1193,6 +1203,8 @@
 "onboarding.permissions.input.detail" = "用来接收遥控器的按键";
 /* To notice the key that starts voice typing */
 "onboarding.permissions.input.no_remote.detail" = "用来识别开始语音输入的键";
+/* Allow 2 Permissions */
+"onboarding.permissions.no_remote.built_in.title" = "允许 2 项权限";
 /* macOS asks for the microphone later, when you first use it. */
 "onboarding.permissions.no_remote.detail" = "第一次使用麦克风时，macOS 会另外询问。";
 /* Allow One Permission */
@@ -1267,12 +1279,30 @@
 "onboarding.recovery.voice.manual_input.detail" = "请点击“重试”，然后只用遥控器的语音键说话。";
 /* The text was typed on the keyboard */
 "onboarding.recovery.voice.manual_input.title" = "文字是用键盘输入的";
+/* Choose a Language */
+"onboarding.recovery.voice.no_language.action" = "选择语言";
+/* Add one first, then test again. */
+"onboarding.recovery.voice.no_language.detail" = "请先添加一种语言，再回来测试。";
+/* No language has been added yet */
+"onboarding.recovery.voice.no_language.title" = "还没有添加语言";
 /* Try Again */
 "onboarding.recovery.voice.no_samples.action" = "重试";
 /* Click “Try Again”, then hold the voice button while you speak. */
 "onboarding.recovery.voice.no_samples.detail" = "请点击“重试”，再按住语音键说话。";
 /* No sound came from the remote */
 "onboarding.recovery.voice.no_samples.title" = "没有收到遥控器的声音";
+/* Try Again */
+"onboarding.recovery.voice.no_text.action" = "重试";
+/* Click “Try Again”, then say a whole sentence in a language that you added. */
+"onboarding.recovery.voice.no_text.detail" = "请点击“重试”，再用已添加的语言说一句完整的话。";
+/* ClickMic did not hear any words */
+"onboarding.recovery.voice.no_text.title" = "巧麦没有听到说话声";
+/* Try Again */
+"onboarding.recovery.voice.typing_failed.action" = "重试";
+/* Click “Try Again”, then speak again. Still not working? Reopen ClickMic. */
+"onboarding.recovery.voice.typing_failed.detail" = "请点击“重试”，再说一次。还是不行，就重新打开巧麦。";
+/* Voice typing is not working */
+"onboarding.recovery.voice.typing_failed.title" = "语音输入不能用";
 /* Button press received */
 "onboarding.remote.button_received" = "已收到按键";
 /* Waiting for a button press… */
@@ -1321,6 +1351,8 @@
 "onboarding.secure_input.recheck" = "重新检查";
 /* macOS may be blocking the remote’s buttons */
 "onboarding.secure_input.title" = "macOS 可能挡住了遥控器的按键";
+/* Your words appear here */
+"onboarding.voice_test.built_in.placeholder" = "你说的话会出现在这里";
 /* The virtual microphone is not working */
 "onboarding.voice_test.configuration.app_audio_output" = "虚拟麦克风不能用";
 /* Chosen: %1$@ */
@@ -1367,6 +1399,10 @@
 "onboarding.voice_test.waiting_text" = "已收到声音，正在等待文字…";
 /* Waiting for you to speak… */
 "onboarding.voice_test.waiting_voice" = "正在等你说话…";
+/* Works right away. You only have to add your language. */
+"onboarding.voice_tool.built_in.detail" = "马上就能用，只需要添加你说的语言。";
+/* ClickMic */
+"onboarding.voice_tool.built_in.title" = "巧麦";
 /* You can change this later on the Voice Typing page. */
 "onboarding.voice_tool.detail" = "以后可以在“语音输入”页更改。";
 /* Set the Voice Key to Fn */
@@ -1425,12 +1461,26 @@
 "onboarding.voice_tool.input_source.current" = "当前输入法";
 /* Unknown */
 "onboarding.voice_tool.input_source.unknown" = "未知";
+/* First choose a language on the right. */
+"onboarding.voice_tool.languages.continue_hint" = "请先在右侧选择一种语言。";
+/* You can add more than one. */
+"onboarding.voice_tool.languages.detail" = "可以添加多种语言。";
+/* You can continue when the language is ready. */
+"onboarding.voice_tool.languages.downloading_hint" = "语言下载好后就可以继续。";
+/* Skip for Now */
+"onboarding.voice_tool.languages.skip" = "暂时跳过";
+/* No internet? You can add a language later on the Voice Typing page. */
+"onboarding.voice_tool.languages.skip.detail" = "没有网络？以后可以在“语音输入”页添加语言。";
+/* Add Your Language */
+"onboarding.voice_tool.languages.title" = "添加你的语言";
 /* Your app is not listed? Choose “Other app”. */
 "onboarding.voice_tool.none_detected" = "没有列出你用的工具？选择“其他工具”就可以。";
 /* Any app or input source that is not listed below */
 "onboarding.voice_tool.other.detail" = "下面没有列出的工具或输入法";
 /* Other app */
 "onboarding.voice_tool.other.title" = "其他工具";
+/* Recommended */
+"onboarding.voice_tool.recommended" = "推荐";
 /* %1$@ is not running. Click “Open App”, then test again. */
 "onboarding.voice_tool.runtime.not_running" = "%1$@ 没有打开。请点击“打开 App”，再重新测试。";
 /* Open App */
@@ -1447,8 +1497,8 @@
 "onboarding.voice_tool.system_fn.open_settings" = "打开键盘设置";
 /* macOS does not use the Fn key */
 "onboarding.voice_tool.system_fn.ready" = "macOS 没有使用 Fn 键";
-/* Which app do you use for voice typing? */
-"onboarding.voice_tool.title" = "你用哪个语音输入工具？";
+/* Which app do you want to use for voice typing? */
+"onboarding.voice_tool.title" = "你想用哪个语音输入工具？";
 /* Also translates and answers questions */
 "onboarding.voice_tool.typeless.detail" = "还能翻译和回答问题";
 /* Typeless */

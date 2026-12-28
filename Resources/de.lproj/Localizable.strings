@@ -1123,6 +1123,10 @@
 "onboarding.complete.controls" = "Die Fernbedienung ist verbunden und ihre Tasten funktionieren";
 /* Hold the voice button and speak. You can change all settings later. */
 "onboarding.complete.detail" = "Halte die Sprechtaste gedrückt und sprich. Du kannst alle Einstellungen später ändern.";
+/* Add a language on the Voice Typing page. Then ClickMic can type what you say. */
+"onboarding.complete.no_language.detail" = "Füge auf der Seite „Diktieren“ eine Sprache hinzu. Dann schreibt ClickMic, was du sagst.";
+/* Setup is done, but a language is missing */
+"onboarding.complete.no_language.title" = "Fertig eingerichtet, aber es fehlt eine Sprache";
 /* Could not find a microphone. Connect one, then choose it on the Connection page. */
 "onboarding.complete.no_microphone.detail" = "Es wurde kein Mikrofon gefunden. Schließe eines an und wähle es dann auf der Seite „Verbindung“.";
 /* Setup is done, but there is no microphone */
@@ -1131,6 +1135,8 @@
 "onboarding.complete.no_remote.add_remote" = "Sobald du eine Fernbedienung hast, kopple sie auf der Seite „Verbindung“.";
 /* The microphone turns on by itself. You can change this on the Connection page. */
 "onboarding.complete.no_remote.automatic" = "Das Mikrofon wird von selbst aktiviert. Du kannst das auf der Seite „Verbindung“ ändern.";
+/* Click into a text field, then hold %1$@ while you speak. */
+"onboarding.complete.no_remote.built_in.voice_key" = "Klicke in ein Textfeld und halte %1$@ gedrückt, während du sprichst.";
 /* You can now speak with this Mac’s microphone. The first time, macOS asks for permission to use it. */
 "onboarding.complete.no_remote.detail" = "Du kannst jetzt mit dem Mac-Mikrofon sprechen. Beim ersten Mal fragt macOS, ob ClickMic es verwenden darf.";
 /* Click “%1$@” in the menu bar or on the Connection page. */
@@ -1179,6 +1185,10 @@
 "onboarding.diagnostics.copy" = "Problembericht kopieren";
 /* Having trouble? */
 "onboarding.help.title" = "Probleme?";
+/* To type what you say and run the actions of your buttons */
+"onboarding.permissions.accessibility.built_in.detail" = "Um zu schreiben, was du sagst, und die Aktionen deiner Tasten auszuführen";
+/* To type what you say */
+"onboarding.permissions.accessibility.built_in.no_remote.detail" = "Um zu schreiben, was du sagst";
 /* To start voice typing for you and run the actions of your buttons */
 "onboarding.permissions.accessibility.detail" = "Um das Diktieren für dich zu starten und die Aktionen deiner Tasten auszuführen";
 /* Allow */
@@ -1193,6 +1203,8 @@
 "onboarding.permissions.input.detail" = "Um zu bemerken, wenn du eine Taste der Fernbedienung drückst";
 /* To notice the key that starts voice typing */
 "onboarding.permissions.input.no_remote.detail" = "Um die Taste zu bemerken, die das Diktieren startet";
+/* Allow 2 Permissions */
+"onboarding.permissions.no_remote.built_in.title" = "Erlaube 2 Berechtigungen";
 /* macOS asks for the microphone later, when you first use it. */
 "onboarding.permissions.no_remote.detail" = "Nach dem Mikrofon fragt macOS später, wenn du es zum ersten Mal verwendest.";
 /* Allow One Permission */
@@ -1267,12 +1279,30 @@
 "onboarding.recovery.voice.manual_input.detail" = "Klicke auf „Erneut versuchen“ und verwende dann nur die Sprechtaste der Fernbedienung.";
 /* The text was typed on the keyboard */
 "onboarding.recovery.voice.manual_input.title" = "Der Text wurde getippt";
+/* Choose a Language */
+"onboarding.recovery.voice.no_language.action" = "Sprache wählen";
+/* Add one first, then test again. */
+"onboarding.recovery.voice.no_language.detail" = "Füge zuerst eine hinzu und teste dann noch einmal.";
+/* No language has been added yet */
+"onboarding.recovery.voice.no_language.title" = "Es fehlt noch eine Sprache";
 /* Try Again */
 "onboarding.recovery.voice.no_samples.action" = "Erneut versuchen";
 /* Click “Try Again”, then hold the voice button while you speak. */
 "onboarding.recovery.voice.no_samples.detail" = "Klicke auf „Erneut versuchen“ und halte dann die Sprechtaste gedrückt, während du sprichst.";
 /* No sound came from the remote */
 "onboarding.recovery.voice.no_samples.title" = "Von der Fernbedienung kam kein Ton";
+/* Try Again */
+"onboarding.recovery.voice.no_text.action" = "Erneut versuchen";
+/* Click “Try Again”, then say a whole sentence in a language that you added. */
+"onboarding.recovery.voice.no_text.detail" = "Klicke auf „Erneut versuchen“ und sag einen ganzen Satz in einer Sprache, die du hinzugefügt hast.";
+/* ClickMic did not hear any words */
+"onboarding.recovery.voice.no_text.title" = "ClickMic hat keine Wörter gehört";
+/* Try Again */
+"onboarding.recovery.voice.typing_failed.action" = "Erneut versuchen";
+/* Click “Try Again”, then speak again. Still not working? Reopen ClickMic. */
+"onboarding.recovery.voice.typing_failed.detail" = "Klicke auf „Erneut versuchen“ und sprich noch einmal. Klappt es immer noch nicht? Starte ClickMic neu.";
+/* Voice typing is not working */
+"onboarding.recovery.voice.typing_failed.title" = "Das Diktieren funktioniert nicht";
 /* Button press received */
 "onboarding.remote.button_received" = "Tastendruck empfangen";
 /* Waiting for a button press… */
@@ -1321,6 +1351,8 @@
 "onboarding.secure_input.recheck" = "Erneut prüfen";
 /* macOS may be blocking the remote’s buttons */
 "onboarding.secure_input.title" = "Eventuell blockiert macOS die Tasten der Fernbedienung";
+/* Your words appear here */
+"onboarding.voice_test.built_in.placeholder" = "Hier erscheint, was du sagst";
 /* The virtual microphone is not working */
 "onboarding.voice_test.configuration.app_audio_output" = "Das virtuelle Mikrofon funktioniert nicht";
 /* Chosen: %1$@ */
@@ -1367,6 +1399,10 @@
 "onboarding.voice_test.waiting_text" = "Stimme empfangen. Wartet auf den Text …";
 /* Waiting for you to speak… */
 "onboarding.voice_test.waiting_voice" = "Wartet darauf, dass du sprichst …";
+/* Works right away. You only have to add your language. */
+"onboarding.voice_tool.built_in.detail" = "Funktioniert sofort. Du musst nur deine Sprache hinzufügen.";
+/* ClickMic */
+"onboarding.voice_tool.built_in.title" = "ClickMic";
 /* You can change this later on the Voice Typing page. */
 "onboarding.voice_tool.detail" = "Du kannst das später auf der Seite „Diktieren“ ändern.";
 /* Set the Voice Key to Fn */
@@ -1425,12 +1461,26 @@
 "onboarding.voice_tool.input_source.current" = "Aktuelle Eingabequelle";
 /* Unknown */
 "onboarding.voice_tool.input_source.unknown" = "Unbekannt";
+/* First choose a language on the right. */
+"onboarding.voice_tool.languages.continue_hint" = "Wähle zuerst rechts eine Sprache.";
+/* You can add more than one. */
+"onboarding.voice_tool.languages.detail" = "Du kannst mehrere hinzufügen.";
+/* You can continue when the language is ready. */
+"onboarding.voice_tool.languages.downloading_hint" = "Sobald die Sprache bereit ist, geht es weiter.";
+/* Skip for Now */
+"onboarding.voice_tool.languages.skip" = "Überspringen";
+/* No internet? You can add a language later on the Voice Typing page. */
+"onboarding.voice_tool.languages.skip.detail" = "Kein Internet? Du kannst eine Sprache später auf der Seite „Diktieren“ hinzufügen.";
+/* Add Your Language */
+"onboarding.voice_tool.languages.title" = "Füge deine Sprache hinzu";
 /* Your app is not listed? Choose “Other app”. */
 "onboarding.voice_tool.none_detected" = "Deine App ist nicht dabei? Wähle „Andere App“.";
 /* Any app or input source that is not listed below */
 "onboarding.voice_tool.other.detail" = "Jede App oder Eingabequelle, die unten nicht steht";
 /* Other app */
 "onboarding.voice_tool.other.title" = "Andere App";
+/* Recommended */
+"onboarding.voice_tool.recommended" = "Empfohlen";
 /* %1$@ is not running. Click “Open App”, then test again. */
 "onboarding.voice_tool.runtime.not_running" = "%1$@ ist nicht geöffnet. Klicke auf „App öffnen“ und teste es dann noch einmal.";
 /* Open App */
@@ -1447,8 +1497,8 @@
 "onboarding.voice_tool.system_fn.open_settings" = "Tastatureinstellungen öffnen";
 /* macOS does not use the Fn key */
 "onboarding.voice_tool.system_fn.ready" = "macOS verwendet die Fn-Taste nicht";
-/* Which app do you use for voice typing? */
-"onboarding.voice_tool.title" = "Welche Diktier-App verwendest du?";
+/* Which app do you want to use for voice typing? */
+"onboarding.voice_tool.title" = "Welche Diktier-App möchtest du verwenden?";
 /* Also translates and answers questions */
 "onboarding.voice_tool.typeless.detail" = "Übersetzt auch und beantwortet Fragen";
 /* Typeless */

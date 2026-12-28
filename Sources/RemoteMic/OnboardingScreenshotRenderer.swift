@@ -180,7 +180,7 @@ enum OnboardingScreenshotRenderer {
         if let requestedVoiceKeyMode {
             settings.voiceKeyMode = requestedVoiceKeyMode
         }
-        settings.setOnboardingVoiceTool(requestedVoiceTool ?? .other)
+        settings.setOnboardingVoiceTool(requestedVoiceTool ?? .builtIn)
         settings.setOnboardingControlSource(controlSource)
         // 「我还没有遥控器」的流程页数更少，页面列表和编号都跟随这条流程。
         let usesNoRemote = ProcessInfo.processInfo.environment[
@@ -270,6 +270,16 @@ enum OnboardingScreenshotRenderer {
                 ? LocalizedMessage("audio.output.current_format", arguments: [VirtualMicrophonePolicy.deviceName])
                 : nil
         )
+        // The languages of ClickMic's own voice typing: empty, downloading, installed or error.
+        let speechLanguages = ProcessInfo.processInfo.environment[
+            "REMOTE_MIC_ONBOARDING_SCREENSHOT_SPEECH_LANGUAGES"
+        ].flatMap(ScreenshotSpeechEngine.Scenario.init(rawValue:)) ?? .empty
+        model.makeSpeechEngines = { [ScreenshotSpeechEngine(speechLanguages)] }
+        ScreenshotSpeechEngine.show(speechLanguages, in: model.builtInVoiceTyping, settings: settings)
+        // The person went on without a language.
+        settings.onboardingSkipsVoiceTest = ProcessInfo.processInfo.environment[
+            "REMOTE_MIC_ONBOARDING_SCREENSHOT_LANGUAGE_SKIPPED"
+        ] == "1"
         // 权限默认读取当前进程的真实状态；显式指定后可以稳定地出「全部已授权」和「都没有授权」。
         let permissionProbe: PermissionStatusProbe = switch ProcessInfo.processInfo.environment[
             "REMOTE_MIC_ONBOARDING_SCREENSHOT_PERMISSIONS"
@@ -301,7 +311,7 @@ enum OnboardingScreenshotRenderer {
         let selectsDeviceOnAudioStep = ProcessInfo.processInfo.environment[
             "REMOTE_MIC_ONBOARDING_SCREENSHOT_AUDIO_SELECTED"
         ] == "1"
-        for (step, filename) in pages(for: settings.onboardingRemoteAvailability) {
+        for (step, filename) in pages(for: settings) {
             settings.selectedAudioDeviceUID = switch step {
             case .voiceTest, .controls, .complete:
                 VirtualMicrophonePolicy.deviceUID
@@ -365,10 +375,12 @@ enum OnboardingScreenshotRenderer {
         }
     }
 
-    private static func pages(
-        for remoteAvailability: OnboardingRemoteAvailability
-    ) -> [(OnboardingStep, String)] {
-        OnboardingPath.path(for: remoteAvailability).steps.enumerated().map { index, step in
+    private static func pages(for settings: AppSettings) -> [(OnboardingStep, String)] {
+        OnboardingPath.path(
+            for: settings.onboardingRemoteAvailability,
+            voiceTool: settings.onboardingVoiceTool,
+            skipsVoiceTest: settings.onboardingSkipsVoiceTest
+        ).steps.enumerated().map { index, step in
             let number = String(format: "%02d", index + 1)
             return (step, "\(number)-\(filenameComponent(for: step)).png")
         }

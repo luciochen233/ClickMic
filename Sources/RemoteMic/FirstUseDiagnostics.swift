@@ -55,6 +55,10 @@ enum VoiceAudioDeliveryResult: String, Equatable {
     case playbackPending = "playback_pending"
     case playbackIncomplete = "playback_incomplete"
     case deliveredToSelectedDevice = "delivered_to_selected_device"
+    /// ClickMic's own voice typing got everything.
+    case deliveredToBuiltIn = "delivered_to_built_in"
+
+    var isDelivered: Bool { self == .deliveredToSelectedDevice || self == .deliveredToBuiltIn }
 
     var isConfirmedFailure: Bool {
         switch self {
@@ -62,7 +66,7 @@ enum VoiceAudioDeliveryResult: String, Equatable {
              .playbackInterrupted:
             return true
         case .unavailable, .receiving, .noSamples, .playbackPending,
-             .playbackIncomplete, .deliveredToSelectedDevice:
+             .playbackIncomplete, .deliveredToSelectedDevice, .deliveredToBuiltIn:
             return false
         }
     }
@@ -115,6 +119,7 @@ enum VoiceAudioDeliveryPolicy {
         guard diagnostic.receivedSamples > 0 else {
             return diagnostic.sessionEnded ? .noSamples : .receiving
         }
+        if diagnostic.route == .builtIn { return diagnostic.sessionEnded ? .deliveredToBuiltIn : .receiving }
         guard diagnostic.outputAtStart.selectedDeviceKind != .unavailable,
               diagnostic.outputAtStart.engineRunning,
               diagnostic.outputAtStart.playerPlaying
@@ -149,6 +154,10 @@ enum FirstUseFailureReason: String, Codable, Equatable {
     case voiceInputTargetFocusLost = "voice.input_target_focus_lost"
     case voiceAudioDeliveryFailed = "voice.audio_delivery_failed"
     case voiceExternalToolNoCommit = "voice.external_tool_no_commit"
+    /// The next 3 are about ClickMic's own voice typing.
+    case voiceNoLanguage = "voice.no_language"
+    case voiceTypingFailed = "voice.typing_failed"
+    case voiceNoText = "voice.no_text"
     case controlsNotConfirmed = "controls.not_confirmed"
     case completeRuntimeRegressed = "complete.runtime_regressed"
 }
@@ -170,6 +179,12 @@ enum FirstUseVoiceAttemptResult: String, Codable, Equatable {
     case noSamples = "no_samples"
     case manualInput = "manual_input"
     case externalToolNoCommit = "external_tool_no_commit"
+    /// ClickMic's own voice typing has no language that is on this Mac and switched on.
+    case noLanguage = "no_language"
+    /// The recognizer of ClickMic's own voice typing stopped with an error.
+    case typingFailed = "typing_failed"
+    /// ClickMic's own voice typing understood nothing.
+    case noText = "no_text"
 
     var failureReason: FirstUseFailureReason? {
         switch self {
@@ -187,6 +202,12 @@ enum FirstUseVoiceAttemptResult: String, Codable, Equatable {
             return .voiceManualInput
         case .externalToolNoCommit:
             return .voiceExternalToolNoCommit
+        case .noLanguage:
+            return .voiceNoLanguage
+        case .typingFailed:
+            return .voiceTypingFailed
+        case .noText:
+            return .voiceNoText
         }
     }
 
@@ -199,6 +220,9 @@ enum FirstUseVoiceAttemptResult: String, Codable, Equatable {
         case .noSamples: return "audio_samples_not_received"
         case .manualInput: return "manual_input_observed"
         case .externalToolNoCommit: return "transcript_commit_not_observed"
+        case .noLanguage: return "language_not_installed"
+        case .typingFailed: return "speech_engine_failed"
+        case .noText: return "no_text_recognized"
         }
     }
 
@@ -273,22 +297,17 @@ enum FirstUseVoiceAttemptPolicy {
         triggerReady: Bool,
         focusReadyAtDeadline: Bool,
         audioDeliveryResult: VoiceAudioDeliveryResult,
+        voiceTool: OnboardingVoiceTool = .other,
         finalObservation: Bool
     ) -> FirstUseVoiceAttemptResult {
         if manualInputObserved { return .manualInput }
         if !samplesReceived { return .noSamples }
         if !triggerReady { return .inputTargetNotReady }
         if audioDeliveryResult.isConfirmedFailure { return .audioDeliveryFailed }
-        if finalObservation,
-           audioDeliveryResult != .deliveredToSelectedDevice {
-            return .audioDeliveryFailed
-        }
-        if transcriptionAppeared,
-           audioDeliveryResult == .deliveredToSelectedDevice {
-            return .passed
-        }
+        if finalObservation, !audioDeliveryResult.isDelivered { return .audioDeliveryFailed }
+        if transcriptionAppeared, audioDeliveryResult.isDelivered { return .passed }
         if !focusReadyAtDeadline { return .inputTargetFocusLost }
-        return .externalToolNoCommit
+        return voiceTool == .builtIn ? .noText : .externalToolNoCommit
     }
 }
 
@@ -322,6 +341,7 @@ struct FirstUseDiagnosticContext: Equatable {
     let step: OnboardingStep
     let remoteAvailability: OnboardingRemoteAvailability
     let controlMethod: OnboardingControlMethod
+    let voiceTool: OnboardingVoiceTool
     let capabilities: OnboardingCapabilities
     let hasSelectedAudioUID: Bool
     let voiceAttempt: FirstUseVoiceAttemptDiagnostic?
@@ -331,6 +351,7 @@ struct FirstUseDiagnosticContext: Equatable {
         step: OnboardingStep,
         remoteAvailability: OnboardingRemoteAvailability = .hasRemote,
         controlMethod: OnboardingControlMethod = .physicalRemote,
+        voiceTool: OnboardingVoiceTool = .other,
         capabilities: OnboardingCapabilities,
         hasSelectedAudioUID: Bool,
         voiceAttempt: FirstUseVoiceAttemptDiagnostic? = nil,
@@ -339,6 +360,7 @@ struct FirstUseDiagnosticContext: Equatable {
         self.step = step
         self.remoteAvailability = remoteAvailability
         self.controlMethod = controlMethod
+        self.voiceTool = voiceTool
         self.capabilities = capabilities
         self.hasSelectedAudioUID = hasSelectedAudioUID
         self.voiceAttempt = voiceAttempt
@@ -352,7 +374,8 @@ struct FirstUseDiagnosticContext: Equatable {
         case .permissions:
             let required = OnboardingPermissionRequirements.required(
                 remoteAvailability: remoteAvailability,
-                controlMethod: controlMethod
+                controlMethod: controlMethod,
+                voiceTool: voiceTool
             )
             if required.bluetooth && !capabilities.bluetoothGranted {
                 return .bluetoothPermissionDenied
@@ -382,7 +405,7 @@ struct FirstUseDiagnosticContext: Equatable {
         case .complete:
             guard OnboardingFlowPolicy.canContinue(
                 from: .complete,
-                voiceTool: .other,
+                voiceTool: voiceTool,
                 remoteAvailability: remoteAvailability,
                 controlMethod: controlMethod,
                 capabilities: capabilities
@@ -431,6 +454,25 @@ struct FirstUseEvent: Codable, Equatable {
     }
 }
 
+/// The state of ClickMic's own voice typing in a problem report. It holds none of the person's words.
+struct VoiceTypingDiagnostic: Equatable {
+    var engine = "none"
+    var mode = "none"
+    var installedLanguages: [String] = []
+    var chosenLanguages: [String] = []
+    var problem = "none"
+
+    fileprivate var lines: [String] {
+        [
+            "voice_typing_engine=\(engine)",
+            "voice_typing_mode=\(mode)",
+            "voice_typing_languages_installed=\(installedLanguages.joined(separator: ","))",
+            "voice_typing_languages_on=\(chosenLanguages.joined(separator: ","))",
+            "voice_typing_problem=\(problem)",
+        ]
+    }
+}
+
 struct FirstUseDiagnosticSnapshot {
     static func buildIdentityFields(_ metadata: [String: Any]) -> String {
         let revision = metadata["ClickMicSourceCommit"] as? String ?? ""
@@ -460,13 +502,18 @@ struct FirstUseDiagnosticSnapshot {
     let appLanguage: String
     var controlSource: OnboardingControlSource = .unselected
     var voiceBinding: VoiceToolUserBinding? = nil
+    /// Only for ClickMic's own voice typing.
+    var voiceTyping: VoiceTypingDiagnostic?
     let generatedAt = Date()
 
     var onboardingVoiceKeyPolicy: String {
-        voiceBinding == nil ? "unresolved" : "profile_or_user_binding"
+        if voiceTool == .builtIn { return "not_used" }
+        return voiceBinding == nil ? "unresolved" : "profile_or_user_binding"
     }
 
     var voiceKeyPolicyCompliant: Bool {
+        // The voice button presses no key then.
+        if voiceTool == .builtIn { return true }
         guard let voiceBinding,
               let plan = OnboardingVoicePairingPlan.resolve(
                 tool: voiceBinding.tool,
@@ -591,6 +638,10 @@ struct FirstUseDiagnosticSnapshot {
             "audio_status=\(audioStatus)",
             "recent_events:"
         ]
+        if voiceTool == .builtIn {
+            lines.removeAll { $0.hasPrefix("voice_external_tool_") }
+            lines.insert(contentsOf: (voiceTyping ?? VoiceTypingDiagnostic()).lines, at: lines.count - 1)
+        }
         lines.append(contentsOf: events.suffix(20).map { event in
             let timestamp = ISO8601DateFormatter().string(from: event.timestamp)
             var line = "- \(timestamp) \(event.kind.rawValue) step=\(event.step.rawValue) " +

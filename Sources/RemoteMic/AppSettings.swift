@@ -358,6 +358,7 @@ final class AppSettings: ObservableObject {
         static let onboardingControlSource = "onboarding.controlSource"
         static let onboardingXiaomiRemoteModel = "onboarding.xiaomiRemoteModel"
         static let onboardingVoiceTool = "onboarding.voiceTool"
+        static let onboardingSkipsVoiceTest = "onboarding.skipsVoiceTest"
         static let onboardingPreferredGesture = "onboarding.preferredGesture"
         static let onboardingVerifiedVoiceBinding = "onboarding.verifiedVoiceBinding"
         static let onboardingTrialSnapshot = "onboarding.trialSnapshot"
@@ -964,6 +965,11 @@ final class AppSettings: ObservableObject {
         didSet { defaults.set(onboardingVoiceTool.rawValue, forKey: Keys.onboardingVoiceTool) }
     }
 
+    /// The person goes on without a language for ClickMic's own voice typing, so there is nothing to test.
+    @Published var onboardingSkipsVoiceTest: Bool {
+        didSet { defaults.set(onboardingSkipsVoiceTest, forKey: Keys.onboardingSkipsVoiceTest) }
+    }
+
     @Published private(set) var onboardingPreferredGesture: VoiceGestureMode? {
         didSet {
             defaults.set(onboardingPreferredGesture?.rawValue, forKey: Keys.onboardingPreferredGesture)
@@ -1389,8 +1395,19 @@ final class AppSettings: ObservableObject {
             ?? .welcome
         let persistedRemoteAvailability = defaults.string(forKey: Keys.onboardingRemoteAvailability)
             .flatMap(OnboardingRemoteAvailability.init(rawValue:))
-        onboardingStep = OnboardingPath.path(for: persistedRemoteAvailability ?? .unselected)
-            .resumeStep(from: persistedOnboardingStep)
+        let persistedOnboardingVoiceTool = defaults.string(forKey: Keys.onboardingVoiceTool)
+            .map { OnboardingVoiceTool(rawValue: $0) ?? .other }
+            ?? .unselected
+        onboardingVoiceTool = persistedOnboardingVoiceTool
+        let persistedSkipsVoiceTest = defaults.bool(forKey: Keys.onboardingSkipsVoiceTest)
+        onboardingSkipsVoiceTest = persistedSkipsVoiceTest
+        onboardingStep = defaults.integer(forKey: Keys.onboardingCompletedVersion) >= Self.currentOnboardingVersion
+            ? persistedOnboardingStep
+            : OnboardingPath.path(
+                for: persistedRemoteAvailability ?? .unselected,
+                voiceTool: persistedOnboardingVoiceTool,
+                skipsVoiceTest: persistedSkipsVoiceTest
+            ).resumeStep(from: persistedOnboardingStep, voiceTool: persistedOnboardingVoiceTool)
         // Without a remote there is no control source, whatever else is stored.
         let persistedControlMethod: OnboardingControlMethod = persistedRemoteAvailability == .noRemote
             ? .unselected
@@ -1427,10 +1444,6 @@ final class AppSettings: ObservableObject {
                     return .unselected
                 }
             }()
-        let persistedOnboardingVoiceTool = defaults.string(forKey: Keys.onboardingVoiceTool)
-        onboardingVoiceTool = persistedOnboardingVoiceTool
-            .map { OnboardingVoiceTool(rawValue: $0) ?? .other }
-            ?? .unselected
         onboardingPreferredGesture = defaults.string(forKey: Keys.onboardingPreferredGesture)
             .flatMap(VoiceGestureMode.init(rawValue:))
         onboardingRerunSnapshot = Self.decodeSetting(
@@ -1834,13 +1847,24 @@ final class AppSettings: ObservableObject {
             voiceInputTool = .initial(for: voiceTool)
         }
         onboardingPreferredGesture = nil
+        onboardingSkipsVoiceTest = false
         stagedVoiceToolBinding = nil
     }
 
-    /// 首次进入向导或重跑时，默认选中「语音输入工具」；已有 Vokie/Typeless 正式选择保持不变。
-    func prepareOnboardingVoiceToolSelectionIfNeeded() {
+    /// The tool that the guide selects until the person chooses one: ClickMic for new people.
+    /// Everybody else keeps the tool they have.
+    func suggestedOnboardingVoiceTool(builtInIsAvailable: Bool) -> OnboardingVoiceTool {
+        guard builtInIsAvailable else {
+            return voiceInputTool == .builtIn ? .other : voiceInputTool.onboardingTool
+        }
+        let isNew = onboardingCompletedVersion == 0 && onboardingRerunSnapshot == nil &&
+            voiceInputTool == .other && defaults.object(forKey: Keys.voiceInputTool) == nil
+        return isNew ? .builtIn : voiceInputTool.onboardingTool
+    }
+
+    func prepareOnboardingVoiceToolSelectionIfNeeded(builtInIsAvailable: Bool) {
         guard onboardingVoiceTool == .unselected else { return }
-        let resolved = voiceInputTool.onboardingTool
+        let resolved = suggestedOnboardingVoiceTool(builtInIsAvailable: builtInIsAvailable)
         setOnboardingVoiceTool(resolved)
         AppLogger.shared.write("ONBOARDING VOICE_TOOL defaulted=\(resolved.rawValue)")
     }
@@ -1981,6 +2005,7 @@ final class AppSettings: ObservableObject {
         }
         lastOnboardingExitDestination = nil
         onboardingVoiceTool = .unselected
+        onboardingSkipsVoiceTest = false
         onboardingRemoteAvailability = .unselected
         onboardingControlMethod = .unselected
         onboardingControlSource = .unselected

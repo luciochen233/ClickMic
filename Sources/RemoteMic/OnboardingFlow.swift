@@ -21,29 +21,32 @@ enum OnboardingStep: String, CaseIterable, Codable {
     }
 }
 
-/// The pages of one setup run, in order. The choice on the remote page decides which ones appear;
+/// The pages of one setup run, in order. The remote and the voice tool decide which ones appear;
 /// navigation, the progress bar and resuming after a relaunch all read this list.
 struct OnboardingPath: Equatable {
     let steps: [OnboardingStep]
 
-    /// The control-device decision comes right after the welcome page.
-    static let withRemote = Self(steps: [
-        .welcome, .remoteAvailability, .permissions, .remote, .audio, .voiceTool,
+    /// Every page. The remote decides about the pages after it, and so does the voice tool.
+    private static let allSteps: [OnboardingStep] = [
+        .welcome, .remoteAvailability, .permissions, .remote, .voiceTool, .audio,
         .voiceTest, .controls, .complete,
-    ])
+    ]
 
-    /// Pairing, the voice test and the button test need a remote. The voice app page only matches
-    /// the key that the remote sends; the Mac's microphone follows the user's own voice key.
-    static let withoutRemote = Self(steps: [
-        .welcome, .remoteAvailability, .permissions, .audio, .complete,
-    ])
-
-    /// Before a choice is made, the pages are those for a remote.
-    static func path(for remoteAvailability: OnboardingRemoteAvailability) -> Self {
-        switch remoteAvailability {
-        case .unselected, .hasRemote: return .withRemote
-        case .noRemote: return .withoutRemote
-        }
+    /// Before a choice is made, the pages are those for a remote and another app.
+    static func path(
+        for remoteAvailability: OnboardingRemoteAvailability,
+        voiceTool: OnboardingVoiceTool,
+        skipsVoiceTest: Bool = false
+    ) -> Self {
+        Self(steps: allSteps.filter { step in
+            switch step {
+            case .remote, .controls: return remoteAvailability != .noRemote
+            case .voiceTest: return remoteAvailability != .noRemote && !skipsVoiceTest
+            // Only other apps listen to the virtual microphone.
+            case .audio: return voiceTool != .builtIn
+            case .welcome, .remoteAvailability, .permissions, .voiceTool, .complete: return true
+            }
+        })
     }
 
     func previous(before step: OnboardingStep) -> OnboardingStep? {
@@ -62,10 +65,11 @@ struct OnboardingPath: Equatable {
     }
 
     /// A stored page that this path does not have resumes at the last page before it that it has.
-    func resumeStep(from step: OnboardingStep) -> OnboardingStep {
-        guard !steps.contains(step),
-              let index = Self.withRemote.steps.firstIndex(of: step) else { return step }
-        return Self.withRemote.steps[..<index].last(where: steps.contains) ?? .welcome
+    /// Older versions asked for the voice tool later, so someone can be past its page without a choice.
+    func resumeStep(from step: OnboardingStep, voiceTool: OnboardingVoiceTool) -> OnboardingStep {
+        let pagesUpToHere = Self.allSteps.prefix { $0 != step } + [step]
+        if voiceTool == .unselected, pagesUpToHere.contains(.voiceTool) { return .voiceTool }
+        return pagesUpToHere.last(where: steps.contains) ?? .welcome
     }
 }
 
@@ -151,15 +155,17 @@ struct OnboardingPermissionRequirements: Equatable {
 
     static func required(
         remoteAvailability: OnboardingRemoteAvailability,
-        controlMethod: OnboardingControlMethod
+        controlMethod: OnboardingControlMethod,
+        voiceTool: OnboardingVoiceTool = .other
     ) -> Self {
         switch remoteAvailability {
         case .noRemote:
             // `MacMicrophoneVoiceKeyMonitor` listens for the voice key and needs Input Monitoring.
-            // Nothing on the Mac microphone's path sends keys or talks to a Bluetooth device.
-            // Accessibility would only add the dictated text to Reflections, so it stays optional.
+            // ClickMic's own voice typing needs Accessibility to put the text into the text field.
+            // With another app, nothing on the Mac microphone's path sends keys or talks to a Bluetooth
+            // device. Accessibility would only add the text to Reflections, so it stays optional.
             // macOS asks for the microphone itself when it is first used.
-            return Self(bluetooth: false, inputMonitoring: true, accessibility: false)
+            return Self(bluetooth: false, inputMonitoring: true, accessibility: voiceTool == .builtIn)
         case .unselected, .hasRemote:
             return Self(
                 bluetooth: controlMethod.requiresBluetoothPermission,
@@ -742,9 +748,11 @@ struct OnboardingInputSourceSnapshot: Equatable {
 
 enum OnboardingVoiceToolVisibilityPolicy {
     static func visibleTools(
-        availability: [OnboardingVoiceTool: OnboardingVoiceToolAvailability]
+        availability: [OnboardingVoiceTool: OnboardingVoiceToolAvailability],
+        builtInIsAvailable: Bool = false
     ) -> [OnboardingVoiceTool] {
         var tools: [OnboardingVoiceTool] = [.other, .vokie]
+        if builtInIsAvailable { tools.insert(.builtIn, at: 0) }
         if availability[.typeless] == .available {
             tools.append(.typeless)
         }
@@ -984,7 +992,8 @@ enum OnboardingFlowPolicy {
             ) &&
                 OnboardingPermissionRequirements.required(
                     remoteAvailability: remoteAvailability,
-                    controlMethod: controlMethod
+                    controlMethod: controlMethod,
+                    voiceTool: voiceTool
                 ).isSatisfied(by: capabilities)
         case .remote:
             return capabilities.remoteConnected && capabilities.remoteButtonObserved
@@ -1008,26 +1017,28 @@ enum OnboardingFlowPolicy {
             ) &&
                 OnboardingPermissionRequirements.required(
                     remoteAvailability: remoteAvailability,
-                    controlMethod: controlMethod
+                    controlMethod: controlMethod,
+                    voiceTool: voiceTool
                 ).isSatisfied(by: capabilities) &&
                 (remoteAvailability == .noRemote || capabilities.remoteConnected) &&
-                OnboardingAudioReadinessPolicy.isSatisfiedAtCompletion(
+                (voiceTool == .builtIn || OnboardingAudioReadinessPolicy.isSatisfiedAtCompletion(
                     remoteAvailability: remoteAvailability,
                     audioOutputSelected: capabilities.audioOutputSelected,
                     audioReady: capabilities.audioReady
-                )
+                ))
         }
     }
 
     /// The page that repairs what the last page is missing.
     static func recoveryStep(
+        voiceTool: OnboardingVoiceTool = .other,
         remoteAvailability: OnboardingRemoteAvailability = .hasRemote,
         controlMethod: OnboardingControlMethod = .physicalRemote,
         capabilities: OnboardingCapabilities
     ) -> OnboardingStep? {
         guard !canContinue(
             from: .complete,
-            voiceTool: .other,
+            voiceTool: voiceTool,
             remoteAvailability: remoteAvailability,
             controlMethod: controlMethod,
             capabilities: capabilities
@@ -1040,7 +1051,8 @@ enum OnboardingFlowPolicy {
         }
         if !OnboardingPermissionRequirements.required(
             remoteAvailability: remoteAvailability,
-            controlMethod: controlMethod
+            controlMethod: controlMethod,
+            voiceTool: voiceTool
         ).isSatisfied(by: capabilities) {
             return .permissions
         }
@@ -1082,6 +1094,7 @@ enum CompletedUpdatePermissionRepairPolicy {
         isOnboardingComplete: Bool,
         completedUpdate: Bool,
         remoteAvailability: OnboardingRemoteAvailability = .hasRemote,
+        voiceTool: OnboardingVoiceTool = .other,
         bluetoothGranted: Bool,
         inputMonitoringGranted: Bool,
         accessibilityGranted: Bool
@@ -1090,7 +1103,8 @@ enum CompletedUpdatePermissionRepairPolicy {
             completedUpdate &&
             !OnboardingPermissionRequirements.required(
                 remoteAvailability: remoteAvailability,
-                controlMethod: remoteAvailability == .noRemote ? .unselected : .physicalRemote
+                controlMethod: remoteAvailability == .noRemote ? .unselected : .physicalRemote,
+                voiceTool: voiceTool
             ).isSatisfied(
                 bluetoothGranted: bluetoothGranted,
                 inputMonitoringGranted: inputMonitoringGranted,
