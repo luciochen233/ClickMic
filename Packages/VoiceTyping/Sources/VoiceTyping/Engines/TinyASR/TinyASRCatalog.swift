@@ -41,6 +41,11 @@ public enum TinyASRCatalog {
         }
     }
 
+    /// Everything a language needs, for a `ModelPackInstaller`.
+    public static func packs(for language: SpeechLanguage) -> [ModelPack] {
+        pack(for: language).map { [common, $0] } ?? []
+    }
+
     /// The model's own name for a language.
     public static func modelCode(for language: SpeechLanguage) -> String {
         language == .brazilianPortuguese ? "pt" : language.rawValue
