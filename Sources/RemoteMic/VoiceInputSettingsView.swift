@@ -1,5 +1,6 @@
 import AppKit
 import SwiftUI
+import VoiceTyping
 
 private struct VoiceToolActionFeedback: Equatable {
     let tool: VoiceInputTool
@@ -27,7 +28,7 @@ struct VoiceInputSettingsView: View {
     @State private var installation: [VoiceInputTool: VoiceInputToolInstallationState] = [:]
     @State private var runningTools: Set<VoiceInputTool> = []
     @State private var didEnsureFnTapMode = false
-    @State private var accessibilityGranted = KeyboardInjector.isAccessibilityTrusted
+    @State private var accessibilityGranted = Self.isAccessibilityTrusted
     @State private var toolActionFeedback: VoiceToolActionFeedback?
     @State private var availableInputSources: [SystemInputSource] = []
     @State private var currentInputSourceID: String?
@@ -43,8 +44,15 @@ struct VoiceInputSettingsView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            readinessCard
+            if let library = ownLibrary {
+                ObservedLibrary(library: library) { readinessCard }
+            } else {
+                readinessCard
+            }
             toolAndKeyCard
+            if let library = ownLibrary {
+                VoiceTypingSettings(voiceTyping: model.builtInVoiceTyping, library: library, settings: settings)
+            }
             optionsCard
         }
         .frame(maxWidth: .infinity, alignment: .topLeading)
@@ -105,7 +113,7 @@ struct VoiceInputSettingsView: View {
             }
         }
         .onChange(of: settings.voiceKeyMode) { _ in
-            accessibilityGranted = KeyboardInjector.isAccessibilityTrusted
+            accessibilityGranted = Self.isAccessibilityTrusted
         }
         .onChange(of: model.isVoiceTriggerShortcutEditingBlocked) { _ in
             normalizeLegacyVoiceInputModeIfNeeded()
@@ -117,6 +125,10 @@ struct VoiceInputSettingsView: View {
                 switchHintState.clearTargetHint()
             }
         }
+    }
+
+    private static var isAccessibilityTrusted: Bool {
+        VoiceInputSettingsScreenshotFixture.isAccessibilityGranted ?? KeyboardInjector.isAccessibilityTrusted
     }
 
     private var visibleTools: [VoiceInputTool] {
@@ -161,7 +173,7 @@ struct VoiceInputSettingsView: View {
               settings.voiceKeyMode == .function,
               !settings.voiceFnTapModeEnabled,
               !model.isStreaming,
-              KeyboardInjector.isAccessibilityTrusted else { return }
+              Self.isAccessibilityTrusted else { return }
         model.setVoiceInputTool(settings.voiceInputTool)
     }
 
@@ -172,7 +184,7 @@ struct VoiceInputSettingsView: View {
         }
         installation = updated
         refreshRunningTools()
-        accessibilityGranted = KeyboardInjector.isAccessibilityTrusted
+        accessibilityGranted = Self.isAccessibilityTrusted
         refreshInputSources(trigger: trigger)
     }
 
@@ -245,9 +257,30 @@ struct VoiceInputSettingsView: View {
         return state == .installed || (settings.voiceInputTool == .other && state == .manual)
     }
 
+    /// ClickMic's own voice typing is chosen.
+    private var typesItself: Bool { model.usesBuiltInVoiceTyping }
+
+    private var ownLibrary: SpeechLanguageLibrary? {
+        typesItself ? model.builtInVoiceTyping.library : nil
+    }
+
+    /// The remote's voice button needs no key with ClickMic's own voice typing. The microphone of this Mac does.
+    private var usesVoiceKey: Bool {
+        !typesItself || settings.backupMicrophoneMode == .manual &&
+            (settings.isUsedWithoutRemote || model.macMicrophoneEnabled)
+    }
+
+    private var ownLanguages: VoiceInputReadiness.Languages {
+        guard let library = ownLibrary else { return .ready }
+        if !model.builtInVoiceTyping.readyLanguages.isEmpty { return .ready }
+        if library.downloading != nil { return .downloading }
+        // Nothing has been looked up yet.
+        return library.states.isEmpty && !settings.voiceTyping.languages.isEmpty ? .ready : .missing
+    }
+
     private var needsAccessibilityPermission: Bool {
         settings.needsAccessibility && !accessibilityGranted &&
-            (settings.voiceKeyMode.requiresAccessibility || settings.voiceInputTool.requiresFunctionTap)
+            (typesItself || settings.voiceKeyMode.requiresAccessibility || settings.voiceInputTool.requiresFunctionTap)
     }
 
     /// The same check as the voice part of the remote's card on the Connection page.
@@ -271,7 +304,9 @@ struct VoiceInputSettingsView: View {
         let tool = settings.voiceInputTool
         let remoteStatus = selectedRemoteProfile.map { model.remoteCardStatus(for: $0) }
         return .resolve(.init(
-            isToolInstalled: selectedToolInstalled,
+            hasEngine: !typesItself || ownLibrary != nil,
+            languages: ownLanguages,
+            isToolInstalled: typesItself || selectedToolInstalled,
             isToolRunning: tool.isApplication ? runningTools.contains(tool) : nil,
             needsFunctionKey: tool.requiresFunctionTap && settings.voiceKeyMode != .function,
             needsAccessibility: needsAccessibilityPermission,
@@ -279,7 +314,7 @@ struct VoiceInputSettingsView: View {
             isRemoteConnected: selectedRemoteConnected,
             hasRemoteVoiceFailed: remoteStatus == .voiceFailed || remoteStatus == .deviceFailed,
             macMicrophone: macMicrophone,
-            hasVoiceOutput: hasVoiceOutput,
+            hasVoiceOutput: typesItself || hasVoiceOutput,
             isInputSourceUnavailable: tool == .other && automaticInputSourceNeedsAttention
         ))
     }
@@ -296,6 +331,8 @@ struct VoiceInputSettingsView: View {
         guard settings.voiceInputTool == tool, previousTool != tool else { return }
         newlyPickedTool = tool
         toolActionFeedback = nil
+        // Two apps can only react to the same key if both use one.
+        guard previousTool != .builtIn, usesVoiceKey else { return }
         presentSwitchHint(.tool(previous: previousTool, current: tool))
     }
 
@@ -451,12 +488,16 @@ struct VoiceInputSettingsView: View {
     private var readinessCard: some View {
         let readiness = readiness
         let isListening = model.isStreaming
-        let tint: Color = isListening ? .accentColor
-            : readiness.isProblem ? .orange
-            : readiness == .macMicrophoneOff ? .accentColor : .green
-        let symbol = isListening ? "waveform"
-            : readiness.isProblem ? "exclamationmark"
-            : readiness == .macMicrophoneOff ? "mic" : "checkmark"
+        let tint: Color
+        let symbol: String
+        switch readiness {
+        case _ where isListening: (tint, symbol) = (.accentColor, "waveform")
+        case _ where readiness.isProblem: (tint, symbol) = (.orange, "exclamationmark")
+        case .macMicrophoneOff: (tint, symbol) = (.accentColor, "mic")
+        case .languageNeeded: (tint, symbol) = (.accentColor, "globe")
+        case .languageOnItsWay: (tint, symbol) = (.accentColor, "arrow.down")
+        default: (tint, symbol) = (.green, "checkmark")
+        }
         return ContentCard {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(alignment: .center, spacing: 12) {
@@ -483,6 +524,15 @@ struct VoiceInputSettingsView: View {
     private func readinessTitle(_ readiness: VoiceInputReadiness) -> String {
         switch readiness {
         case .ready: return localization.text("voice_input.readiness.ready.title")
+        case .engineMissing: return localization.text("voice_typing.readiness.engine_missing.title")
+        case .languageNeeded:
+            return localization.text(suggestedLanguage == nil
+                ? "voice_typing.readiness.language_off.title" : "voice_typing.readiness.language.title")
+        case .languageOnItsWay:
+            return String(
+                format: localization.text("voice_typing.readiness.downloading.title"),
+                ownLibrary?.downloading?.name(in: localization.locale) ?? ""
+            )
         case .toolMissing:
             return String(format: localization.text("voice_input.tool.unavailable.title"), selectedToolName)
         case .functionKeyNeeded: return localization.text("voice_input.voice_key.fn_required.title")
@@ -504,10 +554,15 @@ struct VoiceInputSettingsView: View {
             return localization.text(usesMacMicrophone
                 ? "voice_input.readiness.ready.mac_microphone"
                 : "voice_input.readiness.ready.detail")
+        case .engineMissing: return localization.text("voice_typing.readiness.engine_missing.detail")
+        case .languageNeeded: return languageNeededDetail
+        case .languageOnItsWay: return localization.text("voice_typing.readiness.downloading.detail")
         case .toolMissing: return localization.text("voice_input.tool.unavailable.app_detail")
         case .functionKeyNeeded: return localization.text("voice_input.voice_key.fn_required.detail")
         case .accessibilityNeeded:
-            return localization.text(settings.voiceInputTool.requiresFunctionTap
+            return localization.text(typesItself
+                ? "voice_typing.permission.detail"
+                : settings.voiceInputTool.requiresFunctionTap
                 ? "voice_input.permission.fn_tap_detail"
                 : "voice_input.permission.detail")
         case .remoteDisconnected: return localization.text("voice_input.capability.no_remote.detail")
@@ -519,6 +574,24 @@ struct VoiceInputSettingsView: View {
         case .toolClosed:
             return toolActivationFailureText ?? localization.text("voice_input.readiness.tool_closed.detail")
         }
+    }
+
+    /// The first language to add. Nil if there are languages on this Mac that only have to be switched on.
+    private var suggestedLanguage: SpeechLanguage? {
+        guard let library = ownLibrary, library.installed.isEmpty else { return nil }
+        return SpeechLanguage.suggestedFirst(library.languages, appLanguage: localization.locale).first
+    }
+
+    private var languageNeededDetail: String? {
+        guard let library = ownLibrary, let language = suggestedLanguage else {
+            return localization.text("voice_typing.readiness.language_off.detail")
+        }
+        if let error = library.errors[language] { return error.text(using: localization) }
+        guard case let .notInstalled(bytes?) = library.states[language] else { return nil }
+        return String(
+            format: localization.text("voice_typing.readiness.language.detail"),
+            language.name(in: localization.locale), localization.size(bytes)
+        )
     }
 
     private var toolActivationFailureText: String? {
@@ -538,8 +611,16 @@ struct VoiceInputSettingsView: View {
     @ViewBuilder
     private func readinessAction(_ readiness: VoiceInputReadiness) -> some View {
         switch readiness {
-        case .ready:
+        case .ready, .engineMissing, .languageOnItsWay:
             EmptyView()
+        case .languageNeeded:
+            if let library = ownLibrary, let language = suggestedLanguage {
+                Button(String(
+                    format: localization.text("voice_typing.language.add.named"), language.name(in: localization.locale)
+                )) { library.install(language) }
+                    .compatibilityButtonStyle(.prominent)
+                    .fixedSize()
+            }
         case .toolMissing:
             if let website = settings.voiceInputTool.websiteURL {
                 readinessButton("voice_input.tool.install") { NSWorkspace.shared.open(website) }
@@ -550,7 +631,7 @@ struct VoiceInputSettingsView: View {
         case .accessibilityNeeded:
             readinessButton("voice_input.permission.action") {
                 model.requestAccessibilityPermission(source: .settings)
-                accessibilityGranted = KeyboardInjector.isAccessibilityTrusted
+                accessibilityGranted = Self.isAccessibilityTrusted
             }
         case .remoteDisconnected, .remoteVoiceFailed, .macMicrophoneOff, .macMicrophoneFailed, .voiceOutputMissing:
             readinessButton("voice_input.readiness.open_connection", action: onOpenConnection)
@@ -627,7 +708,7 @@ struct VoiceInputSettingsView: View {
     private var toolAndKeyCard: some View {
         ContentCard {
             VStack(alignment: .leading, spacing: 18) {
-                choice("voice_input.tool.title") {
+                ChoiceGroup("voice_input.tool.title") {
                     HStack(spacing: 8) {
                         ForEach(visibleTools) { tool in
                             toolButton(tool)
@@ -635,11 +716,16 @@ struct VoiceInputSettingsView: View {
                     }
                     .fixedSize(horizontal: false, vertical: true)
                 }
-                choice("voice_input.voice_key.title", detail: "voice_input.voice_key.detail") {
-                    voiceKeyStrip
+                if usesVoiceKey {
+                    ChoiceGroup(
+                        "voice_input.voice_key.title",
+                        detail: typesItself ? "voice_typing.voice_key.detail" : "voice_input.voice_key.detail"
+                    ) {
+                        voiceKeyStrip
+                    }
                 }
                 if settings.voiceInputTool == .typeless, selectedToolInstalled {
-                    choice("voice_input.mode.title") {
+                    ChoiceGroup("voice_input.mode.title") {
                         typelessModeButtons
                     }
                 }
@@ -648,47 +734,17 @@ struct VoiceInputSettingsView: View {
         }
     }
 
-    private func choice<Options: View>(
-        _ titleKey: LocalizedStringKey,
-        detail: LocalizedStringKey? = nil,
-        @ViewBuilder options: () -> Options
-    ) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
-                Text(titleKey)
-                    .font(.system(size: 13, weight: .medium))
-                    .accessibilityAddTraits(.isHeader)
-                if let detail {
-                    Text(detail)
-                        .font(.system(size: 12))
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            options()
-        }
-    }
-
-    /// One thing to pick from a row, in the same look for tools, keys and modes.
+    /// Nothing can be picked while the voice key is held or a shortcut is being recorded.
     private func choiceButton<Label: View>(
         selected: Bool,
         enabled: Bool = true,
         action: @escaping () -> Void,
         @ViewBuilder label: () -> Label
     ) -> some View {
-        let isEnabled = enabled && !model.isVoiceTriggerShortcutEditingBlocked
-        return Button(action: action) {
-            label()
-                .background(
-                    selected ? Color.accentColor.opacity(0.14) : Color.primary.opacity(0.045),
-                    in: RoundedRectangle(cornerRadius: 10)
-                )
-                .contentShape(RoundedRectangle(cornerRadius: 10))
-                .opacity(isEnabled ? 1 : 0.55)
-        }
-        .buttonStyle(.plain)
-        .disabled(!isEnabled)
-        .accessibilityAddTraits(selected ? .isSelected : [])
+        ChoiceButton(
+            isSelected: selected, isEnabled: enabled && !model.isVoiceTriggerShortcutEditingBlocked,
+            action: action, label: label
+        )
     }
 
     private func toolButton(_ tool: VoiceInputTool) -> some View {
@@ -707,19 +763,12 @@ struct VoiceInputSettingsView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
-                if selected { selectionMark }
+                if selected { ChoiceMark() }
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 10)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         }
-    }
-
-    private var selectionMark: some View {
-        Image(systemName: "checkmark.circle.fill")
-            .font(.system(size: 15))
-            .foregroundStyle(Color.accentColor)
-            .accessibilityHidden(true)
     }
 
     @ViewBuilder
@@ -728,6 +777,12 @@ struct VoiceInputSettingsView: View {
            let bundleIdentifier = tool.applicationBundleIdentifier,
            let icon = TranscriptApplicationIconCache.icon(for: bundleIdentifier) {
             Image(nsImage: icon)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 30, height: 30)
+                .accessibilityHidden(true)
+        } else if tool == .builtIn {
+            Image(nsImage: NSApplication.shared.applicationIconImage)
                 .resizable()
                 .scaledToFit()
                 .frame(width: 30, height: 30)
@@ -809,25 +864,10 @@ struct VoiceInputSettingsView: View {
         return choiceButton(selected: selected, enabled: fnTapReadyForVoiceInput) {
             model.setVoiceInputMode(mode)
         } label: {
-            HStack(spacing: 10) {
-                Image(systemName: mode.symbolName)
-                    .font(.system(size: 14, weight: .medium))
-                    .foregroundStyle(selected ? Color.accentColor : Color.secondary)
-                    .frame(width: 22)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(LocalizedStringKey(mode.titleKey))
-                        .font(.system(size: 13, weight: .semibold))
-                    Text(modeSubtitle(mode))
-                        .font(.system(size: 12))
-                        .foregroundStyle(.secondary)
-                }
-                Spacer(minLength: 0)
-                if selected { selectionMark }
-            }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            ChoiceLabel(
+                title: localization.text(mode.titleKey), detail: modeSubtitle(mode),
+                symbol: mode.symbolName, isSelected: selected
+            )
         }
     }
 
@@ -911,7 +951,7 @@ struct VoiceInputSettingsView: View {
 
     @ViewBuilder
     private var optionsCard: some View {
-        if selectedToolInstalled {
+        if selectedToolInstalled, !typesItself {
             ContentCard {
                 VStack(alignment: .leading, spacing: 14) {
                     if settings.voiceInputTool == .other {

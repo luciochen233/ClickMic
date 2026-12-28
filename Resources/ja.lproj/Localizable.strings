@@ -687,6 +687,8 @@
 "button_mapping.toggle.enabled" = "ボタンのカスタマイズ";
 /* Hold it while you speak. It presses the voice key on your Mac, which you choose on the Voice Typing page. */
 "button_mapping.voice_button.detail" = "このボタンを押しながら話します。押している間、「音声入力」ページで選択したMacの音声キーが押されます。";
+/* Hold it while you speak. ClickMic types what you say. */
+"button_mapping.voice_button.detail.built_in" = "このボタンを押しながら話すと、話した内容がClickMicで入力されます。";
 /* Open Voice Typing */
 "button_mapping.voice_button.open" = "「音声入力」を開く";
 /* Hold to talk */
@@ -836,6 +838,8 @@
 "connection.history.voice_key_ready" = "音声ボタンがFnキーの代わりになります";
 /* Volume %1$@ · Backup mode: %2$@ */
 "connection.more.summary" = "音量 %1$@ · 予備マイクのモード: %2$@";
+/* Backup mode: %1$@ */
+"connection.more.summary.backup" = "予備マイクのモード: %1$@";
 /* More Voice Settings */
 "connection.more.title" = "その他の音声設定";
 /* Add a Remote */
@@ -878,6 +882,8 @@
 "connection.summary.device_failed" = "リモコンのボタンとマイクが動作していません";
 /* Could not connect to your remote */
 "connection.summary.failed" = "リモコンに接続できませんでした";
+/* Add a language to use voice typing. */
+"connection.summary.language_needed" = "音声入力を使うには、言語を追加してください。";
 /* No remote yet */
 "connection.summary.no_remote" = "リモコンはまだありません";
 /* Remote not found */
@@ -2097,6 +2103,8 @@
 /* %1$@ sec */
 "usage.duration.seconds" = "%1$@秒";
 
+/* Hold the voice button and speak */
+"voice_button.status.built_in_enabled" = "音声ボタンを押しながら話せます";
 /* Holding the voice button is like holding Fn */
 "voice_button.status.fn_enabled" = "音声ボタンがFnキーの代わりになります";
 /* Fn is held. Release the voice button to stop. */
@@ -2312,6 +2320,10 @@
 "voice_input.tool.activate.failed" = "%1$@を開けませんでした。やり直してください。";
 /* Could not find %1$@. Install it again. */
 "voice_input.tool.activate.unavailable" = "%1$@が見つかりませんでした。もう一度インストールしてください。";
+/* Works without another app */
+"voice_input.tool.built_in.detail" = "ほかのアプリは不要です";
+/* ClickMic */
+"voice_input.tool.built_in.title" = "ClickMic";
 /* Download */
 "voice_input.tool.install" = "ダウンロード";
 /* Any app with hold to talk */
@@ -2362,3 +2374,138 @@
 "voice_input.voice_key.title" = "音声キー";
 /* Open Website */
 "voice_input.website" = "ウェブサイトを開く";
+
+/* You said: %1$@ */
+"voice_typing.announcement.finished" = "話した内容: %1$@";
+/* Nothing heard. Speak again. */
+"voice_typing.announcement.nothing_heard" = "聞き取れませんでした。もう一度話してください。";
+/* Made by Apple, many languages */
+"voice_typing.engine.apple_speech.detail" = "Apple製、多くの言語に対応";
+/* The languages come from Apple. Your speech becomes text on this Mac. */
+"voice_typing.engine.apple_speech.download" = "言語はAppleからダウンロードされます。音声はこのMacでテキストになります。";
+/* Apple Speech */
+"voice_typing.engine.apple_speech.name" = "Apple Speech";
+/* More accurate, large download */
+"voice_typing.engine.qwen3_asr.detail" = "より正確、ダウンロードは大きめ";
+/* The languages come from Hugging Face. Your speech becomes text on this Mac. */
+"voice_typing.engine.qwen3_asr.download" = "言語はHugging Faceからダウンロードされます。音声はこのMacでテキストになります。";
+/* Qwen3-ASR */
+"voice_typing.engine.qwen3_asr.name" = "Qwen3-ASR";
+/* Fast, small download */
+"voice_typing.engine.tinyasr.detail" = "高速、ダウンロードは小さめ";
+/* The languages come from GitHub or Hugging Face. Your speech becomes text on this Mac. */
+"voice_typing.engine.tinyasr.download" = "言語はGitHubまたはHugging Faceからダウンロードされます。音声はこのMacでテキストになります。";
+/* TinyASR */
+"voice_typing.engine.tinyasr.name" = "TinyASR";
+/* Turn speech into text with */
+"voice_typing.engine.title" = "音声をテキストにするエンジン";
+/* Add */
+"voice_typing.language.add" = "追加";
+/* Add %1$@ */
+"voice_typing.language.add.named" = "%1$@を追加";
+/* Downloading %1$@ */
+"voice_typing.language.downloading" = "%1$@をダウンロード中";
+/* The download was damaged. Try again. */
+"voice_typing.language.error.damaged" = "ダウンロードしたファイルが壊れていました。やり直してください。";
+/* Could not add it. This Mac needs %1$@ of free space. */
+"voice_typing.language.error.disk_full" = "追加できませんでした。このMacに%1$@の空き容量が必要です。";
+/* Could not add this language. Try again. */
+"voice_typing.language.error.failed" = "この言語を追加できませんでした。やり直してください。";
+/* Could not download it. Check your internet connection. */
+"voice_typing.language.error.offline" = "ダウンロードできませんでした。インターネット接続を確認してください。";
+/* Could not remove this language. Try again. */
+"voice_typing.language.error.remove" = "この言語を削除できませんでした。やり直してください。";
+/* Could not download it. Try again later. */
+"voice_typing.language.error.server" = "ダウンロードできませんでした。あとでやり直してください。";
+/* Remove %1$@… */
+"voice_typing.language.remove" = "%1$@を削除…";
+/* Remove */
+"voice_typing.language.remove.action" = "削除";
+/* This also removes %1$@. */
+"voice_typing.language.remove.shared" = "%1$@も一緒に削除されます。";
+/* Remove %1$@? */
+"voice_typing.language.remove.title" = "%1$@を削除しますか?";
+/* Try Again */
+"voice_typing.language.retry" = "やり直す";
+/* Comes with %1$@ */
+"voice_typing.language.shared" = "%1$@と一緒に追加";
+/* Stop Download */
+"voice_typing.language.stop" = "ダウンロードを停止";
+/* Add the languages you speak. With several, ClickMic notices which one it is. */
+"voice_typing.languages.detail" = "話す言語を追加してください。複数ある場合は、どの言語かをClickMicが聞き分けます。";
+/* Choose the language you speak. */
+"voice_typing.languages.detail_one" = "話す言語を選択してください。";
+/* Languages */
+"voice_typing.languages.title" = "言語";
+/* You see every word at once */
+"voice_typing.mode.live.detail" = "言葉がすぐに表示されます";
+/* While you speak */
+"voice_typing.mode.live.title" = "話している間";
+/* Usually fewer mistakes */
+"voice_typing.mode.recording.detail" = "間違いが少なめです";
+/* After each pause */
+"voice_typing.mode.recording.title" = "間が空くたび";
+/* How the Text Appears */
+"voice_typing.mode.title" = "テキストの表示方法";
+/* The text appears when you are quiet for this long. */
+"voice_typing.pause.detail" = "この長さだけ黙ると、テキストが表示されます。";
+/* Pause */
+"voice_typing.pause.title" = "間の長さ";
+/* %1$@ s */
+"voice_typing.pause.value" = "%1$@秒";
+/* ClickMic needs it to type for you. */
+"voice_typing.permission.detail" = "ClickMicが代わりに文字を入力するために必要です。";
+/* When you release the voice button, the text goes where your cursor is. */
+"voice_typing.preview.detail" = "音声ボタンを放すと、テキストがカーソルの位置に入ります。";
+/* Show the text at the bottom of the screen */
+"voice_typing.preview.title" = "画面の下にテキストを表示";
+/* Your text is copied. Press Command-V to paste it. */
+"voice_typing.problem.copied" = "コピーしました。Command-Vでペーストできます。";
+/* Install ClickMic again to use voice typing. */
+"voice_typing.problem.engine_missing" = "ClickMicをもう一度インストールしてください。";
+/* Choose your language in ClickMic first. */
+"voice_typing.problem.no_language" = "先にClickMicで言語を選択してください。";
+/* Voice typing does not work in password fields. */
+"voice_typing.problem.secure_field" = "パスワード欄では音声入力を使えません。";
+/* Voice typing stopped. Speak again. */
+"voice_typing.problem.stopped" = "音声入力が止まりました。もう一度話してください。";
+/* You can speak as soon as it is done. */
+"voice_typing.readiness.downloading.detail" = "終わったらすぐに話せます。";
+/* Downloading %1$@… */
+"voice_typing.readiness.downloading.title" = "%1$@をダウンロード中…";
+/* Install ClickMic again, or choose another voice typing app below. */
+"voice_typing.readiness.engine_missing.detail" = "ClickMicをもう一度インストールするか、下で別の音声入力アプリを選択してください。";
+/* ClickMic cannot turn speech into text */
+"voice_typing.readiness.engine_missing.title" = "ClickMicは音声をテキストにできません";
+/* The download for %1$@ is %2$@. */
+"voice_typing.readiness.language.detail" = "%1$@のダウンロードは%2$@です。";
+/* Add the language you speak */
+"voice_typing.readiness.language.title" = "話す言語を追加してください";
+/* Turn on the language you speak below. */
+"voice_typing.readiness.language_off.detail" = "下で、話す言語をオンにしてください。";
+/* No language is on */
+"voice_typing.readiness.language_off.title" = "オンになっている言語がありません";
+/* Press it when you speak with this Mac’s microphone. */
+"voice_typing.voice_key.detail" = "このMacのマイクで話すときに押します。";
+/* Add Word */
+"voice_typing.words.add" = "単語を追加";
+/* ClickMic listens for these words and writes them your way. */
+"voice_typing.words.detail" = "ClickMicがこれらの言葉を聞き取り、ここに書いたとおりに入力します。";
+/* ClickMic corrects these words when they come out wrong. */
+"voice_typing.words.detail_corrections" = "間違って入力されたとき、ClickMicがこれらの言葉に直します。";
+/* Example: add “Claude Code”. If ClickMic writes “cloud code”, enter that under “Replaces”. */
+"voice_typing.words.empty" = "例: 「Claude Code」を追加します。「cloud code」と入力されてしまう場合は、それを「誤った表記」に書きます。";
+/* %1$d words is the most. Remove one to add another. */
+"voice_typing.words.full" = "追加できるのは%1$d語までです。別の単語を追加するには、どれかを削除してください。";
+/* Replaces */
+"voice_typing.words.misheard" = "誤った表記";
+/* Optional */
+"voice_typing.words.misheard.prompt" = "省略できます";
+/* Remove %1$@ */
+"voice_typing.words.remove" = "「%1$@」を削除";
+/* Names and Special Words */
+"voice_typing.words.title" = "名前や特別な言葉";
+/* Word */
+"voice_typing.words.word" = "正しい表記";
+/* Add a word */
+"voice_typing.words.word.prompt" = "単語を追加";

@@ -1145,7 +1145,8 @@ struct SettingsView: View {
             voiceKeyWarning: model.voiceKeyCompatibilityWarning,
             hasPermissions: inputMonitoringGranted && accessibilityGranted,
             outputHasProblem: outputDeviceHasProblem,
-            canRecoverVoice: model.remoteCardCanRecoverAudio(for: profile, status: display.status)
+            canRecoverVoice: model.remoteCardCanRecoverAudio(for: profile, status: display.status),
+            needsLanguage: model.usesBuiltInVoiceTyping && settings.voiceTyping.languages.isEmpty
         )
     }
 
@@ -1234,6 +1235,9 @@ struct SettingsView: View {
                 .compatibilityButtonStyle(.prominent)
         case .showPermissions:
             Button("connection.summary.show_permissions") { selectedSection = .permissions }
+                .compatibilityButtonStyle(.prominent)
+        case .openVoiceTyping:
+            Button("button_mapping.voice_button.open", action: openVoiceInputSettings)
                 .compatibilityButtonStyle(.prominent)
         }
     }
@@ -1330,25 +1334,32 @@ struct SettingsView: View {
         VStack(alignment: .leading, spacing: 10) {
             microphoneRow
             microphoneProblems
-            outputDeviceRow
-            if !model.hasCompatibleVoiceOutputDevice {
-                connectionNotice(localization.text("audio.compatibility.missing_notice")) {
-                    virtualMicrophoneSteps(offersRefresh: true)
-                }
-            } else if outputDeviceHasProblem {
-                connectionNotice(model.audioStatus.text(using: localization)) {
-                    Button("audio.action.refresh_devices") { model.refreshAudioDevices() }
-                        .compatibilityButtonStyle(.standard)
+            if model.needsVirtualMicrophone {
+                outputDeviceRow
+                if !model.hasCompatibleVoiceOutputDevice {
+                    connectionNotice(localization.text("audio.compatibility.missing_notice")) {
+                        virtualMicrophoneSteps(offersRefresh: true)
+                    }
+                } else if outputDeviceHasProblem {
+                    connectionNotice(model.audioStatus.text(using: localization)) {
+                        Button("audio.action.refresh_devices") { model.refreshAudioDevices() }
+                            .compatibilityButtonStyle(.standard)
+                    }
                 }
             }
             Divider()
             MoreOptions(
                 localization.text("connection.more.title"),
-                summary: String(
-                    format: localization.text("connection.more.summary"),
-                    localization.percent(Int(settings.outputVolumePercent.rounded())),
-                    localization.text(backupMicrophoneModeKey(settings.backupMicrophoneMode))
-                ),
+                summary: model.needsVirtualMicrophone
+                    ? String(
+                        format: localization.text("connection.more.summary"),
+                        localization.percent(Int(settings.outputVolumePercent.rounded())),
+                        localization.text(backupMicrophoneModeKey(settings.backupMicrophoneMode))
+                    )
+                    : String(
+                        format: localization.text("connection.more.summary.backup"),
+                        localization.text(backupMicrophoneModeKey(settings.backupMicrophoneMode))
+                    ),
                 isOpen: opensMoreOptions
             ) {
                 moreVoiceSettings
@@ -1358,6 +1369,7 @@ struct SettingsView: View {
 
     private var outputDeviceHasProblem: Bool {
         let status = model.audioStatus.key
+        guard model.needsVirtualMicrophone else { return false }
         return status == "audio.output.none_selected" || status.contains("failed") || status.contains("unavailable")
     }
 
@@ -1587,14 +1599,16 @@ struct SettingsView: View {
                 .frame(width: 214)
             }
             Divider()
-            VStack(alignment: .leading, spacing: 6) {
-                OutputVolumeSlider(settings: settings, model: model)
-                Text("audio.volume.help")
-                    .font(.system(size: 12))
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+            if model.needsVirtualMicrophone {
+                VStack(alignment: .leading, spacing: 6) {
+                    OutputVolumeSlider(settings: settings, model: model)
+                    Text("audio.volume.help")
+                        .font(.system(size: 12))
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Divider()
             }
-            Divider()
             VStack(alignment: .leading, spacing: 0) {
                 if !settings.isUsedWithoutRemote {
                     SettingRow(
@@ -1602,14 +1616,16 @@ struct SettingsView: View {
                         detail: model.voiceShortcutStatus.text(using: localization)
                     ) { EmptyView() }
                 }
-                SettingRow(
-                    localization.text("audio.status.title"), detail: model.audioStatus.text(using: localization)
-                ) {
-                    Button("audio.action.refresh_devices") { model.refreshAudioDevices() }
-                        .compatibilityButtonStyle(.standard)
+                if model.needsVirtualMicrophone {
+                    SettingRow(
+                        localization.text("audio.status.title"), detail: model.audioStatus.text(using: localization)
+                    ) {
+                        Button("audio.action.refresh_devices") { model.refreshAudioDevices() }
+                            .compatibilityButtonStyle(.standard)
+                    }
                 }
             }
-            if model.hasCompatibleVoiceOutputDevice {
+            if model.needsVirtualMicrophone, model.hasCompatibleVoiceOutputDevice {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("audio.virtual_mic.guide.title").font(.system(size: 13, weight: .medium))
                     virtualMicrophoneSteps(offersRefresh: false)
@@ -1618,13 +1634,15 @@ struct SettingsView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(Color.primary.opacity(0.045), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             }
-            VStack(alignment: .leading, spacing: 6) {
-                Text("connection.voice_key_mode.input_method_hint")
-                Text("audio.output.privacy_help")
+            if model.needsVirtualMicrophone {
+                VStack(alignment: .leading, spacing: 6) {
+                    if !model.usesBuiltInVoiceTyping { Text("connection.voice_key_mode.input_method_hint") }
+                    Text("audio.output.privacy_help")
+                }
+                .font(.system(size: 12))
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
             }
-            .font(.system(size: 12))
-            .foregroundStyle(.secondary)
-            .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -2101,7 +2119,8 @@ struct SettingsView: View {
                 }
             } else {
                 VStack(alignment: .leading, spacing: 12) {
-                    Text("button_mapping.voice_button.detail")
+                    Text(model.usesBuiltInVoiceTyping
+                        ? "button_mapping.voice_button.detail.built_in" : "button_mapping.voice_button.detail")
                         .font(.system(size: 13))
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)

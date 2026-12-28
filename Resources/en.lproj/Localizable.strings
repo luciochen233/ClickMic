@@ -687,6 +687,8 @@
 "button_mapping.toggle.enabled" = "Custom buttons";
 /* Buttons page, hint in the settings of the voice button. The voice key is the key on the keyboard that starts voice typing. [quotes settings.section.voice_input] */
 "button_mapping.voice_button.detail" = "Hold it while you speak. It presses the voice key on your Mac, which you choose on the Voice Typing page.";
+/* Buttons page, hint after you choose the voice button on the picture of the remote, with ClickMic’s own voice typing. A button that opens the Voice Typing page is below. */
+"button_mapping.voice_button.detail.built_in" = "Hold it while you speak. ClickMic types what you say.";
 /* Buttons page, button in the settings of the voice button, and link in the last column of the table. Opens the Voice Typing page. [max 20] [quotes settings.section.voice_input] */
 "button_mapping.voice_button.open" = "Open Voice Typing";
 /* Buttons page, action name of the voice button in the table and under the picture of the remote. Fixed name for this way of speaking. */
@@ -836,6 +838,8 @@
 "connection.history.voice_key_ready" = "Holding the voice button is like holding Fn";
 /* Connection page, label at the right of “More Voice Settings” while it is closed. The current settings. %1$@ is the volume, for example 100%; %2$@ is the backup mode, for example Manual. [quotes audio.volume.title, audio.backup_microphone.mode] */
 "connection.more.summary" = "Volume %1$@ · Backup mode: %2$@";
+/* Connection page, label at the right of “More Voice Settings” while it is closed, with ClickMic’s own voice typing. %1$@ is the backup mode, for example Manual. [quotes audio.backup_microphone.mode] */
+"connection.more.summary.backup" = "Backup mode: %1$@";
 /* Connection page, section title. Opens the less common settings: backup mode, volume and the state of the voice button. */
 "connection.more.title" = "More Voice Settings";
 /* Connection page, Sidebar and Menu bar menu, button. Opens the setup guide to connect the first remote. Shown while ClickMic is used without a remote. [max 16] */
@@ -878,6 +882,8 @@
 "connection.summary.device_failed" = "The remote’s buttons and microphone are not working";
 /* Connection page, status (title next to the picture of the remote). ClickMic found the remote but could not connect; the reason is the line below. */
 "connection.summary.failed" = "Could not connect to your remote";
+/* Connection page, hint under the status “Connected and ready”, with ClickMic’s own voice typing. No language has been added yet. The button “Open Voice Typing” is right below. */
+"connection.summary.language_needed" = "Add a language to use voice typing.";
 /* Connection page, status (title next to the picture of the remote). The person uses ClickMic without a remote, on purpose. */
 "connection.summary.no_remote" = "No remote yet";
 /* Connection page, status (title next to the picture of the remote). The person clicked “Connect”, and the remote did not answer. */
@@ -2097,6 +2103,8 @@
 /* Statistics page, label. Total speaking time under 1 minute, in very large letters, so use the shortest unit. %1$@ = seconds, for example 45. */
 "usage.duration.seconds" = "%1$@ sec";
 
+/* Connection page, status under the setting “Voice button” (in More Voice Settings), with ClickMic’s own voice typing. Shows when nobody speaks. */
+"voice_button.status.built_in_enabled" = "Hold the voice button and speak";
 /* Connection page, status under the setting “Voice button” (in More Voice Settings). Shows when the voice button is set up and nobody speaks: holding it does the same as holding this key. One of 5 texts that differ only in the key; here it is Fn (stays “Fn” in every language). */
 "voice_button.status.fn_enabled" = "Holding the voice button is like holding Fn";
 /* Connection page, status under the setting “Voice button” (in More Voice Settings). Shows while you hold the voice button and speak. “Stop” means that the microphone stops. One of 5 texts that differ only in the key; here it is Fn (stays “Fn” in every language). */
@@ -2312,13 +2320,17 @@
 "voice_input.tool.activate.failed" = "Could not open %1$@. Try again.";
 /* Voice Typing page, error in the card at the top and under the setup steps. Shows when the voice typing app you want to open is no longer on this Mac. %1$@ is the app’s name, Vokie or Typeless. */
 "voice_input.tool.activate.unavailable" = "Could not find %1$@. Install it again.";
+/* Voice Typing page, short description on the card “ClickMic” under “Your voice typing app”: ClickMic turns speech into text itself. */
+"voice_input.tool.built_in.detail" = "Works without another app";
+/* Voice Typing page, choice under “Your voice typing app”: ClickMic’s own voice typing. It is the first of 4 cards. Only the name of the app. */
+"voice_input.tool.built_in.title" = "ClickMic";
 /* Voice Typing page, button in the card at the top, next to “Vokie is not installed”. Opens the app’s website, where you can download the app. */
 "voice_input.tool.install" = "Download";
 /* Voice Typing page, hint on the card “Other app”. Says which apps it stands for: all except Vokie and Typeless, if their microphone can be on only while you hold a key. */
 "voice_input.tool.other.detail" = "Any app with hold to talk";
 /* Voice Typing page and Setup guide, the name inside other texts when the person chose “Other app”, for example “Your voice typing app is not running”. It always stands at the start of a text or before a colon. */
 "voice_input.tool.other.in_text" = "Your voice typing app";
-/* Voice Typing page, choice under “Your voice typing app”, for every app that is not Vokie or Typeless. It is the first of 3 cards. Only the name of the choice; inside sentences voice_input.tool.other.in_text is used. The same words as in the Setup guide. [quotes onboarding.voice_tool.other.title] */
+/* Voice Typing page, choice under “Your voice typing app”, for every app that is not Vokie or Typeless. It is the second of 4 cards. Only the name of the choice; inside sentences voice_input.tool.other.in_text is used. The same words as in the Setup guide. [quotes onboarding.voice_tool.other.title] */
 "voice_input.tool.other.title" = "Other app";
 /* Voice Typing page, status on the card of a voice typing app. The app is not on this Mac. */
 "voice_input.tool.status.not_installed" = "Not installed";
@@ -2363,22 +2375,40 @@
 /* Voice Typing page, button (a link) under the setup steps, next to “Open Vokie”. Opens the website of the voice typing app. */
 "voice_input.website" = "Open Website";
 
+/* What VoiceOver says when voice typing is done. %1$@ is the text that was spoken. */
+"voice_typing.announcement.finished" = "You said: %1$@";
+/* What VoiceOver says when voice typing is done and there was no speech. */
+"voice_typing.announcement.nothing_heard" = "Nothing heard. Speak again.";
+/* Voice Typing page, choice under voice_typing.engine.title, short description of the engine Apple Speech, which is part of macOS. */
+"voice_typing.engine.apple_speech.detail" = "Made by Apple, many languages";
 /* Voice Typing page and Setup guide, hint below the list of languages, for the engine Apple Speech. The first sentence says where the downloads come from, the second one where speech is turned into text. */
 "voice_typing.engine.apple_speech.download" = "The languages come from Apple. Your speech becomes text on this Mac.";
+/* Voice Typing page, choice under voice_typing.engine.title. The name of an engine. It stays the same in every language. */
+"voice_typing.engine.apple_speech.name" = "Apple Speech";
+/* Voice Typing page, choice under voice_typing.engine.title, short description of the engine Qwen3-ASR. It understands more, but its download is much bigger than that of TinyASR. */
+"voice_typing.engine.qwen3_asr.detail" = "More accurate, large download";
 /* Voice Typing page and Setup guide, hint below the list of languages, for the engine Qwen3-ASR. The first sentence says where the downloads come from, the second one where speech is turned into text. Hugging Face is a website. */
 "voice_typing.engine.qwen3_asr.download" = "The languages come from Hugging Face. Your speech becomes text on this Mac.";
+/* Voice Typing page, choice under voice_typing.engine.title. The name of an engine. It stays the same in every language. */
+"voice_typing.engine.qwen3_asr.name" = "Qwen3-ASR";
+/* Voice Typing page, choice under voice_typing.engine.title, short description of the engine TinyASR. */
+"voice_typing.engine.tinyasr.detail" = "Fast, small download";
 /* Voice Typing page and Setup guide, hint below the list of languages, for the engine TinyASR. The first sentence says where the downloads come from, the second one where speech is turned into text. GitHub and Hugging Face are websites. */
 "voice_typing.engine.tinyasr.download" = "The languages come from GitHub or Hugging Face. Your speech becomes text on this Mac.";
+/* Voice Typing page, choice under voice_typing.engine.title. The name of an engine. It stays the same in every language. */
+"voice_typing.engine.tinyasr.name" = "TinyASR";
+/* Voice Typing page, title of a row with 2 or 3 engines: TinyASR, Apple Speech, Qwen3-ASR. Shows only if there is more than one. */
+"voice_typing.engine.title" = "Turn speech into text with";
 /* Voice Typing page and Setup guide, list of languages, button. Downloads the language, so that ClickMic can turn it into text. The size of the download is next to it. [max 12] */
 "voice_typing.language.add" = "Add";
-/* Voice Typing page and Setup guide, list of languages. What VoiceOver says for the button voice_typing.language.add. %1$@ is the name of a language, for example English. */
-"voice_typing.language.add.label" = "Add %1$@";
+/* Voice Typing page, button in the box at the top. Downloads the language. Also what VoiceOver says for the button voice_typing.language.add in the list. %1$@ is the name of a language, for example English. */
+"voice_typing.language.add.named" = "Add %1$@";
 /* Voice Typing page and Setup guide, list of languages. What VoiceOver says for the progress bar of a download. %1$@ is the name of a language, for example English. */
 "voice_typing.language.downloading" = "Downloading %1$@";
 /* Voice Typing page and Setup guide, list of languages, error below a language. The downloaded file was not the right one. The button “Try Again” is next to it. */
 "voice_typing.language.error.damaged" = "The download was damaged. Try again.";
 /* Voice Typing page and Setup guide, list of languages, error below a language. %1$@ is the free space it needs, for example 80 MB. The button “Try Again” is next to it. */
-"voice_typing.language.error.disk_full" = "This Mac needs %1$@ of free space for it.";
+"voice_typing.language.error.disk_full" = "Could not add it. This Mac needs %1$@ of free space.";
 /* Voice Typing page and Setup guide, list of languages, error below a language. It could not be added, for a reason that has no text of its own. The button “Try Again” is next to it. */
 "voice_typing.language.error.failed" = "Could not add this language. Try again.";
 /* Voice Typing page and Setup guide, list of languages, error below a language. There was no internet connection. The button “Try Again” is next to it. */
@@ -2401,3 +2431,81 @@
 "voice_typing.language.shared" = "Comes with %1$@";
 /* Voice Typing page and Setup guide, list of languages. Help tag and VoiceOver name of the button with an X next to a progress bar. */
 "voice_typing.language.stop" = "Stop Download";
+/* Voice Typing page, hint under the title “Languages”. Several languages can be on at the same time. */
+"voice_typing.languages.detail" = "Add the languages you speak. With several, ClickMic notices which one it is.";
+/* Voice Typing page, hint under the title “Languages”, for an engine that can only use one language at a time. */
+"voice_typing.languages.detail_one" = "Choose the language you speak.";
+/* Voice Typing page, title of the list of languages that ClickMic can turn into text. */
+"voice_typing.languages.title" = "Languages";
+/* Voice Typing page, choice under “How the Text Appears”, short description of “While you speak”. */
+"voice_typing.mode.live.detail" = "You see every word at once";
+/* Voice Typing page, choice under “How the Text Appears”. The preview at the bottom of the screen shows the words while they are spoken. */
+"voice_typing.mode.live.title" = "While you speak";
+/* Voice Typing page, choice under “How the Text Appears”, short description of “After each pause”. */
+"voice_typing.mode.recording.detail" = "Usually fewer mistakes";
+/* Voice Typing page, choice under “How the Text Appears”. The preview at the bottom of the screen shows the next part of the text whenever the person stops for a moment. */
+"voice_typing.mode.recording.title" = "After each pause";
+/* Voice Typing page, title of a section with 2 choices, “While you speak” and “After each pause”, and the switch voice_typing.preview.title. */
+"voice_typing.mode.title" = "How the Text Appears";
+/* Voice Typing page, hint under “Pause”. ClickMic turns the last part of speech into text when the person was quiet for this long. */
+"voice_typing.pause.detail" = "The text appears when you are quiet for this long.";
+/* Voice Typing page, setting name, next to 3 lengths: 0.3 s, 0.4 s and 0.5 s. Shows only for “After each pause”. */
+"voice_typing.pause.title" = "Pause";
+/* Voice Typing page, choice next to “Pause”. %1$@ is a number, for example 0.3; s stands for seconds. [max 8] */
+"voice_typing.pause.value" = "%1$@ s";
+/* Voice Typing page, hint in the box at the top, below the title voice_input.permission.title, which names the missing macOS permission. */
+"voice_typing.permission.detail" = "ClickMic needs it to type for you.";
+/* Voice Typing page, hint under voice_typing.preview.title. The text moves from the bottom of the screen into the text field. */
+"voice_typing.preview.detail" = "When you release the voice button, the text goes where your cursor is.";
+/* Voice Typing page, switch. ON: a small box at the bottom of the screen shows what ClickMic understands while the person speaks. */
+"voice_typing.preview.title" = "Show the text at the bottom of the screen";
+/* Notice at the bottom of the screen after you spoke. The text could not be put into the text field, so ClickMic copied it. [max 50] */
+"voice_typing.problem.copied" = "Your text is copied. Press Command-V to paste it.";
+/* Notice at the bottom of the screen when you start to speak. A part of ClickMic is missing on this Mac. [max 50] */
+"voice_typing.problem.engine_missing" = "Install ClickMic again to use voice typing.";
+/* Notice at the bottom of the screen when you start to speak. No language has been added or switched on yet. [max 50] */
+"voice_typing.problem.no_language" = "Choose your language in ClickMic first.";
+/* Notice at the bottom of the screen after you spoke into a password field. The text is not typed there. [max 50] */
+"voice_typing.problem.secure_field" = "Voice typing does not work in password fields.";
+/* Notice at the bottom of the screen after you spoke. The speech could not be turned into text; the next try usually works. [max 50] */
+"voice_typing.problem.stopped" = "Voice typing stopped. Speak again.";
+/* Voice Typing page, box at the top, hint under “Downloading English…”. */
+"voice_typing.readiness.downloading.detail" = "You can speak as soon as it is done.";
+/* Voice Typing page, box at the top, title while the first language is downloaded. %1$@ is the name of a language, for example English. */
+"voice_typing.readiness.downloading.title" = "Downloading %1$@…";
+/* Voice Typing page, box at the top, hint. A part of ClickMic is missing on this Mac. */
+"voice_typing.readiness.engine_missing.detail" = "Install ClickMic again, or choose another voice typing app below.";
+/* Voice Typing page, box at the top, title. The part of ClickMic that turns speech into text is missing on this Mac. */
+"voice_typing.readiness.engine_missing.title" = "ClickMic cannot turn speech into text";
+/* Voice Typing page, box at the top, hint under “Add the language you speak”. The button next to it adds the language of the app. %1$@ is the name of that language, for example English; %2$@ is the size of the download, for example 38 MB. */
+"voice_typing.readiness.language.detail" = "The download for %1$@ is %2$@.";
+/* Voice Typing page, box at the top, title. There is no language on this Mac yet that ClickMic can turn into text. */
+"voice_typing.readiness.language.title" = "Add the language you speak";
+/* Voice Typing page, box at the top, hint under “No language is on”. The switches are in the list “Languages”. */
+"voice_typing.readiness.language_off.detail" = "Turn on the language you speak below.";
+/* Voice Typing page, box at the top, title. There are languages on this Mac, but all are switched off. */
+"voice_typing.readiness.language_off.title" = "No language is on";
+/* Voice Typing page, hint next to “Voice key”. Shows only while this Mac’s microphone is used; the remote needs no key. */
+"voice_typing.voice_key.detail" = "Press it when you speak with this Mac’s microphone.";
+/* Voice Typing page, under “Names and Special Words”, button with a plus sign. Help tag and VoiceOver name. */
+"voice_typing.words.add" = "Add Word";
+/* Voice Typing page, hint under “Names and Special Words”. */
+"voice_typing.words.detail" = "ClickMic listens for these words and writes them your way.";
+/* Voice Typing page, hint under “Names and Special Words”, for an engine that cannot listen for certain words. ClickMic still corrects them. */
+"voice_typing.words.detail_corrections" = "ClickMic corrects these words when they come out wrong.";
+/* Voice Typing page, under “Names and Special Words”, hint as long as the list is empty. An example of a word and of what ClickMic writes by mistake. “Claude Code” is the name of an app and stays the same; “cloud code” is the mistake. [quotes voice_typing.words.misheard] */
+"voice_typing.words.empty" = "Example: add “Claude Code”. If ClickMic writes “cloud code”, enter that under “Replaces”.";
+/* Voice Typing page, under “Names and Special Words”, hint in place of the text fields. %1$d is the largest number of words, 200. */
+"voice_typing.words.full" = "%1$d words is the most. Remove one to add another.";
+/* Voice Typing page, under “Names and Special Words”, title of the right column. It holds what ClickMic writes by mistake; the word on its left takes the place of that. */
+"voice_typing.words.misheard" = "Replaces";
+/* Voice Typing page, under “Names and Special Words”, placeholder in the empty text field on the right. It can stay empty. */
+"voice_typing.words.misheard.prompt" = "Optional";
+/* Voice Typing page, under “Names and Special Words”, help tag and VoiceOver name of the button with an X. %1$@ is the word. */
+"voice_typing.words.remove" = "Remove %1$@";
+/* Voice Typing page, title of the list where the person enters names and words that ClickMic should know. */
+"voice_typing.words.title" = "Names and Special Words";
+/* Voice Typing page, under “Names and Special Words”, title of the left column. It holds the word as it should be written. */
+"voice_typing.words.word" = "Word";
+/* Voice Typing page, under “Names and Special Words”, placeholder in the empty text field on the left. The person types a word and presses Return. */
+"voice_typing.words.word.prompt" = "Add a word";

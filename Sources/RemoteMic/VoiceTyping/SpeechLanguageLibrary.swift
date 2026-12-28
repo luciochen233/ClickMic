@@ -25,6 +25,9 @@ final class SpeechLanguageLibrary: ObservableObject {
 
     func isInstalled(_ language: SpeechLanguage) -> Bool { installed.contains(language) }
 
+    /// A language that is on its way, the first one if there are several.
+    var downloading: SpeechLanguage? { languages.first { downloads[$0] != nil } }
+
     /// The other languages that are removed together with this one.
     func installedTogether(with language: SpeechLanguage) -> [SpeechLanguage] {
         engine.installer.languagesSharingDownload(with: language).filter(isInstalled)

@@ -101,6 +101,106 @@ struct SettingRow<Control: View>: View {
     }
 }
 
+/// A small title with everything there is to choose from below it.
+struct ChoiceGroup<Options: View>: View {
+    let titleKey: LocalizedStringKey
+    var detail: LocalizedStringKey?
+    @ViewBuilder let options: Options
+
+    init(_ titleKey: LocalizedStringKey, detail: LocalizedStringKey? = nil, @ViewBuilder options: () -> Options) {
+        self.titleKey = titleKey
+        self.detail = detail
+        self.options = options()
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Text(titleKey)
+                    .font(.system(size: 13, weight: .medium))
+                    .accessibilityAddTraits(.isHeader)
+                if let detail {
+                    Text(detail)
+                        .font(.system(size: 12))
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            options
+        }
+    }
+}
+
+/// One thing to pick from a row, in the same look for tools, keys and modes.
+struct ChoiceButton<Label: View>: View {
+    let isSelected: Bool
+    var isEnabled = true
+    let action: () -> Void
+    @ViewBuilder let label: Label
+
+    init(isSelected: Bool, isEnabled: Bool = true, action: @escaping () -> Void, @ViewBuilder label: () -> Label) {
+        self.isSelected = isSelected
+        self.isEnabled = isEnabled
+        self.action = action
+        self.label = label()
+    }
+
+    var body: some View {
+        Button(action: action) {
+            label
+                .background(
+                    isSelected ? Color.accentColor.opacity(0.14) : Color.primary.opacity(0.045),
+                    in: RoundedRectangle(cornerRadius: 10)
+                )
+                .contentShape(RoundedRectangle(cornerRadius: 10))
+                .opacity(isEnabled ? 1 : 0.55)
+        }
+        .buttonStyle(.plain)
+        .disabled(!isEnabled)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}
+
+/// What a `ChoiceButton` holds if there is room for a symbol and a short explanation.
+struct ChoiceLabel: View {
+    let title: String
+    let detail: String
+    let symbol: String
+    let isSelected: Bool
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: symbol)
+                .font(.system(size: 14, weight: .medium))
+                .foregroundStyle(isSelected ? Color.accentColor : Color.secondary)
+                .frame(width: 22)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.system(size: 13, weight: .semibold))
+                Text(detail)
+                    .font(.system(size: 12))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+            if isSelected { ChoiceMark() }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+    }
+}
+
+struct ChoiceMark: View {
+    var body: some View {
+        Image(systemName: "checkmark.circle.fill")
+            .font(.system(size: 15))
+            .foregroundStyle(Color.accentColor)
+            .accessibilityHidden(true)
+    }
+}
+
 /// Hides settings that few people need until they are asked for.
 struct MoreOptions<Content: View>: View {
     let title: String

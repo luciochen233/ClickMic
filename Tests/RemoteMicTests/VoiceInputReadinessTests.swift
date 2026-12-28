@@ -51,6 +51,29 @@ import Testing
         } == .voiceOutputMissing)
     }
 
+    @Test func ownVoiceTypingNeedsAnEngineAndALanguage() {
+        #expect(resolve { $0.hasEngine = false } == .engineMissing)
+        #expect(resolve { $0.languages = .missing } == .languageNeeded)
+        #expect(resolve { $0.languages = .downloading } == .languageOnItsWay)
+        #expect(VoiceInputReadiness.engineMissing.isProblem)
+        #expect(!VoiceInputReadiness.languageNeeded.isProblem)
+        #expect(!VoiceInputReadiness.languageOnItsWay.isProblem)
+    }
+
+    /// A language is the first thing to choose. While it is on its way, everything else can be put right.
+    @Test func aDownloadDoesNotHideWhatElseIsMissing() {
+        #expect(resolve { $0.hasEngine = false; $0.languages = .missing } == .engineMissing)
+        #expect(resolve { $0.languages = .missing; $0.needsAccessibility = true } == .languageNeeded)
+        #expect(resolve { $0.languages = .missing; $0.isRemoteConnected = false } == .languageNeeded)
+        #expect(resolve { $0.languages = .downloading; $0.needsAccessibility = true } == .accessibilityNeeded)
+        #expect(resolve { $0.languages = .downloading; $0.isRemoteConnected = false } == .remoteDisconnected)
+        #expect(resolve {
+            $0.languages = .downloading
+            $0.isRemoteConnected = false
+            $0.macMicrophone = .on
+        } == .languageOnItsWay)
+    }
+
     /// Opening the tool does not help while its microphone or permission is missing.
     @Test func theProblemToFixFirstComesFirst() {
         #expect(resolve { $0.isToolRunning = false; $0.isRemoteConnected = false } == .remoteDisconnected)

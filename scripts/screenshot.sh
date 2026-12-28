@@ -6,6 +6,7 @@
 #   scripts/screenshot.sh setup de                 every page of the setup guide
 #
 # Pages: buttons button voice apps connection history settings statistics setup
+# ClickMic's own voice typing: voice-empty voice-downloading voice-ready voice-error voice-recording
 # The pictures are written to .build/screenshots, and their names are printed.
 # SettingsScreenshotRenderer.swift and OnboardingScreenshotRenderer.swift list more states. Set them as
 # environment variables, for example REMOTE_MIC_SETTINGS_SCREENSHOT_CARD_SCENARIO=offline.
@@ -23,6 +24,11 @@ case "$page" in
   buttons) section=mapping ;;
   button) section=mapping extra=(${S}_OPEN_ACTION_EDITOR=1) ;;
   voice) section=voiceInput ;;
+  voice-empty) section=voiceInput extra=(${S}_LANGUAGES=empty) ;;
+  voice-downloading) section=voiceInput extra=(${S}_LANGUAGES=downloading) ;;
+  voice-ready) section=voiceInput extra=(${S}_LANGUAGES=installed ${S}_WORDS=1) ;;
+  voice-error) section=voiceInput extra=(${S}_LANGUAGES=error) ;;
+  voice-recording) section=voiceInput extra=(${S}_LANGUAGES=installed ${S}_RECOGNITION_MODE=recording ${S}_WORDS=1) ;;
   apps) section=applications extra=(${S}_APPLICATIONS_FIXTURE=1) ;;
   connection|statistics) section=$page ;;
   history) section=transcripts extra=(${S}_MIXED_HISTORY=1) ;;
@@ -57,7 +63,9 @@ if [[ "$page" == setup ]]; then
   settings=(${O}_DIR="$work/out" ${O}_LANGUAGE="$language" ${O}_APPEARANCE="$look")
 else
   settings=(${S}_DIR="$work/out" ${S}_LANGUAGE="$language" ${S}_APPEARANCE="$look" ${S}_SECTION="$section")
-  for default in SIZE=1080x790 CARD_SCENARIO=connected PERMISSIONS=all MOUSE_CLICK_ON_OK=on; do
+  # Tall enough for the whole page.
+  [[ "$page" != voice-* ]] || height=1520
+  for default in SIZE=1080x${height:-790} CARD_SCENARIO=connected PERMISSIONS=all MOUSE_CLICK_ON_OK=on; do
     name="${S}_${default%%=*}"
     (( ${(P)+name} )) || settings+=("${S}_$default")
   done
