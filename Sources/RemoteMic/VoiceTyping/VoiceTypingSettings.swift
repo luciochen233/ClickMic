@@ -148,16 +148,3 @@ private extension SpeechEngineID {
         }
     }
 }
-
-extension BuiltInVoiceTyping.Problem {
-    /// One short line for the preview or a notice.
-    var textKey: String {
-        switch self {
-        case .noLanguage, .engine(.languageNotInstalled), .engine(.languageNotSupported): "voice_typing.problem.no_language"
-        case .engine(.engineUnavailable): "voice_typing.problem.engine_missing"
-        case .engine(.engineStopped), .engine(.timedOut), .engine(.failed): "voice_typing.problem.stopped"
-        case .copiedInstead: "voice_typing.problem.copied"
-        case .secureField: "voice_typing.problem.secure_field"
-        }
-    }
-}
