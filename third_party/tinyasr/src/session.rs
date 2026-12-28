@@ -210,6 +210,12 @@ impl<'m> Session<'m> {
             self.stoks.extend(self.stream.finish());
         }
         self.redecode(true);
+        if self.open.is_empty() && (self.spoke || self.late) {
+            // the re-decode can go blank on a very short word: what the stream heard is better than nothing (as at the
+            // end of a sentence)
+            let o0 = self.open0 as f64 / SR as f64;
+            self.open = self.stream_words().into_iter().filter(|w| w.t >= o0 && !norm(&w.w).is_empty()).collect();
+        }
         self.close_last();
         self.commit(true);
         self.stoks.clear();
