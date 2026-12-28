@@ -137,7 +137,6 @@ def speak(locale, text):
         listing = subprocess.run(["say", "-v", "?"], capture_output=True, text=True, check=True).stdout
         for line in listing.splitlines():
             found = re.match(r"(.+?)\s+([a-z]{2}_[A-Z]{2})\s+#", line)
-            # The voices with a language in their names are small ones for old Macs, the ones without sound better.
             if found:
                 _voices.setdefault(found[2], []).append(found[1])
     if locale not in _voices:

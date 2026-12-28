@@ -60,5 +60,6 @@ Unknown fields are ignored. Sound for a session that does not exist is ignored.
 
 - Only the pack for English, Spanish, Italian and Portuguese hears whether a sentence is over. With the others, `endsSentence` is always null, and a part that was cut off in the middle of a sentence can end in a full stop.
 - The first 1000 hot words count. Single characters are ignored, and so are words the model knows as one piece. Capital letters matter: the recognizer expects the word as it is written.
+- A language pack takes about 55 MB of memory. After `unload`, the helper keeps the memory and uses it for the next model. To give it back to macOS, end the helper.
 
 `detect` needs the language detection model, `transcribe` and `live.*` need a language pack. Language codes are the model's own: `en`, `de`, `es`, `fr`, `pt`, `ja`, `ko`, `zh-Hans`, `zh-Hant`; `detect` answers `zh` for both kinds of Chinese.

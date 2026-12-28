@@ -11,7 +11,7 @@ Only `src`, `Cargo.toml` and `LICENSE` are here, unchanged except for the list b
 
 ## Changes
 
-Each one is a commit of its own in ClickMic's history.
+TinyASR's code has been modified for ClickMic since 2026-12-28. Each change is a commit of its own in ClickMic's history.
 
 1. **Chinese and Japanese keep the rest of a phrase that crosses a cut.** By sennett-lau, [pull request 47](https://github.com/dkaraush/tinyasr/pull/47), unchanged.
 2. **Live mode writes nothing for the silence after a sentence.** By SVolsa, [pull request 34](https://github.com/dkaraush/tinyasr/pull/34), without its test, which needs a model that ClickMic does not use.
