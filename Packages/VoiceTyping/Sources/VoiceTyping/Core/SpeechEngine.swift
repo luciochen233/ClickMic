@@ -58,6 +58,7 @@ public protocol SpeechEngine: Sendable {
 }
 
 /// One live recognition. The caller appends sound in order, then calls `finish` or `cancel` once.
+/// After `finish` it can still call `cancel`, if the last text takes too long.
 public protocol LiveRecognition: Sendable {
     /// Each value replaces the one before it. Ends after `finish` has delivered the last text (with an empty `open`),
     /// ends at once after `cancel`, and throws a `SpeechEngineError` if the engine fails.

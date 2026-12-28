@@ -74,9 +74,9 @@ public struct VoiceTypingResult: Equatable, Sendable {
 /// The caller calls `start`, `append` for every piece of sound, and then `finish` or `cancel`.
 @MainActor
 public final class VoiceTypingSession {
-    /// How long the engine may take before the session goes on without it.
+    /// In seconds.
     struct Limits {
-        /// Also the time to load a model.
+        /// How long the engine may take for a call before the session goes on without it, loading included.
         var call: TimeInterval = 10
         /// More for every second of sound the call has to work on.
         var perSecond: TimeInterval = 1
@@ -84,6 +84,8 @@ public final class VoiceTypingSession {
         var lastWords: TimeInterval = 5
         /// A part is only recognized together with its sentence if that is faster than this.
         var sentence: TimeInterval = 1.5
+        /// Sound kept to recognize it again if a live recognition fails.
+        var recording: TimeInterval = 5 * 60
     }
 
     /// Called for every change, also of the level.
@@ -95,8 +97,6 @@ public final class VoiceTypingSession {
     /// Speech needed to tell the language.
     private static let speechFramesForLanguage = Int(1 / SpeechDetector.frameDuration)
     private static let shortestSpeechForLanguage: TimeInterval = 0.8
-    /// Sound kept to recognize it again if a live recognition fails.
-    private static let longestRecording = 5 * 60 * SpeechAudio.sampleRate
     private static let levelInterval = Duration.milliseconds(33)
 
     private let engine: any SpeechEngine
@@ -156,7 +156,8 @@ public final class VoiceTypingSession {
         self.limits = limits
         languages = configuration.languages.filter(engine.features.languages.contains)
         choosesLanguage = languages.count > 1 && engine.features.detectsLanguage
-        isLive = configuration.mode == .live && engine.features.modes.contains(.live)
+        let modes = engine.features.modes
+        isLive = modes.contains(.live) && (configuration.mode == .live || !modes.contains(.recording))
         let range = VoiceTypingConfiguration.pauseRange
         segmenter = PauseSegmenter(pause: min(max(configuration.pause, range.lowerBound), range.upperBound))
         transcript = Transcript(hotWords: configuration.vocabulary.hotWords)
@@ -282,6 +283,7 @@ public final class VoiceTypingSession {
             do {
                 update { $0.isRecognizing = true }
                 try await recognize(part, first: first)
+                guard state != .over else { return }
                 parts.removeFirst()
                 failures = 0
                 update {
@@ -305,7 +307,7 @@ public final class VoiceTypingSession {
 
     private func recognize(_ part: PauseSegmenter.Part, first: SpeechLanguage) async throws {
         let language = try await language(of: part, first: first)
-        if let audio = transcript.passage(with: part, language: language), isFast(for: audio) {
+        if part.speech > 0, let audio = transcript.passage(with: part, language: language), isFast(for: audio) {
             let text = try await transcribe(audio, language: language)
             if transcript.extend(with: text, audio: audio, part: part) { return }
         }
@@ -340,9 +342,11 @@ public final class VoiceTypingSession {
 
     private func appendLive(_ samples: [Int16]) {
         recording += samples
-        if recording.count > Self.longestRecording + Self.longestRecording / 10 {
-            recordingStart += recording.count - Self.longestRecording
-            recording.removeFirst(recording.count - Self.longestRecording)
+        let longest = Int(limits.recording) * SpeechAudio.sampleRate
+        // Not with every piece of sound, since it moves all the rest.
+        if recording.count > longest + longest / 10 {
+            recordingStart += recording.count - longest
+            recording.removeFirst(recording.count - longest)
         }
         live?.append(SpeechAudio(samples: samples))
 
@@ -360,15 +364,15 @@ public final class VoiceTypingSession {
     }
 
     private func recognizeLive(first: SpeechLanguage) async {
-        var language = first
         do {
-            language = try await spokenLanguage(first: first)
+            let language = try await spokenLanguage(first: first)
             update { $0.language = language }
             let options = options(for: language)
             let started = try await call(late: { $0.cancel() }) { [engine] in
                 try await engine.startLive(options: options)
             }
-            // No other work can come between these lines, so the sound stays in order.
+            guard state != .over else { return started.cancel() }
+            // Nothing can come between these lines, so the sound stays in order.
             if !recording.isEmpty { started.append(SpeechAudio(samples: recording)) }
             live = started
             try await readTexts(of: started)
@@ -379,8 +383,7 @@ public final class VoiceTypingSession {
             live = nil
             let error = SpeechEngineError(error)
             if error.isLasting { return fail(error) }
-            update { $0.language = language }
-            await switchToParts(language: language)
+            await switchToParts(first: first)
         }
     }
 
@@ -446,7 +449,7 @@ public final class VoiceTypingSession {
     }
 
     /// After a live recognition failed: recognizes all the sound again, and the rest of it part by part.
-    private func switchToParts(language: SpeechLanguage) async {
+    private func switchToParts(first: SpeechLanguage) async {
         isRecovering = true
         var position = 0
         if recordingStart > 0 {
@@ -454,7 +457,7 @@ public final class VoiceTypingSession {
             position = heardSound
             transcript = Transcript(
                 hotWords: configuration.vocabulary.hotWords, beginning: liveText.settled + liveText.open,
-                language: language)
+                language: snapshot.language ?? first)
             liveText = LiveText()
         }
         while state != .over, position < recordingStart + recording.count {

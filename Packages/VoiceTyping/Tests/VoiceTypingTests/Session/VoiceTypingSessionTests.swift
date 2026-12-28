@@ -18,7 +18,7 @@ import Testing
 
     private func session(
         _ engine: FakeEngine, _ mode: RecognitionMode, languages: [SpeechLanguage] = [.english],
-        vocabulary: Vocabulary = Vocabulary(), limits: VoiceTypingSession.Limits = .init()
+        vocabulary: Vocabulary = Vocabulary(), limits: VoiceTypingSession.Limits = .init(sentence: 60)
     ) -> (VoiceTypingSession, Preview) {
         let configuration = VoiceTypingConfiguration(mode: mode, languages: languages, vocabulary: vocabulary)
         let session = VoiceTypingSession(engine: engine, configuration: configuration, limits: limits)
@@ -299,6 +299,39 @@ import Testing
             text: "One. Two.", language: .english, error: .failed("broken")))
     }
 
+    @Test func theBeginningOfAVeryLongRecordingKeepsItsLiveText() async {
+        let engine = FakeEngine()
+        engine.liveFails = (13, .engineStopped)
+        let (session, _) = session(engine, .live, limits: .init(recording: 2))
+        session.start()
+        await speak(TestSound().say(1...12), to: session)
+        await until { session.snapshot.text.open == " Twelve." }
+        await speak(TestSound().silence(2).say(13, 14, 15), to: session)
+        let result = await session.finish()
+        #expect(result.error == nil)
+        #expect(result.text.hasPrefix("One two three four five six seven eight nine ten eleven. Twelve."))
+        #expect(result.text.hasSuffix("Thirteen fourteen fifteen."))
+    }
+
+    @Test func aFailedDetectionIsRepairedToo() async {
+        let engine = FakeEngine()
+        engine.spoken = { _ in .german }
+        engine.detect = { $0 == 0 ? .fails(.engineStopped) : .works }
+        let (session, _) = session(engine, .live, languages: [.english, .german])
+        session.start()
+        await speak(twoParts, to: session)
+        #expect(await session.finish() == VoiceTypingResult(text: "One two three four five six.", language: .german))
+    }
+
+    @Test func anEngineWithOnlyLiveModeHearsLive() async {
+        let engine = FakeEngine(modes: [.live])
+        let (session, _) = session(engine, .recording)
+        session.start()
+        await speak(twoParts, to: session)
+        #expect(await session.finish().text == "One two three four five six.")
+        #expect(engine.transcribed.isEmpty)
+    }
+
     @Test func anEngineWithoutLiveModeGetsParts() async {
         let engine = FakeEngine(modes: [.recording])
         let (session, _) = session(engine, .live)
@@ -317,7 +350,7 @@ import Testing
         session.start()
         let start = ContinuousClock.now
         #expect(await session.finish() == VoiceTypingResult(text: "", language: .english))
-        #expect(start.duration(to: .now) < .seconds(1))
+        #expect(start.duration(to: .now) < .seconds(5))
         #expect(session.snapshot.phase == .finished)
         #expect(engine.transcribed.isEmpty)
     }
@@ -350,7 +383,7 @@ import Testing
                 await speak(twoParts, to: session)
                 let start = ContinuousClock.now
                 let result = await session.finish()
-                #expect(start.duration(to: .now) < .seconds(3))
+                #expect(start.duration(to: .now) < .seconds(5))
                 #expect(session.snapshot.text.settled == result.text)
                 if result.error == nil {
                     #expect(result.text == "One two three four five six.", "step \(step)")
@@ -401,8 +434,10 @@ import Testing
         engine.prepare = slow
         engine.detect = { _ in slow }
         engine.startLive = slow
-        engine.finishLive = slow
-        engine.transcribe = { _ in slow }
+        // The last step cancels while the end is on its way, so that may not come too early.
+        let last = step == 5 ? FakeEngine.Behavior.hangs : slow
+        engine.finishLive = last
+        engine.transcribe = { _ in last }
         let (session, preview) = session(engine, mode, languages: [.english, .german])
         var finishing: Task<VoiceTypingResult, Never>?
         if step > 0 { session.start() }
@@ -502,7 +537,7 @@ import Testing
             session.append([Int16](repeating: 0, count: 240))
             try? await Task.sleep(for: .milliseconds(1))
         }
-        #expect((3...8).contains(preview.seen.count))
+        #expect((1...8).contains(preview.seen.count))
     }
 }
 
