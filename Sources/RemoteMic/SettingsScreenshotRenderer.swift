@@ -1,5 +1,6 @@
 import AppKit
 import SwiftUI
+import VoiceTyping
 
 @MainActor
 enum SettingsScreenshotRenderer {
@@ -231,6 +232,22 @@ enum SettingsScreenshotRenderer {
                 settings.voiceFnTapModeEnabled = true
             }
         }
+        // ClickMic's own voice typing: empty, downloading, installed or error.
+        let languageScenario = ProcessInfo.processInfo.environment[
+            "REMOTE_MIC_SETTINGS_SCREENSHOT_LANGUAGES"
+        ].flatMap(ScreenshotSpeechEngine.Scenario.init(rawValue:))
+        if languageScenario != nil { settings.voiceInputTool = .builtIn }
+        if let mode = ProcessInfo.processInfo.environment["REMOTE_MIC_SETTINGS_SCREENSHOT_RECOGNITION_MODE"]
+            .flatMap(RecognitionMode.init(rawValue:)) {
+            settings.voiceTyping.mode = mode
+        }
+        if ProcessInfo.processInfo.environment["REMOTE_MIC_SETTINGS_SCREENSHOT_WORDS"] == "1" {
+            settings.voiceTyping.vocabulary = Vocabulary(entries: [
+                VocabularyEntry(word: "ClickMic", misheard: ["click mike", "klick mic"]),
+                VocabularyEntry(word: "Claude Code", misheard: ["cloud code"]),
+                VocabularyEntry(word: "Xiaomi"),
+            ])
+        }
         if let voiceInputModeValue = ProcessInfo.processInfo.environment[
             "REMOTE_MIC_SETTINGS_SCREENSHOT_VOICE_INPUT_MODE"
         ], let voiceInputMode = VoiceInputMode(rawValue: voiceInputModeValue) {
@@ -337,6 +354,15 @@ enum SettingsScreenshotRenderer {
             transcriptArchiveStore: transcriptStore,
             recordingAssetStore: recordingStore
         )
+        if let languageScenario {
+            // "2" and "3" show how the page looks when there is more than one recognizer to choose from.
+            let count = ProcessInfo.processInfo.environment["REMOTE_MIC_SETTINGS_SCREENSHOT_ENGINES"].flatMap(Int.init) ?? 1
+            model.makeSpeechEngines = {
+                [SpeechEngineID.tinyASR, .appleSpeech, .qwen3ASR].prefix(count)
+                    .map { ScreenshotSpeechEngine(languageScenario, id: $0) }
+            }
+            ScreenshotSpeechEngine.show(languageScenario, in: model.builtInVoiceTyping, settings: settings)
+        }
         if let rawModel = ProcessInfo.processInfo.environment[
             "REMOTE_MIC_SETTINGS_SCREENSHOT_REMOTE_MODEL"
         ], let remoteModel = XiaomiRemoteModel(rawValue: rawModel) {
@@ -537,7 +563,8 @@ enum SettingsScreenshotRenderer {
                     RunLoop.current.run(until: Date().addingTimeInterval(0.1))
                 }
             }
-            RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+            // A progress bar needs a moment to move to its place.
+            RunLoop.current.run(until: Date().addingTimeInterval(languageScenario == .downloading ? 1.2 : 0.2))
             if ProcessInfo.processInfo.environment[
                 "REMOTE_MIC_SETTINGS_SCREENSHOT_SCROLL_BOTTOM"
             ] == "1" {

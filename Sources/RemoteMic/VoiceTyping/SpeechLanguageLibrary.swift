@@ -25,6 +25,20 @@ final class SpeechLanguageLibrary: ObservableObject {
 
     func isInstalled(_ language: SpeechLanguage) -> Bool { installed.contains(language) }
 
+    /// A language that is on its way, the first one if there are several.
+    var downloading: SpeechLanguage? { languages.first { downloads[$0] != nil } }
+
+    /// The other languages that are removed together with this one.
+    func installedTogether(with language: SpeechLanguage) -> [SpeechLanguage] {
+        engine.installer.languagesSharingDownload(with: language).filter(isInstalled)
+    }
+
+    /// The language that is being downloaded and brings this one along.
+    func download(bringing language: SpeechLanguage) -> SpeechLanguage? {
+        guard downloads[language] == nil, !isInstalled(language) else { return nil }
+        return engine.installer.languagesSharingDownload(with: language).first { downloads[$0] != nil }
+    }
+
     /// Asks the engine again. Downloads in progress keep their own state.
     func refresh() async {
         for language in languages {
@@ -41,7 +55,7 @@ final class SpeechLanguageLibrary: ObservableObject {
         downloads[language] = Task { [weak self, engine] in
             var failure: LanguageInstallError?
             do {
-                try await engine.installer.install(language) { progress in
+                try await engine.installer.install(language) { [weak self] progress in
                     Task { @MainActor [weak self] in self?.show(progress, for: language) }
                 }
             } catch let error as LanguageInstallError {

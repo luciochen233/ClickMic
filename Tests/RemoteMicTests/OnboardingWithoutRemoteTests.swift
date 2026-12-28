@@ -10,43 +10,81 @@ import Testing
 struct OnboardingWithoutRemoteTests {
     // MARK: - Pages
 
-    @Test func theChoiceDecidesWhichPagesAppear() {
-        #expect(OnboardingPath.path(for: .noRemote).steps == [
-            .welcome, .remoteAvailability, .permissions, .audio, .complete,
+    @Test func theRemoteAndTheVoiceToolDecideWhichPagesAppear() {
+        for tool in [OnboardingVoiceTool.other, .vokie, .typeless, .unselected] {
+            #expect(OnboardingPath.path(for: .noRemote, voiceTool: tool).steps == [
+                .welcome, .remoteAvailability, .permissions, .voiceTool, .audio, .complete,
+            ])
+            for remote in [OnboardingRemoteAvailability.hasRemote, .unselected] {
+                #expect(OnboardingPath.path(for: remote, voiceTool: tool).steps == [
+                    .welcome, .remoteAvailability, .permissions, .remote, .voiceTool, .audio,
+                    .voiceTest, .controls, .complete,
+                ])
+            }
+        }
+        // ClickMic's own voice typing needs no virtual microphone.
+        #expect(OnboardingPath.path(for: .hasRemote, voiceTool: .builtIn).steps == [
+            .welcome, .remoteAvailability, .permissions, .remote, .voiceTool, .voiceTest, .controls, .complete,
         ])
-        let withRemote: [OnboardingStep] = [
-            .welcome, .remoteAvailability, .permissions, .remote, .audio, .voiceTool,
-            .voiceTest, .controls, .complete,
-        ]
-        #expect(OnboardingPath.path(for: .hasRemote).steps == withRemote)
-        #expect(OnboardingPath.path(for: .unselected).steps == withRemote)
+        #expect(OnboardingPath.path(for: .noRemote, voiceTool: .builtIn).steps == [
+            .welcome, .remoteAvailability, .permissions, .voiceTool, .complete,
+        ])
+        // Without a language there is nothing to test.
+        #expect(OnboardingPath.path(for: .hasRemote, voiceTool: .builtIn, skipsVoiceTest: true).steps == [
+            .welcome, .remoteAvailability, .permissions, .remote, .voiceTool, .controls, .complete,
+        ])
     }
 
-    @Test func nextBackProgressAndPhasesAgreeWithTheShorterPath() {
-        let path = OnboardingPath.withoutRemote
-        for (index, step) in path.steps.enumerated() {
-            #expect(path.previous(before: step) == (index == 0 ? nil : path.steps[index - 1]))
-            #expect(path.next(after: step) == (index == 4 ? nil : path.steps[index + 1]))
-            #expect(path.progress(at: step) == Double(index) / 4)
+    @Test func nextBackProgressAndPhasesAgreeWithEveryPath() {
+        for remote in [OnboardingRemoteAvailability.hasRemote, .noRemote] {
+            for tool in [OnboardingVoiceTool.builtIn, .other] {
+                let path = OnboardingPath.path(for: remote, voiceTool: tool)
+                let last = path.steps.count - 1
+                for (index, step) in path.steps.enumerated() {
+                    #expect(path.previous(before: step) == (index == 0 ? nil : path.steps[index - 1]))
+                    #expect(path.next(after: step) == (index == last ? nil : path.steps[index + 1]))
+                    #expect(path.progress(at: step) == Double(index) / Double(last))
+                }
+                for missing in OnboardingStep.allCases where !path.steps.contains(missing) {
+                    #expect(path.previous(before: missing) == nil)
+                    #expect(path.next(after: missing) == nil)
+                }
+            }
         }
-        #expect(path.steps.map(OnboardingPhase.phase(for:)) == [
-            .prepare, .prepare, .setup, .setup, .tryIt,
+        #expect(OnboardingPath.path(for: .noRemote, voiceTool: .other).steps.map(OnboardingPhase.phase(for:)) == [
+            .prepare, .prepare, .setup, .setup, .setup, .tryIt,
         ])
-        for skipped in [OnboardingStep.remote, .voiceTool, .voiceTest, .controls] {
-            #expect(path.previous(before: skipped) == nil)
-            #expect(path.next(after: skipped) == nil)
-        }
     }
 
     @Test func aPageThatThePathDoesNotHaveResumesAtTheOneBeforeIt() {
-        let path = OnboardingPath.withoutRemote
-        #expect(path.resumeStep(from: .remote) == .permissions)
-        #expect(path.resumeStep(from: .voiceTool) == .audio)
-        #expect(path.resumeStep(from: .voiceTest) == .audio)
-        #expect(path.resumeStep(from: .controls) == .audio)
-        for step in path.steps { #expect(path.resumeStep(from: step) == step) }
-        for step in OnboardingStep.allCases {
-            #expect(OnboardingPath.withRemote.resumeStep(from: step) == step)
+        let withoutRemote = OnboardingPath.path(for: .noRemote, voiceTool: .other)
+        #expect(withoutRemote.resumeStep(from: .remote, voiceTool: .other) == .permissions)
+        #expect(withoutRemote.resumeStep(from: .voiceTest, voiceTool: .other) == .audio)
+        #expect(withoutRemote.resumeStep(from: .controls, voiceTool: .other) == .audio)
+
+        let builtIn = OnboardingPath.path(for: .hasRemote, voiceTool: .builtIn)
+        #expect(builtIn.resumeStep(from: .audio, voiceTool: .builtIn) == .voiceTool)
+        let withoutLanguage = OnboardingPath.path(for: .hasRemote, voiceTool: .builtIn, skipsVoiceTest: true)
+        #expect(withoutLanguage.resumeStep(from: .voiceTest, voiceTool: .builtIn) == .voiceTool)
+
+        for remote in [OnboardingRemoteAvailability.hasRemote, .noRemote] {
+            for tool in [OnboardingVoiceTool.builtIn, .other] {
+                let path = OnboardingPath.path(for: remote, voiceTool: tool)
+                for step in path.steps { #expect(path.resumeStep(from: step, voiceTool: tool) == step) }
+            }
+        }
+    }
+
+    /// Older versions asked for the voice tool after the virtual microphone, or never.
+    @Test func withoutAVoiceToolNobodyResumesBehindItsPage() {
+        for remote in [OnboardingRemoteAvailability.hasRemote, .noRemote] {
+            let path = OnboardingPath.path(for: remote, voiceTool: .unselected)
+            for step in [OnboardingStep.voiceTool, .audio, .voiceTest, .controls, .complete] {
+                #expect(path.resumeStep(from: step, voiceTool: .unselected) == .voiceTool)
+            }
+            for step in [OnboardingStep.welcome, .remoteAvailability, .permissions] {
+                #expect(path.resumeStep(from: step, voiceTool: .unselected) == step)
+            }
         }
     }
 
@@ -64,11 +102,15 @@ struct OnboardingWithoutRemoteTests {
         ))
     }
 
-    @Test func onlyInputMonitoringIsRequiredWithoutARemote() {
+    @Test func onlyWhatIsUsedIsRequiredWithoutARemote() {
         let without = OnboardingPermissionRequirements.required(
             remoteAvailability: .noRemote, controlMethod: .unselected
         )
         #expect(without == .init(bluetooth: false, inputMonitoring: true, accessibility: false))
+        // ClickMic types the text itself then.
+        #expect(OnboardingPermissionRequirements.required(
+            remoteAvailability: .noRemote, controlMethod: .unselected, voiceTool: .builtIn
+        ) == .init(bluetooth: false, inputMonitoring: true, accessibility: true))
         let with = OnboardingPermissionRequirements.required(
             remoteAvailability: .hasRemote, controlMethod: .physicalRemote
         )
@@ -116,6 +158,17 @@ struct OnboardingWithoutRemoteTests {
         #expect(!canContinue(from: .complete, capabilities))
         #expect(recoveryStep(capabilities) == .permissions)
 
+        // ClickMic's own voice typing needs no virtual microphone, but it types the text itself.
+        capabilities = OnboardingCapabilities()
+        capabilities.inputMonitoringGranted = true
+        #expect(!canContinue(from: .complete, capabilities, voiceTool: .builtIn))
+        #expect(recoveryStep(capabilities, voiceTool: .builtIn) == .permissions)
+        #expect(failure(at: .complete, capabilities, voiceTool: .builtIn) == .completeRuntimeRegressed)
+        capabilities.accessibilityGranted = true
+        #expect(canContinue(from: .complete, capabilities, voiceTool: .builtIn))
+        #expect(recoveryStep(capabilities, voiceTool: .builtIn) == nil)
+        #expect(failure(at: .complete, capabilities, voiceTool: .builtIn) == nil)
+
         // A remote's path still wants its engine.
         #expect(!OnboardingAudioReadinessPolicy.isSatisfiedAtCompletion(
             remoteAvailability: .hasRemote, audioOutputSelected: true, audioReady: false
@@ -123,17 +176,21 @@ struct OnboardingWithoutRemoteTests {
     }
 
     @Test func anUpdateOnlyRepairsPermissionsThatAreUsed() {
-        func opens(_ availability: OnboardingRemoteAvailability, input: Bool) -> Bool {
+        func opens(
+            _ availability: OnboardingRemoteAvailability, input: Bool, voiceTool: OnboardingVoiceTool = .other
+        ) -> Bool {
             CompletedUpdatePermissionRepairPolicy.shouldOpenPermissions(
                 isOnboardingComplete: true,
                 completedUpdate: true,
                 remoteAvailability: availability,
+                voiceTool: voiceTool,
                 bluetoothGranted: false,
                 inputMonitoringGranted: input,
                 accessibilityGranted: false
             )
         }
         #expect(!opens(.noRemote, input: true))
+        #expect(opens(.noRemote, input: true, voiceTool: .builtIn))
         #expect(opens(.noRemote, input: false))
         #expect(opens(.hasRemote, input: true))
         #expect(opens(.unselected, input: true))
@@ -193,21 +250,54 @@ struct OnboardingWithoutRemoteTests {
     // MARK: - Stored state
 
     @Test func theChoiceSurvivesARelaunchOnEveryPage() throws {
-        for step in OnboardingPath.withoutRemote.steps.dropFirst() {
-            try withDefaults { defaults in
-                let settings = AppSettings(defaults: defaults)
-                settings.setOnboardingWithoutRemote()
-                settings.setOnboardingStep(step)
+        for tool in [OnboardingVoiceTool.builtIn, .other] {
+            for step in OnboardingPath.path(for: .noRemote, voiceTool: tool).steps.dropFirst() {
+                try withDefaults { defaults in
+                    let settings = AppSettings(defaults: defaults)
+                    settings.setOnboardingWithoutRemote()
+                    settings.setOnboardingVoiceTool(tool)
+                    settings.setOnboardingStep(step)
 
-                let relaunched = AppSettings(defaults: defaults)
-                #expect(relaunched.onboardingStep == step)
-                #expect(relaunched.onboardingRemoteAvailability == .noRemote)
-                #expect(relaunched.onboardingControlSource == .unselected)
-                #expect(relaunched.onboardingControlMethod == .unselected)
-                #expect(relaunched.onboardingXiaomiRemoteModel == nil)
-                #expect(!relaunched.isOnboardingComplete)
-                #expect(!relaunched.mayStartBluetoothAutomatically)
+                    let relaunched = AppSettings(defaults: defaults)
+                    #expect(relaunched.onboardingStep == step)
+                    #expect(relaunched.onboardingVoiceTool == tool)
+                    #expect(relaunched.onboardingRemoteAvailability == .noRemote)
+                    #expect(relaunched.onboardingControlSource == .unselected)
+                    #expect(relaunched.onboardingControlMethod == .unselected)
+                    #expect(relaunched.onboardingXiaomiRemoteModel == nil)
+                    #expect(!relaunched.isOnboardingComplete)
+                    #expect(!relaunched.mayStartBluetoothAutomatically)
+                }
             }
+        }
+    }
+
+    @Test func goingOnWithoutALanguageSurvivesARelaunchAndEndsWithAnotherTool() throws {
+        try withDefaults { defaults in
+            let settings = AppSettings(defaults: defaults)
+            settings.setOnboardingControlSource(.xiaomiRemote)
+            settings.setOnboardingVoiceTool(.builtIn)
+            settings.onboardingSkipsVoiceTest = true
+            settings.setOnboardingStep(.voiceTest)
+            #expect(AppSettings(defaults: defaults).onboardingStep == .voiceTool)
+            settings.setOnboardingStep(.controls)
+            #expect(AppSettings(defaults: defaults).onboardingStep == .controls)
+            #expect(AppSettings(defaults: defaults).onboardingSkipsVoiceTest)
+
+            settings.setOnboardingVoiceTool(.other)
+            #expect(!settings.onboardingSkipsVoiceTest)
+            settings.onboardingSkipsVoiceTest = true
+            settings.completeOnboarding()
+            settings.restartOnboarding()
+            #expect(!settings.onboardingSkipsVoiceTest)
+        }
+    }
+
+    @Test func aFinishedSetupStaysOnItsLastPage() throws {
+        try withDefaults { defaults in
+            defaults.set(AppSettings.currentOnboardingVersion, forKey: "onboarding.completedVersion")
+            defaults.set(OnboardingStep.complete.rawValue, forKey: "onboarding.step")
+            #expect(AppSettings(defaults: defaults).onboardingStep == .complete)
         }
     }
 
@@ -218,7 +308,7 @@ struct OnboardingWithoutRemoteTests {
             defaults.set(OnboardingControlMethod.physicalRemote.rawValue, forKey: "onboarding.controlMethod")
             defaults.set(OnboardingControlSource.xiaomiRemote.rawValue, forKey: "onboarding.controlSource")
             let settings = AppSettings(defaults: defaults)
-            #expect(settings.onboardingStep == .audio)
+            #expect(settings.onboardingStep == .voiceTool)
             #expect(settings.onboardingControlMethod == .unselected)
             #expect(settings.onboardingControlSource == .unselected)
         }
@@ -228,6 +318,7 @@ struct OnboardingWithoutRemoteTests {
         for step in OnboardingStep.allCases {
             try withDefaults { defaults in
                 defaults.set(step.rawValue, forKey: "onboarding.step")
+                defaults.set(OnboardingVoiceTool.other.rawValue, forKey: "onboarding.voiceTool")
                 defaults.set("has_remote", forKey: "onboarding.remoteAvailability")
                 defaults.set(OnboardingControlMethod.physicalRemote.rawValue, forKey: "onboarding.controlMethod")
                 defaults.set(OnboardingControlSource.xiaomiRemote.rawValue, forKey: "onboarding.controlSource")
@@ -261,7 +352,7 @@ struct OnboardingWithoutRemoteTests {
             settings.setOnboardingXiaomiRemoteModel(.rc003)
             #expect(settings.onboardingRemoteAvailability == .hasRemote)
             #expect(settings.onboardingControlMethod == .physicalRemote)
-            #expect(OnboardingPath.path(for: settings.onboardingRemoteAvailability) == .withRemote)
+            #expect(OnboardingPath.path(for: settings.onboardingRemoteAvailability, voiceTool: .other).steps.contains(.controls))
             #expect(!settings.isUsedWithoutRemote)
             #expect(settings.mayStartBluetoothAutomatically)
         }
@@ -288,7 +379,7 @@ struct OnboardingWithoutRemoteTests {
             settings.setOnboardingControlSource(.xiaomiRemote)
             settings.setOnboardingXiaomiRemoteModel(.rc003)
             #expect(settings.mayStartBluetoothAutomatically)
-            #expect(OnboardingPath.path(for: settings.onboardingRemoteAvailability) == .withRemote)
+            #expect(OnboardingPath.path(for: settings.onboardingRemoteAvailability, voiceTool: .other).steps.contains(.controls))
 
             #expect(settings.cancelOnboardingRerun())
             #expect(settings.isOnboardingComplete)
@@ -409,15 +500,60 @@ struct OnboardingWithoutRemoteTests {
         fixture.settleLayout()
         fixture.probe.invoke("continue")
         #expect(fixture.settings.onboardingStep == .permissions)
+        try await fixture.continueUntil(.voiceTool)
+        #expect(fixture.settings.onboardingStep == .voiceTool)
+        fixture.probe.invoke("voice-tool.other")
         try await fixture.continueUntil(.audio)
         #expect(fixture.settings.onboardingStep == .audio)
         #expect(!fixture.settings.customMappingEnabled)
+        // The steps for the Fn key are there for people who use it.
+        #expect(fixture.settings.voiceKeyMode == .function)
+        fixture.settleLayout()
+        fixture.probe.invoke("continue")
+        #expect(fixture.settings.onboardingStep == .audio)
+        for index in 0...3 { fixture.probe.invoke("input-guide.\(index)") }
         try await fixture.continueUntil(.complete)
         #expect(fixture.settings.onboardingStep == .complete)
         fixture.settleLayout()
         fixture.probe.invoke("continue")
         #expect(fixture.settings.isOnboardingComplete)
         #expect(fixture.settings.isUsedWithoutRemote)
+    }
+
+    @Test @MainActor func clickMicAloneIsEnoughWithoutARemote() async throws {
+        let microphone = AudioDeviceInfo(id: 3, uid: "test-mic", name: "Test Microphone")
+        let fixture = try OnboardingOffscreenFixture(
+            step: .permissions,
+            remoteAvailability: .noRemote,
+            voiceTool: .unselected,
+            speechLanguages: .empty,
+            macMicrophones: [microphone],
+            completeRuntimeReady: nil,
+            permissions: .init(bluetooth: .notDetermined, inputMonitoring: true, accessibility: true)
+        )
+        defer { fixture.close() }
+        // Nothing is chosen yet, but the page says already what ClickMic's own voice typing needs.
+        let rows = Set(fixture.probe.actions.keys.filter { $0.hasPrefix("permission.") })
+        #expect(rows == ["permission.input-monitoring", "permission.accessibility"])
+        #expect(fixture.settings.voiceInputTool == .other)
+
+        try await fixture.continueUntil(.voiceTool)
+        fixture.settleLayout()
+        #expect(fixture.settings.onboardingVoiceTool == .builtIn)
+        #expect(fixture.model.usesBuiltInVoiceTyping)
+        #expect(fixture.probe.actions.keys.filter { $0.hasPrefix("input-guide.") }.isEmpty)
+
+        // Continue waits for a language; without internet the person goes on without one.
+        fixture.probe.invoke("continue")
+        #expect(fixture.settings.onboardingStep == .voiceTool)
+        fixture.probe.invoke("voice-tool.languages.skip")
+        #expect(fixture.settings.onboardingStep == .complete)
+        fixture.settleLayout()
+        fixture.probe.invoke("continue")
+        #expect(fixture.settings.isOnboardingComplete)
+        #expect(fixture.settings.voiceInputTool == .builtIn)
+        // The page where the language can be added opens next.
+        #expect(fixture.settings.lastOnboardingExitDestination == .voiceTyping)
     }
 
     @Test @MainActor func permissionsPageAsksOnlyForInputMonitoring() throws {
@@ -507,6 +643,8 @@ struct OnboardingWithoutRemoteTests {
             "onboarding.complete.no_remote.turn_on",
             "onboarding.complete.no_remote.voice_key.hold",
             "onboarding.complete.no_remote.voice_key.toggle",
+            "onboarding.complete.no_remote.built_in.voice_key",
+            "onboarding.permissions.no_remote.built_in.title",
             "onboarding.complete.no_remote.automatic",
             "onboarding.complete.no_remote.add_remote",
             "onboarding.welcome.feature.no_remote",
@@ -537,10 +675,14 @@ struct OnboardingWithoutRemoteTests {
 
     // MARK: - Helpers
 
-    private func canContinue(from step: OnboardingStep, _ capabilities: OnboardingCapabilities) -> Bool {
+    private func canContinue(
+        from step: OnboardingStep,
+        _ capabilities: OnboardingCapabilities,
+        voiceTool: OnboardingVoiceTool = .unselected
+    ) -> Bool {
         OnboardingFlowPolicy.canContinue(
             from: step,
-            voiceTool: .unselected,
+            voiceTool: voiceTool,
             remoteAvailability: .noRemote,
             controlMethod: .unselected,
             capabilities: capabilities
@@ -549,19 +691,25 @@ struct OnboardingWithoutRemoteTests {
 
     private func failure(
         at step: OnboardingStep,
-        _ capabilities: OnboardingCapabilities
+        _ capabilities: OnboardingCapabilities,
+        voiceTool: OnboardingVoiceTool = .other
     ) -> FirstUseFailureReason? {
         FirstUseDiagnosticContext(
             step: step,
             remoteAvailability: .noRemote,
             controlMethod: .unselected,
+            voiceTool: voiceTool,
             capabilities: capabilities,
             hasSelectedAudioUID: true
         ).failureReason
     }
 
-    private func recoveryStep(_ capabilities: OnboardingCapabilities) -> OnboardingStep? {
+    private func recoveryStep(
+        _ capabilities: OnboardingCapabilities,
+        voiceTool: OnboardingVoiceTool = .other
+    ) -> OnboardingStep? {
         OnboardingFlowPolicy.recoveryStep(
+            voiceTool: voiceTool,
             remoteAvailability: .noRemote,
             controlMethod: .unselected,
             capabilities: capabilities

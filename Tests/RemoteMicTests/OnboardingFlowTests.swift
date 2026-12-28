@@ -92,17 +92,19 @@ struct OnboardingFlowTests {
         #expect(settings.onboardingStep == .remoteAvailability)
     }
 
-    @Test func firstRunDefaultsToVoiceInputToolAndRerunKeepsSavedApplication() throws {
-        let freshSuite = "RemoteMicTests.Onboarding.DefaultVoiceTool.\(UUID().uuidString)"
-        let freshDefaults = try #require(TestUserDefaults(suiteName: freshSuite))
-        defer { freshDefaults.removePersistentDomain(forName: freshSuite) }
-        let fresh = AppSettings(defaults: freshDefaults)
-        #expect(fresh.onboardingVoiceTool == .unselected)
-        fresh.prepareOnboardingVoiceToolSelectionIfNeeded()
-        #expect(fresh.onboardingVoiceTool == .other)
-        #expect(fresh.voiceInputTool == .other)
+    @Test func firstRunDefaultsToClickMicAndRerunKeepsSavedApplication() throws {
+        for builtInIsAvailable in [true, false] {
+            let suite = "RemoteMicTests.Onboarding.DefaultVoiceTool.\(UUID().uuidString)"
+            let defaults = try #require(TestUserDefaults(suiteName: suite))
+            defer { defaults.removePersistentDomain(forName: suite) }
+            let fresh = AppSettings(defaults: defaults)
+            #expect(fresh.onboardingVoiceTool == .unselected)
+            fresh.prepareOnboardingVoiceToolSelectionIfNeeded(builtInIsAvailable: builtInIsAvailable)
+            #expect(fresh.onboardingVoiceTool == (builtInIsAvailable ? .builtIn : .other))
+            #expect(fresh.voiceInputTool == (builtInIsAvailable ? .builtIn : .other))
+        }
 
-        for savedTool in [VoiceInputTool.vokie, .typeless, .other] {
+        for savedTool in [VoiceInputTool.vokie, .typeless, .other, .builtIn] {
             let suite = "RemoteMicTests.Onboarding.RerunVoiceTool.\(savedTool.rawValue).\(UUID().uuidString)"
             let defaults = try #require(TestUserDefaults(suiteName: suite))
             defer { defaults.removePersistentDomain(forName: suite) }
@@ -111,9 +113,17 @@ struct OnboardingFlowTests {
             settings.completeOnboarding()
             settings.restartOnboarding()
             #expect(settings.onboardingVoiceTool == .unselected)
-            settings.prepareOnboardingVoiceToolSelectionIfNeeded()
+            #expect(settings.suggestedOnboardingVoiceTool(builtInIsAvailable: true) == savedTool.onboardingTool)
+            settings.prepareOnboardingVoiceToolSelectionIfNeeded(builtInIsAvailable: true)
             #expect(settings.onboardingVoiceTool == savedTool.onboardingTool)
         }
+
+        // Someone who set up "Other app" before the guide was finished keeps it too.
+        let suite = "RemoteMicTests.Onboarding.StoredVoiceTool.\(UUID().uuidString)"
+        let defaults = try #require(TestUserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        AppSettings(defaults: defaults).voiceInputTool = .other
+        #expect(AppSettings(defaults: defaults).suggestedOnboardingVoiceTool(builtInIsAvailable: true) == .other)
     }
 
     @Test func controlSourcePresentationUsesSourceSpecificPairingAndButtons() throws {
@@ -381,14 +391,14 @@ struct OnboardingFlowTests {
     }
 
     @Test func navigationOrderIsStableAndGroupedIntoThreePhases() {
-        let path = OnboardingPath.withRemote
+        let path = OnboardingPath.path(for: .hasRemote, voiceTool: .other)
         #expect(path.previous(before: .welcome) == nil)
         #expect(path.next(after: .welcome) == .remoteAvailability)
         #expect(path.next(after: .remoteAvailability) == .permissions)
         #expect(path.next(after: .permissions) == .remote)
-        #expect(path.next(after: .remote) == .audio)
-        #expect(path.next(after: .audio) == .voiceTool)
-        #expect(path.next(after: .voiceTool) == .voiceTest)
+        #expect(path.next(after: .remote) == .voiceTool)
+        #expect(path.next(after: .voiceTool) == .audio)
+        #expect(path.next(after: .audio) == .voiceTest)
         #expect(path.next(after: .voiceTest) == .controls)
         #expect(path.next(after: .controls) == .complete)
         #expect(path.next(after: .complete) == nil)
@@ -602,7 +612,7 @@ struct OnboardingFlowTests {
     /// 点击缩略图要打开覆盖整窗的放大层，并且能通过右上角关闭按钮退出。
     @Test @MainActor func guideScreenshotOpensZoomOverlayAndCloses() throws {
         let fixture = try OnboardingOffscreenFixture(
-            step: .voiceTool,
+            step: .audio,
             voiceTool: .vokie,
             initialInputMethodGuideStep: 2
         )
@@ -650,7 +660,7 @@ struct OnboardingFlowTests {
 
     @Test @MainActor func guideScreenshotGroupOpensEachImageZoom() throws {
         let fixture = try OnboardingOffscreenFixture(
-            step: .voiceTool,
+            step: .audio,
             voiceTool: .other,
             initialInputMethodGuideStep: 3
         )
@@ -843,6 +853,7 @@ struct OnboardingFlowTests {
         """))
         #expect(viewSource.contains("""
                     controlMethod: settings.onboardingControlMethod,
+                    voiceTool: guideVoiceTool,
                     capabilities: capabilities,
         """))
         #expect(viewSource.contains("""
@@ -1240,7 +1251,7 @@ struct OnboardingFlowTests {
         #expect(viewSource.contains("private func requestTranscriptFocus()"))
         #expect(viewSource.contains("transcriptFocusRequest &+= 1"))
         #expect(viewSource.contains("window.makeFirstResponder(textView)"))
-        #expect(viewSource.contains("placeholder: localization.text(\"onboarding.voice_test.placeholder\")"))
+        #expect(viewSource.contains("? \"onboarding.voice_test.built_in.placeholder\" : \"onboarding.voice_test.placeholder\""))
         #expect(viewSource.contains("NSColor.placeholderTextColor"))
         #expect(viewSource.contains(".onChange(of: transcript)"))
         #expect(!viewSource.contains(".onChange(of: transcript) { _, updatedText in"))
@@ -1264,7 +1275,7 @@ struct OnboardingFlowTests {
         #expect(viewSource.contains("!textView.hasMarkedText"))
         #expect(viewSource.contains("restored_after_voice_release=true"))
         #expect(viewSource.contains("scheduleVoiceCompletionEvaluation(attemptID: voiceAttempt.attemptID)"))
-        #expect(viewSource.contains("voiceAttempt.audioDelivery.result == .deliveredToSelectedDevice"))
+        #expect(viewSource.contains("voiceAttempt.audioDelivery.result.isDelivered"))
     }
 
     @Test func voiceTestExplainsAndSharesTheOutputVolumeSlider() throws {
@@ -1932,6 +1943,10 @@ struct OnboardingFlowTests {
         #expect(OnboardingVoiceToolVisibilityPolicy.visibleTools(availability: installed) == [
             .other, .vokie, .typeless,
         ])
+        // ClickMic itself comes first, if this Mac can run it.
+        #expect(OnboardingVoiceToolVisibilityPolicy.visibleTools(
+            availability: installed, builtInIsAvailable: true
+        ) == [.builtIn, .other, .vokie, .typeless])
     }
 
     @Test @MainActor func onboardingAutomaticInputSourceCardReusesSettingsAndGatesContinue() throws {
@@ -1959,12 +1974,7 @@ struct OnboardingFlowTests {
         #expect(fixture.settings.automaticInputSourceTargetID == "com.example.input.doubao")
         #expect(fixture.probe.actions["voice-tool.auto-target"] != nil)
 
-        for index in 0...3 {
-            fixture.probe.invoke("input-guide.\(index)")
-        }
-        fixture.settleLayout()
-
-        // 目标不可用时，即使步骤已完成也不能继续。
+        // 目标不可用时不能继续。
         fixture.model.setAutomaticInputSourceTargetID("com.example.input.missing")
         fixture.settleLayout()
         fixture.probe.invoke("continue")
@@ -1978,7 +1988,7 @@ struct OnboardingFlowTests {
         fixture.settleLayout()
         #expect(fixture.settings.automaticInputSourceTargetID == "com.apple.keylayout.ABC")
         fixture.probe.invoke("continue")
-        #expect(fixture.settings.onboardingStep == .voiceTest)
+        #expect(fixture.settings.onboardingStep == .audio)
 
         #expect(!OnboardingVoiceTestCompletionPolicy.canContinue(
             policyAllowsContinue: true,
@@ -2561,7 +2571,8 @@ struct OnboardingFlowTests {
         """.utf8), forKey: "onboarding.rerunSnapshot")
 
         let settings = AppSettings(defaults: defaults)
-        #expect(settings.onboardingStep == .audio)
+        // That version stored no voice tool here, and its page comes first now.
+        #expect(settings.onboardingStep == .voiceTool)
         #expect(settings.corruptedSettingKeys.isEmpty)
         #expect(settings.cancelOnboardingRerun())
         #expect(settings.isOnboardingComplete)
@@ -3222,8 +3233,6 @@ struct OnboardingFlowTests {
         let voiceTool = try OnboardingOffscreenFixture(
             step: .voiceTool,
             voiceTool: .other,
-            systemFunctionKeyAvailable: false,
-            initialInputMethodGuideStep: 2,
             controlSource: .xiaomiRemote,
             voiceToolAvailability: [
                 .typeless: .available,
@@ -3236,13 +3245,8 @@ struct OnboardingFlowTests {
         for id in ["continue"] {
             #expect(voiceTool.probe.actions.keys.contains(id), "missing voice-tool action: \(id)")
         }
-        for index in 0...3 {
-            #expect(voiceTool.probe.actions.keys.contains("input-guide.\(index)"))
-        }
-        #expect(voiceTool.probe.actions.keys.contains("keyboard-settings.open"))
-        invoke("keyboard-settings.open", on: voiceTool)
-        #expect(voiceTool.probe.openedURLs.last?.absoluteString ==
-            "x-apple.systempreferences:com.apple.Keyboard-Settings.extension")
+        // The steps for another app stand next to the virtual microphone that they name.
+        #expect(voiceTool.probe.actions["input-guide.0"] == nil)
         #expect(voiceTool.probe.actions.keys.contains("voice-tool.auto-switch"))
         #expect(voiceTool.probe.actions.keys.contains("voice-tool.auto-target"))
         #expect(voiceTool.settings.automaticInputSourceSwitchEnabled)
@@ -3279,12 +3283,7 @@ struct OnboardingFlowTests {
         invoke("voice-tool.typeless", on: voiceTool)
         voiceTool.settleLayout()
         invoke("continue", on: voiceTool)
-        #expect(voiceTool.settings.onboardingStep == .voiceTool)
-        for index in 0...3 {
-            invoke("input-guide.\(index)", on: voiceTool)
-        }
-        invoke("continue", on: voiceTool)
-        #expect(voiceTool.settings.onboardingStep == .voiceTest)
+        #expect(voiceTool.settings.onboardingStep == .audio)
         invoke("back", on: voiceTool)
 
         let remoteSource = try OnboardingOffscreenFixture(
@@ -3313,9 +3312,7 @@ struct OnboardingFlowTests {
         invoke("voice-tool.vokie.website", on: vokieSource)
         #expect(vokieSource.probe.openedURLs.last == AppLinks.vokieWebsite)
         #expect(AppLinks.vokieWebsite.query == nil)
-        for index in 0...3 {
-            #expect(vokieSource.probe.actions.keys.contains("input-guide.\(index)"))
-        }
+        #expect(vokieSource.probe.actions["input-guide.0"] == nil)
         let permissions = try OnboardingOffscreenFixture(
             step: .permissions,
             remoteAvailability: .hasRemote,
@@ -3362,6 +3359,29 @@ struct OnboardingFlowTests {
         invoke("audio.device.BlackHole2ch_UID", on: audio)
         #expect(audio.settings.selectedAudioDeviceUID == "BlackHole2ch_UID")
         invoke("back", on: audio)
+
+        for tool in [OnboardingVoiceTool.other, .vokie, .typeless] {
+            let steps = try OnboardingOffscreenFixture(
+                step: .audio,
+                voiceTool: tool,
+                systemFunctionKeyAvailable: false,
+                initialInputMethodGuideStep: 2,
+                controlSource: .xiaomiRemote,
+                selectedAudioDeviceUID: VirtualMicrophonePolicy.deviceUID,
+                readyAudioStatus: LocalizedMessage(
+                    "audio.output.current_format", arguments: [VirtualMicrophonePolicy.deviceName]
+                )
+            )
+            defer { steps.close() }
+            invoke("keyboard-settings.open", on: steps)
+            #expect(steps.probe.openedURLs.last?.absoluteString ==
+                "x-apple.systempreferences:com.apple.Keyboard-Settings.extension")
+            invoke("continue", on: steps)
+            #expect(steps.settings.onboardingStep == .audio)
+            for index in 0...3 { invoke("input-guide.\(index)", on: steps) }
+            invoke("continue", on: steps)
+            #expect(steps.settings.onboardingStep == .voiceTest)
+        }
 
         let voiceTest = try OnboardingOffscreenFixture(
             step: .voiceTest,
@@ -3452,7 +3472,8 @@ struct OnboardingFlowTests {
         for failure in [
             FirstUseFailureReason.audioSelectedDeviceMissing, .audioOutputNotReady, .voiceNoSamples,
             .voiceManualInput, .voiceInputTargetNotReady, .voiceInputTargetFocusLost,
-            .voiceAudioDeliveryFailed, .voiceExternalToolNoCommit, .completeRuntimeRegressed,
+            .voiceAudioDeliveryFailed, .voiceExternalToolNoCommit, .voiceNoLanguage, .voiceTypingFailed,
+            .voiceNoText, .completeRuntimeRegressed,
         ] {
             #expect(isProblem(failure), "\(failure)")
         }
@@ -3520,6 +3541,7 @@ final class OnboardingOffscreenFixture {
         controlSource: OnboardingControlSource? = nil,
         xiaomiModel: OnboardingXiaomiRemoteModel? = nil,
         voiceToolAvailability: [OnboardingVoiceTool: OnboardingVoiceToolAvailability]? = nil,
+        speechLanguages: ScreenshotSpeechEngine.Scenario? = nil,
         inputSourceSnapshot: OnboardingInputSourceSnapshot? = nil,
         initialInputSourceListExpanded: Bool = false,
         autoSwitchEnabled: Bool? = nil,
@@ -3578,6 +3600,11 @@ final class OnboardingOffscreenFixture {
             initialMacMicrophoneDevices: macMicrophones,
             initialReadyAudioStatus: readyAudioStatus
         )
+        // Without a scenario this Mac cannot run ClickMic's own voice typing.
+        model.makeSpeechEngines = { speechLanguages.map { [ScreenshotSpeechEngine($0)] } ?? [] }
+        if let speechLanguages {
+            ScreenshotSpeechEngine.show(speechLanguages, in: model.builtInVoiceTyping, settings: settings)
+        }
         let localization = LocalizationStore(
             settings: settings,
             resourceBundle: RemoteMicResourceBundle.mainOrDevelopment
@@ -3639,6 +3666,16 @@ final class OnboardingOffscreenFixture {
             settleLayout()
             probe.invoke("continue")
         }
+    }
+
+    /// For everything that arrives through the main queue, such as permissions and languages.
+    func waitUntil(_ condition: () -> Bool) async throws {
+        let deadline = Date().addingTimeInterval(20)
+        while !condition(), Date() < deadline {
+            try await Task.sleep(nanoseconds: 50_000_000)
+            settleLayout()
+        }
+        #expect(condition())
     }
 
     private enum FixtureError: Error {

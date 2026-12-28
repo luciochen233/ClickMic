@@ -19,7 +19,7 @@ enum VoiceInputToolActionService {
         let scenario = ProcessInfo.processInfo.environment[
             "REMOTE_MIC_SETTINGS_SCREENSHOT_VOICE_TOOL_AVAILABILITY"
         ]
-        if tool == .other, scenario != nil {
+        if !tool.isApplication, scenario != nil {
             return .manual
         }
         switch scenario {

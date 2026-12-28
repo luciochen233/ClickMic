@@ -290,6 +290,7 @@ private final class RemoteMicAppDelegate: NSObject, NSApplicationDelegate, NSMen
             isOnboardingComplete: model.settings.isOnboardingComplete,
             completedUpdate: completedUpdate,
             remoteAvailability: model.settings.isUsedWithoutRemote ? .noRemote : .hasRemote,
+            voiceTool: model.settings.voiceInputTool.onboardingTool,
             bluetoothGranted: CBManager.authorization == .allowedAlways,
             inputMonitoringGranted: inputMonitoringGranted,
             accessibilityGranted: accessibilityGranted
@@ -443,6 +444,7 @@ private final class RemoteMicAppDelegate: NSObject, NSApplicationDelegate, NSMen
 
     func menuNeedsUpdate(_ menu: NSMenu) {
         if menu === statusMenu {
+            refreshMenuStatus()
             reconnectItem.title = localization.text(
                 model.settings.isUsedWithoutRemote ? "connection.no_remote.add" : "connection.action.reconnect"
             )
@@ -850,6 +852,8 @@ private final class RemoteMicAppDelegate: NSObject, NSApplicationDelegate, NSMen
         audioItem.title = model.isStreaming
             ? localization.text("connection.status.voice_active")
             : model.audioStatus.text(using: localization)
+        // Without voice, this line is about the virtual microphone.
+        audioItem.isHidden = !model.isStreaming && !model.needsVirtualMicrophone
         hidItem.title = model.hidStatus.text(using: localization)
         macMicrophoneItem.title = model.macMicrophoneButtonTitle(using: localization)
         if model.macMicrophoneEnabled {

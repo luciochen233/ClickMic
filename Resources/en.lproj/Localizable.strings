@@ -687,6 +687,8 @@
 "button_mapping.toggle.enabled" = "Custom buttons";
 /* Buttons page, hint in the settings of the voice button. The voice key is the key on the keyboard that starts voice typing. [quotes settings.section.voice_input] */
 "button_mapping.voice_button.detail" = "Hold it while you speak. It presses the voice key on your Mac, which you choose on the Voice Typing page.";
+/* Buttons page, hint after you choose the voice button on the picture of the remote, with ClickMic’s own voice typing. A button that opens the Voice Typing page is below. */
+"button_mapping.voice_button.detail.built_in" = "Hold it while you speak. ClickMic types what you say.";
 /* Buttons page, button in the settings of the voice button, and link in the last column of the table. Opens the Voice Typing page. [max 20] [quotes settings.section.voice_input] */
 "button_mapping.voice_button.open" = "Open Voice Typing";
 /* Buttons page, action name of the voice button in the table and under the picture of the remote. Fixed name for this way of speaking. */
@@ -836,6 +838,8 @@
 "connection.history.voice_key_ready" = "Holding the voice button is like holding Fn";
 /* Connection page, label at the right of “More Voice Settings” while it is closed. The current settings. %1$@ is the volume, for example 100%; %2$@ is the backup mode, for example Manual. [quotes audio.volume.title, audio.backup_microphone.mode] */
 "connection.more.summary" = "Volume %1$@ · Backup mode: %2$@";
+/* Connection page, label at the right of “More Voice Settings” while it is closed, with ClickMic’s own voice typing. %1$@ is the backup mode, for example Manual. [quotes audio.backup_microphone.mode] */
+"connection.more.summary.backup" = "Backup mode: %1$@";
 /* Connection page, section title. Opens the less common settings: backup mode, volume and the state of the voice button. */
 "connection.more.title" = "More Voice Settings";
 /* Connection page, Sidebar and Menu bar menu, button. Opens the setup guide to connect the first remote. Shown while ClickMic is used without a remote. [max 16] */
@@ -878,6 +882,8 @@
 "connection.summary.device_failed" = "The remote’s buttons and microphone are not working";
 /* Connection page, status (title next to the picture of the remote). ClickMic found the remote but could not connect; the reason is the line below. */
 "connection.summary.failed" = "Could not connect to your remote";
+/* Connection page, hint under the status “Connected and ready”, with ClickMic’s own voice typing. No language has been added yet. The button “Open Voice Typing” is right below. */
+"connection.summary.language_needed" = "Add a language to use voice typing.";
 /* Connection page, status (title next to the picture of the remote). The person uses ClickMic without a remote, on purpose. */
 "connection.summary.no_remote" = "No remote yet";
 /* Connection page, status (title next to the picture of the remote). The person clicked “Connect”, and the remote did not answer. */
@@ -1123,6 +1129,10 @@
 "onboarding.complete.controls" = "The remote is connected and its buttons work";
 /* Setup guide (last page), hint under “ClickMic is ready” for a person with a remote. The voice button is the button on the remote. */
 "onboarding.complete.detail" = "Hold the voice button and speak. You can change all settings later.";
+/* Setup guide (last page), hint under “Setup is done, but a language is missing”. [quotes settings.section.voice_input] */
+"onboarding.complete.no_language.detail" = "Add a language on the Voice Typing page. Then ClickMic can type what you say.";
+/* Setup guide (last page), page title. Shows when the person went on without a language for ClickMic’s own voice typing. */
+"onboarding.complete.no_language.title" = "Setup is done, but a language is missing";
 /* Setup guide (last page), hint under “Setup is done, but there is no microphone”. [quotes settings.section.connection] */
 "onboarding.complete.no_microphone.detail" = "Could not find a microphone. Connect one, then choose it on the Connection page.";
 /* Setup guide (last page), page title. Shows when the person has no remote and the Mac has no microphone. */
@@ -1131,6 +1141,8 @@
 "onboarding.complete.no_remote.add_remote" = "When you get a remote, add it on the Connection page.";
 /* Setup guide (last page), step 2 (the last one) in the list for a person without a remote who chose earlier that ClickMic turns on this Mac’s microphone by itself. [quotes settings.section.connection] */
 "onboarding.complete.no_remote.automatic" = "The microphone turns on by itself. You can change this on the Connection page.";
+/* Setup guide (last page), step 2 (the last one) in the list for a person without a remote who uses ClickMic’s own voice typing. %1$@ is a key on the Mac’s keyboard, for example Fn or Left Option (⌥). */
+"onboarding.complete.no_remote.built_in.voice_key" = "Click into a text field, then hold %1$@ while you speak.";
 /* Setup guide (last page), hint under “ClickMic is ready” for a person without a remote. macOS will ask for the Microphone permission. */
 "onboarding.complete.no_remote.detail" = "You can now speak with this Mac’s microphone. The first time, macOS asks for permission to use it.";
 /* Setup guide (last page), step 2 in the list for a person without a remote. %1$@ is the full name of a button that is on the Connection page and in the menu bar menu, for example “Turn On MacBook Pro Microphone”. [quotes settings.section.connection] */
@@ -1179,6 +1191,10 @@
 "onboarding.diagnostics.copy" = "Copy Problem Report";
 /* Setup guide (several steps), section title at the bottom of the page. A click opens advice for this step. */
 "onboarding.help.title" = "Having trouble?";
+/* Setup guide (permissions step), hint under the permission Accessibility, when ClickMic’s own voice typing is used with a remote. Says what ClickMic needs it for: it writes the text into the text field and runs the actions of the remote’s buttons. */
+"onboarding.permissions.accessibility.built_in.detail" = "To type what you say and run the actions of your buttons";
+/* Setup guide (permissions step and voice typing app step), hint under the permission Accessibility, when ClickMic’s own voice typing is used without a remote. Says what ClickMic needs it for: it writes the text into the text field. */
+"onboarding.permissions.accessibility.built_in.no_remote.detail" = "To type what you say";
 /* Setup guide (permissions step), hint under the permission Accessibility. Says what ClickMic needs it for: it presses the voice key on the keyboard for the person and runs the actions of the remote’s buttons. */
 "onboarding.permissions.accessibility.detail" = "To start voice typing for you and run the actions of your buttons";
 /* Setup guide (permissions step), button at the right of each permission that is not allowed yet. Opens the question from macOS or the page in System Settings. [max 14] */
@@ -1193,6 +1209,8 @@
 "onboarding.permissions.input.detail" = "To notice when you press a button on the remote";
 /* Setup guide (permissions step), hint under the permission “Input Monitoring”, when the person has no remote. Says what ClickMic needs it for. “Key” is a key on the keyboard. */
 "onboarding.permissions.input.no_remote.detail" = "To notice the key that starts voice typing";
+/* Setup guide (permissions step), page title, when the person has no remote and uses ClickMic’s own voice typing. 2 macOS permissions are listed below. */
+"onboarding.permissions.no_remote.built_in.title" = "Allow 2 Permissions";
 /* Setup guide (permissions step), hint under the page title “Allow One Permission”. Says that macOS will ask for the microphone permission at another time. */
 "onboarding.permissions.no_remote.detail" = "macOS asks for the microphone later, when you first use it.";
 /* Setup guide (permissions step), page title, when the person has no remote. Only 1 macOS permission is listed below. */
@@ -1267,12 +1285,30 @@
 "onboarding.recovery.voice.manual_input.detail" = "Click “Try Again”, then use only the voice button on the remote.";
 /* Setup guide (voice test step), error title. The person typed on the keyboard, but this step tests speaking. */
 "onboarding.recovery.voice.manual_input.title" = "The text was typed on the keyboard";
+/* Setup guide (voice test step), button in the error “No language has been added yet”. Goes back to the step with the list of languages. */
+"onboarding.recovery.voice.no_language.action" = "Choose a Language";
+/* Setup guide (voice test step), error under the title “No language has been added yet”. */
+"onboarding.recovery.voice.no_language.detail" = "Add one first, then test again.";
+/* Setup guide (voice test step), error title. ClickMic’s own voice typing has no language yet. */
+"onboarding.recovery.voice.no_language.title" = "No language has been added yet";
 /* Setup guide (voice test step), button in the error “No sound came from the remote”. Starts the voice test again. */
 "onboarding.recovery.voice.no_samples.action" = "Try Again";
 /* Setup guide (voice test step), error under the title “No sound came from the remote”. [quotes onboarding.recovery.voice.no_samples.action] */
 "onboarding.recovery.voice.no_samples.detail" = "Click “Try Again”, then hold the voice button while you speak.";
 /* Setup guide (voice test step), error title. The voice button was held, but no sound arrived. */
 "onboarding.recovery.voice.no_samples.title" = "No sound came from the remote";
+/* Setup guide (voice test step), button in the error “ClickMic did not hear any words”. Starts the voice test again. */
+"onboarding.recovery.voice.no_text.action" = "Try Again";
+/* Setup guide (voice test step), error under the title “ClickMic did not hear any words”. [quotes onboarding.recovery.voice.no_text.action] */
+"onboarding.recovery.voice.no_text.detail" = "Click “Try Again”, then say a whole sentence in a language that you added.";
+/* Setup guide (voice test step), error title. The sound arrived, but ClickMic’s own voice typing found no words in it. */
+"onboarding.recovery.voice.no_text.title" = "ClickMic did not hear any words";
+/* Setup guide (voice test step), button in the error “Voice typing is not working”. Starts the voice test again. */
+"onboarding.recovery.voice.typing_failed.action" = "Try Again";
+/* Setup guide (voice test step), error under the title “Voice typing is not working”. [quotes onboarding.recovery.voice.typing_failed.action] */
+"onboarding.recovery.voice.typing_failed.detail" = "Click “Try Again”, then speak again. Still not working? Reopen ClickMic.";
+/* Setup guide (voice test step), error title. ClickMic’s own voice typing stopped with an error. */
+"onboarding.recovery.voice.typing_failed.title" = "Voice typing is not working";
 /* Setup guide (connect remote step), status with a green check mark. ClickMic noticed a button of the remote, so the step is done. */
 "onboarding.remote.button_received" = "Button press received";
 /* Setup guide (connect remote step), status, second line under the connection. ClickMic waits until the person presses a button on the remote. */
@@ -1321,6 +1357,8 @@
 "onboarding.secure_input.recheck" = "Check Again";
 /* Setup guide (connect remote step and buttons step), error title. macOS hides all key presses from other apps while a password is being typed; the remote’s buttons then do not arrive. */
 "onboarding.secure_input.title" = "macOS may be blocking the remote’s buttons";
+/* Setup guide (voice test step), placeholder text in the empty text field, when ClickMic’s own voice typing is used. */
+"onboarding.voice_test.built_in.placeholder" = "Your words appear here";
 /* Setup guide (voice test step), title of a problem card. The line below names the chosen virtual microphone or asks to choose one; a button tries it again. The same words as onboarding.recovery.audio.output_not_ready.title. [quotes onboarding.recovery.audio.output_not_ready.title] */
 "onboarding.voice_test.configuration.app_audio_output" = "The virtual microphone is not working";
 /* Setup guide (voice test step), hint under “The virtual microphone is not working”. %1$@ is the virtual microphone’s name: ClickMic or BlackHole 2ch. */
@@ -1367,70 +1405,88 @@
 "onboarding.voice_test.waiting_text" = "Voice received. Waiting for the text…";
 /* Setup guide (voice test step), status under the text field before the person speaks. */
 "onboarding.voice_test.waiting_voice" = "Waiting for you to speak…";
+/* Setup guide (voice typing app step), hint in the choice ClickMic. The person adds a language from the list at the right. */
+"onboarding.voice_tool.built_in.detail" = "You need no other app. Just add your language.";
+/* Setup guide (voice typing app step), choice, the first one. ClickMic’s own voice typing, without another app. Name of the app. */
+"onboarding.voice_tool.built_in.title" = "ClickMic";
 /* Setup guide (voice typing app step), hint under the page title. [quotes settings.section.voice_input] */
 "onboarding.voice_tool.detail" = "You can change this later on the Voice Typing page.";
-/* Setup guide (voice typing app step), step 2 for “Other app”, title that opens the step when you click it. The voice key is the key that starts voice typing in that app; Fn is a key on the keyboard. */
+/* Setup guide (virtual microphone step), step 2 for “Other app”, title that opens the step when you click it. The voice key is the key that starts voice typing in that app; Fn is a key on the keyboard. */
 "onboarding.voice_tool.guide.configure_other" = "Set the Voice Key to Fn";
-/* Setup guide (voice typing app step), step 2 for “Other app”, hint that shows when the step is open. “Hold to Talk” and “Long Press Mode” are names that such apps use for this setting. */
+/* Setup guide (virtual microphone step), step 2 for “Other app”, hint that shows when the step is open. “Hold to Talk” and “Long Press Mode” are names that such apps use for this setting. */
 "onboarding.voice_tool.guide.configure_other.detail" = "In the app’s shortcut settings, set “Hold to Talk” or “Long Press Mode” to Fn.";
-/* Setup guide (voice typing app step), step 2 for Typeless, title that opens the step when you click it. The voice key is the key that starts voice typing in Typeless; Fn is a key on the keyboard. */
+/* Setup guide (virtual microphone step), step 2 for Typeless, title that opens the step when you click it. The voice key is the key that starts voice typing in Typeless; Fn is a key on the keyboard. */
 "onboarding.voice_tool.guide.configure_typeless" = "Set the Voice Key to Fn";
-/* Setup guide (voice typing app step), step 2 for Typeless, hint that shows when the step is open. Says how the Fn key must work in Typeless. */
+/* Setup guide (virtual microphone step), step 2 for Typeless, hint that shows when the step is open. Says how the Fn key must work in Typeless. */
 "onboarding.voice_tool.guide.configure_typeless.detail" = "In Typeless, set the voice key to Fn: press to start, press again to stop.";
-/* Setup guide (voice typing app step), step 2 for Vokie, title that opens the step when you click it. The picture in it shows the microphone setting in Vokie. */
+/* Setup guide (virtual microphone step), step 2 for Vokie, title that opens the step when you click it. The picture in it shows the microphone setting in Vokie. */
 "onboarding.voice_tool.guide.configure_vokie" = "Choose the Virtual Microphone in Vokie";
-/* Setup guide (voice typing app step), hint next to the button “Continue”. Shows until all 4 steps on the right side have been opened. */
+/* Setup guide (virtual microphone step), hint next to the button “Continue”. Shows until all 4 steps on the right side have been opened. */
 "onboarding.voice_tool.guide.continue_hint" = "First open every step on the right.";
-/* Setup guide (voice typing app step), hint above 4 numbered steps. A click on a step opens it. */
+/* Setup guide (virtual microphone step), hint above 4 numbered steps. A click on a step opens it. */
 "onboarding.voice_tool.guide.detail" = "Click each step and follow it.";
-/* Setup guide (voice typing app step), error in the place of a picture that cannot be shown. */
+/* Setup guide (virtual microphone step), error in the place of a picture that cannot be shown. */
 "onboarding.voice_tool.guide.image_missing" = "Could not show the picture. Reopen ClickMic.";
 /* Setup guide (voice typing app step), hint next to the button “Continue”. Shows when “switch input source automatically” is on but no usable input source is chosen. */
 "onboarding.voice_tool.guide.input_source_hint" = "First choose an available input source.";
-/* Setup guide (voice typing app step), step 1 for “Other app”, title that opens the step when you click it. */
+/* Setup guide (virtual microphone step), step 1 for “Other app”, title that opens the step when you click it. */
 "onboarding.voice_tool.guide.open_other" = "Open Your App and Choose Its Microphone";
-/* Setup guide (voice typing app step), step 1 for “Other app”, hint that shows when the step is open. */
+/* Setup guide (virtual microphone step), step 1 for “Other app”, hint that shows when the step is open. */
 "onboarding.voice_tool.guide.open_other.detail" = "In the app’s audio settings, choose the virtual microphone (BlackHole 2ch or ClickMic).";
-/* Setup guide (voice typing app step), step 1 for Typeless, title that opens the step when you click it. */
+/* Setup guide (virtual microphone step), step 1 for Typeless, title that opens the step when you click it. */
 "onboarding.voice_tool.guide.open_typeless" = "Open Typeless and Choose Its Microphone";
-/* Setup guide (voice typing app step), step 1 for Typeless, hint that shows when the step is open. Built like onboarding.voice_tool.guide.open_other.detail; Typeless also has to stay open in the background. */
+/* Setup guide (virtual microphone step), step 1 for Typeless, hint that shows when the step is open. Built like onboarding.voice_tool.guide.open_other.detail; Typeless also has to stay open in the background. */
 "onboarding.voice_tool.guide.open_typeless.detail" = "In Typeless’s settings, choose the virtual microphone (BlackHole 2ch or ClickMic). Keep Typeless running in the background.";
-/* Setup guide (voice typing app step), step 1 for Vokie, title that opens the step when you click it. The picture in it shows where to set the voice key (the key that starts voice typing) to Fn. */
+/* Setup guide (virtual microphone step), step 1 for Vokie, title that opens the step when you click it. The picture in it shows where to set the voice key (the key that starts voice typing) to Fn. */
 "onboarding.voice_tool.guide.open_vokie" = "Open Vokie and Set Its Voice Key to Fn";
-/* Setup guide (voice typing app step), VoiceOver only, status of a numbered step that the person has already opened. */
+/* Setup guide (virtual microphone step), VoiceOver only, status of a numbered step that the person has already opened. */
 "onboarding.voice_tool.guide.opened" = "Opened";
-/* Setup guide (voice typing app step), step 3, title that opens the step when you click it. macOS can use the Fn key itself, for example to switch the input source; then it does not reach the voice typing app. */
+/* Setup guide (virtual microphone step), step 3, title that opens the step when you click it. macOS can use the Fn key itself, for example to switch the input source; then it does not reach the voice typing app. */
 "onboarding.voice_tool.guide.release_system_fn" = "Stop macOS From Using the Fn Key";
-/* Setup guide (voice typing app step), step 4, title that opens the step when you click it. WeChat and Feishu are chat apps that can use the Fn key themselves. */
+/* Setup guide (virtual microphone step), step 4, title that opens the step when you click it. WeChat and Feishu are chat apps that can use the Fn key themselves. */
 "onboarding.voice_tool.guide.release_wechat_feishu_fn" = "Clear the Fn Shortcuts in WeChat and Feishu";
-/* Setup guide (voice typing app step), label above the picture of Feishu’s settings in step 4. Name of a chat app, as it is called in your language. */
+/* Setup guide (virtual microphone step), label above the picture of Feishu’s settings in step 4. Name of a chat app, as it is called in your language. */
 "onboarding.voice_tool.guide.screenshot.feishu_app" = "Feishu";
-/* Setup guide (voice typing app step), hint under the picture of Feishu’s settings in step 4. The picture shows a Chinese window: keep the Chinese names, they help to find the place in it. Readers of Simplified Chinese do not see this text. */
+/* Setup guide (virtual microphone step), hint under the picture of Feishu’s settings in step 4. The picture shows a Chinese window: keep the Chinese names, they help to find the place in it. Readers of Simplified Chinese do not see this text. */
 "onboarding.voice_tool.guide.screenshot.feishu_settings_remove_shortcuts" = "In Feishu’s shortcut settings (“快捷键设置”), click “语音输入” and clear its Fn shortcut.";
-/* Setup guide (voice typing app step), hint under the picture of System Settings in step 3. The picture shows a Chinese window: keep the Chinese names, they help to find the place in it. Write the names in front of the brackets as macOS shows them in your language. Readers of Simplified Chinese do not see this text. */
+/* Setup guide (virtual microphone step), hint under the picture of System Settings in step 3. The picture shows a Chinese window: keep the Chinese names, they help to find the place in it. Write the names in front of the brackets as macOS shows them in your language. Readers of Simplified Chinese do not see this text. */
 "onboarding.voice_tool.guide.screenshot.system_fn" = "In System Settings > Keyboard (“键盘”), set “Press 🌐 key to” (“按下🌐键时”) to “Do Nothing” (“不执行任何操作”).";
-/* Setup guide (voice typing app step), hint under the picture in step 1 for Vokie. The picture shows a Chinese window: keep the Chinese names, they help to find the place in it. “普通输入” is Vokie’s name for its voice key. Readers of Simplified Chinese do not see this text. */
+/* Setup guide (virtual microphone step), hint under the picture in step 1 for Vokie. The picture shows a Chinese window: keep the Chinese names, they help to find the place in it. “普通输入” is Vokie’s name for its voice key. Readers of Simplified Chinese do not see this text. */
 "onboarding.voice_tool.guide.screenshot.vokie_step_1" = "On Vokie’s home page (“首页”), set the voice key (“普通输入”) to Fn.";
-/* Setup guide (voice typing app step), hint under the picture in step 2 for Vokie. The picture shows a Chinese window: keep the Chinese names, they help to find the place in it. The picture shows BlackHole 2ch, but the person may have chosen ClickMic. Readers of Simplified Chinese do not see this text. */
+/* Setup guide (virtual microphone step), hint under the picture in step 2 for Vokie. The picture shows a Chinese window: keep the Chinese names, they help to find the place in it. The picture shows BlackHole 2ch, but the person may have chosen ClickMic. Readers of Simplified Chinese do not see this text. */
 "onboarding.voice_tool.guide.screenshot.vokie_step_2" = "In Vokie’s General settings (“通用”), choose the microphone (“麦克风”) that you chose in ClickMic. The name in the picture is only an example.";
-/* Setup guide (voice typing app step), label above the picture of WeChat’s settings in step 4. Name of a chat app, as it is called in your language. */
+/* Setup guide (virtual microphone step), label above the picture of WeChat’s settings in step 4. Name of a chat app, as it is called in your language. */
 "onboarding.voice_tool.guide.screenshot.wechat_app" = "WeChat";
-/* Setup guide (voice typing app step), hint under the picture of WeChat’s settings in step 4. The picture shows a Chinese window: keep the Chinese names, they help to find the place in it. “语音输入文字” has two fields, one for holding a key and one for pressing it to start. Readers of Simplified Chinese do not see this text. */
+/* Setup guide (virtual microphone step), hint under the picture of WeChat’s settings in step 4. The picture shows a Chinese window: keep the Chinese names, they help to find the place in it. “语音输入文字” has two fields, one for holding a key and one for pressing it to start. Readers of Simplified Chinese do not see this text. */
 "onboarding.voice_tool.guide.screenshot.wechat_app_shortcuts" = "In WeChat’s settings, open Shortcuts (“快捷键”). If Fn is in one of the 2 fields next to “语音输入文字”, clear it.";
-/* Setup guide (voice typing app step), section title above 4 numbered steps on the right side. */
+/* Setup guide (virtual microphone step), section title above 4 numbered steps on the right side. */
 "onboarding.voice_tool.guide.title" = "Set Up Your Voice Typing App";
-/* Setup guide (voice typing app step), tooltip and VoiceOver label of a small picture. A click shows the picture large. */
+/* Setup guide (virtual microphone step), tooltip and VoiceOver label of a small picture. A click shows the picture large. */
 "onboarding.voice_tool.guide.zoom" = "Click to enlarge";
 /* Setup guide (voice typing app step), setting name in the section about switching the input source automatically. The name of the active input source stands at the end of the line, for example ABC. */
 "onboarding.voice_tool.input_source.current" = "Current input source";
 /* Setup guide (voice typing app step), status after “Current input source” when ClickMic does not know its name. */
 "onboarding.voice_tool.input_source.unknown" = "Unknown";
+/* Setup guide (voice typing app step), hint next to the button “Continue”. Shows for the choice ClickMic until a language in the list on the right side is added and switched on. */
+"onboarding.voice_tool.languages.continue_hint" = "First choose a language on the right.";
+/* Setup guide (voice typing app step), hint under the section title “Add Your Language”. */
+"onboarding.voice_tool.languages.detail" = "You can add more than one.";
+/* Setup guide (voice typing app step), hint next to the button “Continue” while the first language is being downloaded. */
+"onboarding.voice_tool.languages.downloading_hint" = "You can continue when the language is ready.";
+/* Setup guide (voice typing app step), button under the list of languages, as long as none is added. Goes on without a language and leaves out the voice test. [max 18] */
+"onboarding.voice_tool.languages.skip" = "Skip for Now";
+/* Setup guide (voice typing app step), hint next to the button “Skip for Now”. [quotes settings.section.voice_input] */
+"onboarding.voice_tool.languages.skip.detail" = "No internet? You can add a language later on the Voice Typing page.";
+/* Setup guide (voice typing app step), section title above the list of languages on the right side. Shows for the choice ClickMic. */
+"onboarding.voice_tool.languages.title" = "Add Your Language";
 /* Setup guide (voice typing app step), hint under the choices. Shows when neither Vokie nor Typeless is installed. [quotes onboarding.voice_tool.other.title] */
 "onboarding.voice_tool.none_detected" = "Your app is not listed? Choose “Other app”.";
 /* Setup guide (voice typing app step), hint in the choice “Other app”. It is the first choice; Vokie and Typeless are below it. */
 "onboarding.voice_tool.other.detail" = "Any app or input source that is not listed below";
 /* Setup guide (voice typing app step), choice for every voice typing app that has no choice of its own, next to Vokie and Typeless. Only the name of the choice; inside sentences voice_input.tool.other.in_text is used. The same words as voice_input.tool.other.title. [quotes voice_input.tool.other.title] */
 "onboarding.voice_tool.other.title" = "Other app";
+/* Setup guide (voice typing app step), small label next to the name of the choice ClickMic. [max 14] */
+"onboarding.voice_tool.recommended" = "Recommended";
 /* Setup guide (voice test step), error with a button below. %1$@ is the chosen app: Vokie or Typeless. [quotes onboarding.voice_tool.runtime.reopen] */
 "onboarding.voice_tool.runtime.not_running" = "%1$@ is not running. Click “Open App”, then test again.";
 /* Setup guide (voice test step), button. Opens the chosen voice typing app, Vokie or Typeless, which is not running. */
@@ -1439,16 +1495,16 @@
 "onboarding.voice_tool.runtime.unknown" = "%1$@ may not be running. Click “Open App”, then test again.";
 /* Setup guide (voice typing app step), status in the choice Vokie. The app is not on this Mac. */
 "onboarding.voice_tool.status.not_installed" = "Not installed";
-/* Setup guide (voice typing app step, step 3, and last page), status with a warning sign. macOS still does something when Fn is pressed; the hint below says how to change it. */
+/* Setup guide (virtual microphone step, step 3, and last page), status with a warning sign. macOS still does something when Fn is pressed; the hint below says how to change it. */
 "onboarding.voice_tool.system_fn.conflict" = "macOS still uses the Fn key";
-/* Setup guide (voice typing app step, step 3, and last page), hint under “macOS still uses the Fn key”. Depending on the keyboard, macOS shows one of the two names; write all names as macOS shows them in your language. */
+/* Setup guide (virtual microphone step, step 3, and last page), hint under “macOS still uses the Fn key”. Depending on the keyboard, macOS shows one of the two names; write all names as macOS shows them in your language. */
 "onboarding.voice_tool.system_fn.detail" = "In System Settings > Keyboard, set “Press 🌐 key to” or “Press fn key to” to “Do Nothing”.";
-/* Setup guide (voice typing app step, step 3, and last page), button. Opens the Keyboard page in System Settings. */
+/* Setup guide (virtual microphone step, step 3, and last page), button. Opens the Keyboard page in System Settings. */
 "onboarding.voice_tool.system_fn.open_settings" = "Open Keyboard Settings";
-/* Setup guide (voice typing app step), status with a green check mark in step 3. The Fn key is free for voice typing. The opposite of “macOS still uses the Fn key”. */
+/* Setup guide (virtual microphone step), status with a green check mark in step 3. The Fn key is free for voice typing. The opposite of “macOS still uses the Fn key”. */
 "onboarding.voice_tool.system_fn.ready" = "macOS does not use the Fn key";
-/* Setup guide (voice typing app step), page title. Below it are the choices “Other app”, Vokie and Typeless. */
-"onboarding.voice_tool.title" = "Which app do you use for voice typing?";
+/* Setup guide (voice typing app step), page title. Below it are the choices ClickMic, “Other app”, Vokie and Typeless. */
+"onboarding.voice_tool.title" = "Which app do you want to use for voice typing?";
 /* Setup guide (voice typing app step), hint in the choice Typeless. What this app can do besides voice typing. */
 "onboarding.voice_tool.typeless.detail" = "Also translates and answers questions";
 /* Setup guide (voice typing app step), choice. Name of an app, do not translate. */
@@ -2047,6 +2103,8 @@
 /* Statistics page, label. Total speaking time under 1 minute, in very large letters, so use the shortest unit. %1$@ = seconds, for example 45. */
 "usage.duration.seconds" = "%1$@ sec";
 
+/* Connection page, status under the setting “Voice button” (in More Voice Settings), with ClickMic’s own voice typing. Shows when nobody speaks. */
+"voice_button.status.built_in_enabled" = "Hold the voice button and speak";
 /* Connection page, status under the setting “Voice button” (in More Voice Settings). Shows when the voice button is set up and nobody speaks: holding it does the same as holding this key. One of 5 texts that differ only in the key; here it is Fn (stays “Fn” in every language). */
 "voice_button.status.fn_enabled" = "Holding the voice button is like holding Fn";
 /* Connection page, status under the setting “Voice button” (in More Voice Settings). Shows while you hold the voice button and speak. “Stop” means that the microphone stops. One of 5 texts that differ only in the key; here it is Fn (stays “Fn” in every language). */
@@ -2262,13 +2320,17 @@
 "voice_input.tool.activate.failed" = "Could not open %1$@. Try again.";
 /* Voice Typing page, error in the card at the top and under the setup steps. Shows when the voice typing app you want to open is no longer on this Mac. %1$@ is the app’s name, Vokie or Typeless. */
 "voice_input.tool.activate.unavailable" = "Could not find %1$@. Install it again.";
+/* Voice Typing page, short description on the card “ClickMic” under “Your voice typing app”: ClickMic turns speech into text itself. */
+"voice_input.tool.built_in.detail" = "Works without another app";
+/* Voice Typing page, choice under “Your voice typing app”: ClickMic’s own voice typing. It is the first of 4 cards. Only the name of the app. */
+"voice_input.tool.built_in.title" = "ClickMic";
 /* Voice Typing page, button in the card at the top, next to “Vokie is not installed”. Opens the app’s website, where you can download the app. */
 "voice_input.tool.install" = "Download";
 /* Voice Typing page, hint on the card “Other app”. Says which apps it stands for: all except Vokie and Typeless, if their microphone can be on only while you hold a key. */
 "voice_input.tool.other.detail" = "Any app with hold to talk";
 /* Voice Typing page and Setup guide, the name inside other texts when the person chose “Other app”, for example “Your voice typing app is not running”. It always stands at the start of a text or before a colon. */
 "voice_input.tool.other.in_text" = "Your voice typing app";
-/* Voice Typing page, choice under “Your voice typing app”, for every app that is not Vokie or Typeless. It is the first of 3 cards. Only the name of the choice; inside sentences voice_input.tool.other.in_text is used. The same words as in the Setup guide. [quotes onboarding.voice_tool.other.title] */
+/* Voice Typing page, choice under “Your voice typing app”, for every app that is not Vokie or Typeless. It is the second of 4 cards. Only the name of the choice; inside sentences voice_input.tool.other.in_text is used. The same words as in the Setup guide. [quotes onboarding.voice_tool.other.title] */
 "voice_input.tool.other.title" = "Other app";
 /* Voice Typing page, status on the card of a voice typing app. The app is not on this Mac. */
 "voice_input.tool.status.not_installed" = "Not installed";
@@ -2312,3 +2374,138 @@
 "voice_input.voice_key.title" = "Voice key";
 /* Voice Typing page, button (a link) under the setup steps, next to “Open Vokie”. Opens the website of the voice typing app. */
 "voice_input.website" = "Open Website";
+
+/* What VoiceOver says when voice typing is done. %1$@ is the text that was spoken. */
+"voice_typing.announcement.finished" = "You said: %1$@";
+/* What VoiceOver says when voice typing is done and there was no speech. */
+"voice_typing.announcement.nothing_heard" = "Nothing heard. Speak again.";
+/* Voice Typing page, choice under voice_typing.engine.title, short description of the engine Apple Speech, which is part of macOS. */
+"voice_typing.engine.apple_speech.detail" = "Made by Apple, many languages";
+/* Voice Typing page and Setup guide, hint below the list of languages, for the engine Apple Speech. The first sentence says where the downloads come from, the second one where speech is turned into text. */
+"voice_typing.engine.apple_speech.download" = "The languages come from Apple. Your speech becomes text on this Mac.";
+/* Voice Typing page, choice under voice_typing.engine.title. The name of an engine. It stays the same in every language. */
+"voice_typing.engine.apple_speech.name" = "Apple Speech";
+/* Voice Typing page, choice under voice_typing.engine.title, short description of the engine Qwen3-ASR. It understands more, but its download is much bigger than that of TinyASR. */
+"voice_typing.engine.qwen3_asr.detail" = "More accurate, large download";
+/* Voice Typing page and Setup guide, hint below the list of languages, for the engine Qwen3-ASR. The first sentence says where the downloads come from, the second one where speech is turned into text. Hugging Face is a website. */
+"voice_typing.engine.qwen3_asr.download" = "The languages come from Hugging Face. Your speech becomes text on this Mac.";
+/* Voice Typing page, choice under voice_typing.engine.title. The name of an engine. It stays the same in every language. */
+"voice_typing.engine.qwen3_asr.name" = "Qwen3-ASR";
+/* Voice Typing page, choice under voice_typing.engine.title, short description of the engine TinyASR. */
+"voice_typing.engine.tinyasr.detail" = "Fast, small download";
+/* Voice Typing page and Setup guide, hint below the list of languages, for the engine TinyASR. The first sentence says where the downloads come from, the second one where speech is turned into text. GitHub and Hugging Face are websites. */
+"voice_typing.engine.tinyasr.download" = "The languages come from GitHub or Hugging Face. Your speech becomes text on this Mac.";
+/* Voice Typing page, choice under voice_typing.engine.title. The name of an engine. It stays the same in every language. */
+"voice_typing.engine.tinyasr.name" = "TinyASR";
+/* Voice Typing page, title of a row with 2 or 3 engines: TinyASR, Apple Speech, Qwen3-ASR. Shows only if there is more than one. */
+"voice_typing.engine.title" = "Turn speech into text with";
+/* Voice Typing page and Setup guide, list of languages, button. Downloads the language, so that ClickMic can turn it into text. The size of the download is next to it. [max 12] */
+"voice_typing.language.add" = "Add";
+/* Voice Typing page, button in the box at the top. Downloads the language. Also what VoiceOver says for the button voice_typing.language.add in the list. %1$@ is the name of a language, for example English. */
+"voice_typing.language.add.named" = "Add %1$@";
+/* Voice Typing page and Setup guide, list of languages. What VoiceOver says for the progress bar of a download. %1$@ is the name of a language, for example English. */
+"voice_typing.language.downloading" = "Downloading %1$@";
+/* Voice Typing page and Setup guide, list of languages, error below a language. The downloaded file was not the right one. The button “Try Again” is next to it. */
+"voice_typing.language.error.damaged" = "The download was damaged. Try again.";
+/* Voice Typing page and Setup guide, list of languages, error below a language. %1$@ is the free space it needs, for example 80 MB. The button “Try Again” is next to it. */
+"voice_typing.language.error.disk_full" = "Could not add it. This Mac needs %1$@ of free space.";
+/* Voice Typing page and Setup guide, list of languages, error below a language. It could not be added, for a reason that has no text of its own. The button “Try Again” is next to it. */
+"voice_typing.language.error.failed" = "Could not add this language. Try again.";
+/* Voice Typing page and Setup guide, list of languages, error below a language. There was no internet connection. The button “Try Again” is next to it. */
+"voice_typing.language.error.offline" = "Could not download it. Check your internet connection.";
+/* Voice Typing page and Setup guide, list of languages, error below a language that could not be removed. */
+"voice_typing.language.error.remove" = "Could not remove this language. Try again.";
+/* Voice Typing page and Setup guide, list of languages, error below a language. The website did not send the file. The button “Try Again” is next to it. */
+"voice_typing.language.error.server" = "Could not download it. Try again later.";
+/* Voice Typing page and Setup guide, list of languages. Help tag and VoiceOver name of the button with a trash can. A question follows. %1$@ is the name of a language, for example English. */
+"voice_typing.language.remove" = "Remove %1$@…";
+/* Voice Typing page and Setup guide, button in the question “Remove English?”. Deletes the downloaded language from this Mac. */
+"voice_typing.language.remove.action" = "Remove";
+/* Voice Typing page and Setup guide, below the question “Remove English?”. Some languages share one download, so they go together. %1$@ is one or more languages, for example “Spanish and Portuguese (Brazil)”. */
+"voice_typing.language.remove.shared" = "This also removes %1$@.";
+/* Voice Typing page and Setup guide, question before a language is removed. %1$@ is the name of the language, for example English. */
+"voice_typing.language.remove.title" = "Remove %1$@?";
+/* Voice Typing page and Setup guide, list of languages, button next to an error. Downloads the language again. [max 18] */
+"voice_typing.language.retry" = "Try Again";
+/* Voice Typing page and Setup guide, list of languages, status. Shows instead of the button “Add” while another language is downloaded that brings this one along. %1$@ is the name of that other language, for example English. */
+"voice_typing.language.shared" = "Comes with %1$@";
+/* Voice Typing page and Setup guide, list of languages. Help tag and VoiceOver name of the button with an X next to a progress bar. */
+"voice_typing.language.stop" = "Stop Download";
+/* Voice Typing page, hint under the title “Languages”. Several languages can be on at the same time. */
+"voice_typing.languages.detail" = "Add the languages you speak. With several, ClickMic notices which one it is.";
+/* Voice Typing page, hint under the title “Languages”, for an engine that can only use one language at a time. */
+"voice_typing.languages.detail_one" = "Choose the language you speak.";
+/* Voice Typing page, title of the list of languages that ClickMic can turn into text. */
+"voice_typing.languages.title" = "Languages";
+/* Voice Typing page, choice under “How the Text Appears”, short description of “While you speak”. */
+"voice_typing.mode.live.detail" = "You see every word at once";
+/* Voice Typing page, choice under “How the Text Appears”. The preview at the bottom of the screen shows the words while they are spoken. */
+"voice_typing.mode.live.title" = "While you speak";
+/* Voice Typing page, choice under “How the Text Appears”, short description of “After each pause”. */
+"voice_typing.mode.recording.detail" = "Usually fewer mistakes";
+/* Voice Typing page, choice under “How the Text Appears”. The preview at the bottom of the screen shows the next part of the text whenever the person stops for a moment. */
+"voice_typing.mode.recording.title" = "After each pause";
+/* Voice Typing page, title of a section with 2 choices, “While you speak” and “After each pause”, and the switch voice_typing.preview.title. */
+"voice_typing.mode.title" = "How the Text Appears";
+/* Voice Typing page, hint under “Pause”. ClickMic turns the last part of speech into text when the person was quiet for this long. */
+"voice_typing.pause.detail" = "The text appears when you are quiet for this long.";
+/* Voice Typing page, setting name, next to 3 lengths: 0.3 s, 0.4 s and 0.5 s. Shows only for “After each pause”. */
+"voice_typing.pause.title" = "Pause";
+/* Voice Typing page, choice next to “Pause”. %1$@ is a number, for example 0.3; s stands for seconds. [max 8] */
+"voice_typing.pause.value" = "%1$@ s";
+/* Voice Typing page, hint in the box at the top, below the title voice_input.permission.title, which names the missing macOS permission. */
+"voice_typing.permission.detail" = "ClickMic needs it to type for you.";
+/* Voice Typing page, hint under voice_typing.preview.title. The text moves from the bottom of the screen into the text field. */
+"voice_typing.preview.detail" = "When you release the voice button, the text goes where your cursor is.";
+/* Voice Typing page, switch. ON: a small box at the bottom of the screen shows what ClickMic understands while the person speaks. */
+"voice_typing.preview.title" = "Show the text at the bottom of the screen";
+/* Notice at the bottom of the screen after you spoke. The text could not be put into the text field, so ClickMic copied it. [max 50] */
+"voice_typing.problem.copied" = "Your text is copied. Press Command-V to paste it.";
+/* Notice at the bottom of the screen when you start to speak. A part of ClickMic is missing on this Mac. [max 50] */
+"voice_typing.problem.engine_missing" = "Install ClickMic again to use voice typing.";
+/* Notice at the bottom of the screen when you start to speak. No language has been added or switched on yet. [max 50] */
+"voice_typing.problem.no_language" = "Choose your language in ClickMic first.";
+/* Notice at the bottom of the screen after you spoke into a password field. The text is not typed there. [max 50] */
+"voice_typing.problem.secure_field" = "Voice typing does not work in password fields.";
+/* Notice at the bottom of the screen after you spoke. The speech could not be turned into text; the next try usually works. [max 50] */
+"voice_typing.problem.stopped" = "Voice typing stopped. Speak again.";
+/* Voice Typing page, box at the top, hint under “Downloading English…”. */
+"voice_typing.readiness.downloading.detail" = "You can speak as soon as it is done.";
+/* Voice Typing page, box at the top, title while the first language is downloaded. %1$@ is the name of a language, for example English. */
+"voice_typing.readiness.downloading.title" = "Downloading %1$@…";
+/* Voice Typing page, box at the top, hint. A part of ClickMic is missing on this Mac. */
+"voice_typing.readiness.engine_missing.detail" = "Install ClickMic again, or choose another voice typing app below.";
+/* Voice Typing page, box at the top, title. The part of ClickMic that turns speech into text is missing on this Mac. */
+"voice_typing.readiness.engine_missing.title" = "ClickMic cannot turn speech into text";
+/* Voice Typing page, box at the top, hint under “Add the language you speak”. The button next to it adds the language of the app. %1$@ is the name of that language, for example English; %2$@ is the size of the download, for example 38 MB. */
+"voice_typing.readiness.language.detail" = "The download for %1$@ is %2$@.";
+/* Voice Typing page, box at the top, title. There is no language on this Mac yet that ClickMic can turn into text. */
+"voice_typing.readiness.language.title" = "Add the language you speak";
+/* Voice Typing page, box at the top, hint under “No language is on”. The switches are in the list “Languages”. */
+"voice_typing.readiness.language_off.detail" = "Turn on the language you speak below.";
+/* Voice Typing page, box at the top, title. There are languages on this Mac, but all are switched off. */
+"voice_typing.readiness.language_off.title" = "No language is on";
+/* Voice Typing page, hint next to “Voice key”. Shows only while this Mac’s microphone is used; the remote needs no key. */
+"voice_typing.voice_key.detail" = "Press it when you speak with this Mac’s microphone.";
+/* Voice Typing page, under “Names and Special Words”, button with a plus sign. Help tag and VoiceOver name. */
+"voice_typing.words.add" = "Add Word";
+/* Voice Typing page, hint under “Names and Special Words”. */
+"voice_typing.words.detail" = "ClickMic listens for these words and writes them your way.";
+/* Voice Typing page, hint under “Names and Special Words”, for an engine that cannot listen for certain words. ClickMic still corrects them. */
+"voice_typing.words.detail_corrections" = "ClickMic corrects these words when they come out wrong.";
+/* Voice Typing page, under “Names and Special Words”, hint as long as the list is empty. An example of a word and of what ClickMic writes by mistake. “Claude Code” is the name of an app and stays the same; “cloud code” is the mistake. [quotes voice_typing.words.misheard] */
+"voice_typing.words.empty" = "Example: add “Claude Code”. If ClickMic writes “cloud code”, enter that under “Replaces”.";
+/* Voice Typing page, under “Names and Special Words”, hint in place of the text fields. %1$d is the largest number of words, 200. */
+"voice_typing.words.full" = "%1$d words is the most. Remove one to add another.";
+/* Voice Typing page, under “Names and Special Words”, title of the right column. It holds what ClickMic writes by mistake; the word on its left takes the place of that. */
+"voice_typing.words.misheard" = "Replaces";
+/* Voice Typing page, under “Names and Special Words”, placeholder in the empty text field on the right. It can stay empty. */
+"voice_typing.words.misheard.prompt" = "Optional";
+/* Voice Typing page, under “Names and Special Words”, help tag and VoiceOver name of the button with an X. %1$@ is the word. */
+"voice_typing.words.remove" = "Remove %1$@";
+/* Voice Typing page, title of the list where the person enters names and words that ClickMic should know. */
+"voice_typing.words.title" = "Names and Special Words";
+/* Voice Typing page, under “Names and Special Words”, title of the left column. It holds the word as it should be written. */
+"voice_typing.words.word" = "Word";
+/* Voice Typing page, under “Names and Special Words”, placeholder in the empty text field on the left. The person types a word and presses Return. */
+"voice_typing.words.word.prompt" = "Add a word";

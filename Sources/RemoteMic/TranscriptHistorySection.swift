@@ -272,7 +272,8 @@ struct TranscriptHistorySection: View {
                     offState
                 }
             } else {
-                if !accessibilityGranted {
+                // ClickMic's own voice typing knows the text without reading it back.
+                if !accessibilityGranted, !model.usesBuiltInVoiceTyping {
                     accessibilityNotice
                 }
                 if allowedBundleIdentifiers.isEmpty {
@@ -466,7 +467,12 @@ struct TranscriptHistorySection: View {
 
     private var addApplicationButton: some View {
         Button {
-            confirmationRequest = .addAllowedApplication
+            // The warning is about apps whose text ClickMic cannot read back. It does not have to with its own voice typing.
+            if model.usesBuiltInVoiceTyping {
+                presentAllowedApplicationsPicker()
+            } else {
+                confirmationRequest = .addAllowedApplication
+            }
         } label: {
             Label("statistics.transcripts.allowed_apps.add", systemImage: "plus")
         }
