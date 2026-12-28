@@ -10,7 +10,7 @@
 # tests   the unit tests of the app
 # voice   the unit tests of Packages/VoiceTyping
 # helper  the unit tests of helpers/tinyasr, skipped if Rust is not installed
-# intel   builds dist/ClickMic.app for Intel Macs and inspects it, needs Rust
+# intel   builds dist/intel/ClickMic.app for Intel Macs and inspects it, needs Rust
 # app     builds dist/ClickMic.app for Apple silicon and inspects it, needs Rust
 #
 # The exit status is 0 only if every check passed. Full output: .build/check/<name>.log
@@ -21,8 +21,8 @@ LOGS="$ROOT/.build/check"
 SKIP=77
 cd "$ROOT" && mkdir -p "$LOGS" || exit 2
 
-# The checks of one lane use the same build folder, so they run one after the other. The lanes run at the same time.
-lanes=("rules texts" "tests intel app" "voice helper")
+# The checks of one lane run one after the other, the lanes at the same time. Each lane has its own build folders.
+lanes=("rules texts" "tests app" "voice helper intel")
 all=(${=lanes})
 checks=("$@")
 [[ "${*:-all}" != all ]] || checks=($all)
@@ -85,10 +85,12 @@ swift_tests() {
 check_tests() { swift_tests tests "$ROOT"; }
 check_voice() { swift_tests voice "$ROOT/Packages/VoiceTyping"; }
 check_helper() {
+  # The same places as in build-speech-helper.sh.
+  path+=("$HOME/.cargo/bin" /opt/homebrew/opt/rustup/bin)
   command -v cargo >/dev/null || return $SKIP
   cargo test --locked --manifest-path "$ROOT/helpers/tinyasr/Cargo.toml"
 }
-check_intel() { RELEASE_VARIANT=intel ./scripts/build-app.sh; }
+check_intel() { RELEASE_VARIANT=intel CLICKMIC_OUTPUT="$ROOT/dist/intel" ./scripts/build-app.sh; }
 check_app() { RELEASE_VARIANT=apple-silicon ./scripts/build-app.sh; }
 
 # The lines that explain a failure, without the colors and warnings of the compiler.
@@ -108,7 +110,7 @@ run() {
   local name="$1" start=$SECONDS log="$LOGS/$1.log" note="" result
   "check_$name" > "$log" 2>&1
   result=$?
-  print -- $result > "$LOGS/$name.result"
+  print -- $result > "$results/$name"
   if (( result == SKIP )); then
     print -- "SKIP  $name: Rust is not installed"
   elif (( ! result )); then
@@ -124,7 +126,9 @@ run() {
   fi
 }
 
-rm -f -- "$LOGS"/*.result(N)
+# Each run keeps its own results, so that a quick check can run next to a long one.
+results="$(mktemp -d)" || exit 2
+trap 'rm -rf -- "$results"' EXIT
 for lane in $lanes; do
   (
     # In the background, a script would not stop with Control-C.
@@ -136,7 +140,7 @@ wait
 
 passed=() failed=()
 for name in $checks; do
-  case "$(cat "$LOGS/$name.result" 2>/dev/null)" in
+  case "$(cat "$results/$name" 2>/dev/null)" in
     0) passed+=("$name") ;;
     $SKIP) ;;
     *) failed+=("$name") ;;

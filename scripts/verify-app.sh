@@ -6,11 +6,13 @@ ROOT="${0:A:h:h}"
 APP="${1:-$ROOT/dist/ClickMic.app}"
 PLIST="$APP/Contents/Info.plist"
 BINARY="$APP/Contents/MacOS/RemoteMic"
+HELPER="$APP/Contents/Helpers/clickmic-tinyasr"
 RESOURCES="$APP/Contents/Resources"
 fail() { print -u2 "APP VERIFY FAIL: $1"; exit 1; }
 value() { plutil -extract "$1" raw -o - "$PLIST" 2>/dev/null || true; }
 
 [[ -x "$BINARY" ]] || fail "the program is missing"
+[[ -x "$HELPER" && "$(ls -A "${HELPER:h}")" == "${HELPER:t}" ]] || fail "Helpers must hold ${HELPER:t} and nothing else"
 plutil -lint -s "$PLIST"
 [[ "$(value CFBundleIdentifier)" == com.luciochen.clickmic ]] || fail "unexpected app ID"
 [[ "$(value CFBundleName)" == ClickMic ]] || fail "unexpected app name"
@@ -41,17 +43,40 @@ for file in "$RESOURCES"/*.lproj/*; do
 done
 "$ROOT/scripts/verify-localizations.sh" "$RESOURCES"/*.lproj >/dev/null || fail "translations are invalid"
 
-# Only macOS itself may be linked, and no local folder path may leak into the app.
-if otool -L "$BINARY" | tail -n +2 | grep -vE '^\s+(/usr/lib/|/System/Library/)'; then
-  fail "the program links to a library that is not part of macOS"
-fi
+# Both programs run on the same Macs, and only macOS itself may be linked.
+autoload -Uz is-at-least
+architecture="$(lipo -archs "$BINARY")"
+for program in "$BINARY" "$HELPER"; do
+  [[ "$(lipo -archs "$program")" == "$architecture" ]] || fail "${program:t} is not built for $architecture"
+  minimum="$(vtool -show-build "$program" | awk '$1 == "minos" { print $2 }')"
+  is-at-least "${minimum:-999}" "$(value LSMinimumSystemVersion)" || fail "${program:t} needs macOS ${minimum:-?}"
+  if otool -L "$program" | tail -n +2 | grep -vE '^\s+(/usr/lib/|/System/Library/)'; then
+    fail "${program:t} links to a library that is not part of macOS"
+  fi
+done
+# No local folder path may leak into the app.
 # grep returns 1 when it finds nothing; a higher status means that the check itself failed.
 leaks="$(LC_ALL=C grep -rlaF -e "$HOME/" -e "$ROOT/" "$APP" || [[ $? == 1 ]])" ||
   fail "could not search for local folder paths"
 [[ -z "$leaks" ]] || fail "local folder path found in: $leaks"
 codesign --verify --deep --strict "$APP" || fail "the signature is invalid"
+[[ "$(codesign -d --verbose "$HELPER" 2>&1)" == *flags=*runtime* ]] || fail "${HELPER:t} has no hardened runtime"
 entitlements="$(codesign -d --entitlements - --xml "$APP" 2>/dev/null)"
 for entitlement in com.apple.security.device.audio-input com.apple.security.automation.apple-events; do
   [[ "$entitlements" == *"$entitlement"* ]] || fail "$entitlement is missing"
 done
-print "APP VERIFY PASS: $APP ($remotes)"
+
+# Say hello to the speech helper, see docs/speech-helper-protocol.md. The one for Intel Macs needs Rosetta here.
+speech="speech helper not started, because this Mac cannot run it"
+if [[ "$architecture" == "$(uname -m)" ]] || arch "-$architecture" /usr/bin/true 2>/dev/null; then
+  answer=""
+  coproc "$HELPER"
+  # 21 bytes of JSON and no sound.
+  printf '\x15\0\0\0\0\0\0\0{"op":"hello","id":1}' >&p
+  read -r -t 20 -p answer || true
+  kill $! 2>/dev/null || true
+  field() { print -r -- "$answer" | plutil -extract "$1" raw -o - - 2>/dev/null || true; }
+  [[ "$(field ok) $(field protocol) $(field engine)" == "true 1 tinyasr" ]] || fail "${HELPER:t} does not answer: $answer"
+  speech="speech helper $(field version)"
+fi
+print "APP VERIFY PASS: $APP ($remotes, $speech)"
