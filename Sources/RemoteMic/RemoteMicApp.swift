@@ -236,6 +236,7 @@ private final class RemoteMicAppDelegate: NSObject, NSApplicationDelegate, NSMen
     private let hidItem = NSMenuItem()
     private let macMicrophoneItem = NSMenuItem()
     private let reconnectItem = NSMenuItem()
+    private let copyLastTextItem = NSMenuItem()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         RemoteModelLibrary.shared.preload()
@@ -445,6 +446,7 @@ private final class RemoteMicAppDelegate: NSObject, NSApplicationDelegate, NSMen
     func menuNeedsUpdate(_ menu: NSMenu) {
         if menu === statusMenu {
             refreshMenuStatus()
+            copyLastTextItem.isHidden = !model.canCopyLastSpokenText
             reconnectItem.title = localization.text(
                 model.settings.isUsedWithoutRemote ? "connection.no_remote.add" : "connection.action.reconnect"
             )
@@ -537,6 +539,7 @@ private final class RemoteMicAppDelegate: NSObject, NSApplicationDelegate, NSMen
         statusMenu?.removeItem(hidItem)
         statusMenu?.removeItem(macMicrophoneItem)
         statusMenu?.removeItem(reconnectItem)
+        statusMenu?.removeItem(copyLastTextItem)
         NSStatusBar.system.removeStatusItem(statusItem)
         self.statusItem = nil
         statusMenu = nil
@@ -565,6 +568,7 @@ private final class RemoteMicAppDelegate: NSObject, NSApplicationDelegate, NSMen
         statusMenu?.removeItem(hidItem)
         statusMenu?.removeItem(macMicrophoneItem)
         statusMenu?.removeItem(reconnectItem)
+        statusMenu?.removeItem(copyLastTextItem)
 
         let menu = NSMenu()
         menu.delegate = self
@@ -577,6 +581,10 @@ private final class RemoteMicAppDelegate: NSObject, NSApplicationDelegate, NSMen
         macMicrophoneItem.target = self
         macMicrophoneItem.action = #selector(toggleMacMicrophone)
         menu.addItem(macMicrophoneItem)
+        copyLastTextItem.title = localization.text("menu.copy_last_text")
+        copyLastTextItem.target = self
+        copyLastTextItem.action = #selector(copyLastText)
+        menu.addItem(copyLastTextItem)
         reconnectItem.target = self
         reconnectItem.action = #selector(reconnect)
         menu.addItem(reconnectItem)
@@ -945,6 +953,10 @@ private final class RemoteMicAppDelegate: NSObject, NSApplicationDelegate, NSMen
     @objc private func toggleMacMicrophone() {
         guard model.macMicrophoneState != .stopping else { return }
         model.toggleMacMicrophone(from: .statusMenu)
+    }
+
+    @objc private func copyLastText() {
+        model.copyLastSpokenText()
     }
 
     @objc private func reconnect() {

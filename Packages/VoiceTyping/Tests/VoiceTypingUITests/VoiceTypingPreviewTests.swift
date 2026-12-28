@@ -10,7 +10,7 @@ import VoiceTyping
         let preview = VoiceTypingPreview(
             texts: .init(
                 failure: { $0 == .timedOut ? "Too slow" : "Not ready" }, finished: { "Typed: \($0)" },
-                nothingHeard: "Nothing"
+                nothingHeard: { "Nothing" }
             ),
             screen: { nil }
         )

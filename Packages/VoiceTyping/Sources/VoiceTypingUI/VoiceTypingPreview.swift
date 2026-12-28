@@ -13,12 +13,12 @@ public final class VoiceTypingPreview {
         /// What VoiceOver says when the text is complete.
         public var finished: (_ text: String) -> String
         /// What VoiceOver says when nobody spoke. Nil says nothing.
-        public var nothingHeard: String?
+        public var nothingHeard: (() -> String)?
 
         public init(
             failure: @escaping (SpeechEngineError) -> String,
             finished: @escaping (_ text: String) -> String,
-            nothingHeard: String? = nil
+            nothingHeard: (() -> String)? = nil
         ) {
             self.failure = failure
             self.finished = finished
@@ -119,7 +119,7 @@ public final class VoiceTypingPreview {
             if !text.isEmpty {
                 announce(texts.finished(text), .medium)
             } else if let nothingHeard = texts.nothingHeard {
-                announce(nothingHeard, .medium)
+                announce(nothingHeard(), .medium)
             }
         case .failed: announce(failure, .high)
         }

@@ -140,6 +140,17 @@ struct BuiltInVoiceTypingTests {
         try await stage.wait { changes == ["en true", "en false"] }
     }
 
+    @Test func everyProblemHasAText() throws {
+        let texts = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .appendingPathComponent("../../Resources/en.lproj/Localizable.strings"), encoding: .utf8)
+        let problems: [BuiltInVoiceTyping.Problem] = [
+            .noLanguage, .copiedInstead, .noPermission, .secureField, .engine(.engineUnavailable), .engine(.engineStopped),
+            .engine(.timedOut), .engine(.failed("")), .engine(.languageNotInstalled(.english)),
+            .engine(.languageNotSupported(.english)),
+        ]
+        for problem in problems { #expect(texts.contains("\"\(problem.textKey)\" = "), "\(problem.textKey)") }
+    }
+
     @Test func theModelSwitchesAnInstalledLanguageOnAndARemovedOneOff() async throws {
         let engine = FakeEngine(texts: [], installed: [])
         let defaults = try #require(TestUserDefaults(suiteName: "BuiltInVoiceTypingTests.\(UUID().uuidString)"))

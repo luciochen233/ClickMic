@@ -1075,6 +1075,8 @@
 
 /* About ClickMic */
 "menu.about" = "ClickMicについて";
+/* Copy What You Said Last */
+"menu.copy_last_text" = "最後に話した内容をコピー";
 /* Edit */
 "menu.edit" = "編集";
 /* File */
@@ -2465,6 +2467,8 @@
 "voice_typing.problem.engine_missing" = "ClickMicをもう一度インストールしてください。";
 /* Choose your language in ClickMic first. */
 "voice_typing.problem.no_language" = "先にClickMicで言語を選択してください。";
+/* Your text is copied. Allow %{accessibility} so that ClickMic can type it. */
+"voice_typing.problem.no_permission" = "コピーしました。「%{accessibility}」を許可すると、ClickMicが入力できます。";
 /* Voice typing does not work in password fields. */
 "voice_typing.problem.secure_field" = "パスワード欄では音声入力を使えません。";
 /* Voice typing stopped. Speak again. */

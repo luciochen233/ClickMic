@@ -1075,6 +1075,8 @@
 
 /* About ClickMic */
 "menu.about" = "關於 ClickMic";
+/* Copy What You Said Last */
+"menu.copy_last_text" = "拷貝你上次說的話";
 /* Edit */
 "menu.edit" = "編輯";
 /* File */
@@ -2465,6 +2467,8 @@
 "voice_typing.problem.engine_missing" = "請重新安裝 ClickMic，再使用語音輸入。";
 /* Choose your language in ClickMic first. */
 "voice_typing.problem.no_language" = "請先在 ClickMic 中選擇語言。";
+/* Your text is copied. Allow %{accessibility} so that ClickMic can type it. */
+"voice_typing.problem.no_permission" = "文字已拷貝。允許「%{accessibility}」後，ClickMic 就能直接輸入。";
 /* Voice typing does not work in password fields. */
 "voice_typing.problem.secure_field" = "密碼欄位無法使用語音輸入。";
 /* Voice typing stopped. Speak again. */

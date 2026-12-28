@@ -1075,6 +1075,8 @@
 
 /* About ClickMic */
 "menu.about" = "À propos de ClickMic";
+/* Copy What You Said Last */
+"menu.copy_last_text" = "Copier ce que vous avez dit en dernier";
 /* Edit */
 "menu.edit" = "Édition";
 /* File */
@@ -2465,6 +2467,8 @@
 "voice_typing.problem.engine_missing" = "Réinstallez ClickMic pour la dictée vocale.";
 /* Choose your language in ClickMic first. */
 "voice_typing.problem.no_language" = "Choisissez d’abord votre langue dans ClickMic.";
+/* Your text is copied. Allow %{accessibility} so that ClickMic can type it. */
+"voice_typing.problem.no_permission" = "Texte copié. Autorisez « %{accessibility} » pour que ClickMic puisse l’écrire.";
 /* Voice typing does not work in password fields. */
 "voice_typing.problem.secure_field" = "Dictée vocale impossible dans un mot de passe.";
 /* Voice typing stopped. Speak again. */

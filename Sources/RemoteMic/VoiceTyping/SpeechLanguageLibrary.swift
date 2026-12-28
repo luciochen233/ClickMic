@@ -75,14 +75,17 @@ final class SpeechLanguageLibrary: ObservableObject {
         guard downloads[language] == nil else { return }
         let affected = [language] + engine.installer.languagesSharingDownload(with: language)
         Task {
+            var isRemoved = true
             do {
                 try await engine.installer.remove(language)
                 errors[language] = nil
             } catch {
+                isRemoved = false
                 errors[language] = error as? LanguageInstallError ?? .failed(String(describing: type(of: error)))
             }
             await refresh()
-            for language in affected where !isInstalled(language) { onChange?(language, false) }
+            // macOS can keep a language for other apps. For ClickMic it is still gone.
+            for other in affected where !isInstalled(other) || (isRemoved && other == language) { onChange?(other, false) }
         }
     }
 

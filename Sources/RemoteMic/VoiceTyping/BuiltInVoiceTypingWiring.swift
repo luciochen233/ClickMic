@@ -36,7 +36,8 @@ extension BridgeAppModel {
         let preview = VoiceTypingPreview(
             texts: .init(
                 failure: { text(BuiltInVoiceTyping.Problem.engine($0).textKey) },
-                finished: { _ in text("voice_typing.announcement.finished") }
+                finished: { spoken in String(format: text("voice_typing.announcement.finished"), spoken) },
+                nothingHeard: { text("voice_typing.announcement.nothing_heard") }
             ),
             screen: { ActionFeedbackScreenResolver.preferredScreen() }
         )

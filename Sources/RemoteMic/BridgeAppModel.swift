@@ -917,8 +917,29 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
                 text: text
             ))
         }
+        voiceTypingChoicesCancellable = settings.$voiceTyping
+            .map { [$0.engine.rawValue] + $0.languages.map(\.rawValue) }
+            .removeDuplicates()
+            .dropFirst()
+            // The setting has its new value only after this message.
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in
+                guard let self, self.started, self.usesBuiltInVoiceTyping else { return }
+                self.onMain { self.builtInVoiceTyping.choicesChanged() }
+            }
         return voiceTyping
     }()
+    private var voiceTypingChoicesCancellable: AnyCancellable?
+
+    /// What was spoken last with ClickMic's own voice typing can be copied until ClickMic quits.
+    var canCopyLastSpokenText: Bool {
+        builtInVoiceTypingWasUsed && onMain { self.builtInVoiceTyping.lastText != nil }
+    }
+
+    func copyLastSpokenText() {
+        guard canCopyLastSpokenText else { return }
+        onMain { self.builtInVoiceTyping.copyLastText() }
+    }
 
     private func notifyVoiceFnTapCleanupStateChanged() {
         if Thread.isMainThread {

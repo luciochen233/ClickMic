@@ -1075,6 +1075,8 @@
 
 /* About ClickMic */
 "menu.about" = "关于巧麦";
+/* Copy What You Said Last */
+"menu.copy_last_text" = "复制你上次说的话";
 /* Edit */
 "menu.edit" = "编辑";
 /* File */
@@ -2465,6 +2467,8 @@
 "voice_typing.problem.engine_missing" = "请重新安装巧麦，再使用语音输入。";
 /* Choose your language in ClickMic first. */
 "voice_typing.problem.no_language" = "请先在巧麦里选择语言。";
+/* Your text is copied. Allow %{accessibility} so that ClickMic can type it. */
+"voice_typing.problem.no_permission" = "文字已复制。允许“%{accessibility}”后，巧麦就能直接打字。";
 /* Voice typing does not work in password fields. */
 "voice_typing.problem.secure_field" = "密码框里不能使用语音输入。";
 /* Voice typing stopped. Speak again. */

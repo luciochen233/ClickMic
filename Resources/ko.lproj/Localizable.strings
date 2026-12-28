@@ -1075,6 +1075,8 @@
 
 /* About ClickMic */
 "menu.about" = "ClickMic에 관하여";
+/* Copy What You Said Last */
+"menu.copy_last_text" = "마지막으로 말한 내용 복사하기";
 /* Edit */
 "menu.edit" = "편집";
 /* File */
@@ -2465,6 +2467,8 @@
 "voice_typing.problem.engine_missing" = "ClickMic을 다시 설치하십시오.";
 /* Choose your language in ClickMic first. */
 "voice_typing.problem.no_language" = "먼저 ClickMic에서 언어를 선택하십시오.";
+/* Your text is copied. Allow %{accessibility} so that ClickMic can type it. */
+"voice_typing.problem.no_permission" = "텍스트를 복사했습니다. ClickMic이 입력하려면 ‘%{accessibility}’ 권한을 허용하십시오.";
 /* Voice typing does not work in password fields. */
 "voice_typing.problem.secure_field" = "암호 필드에서는 음성 입력을 쓸 수 없습니다.";
 /* Voice typing stopped. Speak again. */

@@ -1075,6 +1075,8 @@
 
 /* App menu and Menu bar menu, menu item. Opens a small window with the version and one sentence about the app. */
 "menu.about" = "About ClickMic";
+/* Menu bar menu, menu item. Copies the text you spoke last with ClickMic’s own voice typing. Only there after you spoke. */
+"menu.copy_last_text" = "Copy What You Said Last";
 /* App menu, label. Name of the menu Edit at the top of the screen, as in every Mac app. Use Apple’s word. [max 14] */
 "menu.edit" = "Edit";
 /* App menu, label. Name of the menu File at the top of the screen, as in every Mac app. Use Apple’s word. [max 14] */
@@ -2465,6 +2467,8 @@
 "voice_typing.problem.engine_missing" = "Install ClickMic again to use voice typing.";
 /* Notice at the bottom of the screen when you start to speak. No language has been added or switched on yet. [max 50] */
 "voice_typing.problem.no_language" = "Choose your language in ClickMic first.";
+/* Notice at the bottom of the screen after you spoke. ClickMic may not type into other apps yet, so it copied the text. %{accessibility} is the name of the permission in macOS, for example Accessibility. */
+"voice_typing.problem.no_permission" = "Your text is copied. Allow %{accessibility} so that ClickMic can type it.";
 /* Notice at the bottom of the screen after you spoke into a password field. The text is not typed there. [max 50] */
 "voice_typing.problem.secure_field" = "Voice typing does not work in password fields.";
 /* Notice at the bottom of the screen after you spoke. The speech could not be turned into text; the next try usually works. [max 50] */

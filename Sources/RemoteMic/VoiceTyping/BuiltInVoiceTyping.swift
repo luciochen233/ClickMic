@@ -31,10 +31,10 @@ final class BuiltInVoiceTyping: ObservableObject {
             switch self {
             case .noLanguage, .engine(.languageNotInstalled), .engine(.languageNotSupported): "voice_typing.problem.no_language"
             case .engine(.engineUnavailable): "voice_typing.problem.engine_missing"
-            case .engine: "voice_typing.problem.engine_stopped"
+            case .engine: "voice_typing.problem.stopped"
             case .copiedInstead: "voice_typing.problem.copied"
             case .noPermission: "voice_typing.problem.no_permission"
-            case .secureField: "voice_typing.problem.password_field"
+            case .secureField: "voice_typing.problem.secure_field"
             }
         }
     }
@@ -105,7 +105,18 @@ final class BuiltInVoiceTyping: ObservableObject {
         }
     }
 
-    private func prepare() {
+    /// The person chose another engine or other languages. An engine that is not used does not have to stay in memory.
+    func choicesChanged() {
+        guard session == nil else { return }
+        let chosen = library?.engine.id
+        for engine in libraries.map(\.engine) where engine.id != chosen {
+            Task.detached { await engine.unload() }
+        }
+        prepare()
+    }
+
+    /// Loads the languages that are switched on, unless somebody is speaking.
+    func prepare() {
         guard session == nil else { return }
         let languages = readyLanguages
         guard let engine = library?.engine, !languages.isEmpty else { return }
