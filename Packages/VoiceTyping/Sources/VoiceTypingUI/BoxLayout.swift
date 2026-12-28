@@ -70,6 +70,7 @@ package struct BoxLayout: Equatable, Sendable {
     package let frame: CGRect
     /// As wide as it can become here.
     package let widest: CGFloat
+    let textSize: CGFloat
 
     /// Between the box and the Dock or the edge of the screen.
     static let gap: CGFloat = 20
@@ -77,10 +78,15 @@ package struct BoxLayout: Equatable, Sendable {
     package static let unknownLanguage = "en"
 
     /// `screen` is the part of the screen without the Dock and the menu bar. `failure` is the text for a failure.
-    package init(snapshot: VoiceTypingSnapshot, failure: String = "", textSize: CGFloat, screen: CGRect) {
+    /// `previous` only saves time: lines that are still the same are not measured again.
+    package init(
+        snapshot: VoiceTypingSnapshot, failure: String = "", textSize: CGFloat, screen: CGRect,
+        previous: BoxLayout? = nil
+    ) {
         let metrics = PreviewMetrics(textSize: textSize)
         let widest = Self.widestBox(metrics, on: screen)
         self.widest = widest
+        self.textSize = textSize
 
         let settled: String, open: String
         switch snapshot.phase {
@@ -88,10 +94,13 @@ package struct BoxLayout: Equatable, Sendable {
         case .failed: (settled, open) = (failure, "")
         case .listening, .finishing, .finished: (settled, open) = (snapshot.text.settled, snapshot.text.open)
         }
-        language = snapshot.language?.rawValue ?? Self.unknownLanguage
+        let language = snapshot.language?.rawValue ?? Self.unknownLanguage
+        self.language = language
+        let isSameKind = previous.map { ($0.language, $0.widest, $0.textSize) == (language, widest, textSize) } ?? false
         lines = Self.lines(
             settled: settled, open: open, language: language,
-            width: widest - metrics.textStart - metrics.textEnd, font: metrics.font
+            width: widest - metrics.textStart - metrics.textEnd, font: metrics.font,
+            previous: isSameKind ? previous?.lines ?? [] : []
         )
 
         let size: CGSize
@@ -124,7 +133,7 @@ package struct BoxLayout: Equatable, Sendable {
     /// Breaks the text into lines the way each language does it. The width is always the same while a box grows,
     /// so words stay in their line.
     static func lines(
-        settled: String, open: String, language: String, width: CGFloat, font: NSFont
+        settled: String, open: String, language: String, width: CGFloat, font: NSFont, previous: [PreviewLine] = []
     ) -> [PreviewLine] {
         func onOneLine(_ text: String) -> String {
             String(text.map { $0.isNewline ? " " : $0 })
@@ -135,11 +144,30 @@ package struct BoxLayout: Equatable, Sendable {
         guard text.contains(where: { !$0.isWhitespace }) else { return [] }
         let settledCount = max(settled.count - start, 0)
 
+        var lines: [PreviewLine] = []
+        var characters = 0
+        func add(_ line: String, width: CGFloat) {
+            let count = line.count
+            lines.append(PreviewLine(
+                id: lines.count, text: line, settled: min(max(settledCount - characters, 0), count), width: width
+            ))
+            characters += count
+        }
+
+        // Where a line ends depends on the word after it, so a line stays if the next one is the same too.
+        var rest = text[...]
+        for (line, next) in zip(previous, previous.dropFirst()) {
+            let after = rest.dropFirst(line.text.count)
+            guard rest.hasPrefix(line.text), after.hasPrefix(next.text) else { break }
+            add(line.text, width: line.width)
+            rest = after
+        }
+
         let paragraph = NSMutableParagraphStyle()
         paragraph.lineBreakMode = .byWordWrapping
         // Korean is broken between words, as in books.
         paragraph.lineBreakStrategy = .hangulWordPriority
-        let storage = NSTextStorage(string: text, attributes: [
+        let storage = NSTextStorage(string: String(rest), attributes: [
             .font: font, .paragraphStyle: paragraph, NSAttributedString.Key(kCTLanguageAttributeName as String): language,
         ])
         let container = NSTextContainer(size: CGSize(width: width, height: .greatestFiniteMagnitude))
@@ -148,16 +176,10 @@ package struct BoxLayout: Equatable, Sendable {
         manager.addTextContainer(container)
         storage.addLayoutManager(manager)
 
-        var lines: [PreviewLine] = []
-        var characters = 0
-        let source = text as NSString
+        let source = storage.string as NSString
         manager.enumerateLineFragments(forGlyphRange: manager.glyphRange(for: container)) { _, used, _, glyphs, _ in
-            let line = source.substring(with: manager.characterRange(forGlyphRange: glyphs, actualGlyphRange: nil))
-            lines.append(PreviewLine(
-                id: lines.count, text: line,
-                settled: min(max(settledCount - characters, 0), line.count), width: min(used.width, width)
-            ))
-            characters += line.count
+            let range = manager.characterRange(forGlyphRange: glyphs, actualGlyphRange: nil)
+            add(source.substring(with: range), width: min(used.width, width))
         }
         return lines
     }

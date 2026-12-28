@@ -65,14 +65,14 @@ private struct PreviewPanelContent: View {
     }
 }
 
-/// Calls 60 times a second, in step with the screen, until it is stopped.
+/// Calls 60 times a second, in step with the screen, until the answer is false.
 @MainActor
 final class PreviewTicker: NSObject {
-    private let action: () -> Void
+    private let action: () -> Bool
     private var timer: Timer?
     private var link: AnyObject?
 
-    init(view: NSView, action: @escaping () -> Void) {
+    init(view: NSView, action: @escaping () -> Bool) {
         self.action = action
         super.init()
         if #available(macOS 14.0, *) {
@@ -88,10 +88,9 @@ final class PreviewTicker: NSObject {
         }
     }
 
-    func stop() {
+    @objc private func tick() {
+        guard !action() else { return }
         timer?.invalidate()
         if #available(macOS 14.0, *) { (link as? CADisplayLink)?.invalidate() }
     }
-
-    @objc private func tick() { action() }
 }

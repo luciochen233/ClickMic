@@ -97,6 +97,28 @@ import VoiceTyping
         #expect(before.dropLast() == after.prefix(before.count - 1))
     }
 
+    @Test func measuringOnlyWhatIsNewGivesTheSameLines() {
+        let text = """
+        Hi Anna, thanks for the photos. 今天上午我和设计团队开了一个短会，大家一致认为新的预览窗口应该先显示一个很小的遥控器。\
+        내일 오후 세 시에 회의가 있습니다. 발표 자료는 오늘 저녁까지 공유 폴더에 올려 주시고, 궁금한 점이 있으면 연락해 주세요. \
+        Die Datenschutzgrundverordnungskonformitätsprüfung dauert. 明日の会議は午後三時からに変更になりました。👩‍👩‍👧 And one more line.
+        """
+        var previous: BoxLayout?
+        for end in stride(from: 3, through: text.count, by: 7) {
+            // The last word is often heard wrong at first.
+            for open in [" wrongly heard words", String(text.prefix(end).suffix(5))] {
+                let snapshot = VoiceTypingSnapshot(
+                    phase: .listening, text: LiveText(settled: String(text.prefix(end - 5 > 0 ? end - 5 : 0)), open: open)
+                )
+                let whole = BoxLayout(snapshot: snapshot, textSize: 15, screen: Self.screen)
+                let quick = BoxLayout(snapshot: snapshot, textSize: 15, screen: Self.screen, previous: previous)
+                #expect(whole == quick)
+                previous = quick
+            }
+        }
+        #expect((previous?.lines.count ?? 0) > 4)
+    }
+
     @Test func aFailureShowsItsTextOnly() {
         let layout = layout("Hello, could you", phase: .failed(.engineStopped))
         #expect(layout.lines.map(\.text) == ["Not ready"])

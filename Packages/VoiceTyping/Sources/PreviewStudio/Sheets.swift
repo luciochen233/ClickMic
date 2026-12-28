@@ -45,7 +45,7 @@ struct Sheet {
 
     static let lines: [Scene] = [
         .still("one line", Sample.short),
-        .still("three lines", LiveText(settled: String(Sample.long.settled.prefix(190)), open: " so I will")),
+        .still("three lines", LiveText(settled: String(Sample.long.settled.prefix(189)), open: " so I will")),
         .still("more than four lines", Sample.long),
         Scene(title: "a line leaves", steps: Scene.typed(Sample.long), moment: 3.13),
     ]
