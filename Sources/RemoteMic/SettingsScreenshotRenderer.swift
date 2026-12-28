@@ -428,7 +428,8 @@ enum SettingsScreenshotRenderer {
         if let scenario = ProcessInfo.processInfo.environment["REMOTE_MIC_SETTINGS_SCREENSHOT_REMOTE_RECOVERY"] {
             model.configureRemoteRecoveryForSettingsScreenshot(scenario)
         }
-        if let scenario = ProcessInfo.processInfo.environment["REMOTE_MIC_SETTINGS_SCREENSHOT_CARD_SCENARIO"] {
+        // "none" together with NO_REMOTE=1 shows the app of a person who has no remote.
+        if let scenario = ProcessInfo.processInfo.environment["REMOTE_MIC_SETTINGS_SCREENSHOT_CARD_SCENARIO"], scenario != "none" {
             model.configureUnifiedRemoteCardsForSettingsScreenshot(scenario)
         }
         let localization = LocalizationStore(settings: settings, resourceBundle: RemoteMicResourceBundle.mainOrDevelopment)
