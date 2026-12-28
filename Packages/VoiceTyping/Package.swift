@@ -12,6 +12,8 @@ let package = Package(
     targets: [
         .target(name: "VoiceTyping"),
         .target(name: "VoiceTypingUI", dependencies: ["VoiceTyping"]),
+        // Draws the preview into pictures: swift run PreviewStudio <folder>
+        .executableTarget(name: "PreviewStudio", dependencies: ["VoiceTypingUI"]),
         .testTarget(name: "VoiceTypingTests", dependencies: ["VoiceTyping"]),
         .testTarget(name: "VoiceTypingUITests", dependencies: ["VoiceTypingUI"]),
     ],
