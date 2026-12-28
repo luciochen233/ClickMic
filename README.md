@@ -14,18 +14,20 @@
   <img src="docs/screenshots/en/buttons.png" width="860" alt="The Buttons page of ClickMic, with the remote in 3D and the action of every button in a table">
 </p>
 
-Hold the voice button on the remote, speak, and your voice typing app turns it into text.
+Hold the voice button on the remote and speak. ClickMic types what you say into the text field you are in.
 
-ClickMic is free and open source, and works without an account. Your voice, text and settings stay on your Mac. Your voice typing app may work online, so check its own privacy policy.
+ClickMic is free and open source, and works without an account. Your voice, text and settings stay on your Mac. ClickMic goes online only to download the languages you add.
 
 ## What it does
 
-- **Voice from the remote.** The remote's microphone is sent to a virtual microphone that any voice typing app can use if it lets you choose the microphone.
-- **Backup microphone.** Use a Mac microphone when the remote isn't at hand: switched on by hand, only while an app is listening (needs a recent macOS), or always on. In the last two modes, pressing the remote's voice button switches to the remote.
+- **Voice typing.** Speak in any app. The text appears while you speak, or after each pause. If you add several languages, ClickMic notices which one you are speaking. [How to start](#start-voice-typing)
+- **Your own words.** Add names and special words, and enter what ClickMic should correct.
+- **Other voice typing apps.** You can keep using Typeless, Vokie or another app. ClickMic then sends it the remote's voice through a [virtual microphone](#virtual-microphone).
+- **Mac microphone.** Speak without the remote, with any microphone of your Mac.
 - **Custom buttons.** Give every button except the voice button an action for a single press, a double press and a long press: keys, shortcuts, opening apps, scrolling, moving the pointer. Click a button on the 3D remote, or pick it from the table with all buttons.
 - **Apps.** Go straight to an app's text field or scroll its page from the remote.
 - **History.** Optionally keep the text and recordings of what you said, only for the apps you add.
-- **9 languages.** English, German, Spanish, French, Brazilian Portuguese, Japanese, Korean, Simplified and Traditional Chinese. [Add yours](Translations/README.md) with the help of AI, without writing code.
+- **9 languages, for speaking and for the app.** English, German, Spanish, French, Brazilian Portuguese, Japanese, Korean, Simplified and Traditional Chinese. [Translate the app](Translations/README.md) into yours with the help of AI, without writing code.
 
 ## Screenshots
 
@@ -35,7 +37,7 @@ ClickMic is free and open source, and works without an account. Your voice, text
     <td width="50%"><img src="docs/screenshots/en/connection.png" alt="The Connection page with the 3D remote in dark mode"><br>Check the remote and choose the virtual microphone, here in dark mode.</td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/en/voice.png" alt="The Voice Typing page with a field to try it"><br>Pick your voice typing app and the key that starts it, then try it out.</td>
+    <td width="50%"><img src="docs/screenshots/en/voice.png" alt="The Voice Typing page with a field to try it"><br>Add the languages you speak, then try it out.</td>
     <td width="50%"><img src="docs/screenshots/en/statistics.png" alt="The Statistics page with a usage calendar"><br>See how often you used the remote and how long you spoke.</td>
   </tr>
 </table>
@@ -47,24 +49,24 @@ The screenshots show example data.
 To use ClickMic:
 
 - A Mac with Apple silicon and macOS 14 or later, or an Intel Mac with macOS 13 or later
+- An internet connection to download your languages
 - Optional: Xiaomi Bluetooth Remote 2 (RC001) or 2 Pro (RC003). Without one, ClickMic uses your Mac's microphone, and you can add a remote later.
-- A voice typing app, such as Typeless, Vokie or Qianwen Input
-- A [virtual microphone](#virtual-microphone)
+
+To use another voice typing app, you also need that app and a [virtual microphone](#virtual-microphone).
 
 ## Install
 
-1. Install a [virtual microphone](#virtual-microphone).
-2. Download ClickMic from the [latest release](https://github.com/luciochen233/ClickMic/releases/latest). Choose the **apple-silicon** file for a Mac with an Apple chip (M1 or later) and the **intel** file for an Intel Mac. Apple menu > About This Mac shows which one you have.
-3. Open the file and drag ClickMic to Applications.
-4. Open ClickMic. The first time, macOS blocks it, because it is not signed with a certificate from Apple. Open System Settings > Privacy & Security, scroll down and click **Open Anyway**.
+1. Download ClickMic from the [latest release](https://github.com/luciochen233/ClickMic/releases/latest). Choose the **apple-silicon** file for a Mac with an Apple chip (M1 or later) and the **intel** file for an Intel Mac. Apple menu > About This Mac shows which one you have.
+2. Open the file and drag ClickMic to Applications.
+3. Open ClickMic. The first time, macOS blocks it, because it is not signed with a certificate from Apple. Open System Settings > Privacy & Security, scroll down and click **Open Anyway**.
 
-The setup guide then walks you through the permissions and, if you have a remote, pairing and a voice test.
+The setup guide then walks you through the permissions, your language and, if you have a remote, pairing and a voice test.
 
 To update, quit ClickMic, download the new version and replace the old one. Your settings stay. macOS blocks the new version once as well and asks for the permissions again. If a permission is already in the list, remove it there first.
 
 ### Build it yourself
 
-You need a Mac with Apple silicon and Xcode 27 or later. It was tested with Xcode 27.3, which needs macOS 26.6 or later. Open Xcode once so that it can finish its own setup. Then open the Terminal app and run these two commands, one after the other. They get the source, then build and install the app:
+You need a Mac with Apple silicon, Xcode 27 or later, and [Rust](https://rustup.rs) 1.88 or later. It was tested with Xcode 27.3, which needs macOS 26.6 or later. Open Xcode once so that it can finish its own setup. Then open the Terminal app and run these two commands, one after the other. They get the source, then build and install the app:
 
 ```bash
 git clone https://github.com/luciochen233/ClickMic.git
@@ -83,6 +85,10 @@ To update later, run `git pull` in the same folder, then `./scripts/install-app.
 Build the app without installing it. For an Intel Mac:
 
 ```bash
+rustup target add x86_64-apple-darwin
+```
+
+```bash
 RELEASE_VARIANT=intel ./scripts/build-app.sh
 ```
 
@@ -96,13 +102,13 @@ Then copy `dist/ClickMic.app` to the Applications folder of the other Mac and op
 
 ### Permissions
 
-macOS asks for these permissions. Without a remote you only need Input Monitoring and Microphone.
+macOS asks for these permissions. Without a remote, you do not need Bluetooth.
 
 | Permission | Used for |
 | --- | --- |
 | Bluetooth | connecting to the remote and receiving its sound |
 | Input Monitoring | reading the remote's buttons, and noticing your voice key when you use a Mac microphone |
-| Accessibility | sending keys and shortcuts to other apps, finding their text fields and scroll areas, and reading what you said for History |
+| Accessibility | typing what you say into other apps, sending them keys and shortcuts, finding their text fields and scroll areas, and, if another app does the voice typing, reading what you said for History |
 | Microphone | only for using a Mac microphone |
 | Automation (System Events) | only for the button action that switches between light and dark mode |
 
@@ -114,9 +120,34 @@ The scripts sign the app without a certificate ("ad hoc") and with a fixed app I
 
 The downloads have no certificate either, but they do not rely on the app ID, so no other program can pass for them. That is why macOS asks for the permissions again after an update.
 
+## Start voice typing
+
+1. On ClickMic's Voice Typing page, choose **ClickMic** under **Your voice typing app**.
+2. Click **Add** next to each language you speak.
+3. Click a text field in any app, hold the voice button on the remote and speak. Release it when you are done.
+
+The setup guide does the first two steps with you.
+
+| Languages | Download |
+| --- | --- |
+| English, Spanish, Brazilian Portuguese | 32 MB |
+| French, German | 32 MB |
+| Japanese | 39 MB |
+| Korean | 38 MB |
+| Simplified Chinese, Traditional Chinese | 37 MB |
+
+The languages in one row come together. The first download is 6 MB larger, because it also has the part that all languages share. The files come from [TinyASR](https://github.com/dkaraush/tinyasr), an open-source speech recognizer, on GitHub. If GitHub does not work, ClickMic gets them from Hugging Face. After that, voice typing works without the internet. You can remove a language on the same page.
+
+Under **How the Text Appears**, choose what suits you:
+
+- **While you speak:** you see every word at once. The last words can still change.
+- **After each pause:** the text appears when you are quiet for a moment, usually with fewer mistakes.
+
+Under **Names and Special Words**, add words that ClickMic should know, such as names. If it keeps writing one of them wrong, enter the wrong spelling too, and ClickMic replaces it.
+
 ## Virtual microphone
 
-ClickMic sends the remote's voice to a virtual microphone, and your voice typing app listens to it. Install one of these:
+You only need this to use another voice typing app. ClickMic sends the remote's voice to a virtual microphone, and the app listens to it. Install one of these:
 
 - **[BlackHole 2ch](https://github.com/ExistentialAudio/BlackHole)**, a free audio driver with its own installer. This is the easiest choice.
 - **The ClickMic driver**, built from BlackHole's source. It appears as a USB device named ClickMic, which helps with apps that ignore virtual devices.
@@ -135,14 +166,18 @@ For an Intel Mac, put `RELEASE_VARIANT=intel` in front of the first command, cop
 
 The sound on your Mac stops for a moment while the driver is installed.
 
-Then choose it in two places: under **Virtual microphone** on ClickMic's Connection page, and as the microphone in your voice typing app. To remove the ClickMic driver, run `./scripts/uninstall-virtual-mic-driver.sh`.
+Then choose it in two places: under **Virtual microphone** on ClickMic's Connection page, and as the microphone in your voice typing app. The app may work online, so check its own privacy policy.
+
+When the remote is not at hand, a Mac microphone can take its place as the backup microphone: switched on by hand, only while an app is listening (needs a recent macOS), or always on. In the last two modes, pressing the remote's voice button switches to the remote.
+
+To remove the ClickMic driver, run `./scripts/uninstall-virtual-mic-driver.sh`.
 
 ## Your data
 
 Everything is stored on your Mac:
 
-- Settings and statistics: macOS preferences for `com.luciochen.clickmic`. You can export and import your settings as a `.clickmic` file.
-- History: `~/Library/Application Support/ClickMic`. Saving starts once you turn it on and add an app.
+- Settings, statistics and your own words: macOS preferences for `com.luciochen.clickmic`. You can export and import your settings as a `.clickmic` file.
+- History and the languages you added: `~/Library/Application Support/ClickMic`. History starts once you turn it on and add an app.
 - Logs: `~/Library/Logs/ClickMic`, plain text. They contain times, the remote buttons you press and what they do, the IDs of the apps you use ClickMic with and the names of your audio devices, but not what you say or type. Old logs go to the Trash after seven days, or sooner if there are many.
 
 ## Contributing

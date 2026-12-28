@@ -4,7 +4,9 @@ This guide is written for coding agents and the people who work with them. Every
 
 ## Before you start
 
-You need a Mac with Apple silicon and Xcode 27 or later. `xcodebuild -version` has to print `Xcode 27` or higher in its first line. It was tested with Xcode 27.3, which needs macOS 26.6 or later. There is nothing else to install.
+You need a Mac with Apple silicon and Xcode 27 or later. `xcodebuild -version` has to print `Xcode 27` or higher in its first line. It was tested with Xcode 27.3, which needs macOS 26.6 or later.
+
+To build the app itself, you also need [Rust](https://rustup.rs) 1.88 or later, because the speech recognizer is written in it. For the Intel app, run `rustup target add x86_64-apple-darwin` once. `swift build`, `swift test` and the checks `rules texts tests voice` work without Rust.
 
 ## How to work
 
@@ -34,11 +36,11 @@ You need a Mac with Apple silicon and Xcode 27 or later. `xcodebuild -version` h
    ./scripts/check.sh
    ```
 
-You are done when the last line is `CHECK PASS: rules, texts, tests, intel, app` and the exit status is 0.
+You are done when the last line is `CHECK PASS: rules, texts, tests, app, voice, helper, intel` and the exit status is 0.
 
 ### Reading the result
 
-There is one line per check:
+There is one line per check. Some checks run at the same time, so the order of the lines can change:
 
 ```
 PASS  rules (0s)
@@ -54,6 +56,8 @@ CHECK FAIL: tests
 | 1 | At least one check failed. The reasons are below its line, and the log has the rest |
 | 2 | You asked for a check that does not exist |
 
+A line that starts with `SKIP` belongs to a check that did not run. The last line leaves it out.
+
 To repeat only some checks, name them: `./scripts/check.sh tests app`. GitHub runs the same script for every pull request.
 
 Report only what you ran. If a check failed or you skipped it, say so and paste its line.
@@ -67,6 +71,9 @@ Report only what you ran. If a check failed or you skipped it, say so and paste 
 | A page | Take pictures in English, German (long words) and Simplified Chinese, and one in dark mode | No text is cut off, and no raw names such as `settings.section.buttons` show up |
 | Something that needs a newer macOS | Check for it with `if #available`. The Intel app runs on macOS 13, the other one on macOS 14 | `./scripts/check.sh intel app` passes |
 | A script, or what goes into the app | Run the script | `./scripts/check.sh rules intel app` passes |
+| `Packages/VoiceTyping` | Add or change a test in `Packages/VoiceTyping/Tests` | `./scripts/check.sh voice` passes |
+| `helpers` or `third_party/tinyasr` | Keep [the protocol](docs/speech-helper-protocol.md) up to date, and list every change to TinyASR in `third_party/tinyasr/README.md` | `./scripts/check.sh helper intel app` passes |
+| Something from another project | Check its license at the source, and add it to `THIRD_PARTY_NOTICES.md` | A person can follow the link and find the same license |
 | Bluetooth, audio or buttons | Add a test, and ask a person to try it with a real remote | The test passes. Without a try, write "Not tested with a remote" |
 | `README.md` | Make the same change in `README.zh-Hans.md` | `./scripts/check.sh rules` passes |
 
@@ -75,13 +82,14 @@ Report only what you ran. If a check failed or you skipped it, say so and paste 
 `check.sh` tests these for you:
 
 - **Texts:** no text on screen is written in the code. It has a key in `Resources/en.lproj`, a comment that says where it is used, and a translation in every language. The words come from `Translations/glossary.json`. The app is called ClickMic, and 巧麦 in Simplified Chinese.
-- **Offline:** no network requests, and no outside packages.
-- **Clean repository:** no 3D remotes, signing files, secrets, built apps or folder names from your own Mac.
+- **One way online:** only `Packages/VoiceTyping/Sources/VoiceTyping/Models/ModelDownload.swift` uses the network, and only after a person has added a language. The addresses are in `TinyASRCatalog.swift`.
+- **No outside packages,** for Swift and for Rust.
+- **Clean repository:** no 3D remotes, speech models, signing files, secrets, built apps or folder names from your own Mac.
 - **Credit:** SayAll by HD838A stays named in both READMEs and in `COPYRIGHT.md`.
 
 No script can test these. Read your diff once more for them:
 
-- The log does not contain dictated text, typed text, device addresses or serial numbers.
+- The log does not contain what a person says or types, their own words for voice typing, sound, device addresses or serial numbers. The same goes for errors, and for what the speech helper writes to standard error. The number of characters is fine.
 - The app does not read another app's private files.
 - No test was removed or made weaker to get a pass. Some tests compare parts of the source code. If you changed such a part on purpose, change the test with it and say so.
 - There are no accounts and no tracking.
@@ -110,9 +118,26 @@ Stop and ask before you do any of this:
 | Actions of the buttons | `KeyboardInjector.swift`, `ScrollRegionInjector.swift`, `MousePointerMotionController.swift` |
 | Sound | `AudioOutput.swift`, `MacMicrophoneCapture.swift`, `VirtualMicrophone.swift` |
 | Remote in 3D | `RemoteModelFile.swift`, `RemoteModel3D.swift`, `RemoteModelView.swift` |
+| ClickMic's own voice typing | the folder `VoiceTyping` |
 | Log | `AppLogger.swift`, `DiagnosticEvent.swift` |
 
-Tests are in `Tests/RemoteMicTests`, texts in `Resources/<language>.lproj`, and the word list and style in `Translations`. `swift test list --disable-keychain` prints the names of all tests.
+Voice typing has parts outside of that folder. [docs/speech-engines.md](docs/speech-engines.md) shows how they work together.
+
+| Folder | What it is |
+| --- | --- |
+| `Packages/VoiceTyping` | A Swift package that turns sound into text. It has the interface for speech engines, the download of languages, the cutting at pauses, the person's own words and the preview. It knows nothing about remotes or ClickMic |
+| `helpers/tinyasr` | The speech helper, a small Rust program that runs TinyASR. The app starts it and talks to it as [the protocol](docs/speech-helper-protocol.md) says |
+| `third_party/tinyasr` | The source code of TinyASR, with our changes listed in its `README.md` |
+
+Tests of the app are in `Tests/RemoteMicTests`, texts in `Resources/<language>.lproj`, and the word list and style in `Translations`. `swift test list --disable-keychain` prints the names of all tests.
+
+### Add a speech engine
+
+1. Give it a name in `SpeechEngineID`.
+2. Write a type for `SpeechEngine` in `Packages/VoiceTyping/Sources/VoiceTyping/Engines`. If the recognizer is a program of its own, let it speak [the protocol](docs/speech-helper-protocol.md), and use `SpeechHelperClient`.
+3. Give it an `installer` for its languages. If it needs files, list them with their size and SHA-256 as `TinyASRCatalog.swift` does, and use `ModelStore` and `ModelPackInstaller`.
+4. Add it to `SpeechEngines.all()` in `BuiltInVoiceTypingWiring.swift`, and add its texts, `voice_typing.engine.<name>.…`.
+5. Add tests, and the license of the engine and its models to `THIRD_PARTY_NOTICES.md`.
 
 ## Commits and pull requests
 
@@ -133,7 +158,10 @@ Tests are in `Tests/RemoteMicTests`, texts in `Resources/<language>.lproj`, and 
 | Task | Command |
 | --- | --- |
 | Build | `swift build --disable-keychain` |
-| Run all tests | `swift test --disable-keychain` |
+| Run all tests of the app | `swift test --disable-keychain` |
+| Run all tests of the voice typing package | `swift test --disable-keychain --package-path Packages/VoiceTyping` |
+| Run all tests of the speech helper | `cargo test --manifest-path helpers/tinyasr/Cargo.toml` |
+| Build the speech helper alone | `./scripts/build-speech-helper.sh <folder>` |
 | Build `dist/ClickMic.app` | `./scripts/build-app.sh` |
 | Build `dist/ClickMic.app` for Intel Macs | `RELEASE_VARIANT=intel ./scripts/build-app.sh` |
 | List texts that may not use the word list | `./scripts/translations.rb review de` |

@@ -23,6 +23,7 @@ The people who wrote SayAll's code are named in its own history.
 The main changes are:
 
 - a new name, app ID and icons, and none of SayAll's pictures of remotes;
+- voice typing of its own, which turns speech into text on the Mac and downloads the languages a person adds;
 - backup microphone modes;
 - removal of everything that depended on closed-source components, accounts, payments or online services, including the updater and the upload of logs;
 - removal of support for the Siri Remote and for phones as a remote, and of experiments and code that were not in use;

@@ -15,7 +15,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
-      - run: ./scripts/check.sh rules texts tests
+      - run: ./scripts/check.sh rules texts tests voice helper
 
   build:
     name: App (${{ matrix.check }})
@@ -26,4 +26,6 @@ jobs:
         check: [app, intel]
     steps:
       - uses: actions/checkout@v5
+      # The speech helper is written in Rust, which GitHub's Macs already have.
+      - run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
       - run: ./scripts/check.sh ${{ matrix.check }}
