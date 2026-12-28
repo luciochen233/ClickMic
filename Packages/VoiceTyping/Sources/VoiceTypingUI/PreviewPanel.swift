@@ -65,7 +65,7 @@ private struct PreviewPanelContent: View {
     }
 }
 
-/// Calls for every picture the screen shows, until it is stopped.
+/// Calls 60 times a second, in step with the screen, until it is stopped.
 @MainActor
 final class PreviewTicker: NSObject {
     private let action: () -> Void
@@ -77,6 +77,8 @@ final class PreviewTicker: NSObject {
         super.init()
         if #available(macOS 14.0, *) {
             let link = view.displayLink(target: self, selector: #selector(tick))
+            // Faster screens would only take power that the recognition needs.
+            link.preferredFrameRateRange = CAFrameRateRange(minimum: 60, maximum: 60, preferred: 60)
             link.add(to: .main, forMode: .common)
             self.link = link
         } else {

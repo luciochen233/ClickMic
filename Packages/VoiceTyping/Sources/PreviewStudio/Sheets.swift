@@ -119,6 +119,22 @@ struct SheetView: View {
     }
 }
 
+/// The picture for a settings page, on the colors of a page.
+struct PageSheet: View {
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        HStack(spacing: 40) {
+            VoiceRemoteView(isListening: false)
+            VoiceRemoteView(level: 0.1)
+            VoiceRemoteView(level: 0.9)
+            VoiceRemoteView(level: 0.5, height: 64)
+        }
+        .padding(40)
+        .background(scheme == .dark ? Color(white: 0.13) : .white)
+    }
+}
+
 struct SceneView: View {
     let scene: Scene
     let size: CGSize

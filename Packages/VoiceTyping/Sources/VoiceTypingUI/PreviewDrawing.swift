@@ -106,9 +106,9 @@ struct RemoteBody: View {
 
     private func fillOpacity(isDark: Bool) -> Double {
         switch look.material {
-        case .glass, .tint: isDark ? 0.70 : 0.66
+        case .glass, .tint: isDark ? 0.74 : 0.66
         // Brings a color of its own.
-        case .blur: 0.35
+        case .blur: 0.5
         case .solid: 1
         }
     }

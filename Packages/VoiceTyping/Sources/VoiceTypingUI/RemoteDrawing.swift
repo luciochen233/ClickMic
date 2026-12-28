@@ -16,13 +16,13 @@ package enum PreviewMaterial: Equatable, Sendable {
 struct RemoteColors {
     let isDark: Bool
 
-    var body: Color { isDark ? Color(white: 0.13) : Color(white: 0.965) }
-    var bodyShade: Color { isDark ? Color(white: 0.09) : Color(white: 0.90) }
+    var body: Color { isDark ? Color(white: 0.12) : Color(white: 0.965) }
+    var bodyShade: Color { isDark ? Color(white: 0.07) : Color(white: 0.90) }
     var edge: Color { isDark ? .white : .black }
-    var keyTop: Color { isDark ? Color(white: 0.46) : Color(white: 0.36) }
-    var keyBottom: Color { isDark ? Color(white: 0.31) : Color(white: 0.21) }
-    var dishTop: Color { isDark ? Color(white: 0.25) : Color(white: 0.19) }
-    var dishBottom: Color { isDark ? Color(white: 0.38) : Color(white: 0.31) }
+    var keyTop: Color { isDark ? Color(white: 0.60) : Color(white: 0.36) }
+    var keyBottom: Color { isDark ? Color(white: 0.43) : Color(white: 0.21) }
+    var dishTop: Color { isDark ? Color(white: 0.30) : Color(white: 0.19) }
+    var dishBottom: Color { isDark ? Color(white: 0.47) : Color(white: 0.31) }
     var light: Color {
         isDark ? Color(red: 0.24, green: 0.86, blue: 0.70) : Color(red: 0.05, green: 0.68, blue: 0.55)
     }
@@ -144,6 +144,10 @@ struct RemoteHeadView: View {
 
         let track = circle(center.x, center.y, head.ringRadius * 0.77)
         let line = 1.7 * head.scale
+        // Both lights shine in a dark groove.
+        context.stroke(
+            Path(ellipseIn: track), with: .color(.black.opacity(0.5 * max(work, warning))), lineWidth: line + 1
+        )
         if work > 0 {
             if showsWorkAsPulse {
                 let pulse = 0.55 + 0.45 * cos(workTurn * 2 * .pi)

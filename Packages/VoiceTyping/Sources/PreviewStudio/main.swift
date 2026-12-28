@@ -15,15 +15,18 @@ guard CommandLine.arguments.count == 2 else {
 }
 let folder = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)
 try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-for sheet in Sheet.all {
+@MainActor func draw(_ name: String, _ content: some View) throws {
     for (scheme, look) in [(ColorScheme.light, "light"), (.dark, "dark")] {
-        let renderer = ImageRenderer(content: SheetView(sheet: sheet).environment(\.colorScheme, scheme))
+        let renderer = ImageRenderer(content: content.environment(\.colorScheme, scheme))
         renderer.scale = 2
         guard let image = renderer.cgImage,
               let data = NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])
-        else { fatalError("Cannot draw \(sheet.name)") }
-        let file = folder.appendingPathComponent("\(sheet.name)-\(look).png")
+        else { fatalError("Cannot draw \(name)") }
+        let file = folder.appendingPathComponent("\(name)-\(look).png")
         try data.write(to: file)
         print(file.path)
     }
 }
+
+for sheet in Sheet.all { try draw(sheet.name, SheetView(sheet: sheet)) }
+try draw("7-page", PageSheet())
