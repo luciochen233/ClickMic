@@ -13,6 +13,7 @@ final class TextInserter {
         case noAccessibilityPermission = "no_accessibility_permission"
         case passwordField = "password_field"
         case noTextField = "no_text_field"
+        /// The keys could not be pressed, or typing had to stop on the way.
         case failed
     }
 
@@ -149,6 +150,7 @@ final class TextInserter {
         }
         let changeCount = clipboard.changeCount
         clipboard.read { contents in
+            if contents == nil { self.environment.log("TEXT INSERT CLIPBOARD result=not_kept") }
             let kept = contents.map { Kept(contents: $0, changeCount: changeCount) }
             self.checkFocus(kept: kept, attempt: attempt)
         }
@@ -284,14 +286,14 @@ extension TextInserter {
     }
 
     private static let openingMarks = Set("\"“„«¿¡([{")
-    /// The curly quotation marks also open a quotation in some languages, see `endsLikeWord`.
     private static let closingMarks = Set(".,;:!?…%)]}»")
+    /// They open or close, depending on where they stand. “ opens in English and closes in German.
     private static let quotationMarks = Set("\"'”“’")
 
     private static func endsLikeWord(_ text: String) -> Bool {
         guard let last = text.last else { return false }
         if quotationMarks.contains(last) {
-            // The same mark opens and closes. It closes if it stands right behind something.
+            // It closes if it stands right behind something.
             guard let previous = text.dropLast().last else { return false }
             return usesSpaces(previous) || closingMarks.contains(previous)
         }

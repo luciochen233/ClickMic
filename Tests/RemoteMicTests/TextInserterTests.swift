@@ -274,6 +274,21 @@ struct TextInserterTests {
         #expect(mac.temporaryWrites == 1)
     }
 
+    @Test func appKitUnderstandsTheEvents() throws {
+        #expect(mac.insert("Hello") == .inserted)
+        let press = mac.events[1]
+        // On the keyboard layout of this Mac, whichever it is.
+        press.setIntegerValueField(.keyboardEventKeycode, value: Int64(PasteKey.code()))
+        let shortcut = try #require(NSEvent(cgEvent: press))
+        #expect(shortcut.charactersIgnoringModifiers == "v")
+        #expect(shortcut.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command)
+
+        mac.wait(3)
+        mac.canBeKept = false
+        #expect(mac.insert("é 中文 👨‍👩‍👧‍👦") == .inserted)
+        #expect(NSEvent(cgEvent: mac.events[4])?.characters == "é 中文 👨‍👩‍👧‍👦")
+    }
+
     // MARK: Modifier keys
 
     @Test func waitsUntilOtherModifiersAreUp() {
