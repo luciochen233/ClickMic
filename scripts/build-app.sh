@@ -1,18 +1,22 @@
 #!/bin/zsh
-# Build dist/ClickMic.app from this checkout. Needs Xcode 27 or later.
+# Build dist/ClickMic.app from this checkout. Needs Xcode 27 or later, and Rust for the speech helper.
 #
 #   RELEASE_VARIANT=intel           build for Intel Macs (macOS 13 or later)
 #   CODE_SIGN_IDENTITY="..."        sign with your own certificate instead of ad hoc
 #   APP_BUILD=<number>              override the build number
+#   CLICKMIC_OUTPUT=<folder>        put ClickMic.app there instead of into dist
 #   CLICKMIC_REMOTES=<folder>       put the 3D remotes from this folder into the app
 #   CLICKMIC_BUILD_CHANNEL=release  build for other people, see scripts/package-release.sh
 set -euo pipefail
 
 ROOT="${0:A:h:h}"
-APP="$ROOT/dist/ClickMic.app"
+APP="${${CLICKMIC_OUTPUT:-$ROOT/dist}:A}/ClickMic.app"
 SIGN="${CODE_SIGN_IDENTITY:--}"
+VARIANT="${RELEASE_VARIANT:-apple-silicon}"
+# Each variant has its own folder, so that both can be built at the same time.
+BUILD="$ROOT/.build/app-$VARIANT"
 
-case "${RELEASE_VARIANT:-apple-silicon}" in
+case "$VARIANT" in
   apple-silicon) TRIPLE=arm64-apple-macosx14.0 MINIMUM=14.0 ICON=AppIcon.icns ;;
   intel) TRIPLE=x86_64-apple-macosx13.0 MINIMUM=13.0 ICON=AppIcon-intel.icns ;;
   *) print -u2 "RELEASE_VARIANT must be apple-silicon or intel"; exit 1 ;;
@@ -24,8 +28,11 @@ xcode="$(xcodebuild -version | awk 'NR == 1 { print int($2) }' || true)"
   exit 1
 }
 
+# First, because it takes only seconds and says so if Rust is missing.
+"$ROOT/scripts/build-speech-helper.sh" "$BUILD/helper"
+
 # The prefix map keeps this Mac's folder names out of the binary.
-build_flags=(--package-path "$ROOT" --disable-keychain -c release --triple "$TRIPLE"
+build_flags=(--package-path "$ROOT" --scratch-path "$BUILD" --disable-keychain -c release --triple "$TRIPLE"
   -Xswiftc -file-prefix-map -Xswiftc "$ROOT=." -Xcc "-ffile-prefix-map=$ROOT=.")
 xcrun swift build "${build_flags[@]}" --product RemoteMic
 BIN="$(xcrun swift build "${build_flags[@]}" --show-bin-path)/RemoteMic"
@@ -33,12 +40,14 @@ BIN="$(xcrun swift build "${build_flags[@]}" --show-bin-path)/RemoteMic"
 if [[ -e "$APP" ]]; then
   mv "$APP" "$HOME/.Trash/ClickMic.app.build-$(date +%Y%m%dT%H%M%S)-$$"
 fi
-mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Helpers" "$APP/Contents/Resources"
 RESOURCES="$APP/Contents/Resources"
+HELPER="$APP/Contents/Helpers/clickmic-tinyasr"
 copy() { ditto --norsrc --noextattr --noqtn --noacl "$1" "$2"; }
 
 copy "$BIN" "$APP/Contents/MacOS/RemoteMic"
 strip -S -x "$APP/Contents/MacOS/RemoteMic"
+copy "$BUILD/helper/${HELPER:t}" "$HELPER"
 copy "$ROOT/Resources/$ICON" "$RESOURCES/AppIcon.icns"
 for item in AppIcons Fonts Onboarding StatusIconTemplate.png StatusIconTemplate@2x.png \
   StatusIconActiveTemplate.png StatusIconActiveTemplate@2x.png; do
@@ -74,8 +83,12 @@ fi
 
 find "$APP" -type d -exec chmod 755 {} +
 find "$APP" -type f -exec chmod 644 {} +
-chmod 755 "$APP/Contents/MacOS/RemoteMic"
+chmod 755 "$APP/Contents/MacOS/RemoteMic" "$HELPER"
 
+# Programs inside the app are signed before the app itself.
+timestamp=--timestamp
+[[ "$SIGN" != - ]] || timestamp=--timestamp=none
+codesign --force --options runtime $timestamp --sign "$SIGN" --identifier com.luciochen.clickmic.tinyasr "$HELPER"
 if [[ "$SIGN" == - && "${CLICKMIC_BUILD_CHANNEL:-local}" == release ]]; then
   # On other people's Macs, no other program may pass for ClickMic. macOS asks again after an update instead.
   codesign --force --timestamp=none --sign - --entitlements "$ROOT/Resources/app.entitlements" "$APP"
