@@ -1,9 +1,10 @@
-import AppKit
 import AVFoundation
+import AppKit
 import Combine
 import CoreAudio
 import CoreBluetooth
 import Foundation
+import VoiceTyping
 
 struct HIDPermissionSnapshot: Equatable {
     let inputMonitoringGranted: Bool
@@ -882,6 +883,8 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
     /// The current voice session goes to ClickMic's own voice typing.
     private var builtInVoiceSessionActive = false
     private var builtInVoiceTypingWasUsed = false
+    /// Pictures of the settings page use example languages.
+    @MainActor var makeSpeechEngines: @MainActor () -> [any SpeechEngine] = { SpeechEngines.all() }
 
     /// Everything here already runs on the main thread. This tells the compiler.
     private func onMain<T: Sendable>(_ body: @MainActor () -> T) -> T {

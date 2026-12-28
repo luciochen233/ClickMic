@@ -39,6 +39,15 @@ struct VoiceTypingPreferences: Codable, Equatable {
         return copy
     }
 
+    /// A language that was just installed is switched on, one that was removed is switched off.
+    mutating func setLanguage(_ language: SpeechLanguage, on isOn: Bool, keepingOthers: Bool = false) {
+        if isOn {
+            if !languages.contains(language) { languages.append(language) }
+        } else if !keepingOthers {
+            languages.removeAll { $0 == language }
+        }
+    }
+
     private enum CodingKeys: String, CodingKey {
         case engine, mode, languages, pause, showsPreview, vocabulary
     }

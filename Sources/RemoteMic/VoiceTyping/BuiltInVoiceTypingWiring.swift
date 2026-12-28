@@ -2,13 +2,17 @@ import AppKit
 import VoiceTyping
 import VoiceTypingUI
 
+/// The speech recognizers of this build. A new one only has to be added here.
+enum SpeechEngines {
+    @MainActor static func all() -> [any SpeechEngine] { [] }
+}
+
 extension BridgeAppModel {
     /// Joins the engines, the preview, the text field and the settings.
-    /// A new engine only has to be added to `engines`.
     @MainActor
     func makeBuiltInVoiceTyping() -> BuiltInVoiceTyping {
-        BuiltInVoiceTyping(
-            engines: [],
+        let voiceTyping = BuiltInVoiceTyping(
+            engines: makeSpeechEngines(),
             preferences: { [weak self] in self?.settings.voiceTyping ?? VoiceTypingPreferences() },
             dependencies: .init(
                 showPreview: { _ in },
@@ -18,5 +22,16 @@ extension BridgeAppModel {
                 copy: { _ in }
             )
         )
+        for library in voiceTyping.libraries {
+            library.onChange = { [weak self, weak library] language, isInstalled in
+                guard let self, let library else { return }
+                self.settings.voiceTyping.setLanguage(
+                    language, on: isInstalled,
+                    // Another recognizer may still have the language.
+                    keepingOthers: library.engine.id != self.settings.voiceTyping.engine
+                )
+            }
+        }
+        return voiceTyping
     }
 }
