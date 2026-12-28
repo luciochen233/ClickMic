@@ -151,7 +151,7 @@ On a Mac with Apple silicon, you can choose the recognizer under **Turn speech i
 | --- | --- |
 | TinyASR | The languages in the table above. It notices which one you are speaking, and listens for your own words. |
 | Apple Speech | Part of macOS 26 and later. macOS downloads the languages from Apple and deletes them when no app needs them. You choose one language at a time. Your own words are corrected in the finished text. |
-| Qwen3-ASR | Usually makes fewer mistakes and understands several languages in one sentence. It is one download of 1.88 GB from Hugging Face for all languages, needs more memory and is slower. The text appears after each pause. |
+| Qwen3-ASR | Usually makes fewer mistakes and understands several languages in one sentence. It is one download of 1.88 GB from Hugging Face for all languages, needs more memory and is slower. The text appears after each pause. It listens for your newest words, about 100 of them, and corrects the others in the finished text. |
 
 ## Virtual microphone
 

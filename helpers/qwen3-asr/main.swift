@@ -176,11 +176,13 @@ func numberOfWords(from words: [String], inOnlyThese text: String) -> Int {
     return rest.contains { $0.isLetter || $0.isNumber } ? 0 : count
 }
 
-/// Every word costs time, so a long list is cut.
+/// Every word costs time: this many letters are about half a second for each sentence. The newest words come first.
+let longestPrompt = 1_000
+
 func prompt(from words: [String]) -> String {
     var prompt = ""
     for word in words where !word.isEmpty {
-        guard prompt.count + word.count <= 400 else { break }
+        guard prompt.count + word.count <= longestPrompt else { break }
         prompt += prompt.isEmpty ? word : ", \(word)"
     }
     return prompt

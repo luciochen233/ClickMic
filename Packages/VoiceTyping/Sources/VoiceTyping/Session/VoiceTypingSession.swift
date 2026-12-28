@@ -306,6 +306,9 @@ public final class VoiceTypingSession {
     }
 
     private func recognize(_ part: PauseSegmenter.Part, first: SpeechLanguage) async throws {
+        // An engine without a language to listen for finds words in everything, also in a breath: "Okay.", or the
+        // person's own words.
+        if engine.features.recognizesEveryLanguage, part.speech == 0 { return }
         let language = try await language(of: part, first: first)
         // An engine that knows every language says afterwards which one it was.
         let findsLanguage = engine.features.recognizesEveryLanguage
