@@ -36,6 +36,8 @@ public final class VoiceTypingPreview {
     private var area = CGRect.zero
     private var layout: BoxLayout?
     private var shown = VoiceTypingSnapshot()
+    /// What `show(message:)` says in place of the text for an error.
+    private var message: String?
 
     var motion: PreviewMotion
     /// Shows what other systems and settings would show.
@@ -67,7 +69,8 @@ public final class VoiceTypingPreview {
             prepareForDictation()
         }
         var failure = ""
-        if case .failed(let error) = snapshot.phase { failure = texts.failure(error) }
+        if case .failed(let error) = snapshot.phase { failure = message ?? texts.failure(error) }
+        message = nil
         if previous.phase != snapshot.phase { announceEnd(of: snapshot, failure: failure) }
         guard !area.isEmpty else { return }
 
@@ -79,6 +82,15 @@ public final class VoiceTypingPreview {
         guard let layout else { return }
         motion.show(snapshot, layout: layout, at: CACurrentMediaTime())
         run()
+    }
+
+    /// Shows a line of the app, such as "Add a language first.", the way a failure looks. Not while someone speaks.
+    public func show(message: String) {
+        guard shown.phase != .listening || motion.stage == .hidden else { return }
+        prepareForDictation()
+        self.message = message
+        shown = VoiceTypingSnapshot()
+        update(VoiceTypingSnapshot(phase: .failed(.failed(""))))
     }
 
     /// Takes the preview off the screen without waiting. A later `update` with a listening person brings it back,

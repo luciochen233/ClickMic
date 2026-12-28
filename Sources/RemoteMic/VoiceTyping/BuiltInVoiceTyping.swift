@@ -20,16 +20,23 @@ final class BuiltInVoiceTyping: ObservableObject {
     enum Problem: Equatable {
         case noLanguage
         case engine(SpeechEngineError)
-        /// The text is on the clipboard.
+        /// The text is on the clipboard, because there was no place to type.
         case copiedInstead
+        /// The text is on the clipboard, because ClickMic may not type.
+        case noPermission
         /// A password field.
         case secureField
-    }
 
-    enum Insertion {
-        case inserted
-        case secureField
-        case notInserted
+        var textKey: String {
+            switch self {
+            case .noLanguage, .engine(.languageNotInstalled), .engine(.languageNotSupported): "voice_typing.problem.no_language"
+            case .engine(.engineUnavailable): "voice_typing.problem.engine_missing"
+            case .engine: "voice_typing.problem.engine_stopped"
+            case .copiedInstead: "voice_typing.problem.copied"
+            case .noPermission: "voice_typing.problem.no_permission"
+            case .secureField: "voice_typing.problem.password_field"
+            }
+        }
     }
 
     struct Dependencies {
@@ -37,12 +44,16 @@ final class BuiltInVoiceTyping: ObservableObject {
         var dismissPreview: () -> Void
         /// Shows one line when there is no session that could show it.
         var showProblem: (Problem) -> Void
-        var insert: (String, @escaping (Insertion) -> Void) -> Void
+        var insert: (String, @escaping (TextInserter.Outcome) -> Void) -> Void
         var copy: (String) -> Void
+        /// Gives the clipboard back at once.
+        var cleanUp: () -> Void
     }
 
     let libraries: [SpeechLanguageLibrary]
     @Published private(set) var problem: Problem?
+    /// Nobody can tell whether an app really took the text, so it can still be copied. It is only in memory.
+    @Published private(set) var lastText: String?
 
     /// Called with every finished text, also if it could not be inserted.
     var onText: ((Utterance, String, _ endedAt: Date) -> Void)?
@@ -154,6 +165,10 @@ final class BuiltInVoiceTyping: ObservableObject {
         }
     }
 
+    func copyLastText() {
+        if let lastText { dependencies.copy(lastText) }
+    }
+
     func cancel() {
         guard let session else { return }
         session.cancel()
@@ -168,6 +183,7 @@ final class BuiltInVoiceTyping: ObservableObject {
         cancel()
         unloading?.cancel()
         dependencies.dismissPreview()
+        dependencies.cleanUp()
         for library in libraries {
             let engine = library.engine
             Task.detached { await engine.unload() }
@@ -182,16 +198,17 @@ final class BuiltInVoiceTyping: ObservableObject {
         )
         if let error = result.error { report(.engine(error)) }
         if !result.text.isEmpty {
+            lastText = result.text
             onText?(utterance, result.text, endedAt)
-            let insertion = await withCheckedContinuation { continuation in
+            let outcome = await withCheckedContinuation { continuation in
                 dependencies.insert(result.text) { continuation.resume(returning: $0) }
             }
-            switch insertion {
+            switch outcome {
             case .inserted: break
-            case .secureField: report(.secureField)
-            case .notInserted:
+            case .passwordField: report(.secureField)
+            case .noAccessibilityPermission, .noTextField, .failed:
                 dependencies.copy(result.text)
-                report(.copiedInstead)
+                report(outcome == .noAccessibilityPermission ? .noPermission : .copiedInstead)
             }
         }
         if session == nil { unloadWhenIdle() }

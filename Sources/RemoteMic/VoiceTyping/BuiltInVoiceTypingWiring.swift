@@ -4,22 +4,49 @@ import VoiceTypingUI
 
 /// The speech recognizers of this build. A new one only has to be added here.
 enum SpeechEngines {
-    @MainActor static func all() -> [any SpeechEngine] { [] }
+    @MainActor static func all() -> [any SpeechEngine] {
+        let store = ModelStore(directory: folder, transport: URLSessionModelTransport())
+        let log: @Sendable (String) -> Void = { AppLogger.shared.write("SPEECH HELPER \($0)") }
+        return [
+            TinyASREngine(helper: helper("clickmic-tinyasr"), store: store, log: log),
+        ]
+    }
+
+    /// Where the downloaded languages are.
+    static var folder: URL {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent(AppIdentity.dataDirectoryName, isDirectory: true)
+            .appendingPathComponent("Speech", isDirectory: true)
+    }
+
+    /// A program next to the app's own one. Nil if this build does not have it.
+    private static func helper(_ name: String) -> URL? {
+        let url = Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/\(name)")
+        return FileManager.default.isExecutableFile(atPath: url.path) ? url : nil
+    }
 }
 
 extension BridgeAppModel {
     /// Joins the engines, the preview, the text field and the settings.
     @MainActor
     func makeBuiltInVoiceTyping() -> BuiltInVoiceTyping {
+        // A new store each time, because the person can change the language of the app.
+        let text: (String) -> String = { [settings] in LocalizationStore(settings: settings).text($0) }
+        let inserter = TextInserter()
+        let preview = VoiceTypingPreview(texts: .init(
+            failure: { text(BuiltInVoiceTyping.Problem.engine($0).textKey) },
+            finished: { _ in text("voice_typing.announcement.finished") }
+        ))
         let voiceTyping = BuiltInVoiceTyping(
             engines: makeSpeechEngines(),
             preferences: { [weak self] in self?.settings.voiceTyping ?? VoiceTypingPreferences() },
             dependencies: .init(
-                showPreview: { _ in },
-                dismissPreview: {},
-                showProblem: { _ in },
-                insert: { _, completion in completion(.notInserted) },
-                copy: { _ in }
+                showPreview: preview.update,
+                dismissPreview: preview.dismiss,
+                showProblem: { preview.show(message: text($0.textKey)) },
+                insert: inserter.insert,
+                copy: { inserter.copy($0) },
+                cleanUp: inserter.cleanUp
             )
         )
         for library in voiceTyping.libraries {
