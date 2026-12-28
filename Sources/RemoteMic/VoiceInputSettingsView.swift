@@ -624,10 +624,14 @@ struct VoiceInputSettingsView: View {
             EmptyView()
         case .languageNeeded:
             if let library = ownLibrary, let language = suggestedLanguage {
-                Button(String(
+                let name = String(
                     format: localization.text("voice_typing.language.add.named"),
                     library.name(of: language, using: localization)
-                )) { library.install(language) }
+                )
+                // The title already names a recognizer that has all languages in one download.
+                Button(library.engine.features.recognizesEveryLanguage
+                    ? localization.text("voice_typing.language.add") : name) { library.install(language) }
+                    .accessibilityLabel(name)
                     .compatibilityButtonStyle(.prominent)
                     .fixedSize()
             }

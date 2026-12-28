@@ -11,6 +11,13 @@ extension SpeechLanguage {
         return atStart ? name.prefix(1).uppercased(with: locale) + name.dropFirst() : name
     }
 
+    /// All names in one sentence, without the region or the script: “English, Chinese and Portuguese”.
+    static func names(_ languages: [SpeechLanguage], in locale: Locale) -> String {
+        languages.map { SpeechLanguage(String($0.rawValue.prefix { $0 != "-" })).name(in: locale) }
+            .reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
+            .formatted(.list(type: .and).locale(locale))
+    }
+
     /// The language of the app first, or the first one of this Mac that can be recognized. The others keep their order.
     static func suggestedFirst(
         _ languages: [SpeechLanguage], appLanguage: Locale, macLanguages: [String] = Locale.preferredLanguages
@@ -119,8 +126,7 @@ struct VoiceTypingLanguageList: View {
                 }
                 .accessibilityElement(children: .combine)
                 if knowsEveryLanguage {
-                    Text(verbatim: library.languages.map { $0.name(in: localization.locale) }
-                        .formatted(.list(type: .and).locale(localization.locale)))
+                    Text(verbatim: SpeechLanguage.names(library.languages, in: localization.locale))
                         .font(.system(size: 12))
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)

@@ -12,6 +12,11 @@ import VoiceTyping
         )
     }
 
+    @Test func aListOfLanguagesNamesEachOnlyOnce() {
+        let names = SpeechLanguage.names(TinyASRCatalog.languages, in: Locale(identifier: "en"))
+        #expect(names == "English, German, Spanish, French, Portuguese, Japanese, Korean, and Chinese")
+    }
+
     @Test func theLanguageOfTheAppIsSuggestedFirst() {
         for language in TinyASRCatalog.languages {
             let sorted = languages(first: language.rawValue)
