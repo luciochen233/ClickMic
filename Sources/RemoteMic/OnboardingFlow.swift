@@ -209,6 +209,7 @@ enum RemoteBluetoothStartPolicy {
 
 enum OnboardingVoiceTool: String, CaseIterable, Codable, Identifiable {
     case unselected
+    case builtIn = "built_in"
     case typeless
     case vokie
     case other
@@ -235,7 +236,7 @@ enum OnboardingVoiceTool: String, CaseIterable, Codable, Identifiable {
         switch self {
         case .vokie:
             return URL(string: "vokie://launch")
-        case .unselected, .typeless, .other:
+        case .unselected, .builtIn, .typeless, .other:
             return nil
         }
     }
@@ -244,7 +245,7 @@ enum OnboardingVoiceTool: String, CaseIterable, Codable, Identifiable {
         switch self {
         case .typeless:
             return "now.typeless.desktop"
-        case .unselected, .vokie, .other:
+        case .unselected, .builtIn, .vokie, .other:
             return nil
         }
     }
@@ -285,6 +286,13 @@ struct VoiceToolAdapterProfile: Equatable {
 
     static func profile(for tool: OnboardingVoiceTool) -> Self {
         switch tool {
+        case .builtIn:
+            return Self(
+                tool: tool,
+                supportedModes: [.hold],
+                recommendedMode: .hold,
+                installationProbe: .none
+            )
         case .typeless:
             return Self(
                 tool: tool,

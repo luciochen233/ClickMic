@@ -1,0 +1,102 @@
+import Combine
+import Foundation
+import VoiceTyping
+
+/// The languages of one engine: which ones are on this Mac, and downloads in progress.
+@MainActor
+final class SpeechLanguageLibrary: ObservableObject {
+    @Published private(set) var states: [SpeechLanguage: LanguageInstallState] = [:]
+    @Published private(set) var errors: [SpeechLanguage: LanguageInstallError] = [:]
+
+    let engine: any SpeechEngine
+    /// Called after a language was installed or removed, with whether it is there now.
+    var onChange: ((SpeechLanguage, Bool) -> Void)?
+    private var downloads: [SpeechLanguage: Task<Void, Never>] = [:]
+
+    init(engine: any SpeechEngine) {
+        self.engine = engine
+    }
+
+    var languages: [SpeechLanguage] { engine.features.languages }
+
+    var installed: [SpeechLanguage] {
+        languages.filter { if case .installed = states[$0] { true } else { false } }
+    }
+
+    func isInstalled(_ language: SpeechLanguage) -> Bool { installed.contains(language) }
+
+    /// Asks the engine again. Downloads in progress keep their own state.
+    func refresh() async {
+        for language in languages {
+            let state = await engine.installer.state(of: language)
+            guard downloads[language] == nil else { continue }
+            if states[language] != state { states[language] = state }
+        }
+    }
+
+    func install(_ language: SpeechLanguage) {
+        guard downloads[language] == nil else { return }
+        errors[language] = nil
+        states[language] = .installing(progress: 0)
+        downloads[language] = Task { [weak self, engine] in
+            var failure: LanguageInstallError?
+            do {
+                try await engine.installer.install(language) { progress in
+                    Task { @MainActor [weak self] in self?.show(progress, for: language) }
+                }
+            } catch let error as LanguageInstallError {
+                failure = error
+            } catch {
+                failure = Task.isCancelled ? .cancelled : .failed(String(describing: type(of: error)))
+            }
+            await self?.finishInstall(of: language, failure: failure)
+        }
+    }
+
+    func cancelInstall(of language: SpeechLanguage) {
+        downloads[language]?.cancel()
+    }
+
+    func remove(_ language: SpeechLanguage) {
+        guard downloads[language] == nil else { return }
+        let affected = [language] + engine.installer.languagesSharingDownload(with: language)
+        Task {
+            do {
+                try await engine.installer.remove(language)
+                errors[language] = nil
+            } catch {
+                errors[language] = error as? LanguageInstallError ?? .failed(String(describing: type(of: error)))
+            }
+            await refresh()
+            for language in affected where !isInstalled(language) { onChange?(language, false) }
+        }
+    }
+
+    private func show(_ progress: Double, for language: SpeechLanguage) {
+        guard downloads[language] != nil else { return }
+        states[language] = .installing(progress: progress)
+    }
+
+    private func finishInstall(of language: SpeechLanguage, failure: LanguageInstallError?) async {
+        downloads[language] = nil
+        await refresh()
+        if let failure {
+            if failure != .cancelled { errors[language] = failure }
+            AppLogger.shared.write("VOICE TYPING language=\(language.rawValue) phase=install result=\(Self.name(of: failure))")
+        } else {
+            AppLogger.shared.write("VOICE TYPING language=\(language.rawValue) phase=install result=ready")
+            onChange?(language, true)
+        }
+    }
+
+    private static func name(of error: LanguageInstallError) -> String {
+        switch error {
+        case .offline: "offline"
+        case .server: "server"
+        case .damaged: "damaged"
+        case .diskFull: "disk_full"
+        case .cancelled: "cancelled"
+        case let .failed(reason): "failed detail=\(reason)"
+        }
+    }
+}

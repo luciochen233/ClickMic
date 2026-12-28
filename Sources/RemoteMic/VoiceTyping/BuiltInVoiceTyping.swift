@@ -1,0 +1,225 @@
+import AppKit
+import Combine
+import VoiceTyping
+
+/// ClickMic's own voice typing: takes the sound of a voice session, shows the preview,
+/// and puts the finished text into the text field.
+///
+/// The recognizer itself is a `SpeechEngine`. This class does not know which one.
+@MainActor
+final class BuiltInVoiceTyping: ObservableObject {
+    /// Who spoke when, and into which app. History needs it.
+    struct Utterance {
+        let sessionID: UUID
+        let startedAt: Date
+        let source: UsageEventSource
+        let application: FrontmostApplicationMetadata?
+    }
+
+    /// Why the last press gave no text in the text field.
+    enum Problem: Equatable {
+        case noLanguage
+        case engine(SpeechEngineError)
+        /// The text is on the clipboard.
+        case copiedInstead
+        /// A password field.
+        case secureField
+    }
+
+    enum Insertion {
+        case inserted
+        case secureField
+        case notInserted
+    }
+
+    struct Dependencies {
+        var showPreview: (VoiceTypingSnapshot) -> Void
+        var dismissPreview: () -> Void
+        /// Shows one line when there is no session that could show it.
+        var showProblem: (Problem) -> Void
+        var insert: (String, @escaping (Insertion) -> Void) -> Void
+        var copy: (String) -> Void
+    }
+
+    let libraries: [SpeechLanguageLibrary]
+    @Published private(set) var problem: Problem?
+
+    /// Called with every finished text, also if it could not be inserted.
+    var onText: ((Utterance, String, _ endedAt: Date) -> Void)?
+
+    private let preferences: () -> VoiceTypingPreferences
+    private let dependencies: Dependencies
+    private let idleTime: Duration
+    private var session: VoiceTypingSession?
+    private var utterance: Utterance?
+    /// Texts go into the text field in the order they were spoken.
+    private var lastDelivery: Task<Void, Never>?
+    private var unloading: Task<Void, Never>?
+
+    init(
+        engines: [any SpeechEngine],
+        preferences: @escaping () -> VoiceTypingPreferences,
+        dependencies: Dependencies,
+        idleTime: Duration = .seconds(600)
+    ) {
+        libraries = engines.filter(\.isAvailable).map { SpeechLanguageLibrary(engine: $0) }
+        self.preferences = preferences
+        self.dependencies = dependencies
+        self.idleTime = idleTime
+    }
+
+    /// The languages of the chosen engine, or of the first one if this Mac cannot run the chosen one.
+    var library: SpeechLanguageLibrary? {
+        let chosen = preferences().engine
+        return libraries.first { $0.engine.id == chosen } ?? libraries.first
+    }
+
+    /// The languages that are switched on and on this Mac.
+    var readyLanguages: [SpeechLanguage] {
+        guard let library else { return [] }
+        return preferences().languages.filter(library.isInstalled)
+    }
+
+    func refresh() async {
+        for library in libraries { await library.refresh() }
+    }
+
+    /// Loads the recognizer ahead of time, for example when the remote connects.
+    func prepare() {
+        let languages = readyLanguages
+        guard let engine = library?.engine, !languages.isEmpty else { return }
+        unloading?.cancel()
+        Task {
+            try? await engine.prepare(languages)
+            if session == nil { unloadWhenIdle() }
+        }
+    }
+
+    func begin(_ utterance: Utterance) {
+        cancel()
+        unloading?.cancel()
+        problem = nil
+        self.utterance = utterance
+        let choices = preferences()
+        let languages = readyLanguages
+        guard let engine = library?.engine, !languages.isEmpty else {
+            let problem: Problem = library == nil ? .engine(.engineUnavailable) : .noLanguage
+            report(problem)
+            AppLogger.shared.write("VOICE TYPING phase=start result=rejected reason=\(library == nil ? "no_engine" : "no_language")")
+            return
+        }
+        let mode = engine.features.modes.contains(choices.mode) ? choices.mode : .recording
+        let session = VoiceTypingSession(
+            engine: engine,
+            configuration: VoiceTypingConfiguration(
+                mode: mode,
+                languages: engine.features.detectsLanguage ? languages : Array(languages.prefix(1)),
+                vocabulary: choices.vocabulary,
+                pause: choices.pause
+            )
+        )
+        if choices.showsPreview {
+            session.onChange = { [weak self, weak session] snapshot in
+                // A session that is still finishing must not draw over the next one.
+                guard let self, self.session === session || self.session == nil else { return }
+                self.dependencies.showPreview(snapshot)
+            }
+        }
+        self.session = session
+        session.start()
+        AppLogger.shared.write(
+            "VOICE TYPING phase=start engine=\(engine.id.rawValue) mode=\(mode.rawValue) " +
+                "languages=\(languages.map(\.rawValue).joined(separator: ","))"
+        )
+    }
+
+    func append(_ samples: [Int16]) {
+        session?.append(samples)
+    }
+
+    /// The person let go of the button. The text follows as soon as the last words are understood.
+    func finish() {
+        guard let session, let utterance else {
+            self.utterance = nil
+            return
+        }
+        self.session = nil
+        self.utterance = nil
+        let endedAt = Date()
+        let previous = lastDelivery
+        lastDelivery = Task { [weak self] in
+            let result = await session.finish()
+            await previous?.value
+            await self?.deliver(result, of: utterance, endedAt: endedAt)
+        }
+    }
+
+    func cancel() {
+        guard let session else { return }
+        session.cancel()
+        self.session = nil
+        utterance = nil
+        dependencies.dismissPreview()
+        unloadWhenIdle()
+    }
+
+    /// The app quits or the person chose another tool.
+    func shutDown() {
+        cancel()
+        unloading?.cancel()
+        dependencies.dismissPreview()
+        for library in libraries {
+            let engine = library.engine
+            Task.detached { await engine.unload() }
+        }
+    }
+
+    private func deliver(_ result: VoiceTypingResult, of utterance: Utterance, endedAt: Date) async {
+        let milliseconds = Int(Date().timeIntervalSince(endedAt) * 1_000)
+        AppLogger.shared.write(
+            "VOICE TYPING phase=finish characters=\(result.text.count) wait_ms=\(milliseconds) " +
+                "language=\(result.language?.rawValue ?? "none") result=\(result.error.map(Self.name) ?? "ok")"
+        )
+        if let error = result.error { report(.engine(error)) }
+        if !result.text.isEmpty {
+            onText?(utterance, result.text, endedAt)
+            let insertion = await withCheckedContinuation { continuation in
+                dependencies.insert(result.text) { continuation.resume(returning: $0) }
+            }
+            switch insertion {
+            case .inserted: break
+            case .secureField: report(.secureField)
+            case .notInserted:
+                dependencies.copy(result.text)
+                report(.copiedInstead)
+            }
+        }
+        if session == nil { unloadWhenIdle() }
+    }
+
+    private func report(_ problem: Problem) {
+        self.problem = problem
+        // While somebody speaks, the preview belongs to that.
+        if session == nil { dependencies.showProblem(problem) }
+    }
+
+    private func unloadWhenIdle() {
+        unloading?.cancel()
+        unloading = Task { [weak self, idleTime] in
+            try? await Task.sleep(for: idleTime)
+            guard !Task.isCancelled, let self, self.session == nil else { return }
+            for library in self.libraries { await library.engine.unload() }
+        }
+    }
+
+    nonisolated static func name(_ error: SpeechEngineError) -> String {
+        switch error {
+        case .engineUnavailable: "engine_unavailable"
+        case let .languageNotInstalled(language): "not_installed language=\(language.rawValue)"
+        case let .languageNotSupported(language): "not_supported language=\(language.rawValue)"
+        case .engineStopped: "engine_stopped"
+        case .timedOut: "timed_out"
+        case let .failed(reason): "failed detail=\(reason)"
+        }
+    }
+}

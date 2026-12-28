@@ -2765,7 +2765,7 @@ struct OnboardingView: View {
         switch settings.onboardingVoiceTool {
         case .unselected:
             return false
-        case .other:
+        case .builtIn, .other:
             return true
         case .vokie:
             return true
@@ -3077,6 +3077,7 @@ struct OnboardingView: View {
 
     private func voiceToolIcon(_ tool: OnboardingVoiceTool) -> String {
         switch tool {
+        case .builtIn: return "text.bubble.fill"
         case .typeless: return "waveform.badge.mic"
         case .vokie: return "sparkles.rectangle.stack.fill"
         case .other: return "ellipsis.circle.fill"
@@ -3144,7 +3145,7 @@ struct OnboardingView: View {
                     )
                 ),
             ]
-        case .unselected:
+        case .unselected, .builtIn:
             return []
         }
 

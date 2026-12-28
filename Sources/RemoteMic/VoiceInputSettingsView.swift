@@ -1287,6 +1287,8 @@ struct VoiceInputSettingsView: View {
             case .custom:
                 return [mic, String(format: localization.text("voice_input.steps.custom_shortcut"), toolName)]
             }
+        case .builtIn:
+            return []
         case .other:
             return [
                 localization.text("voice_input.steps.microphone.other"),

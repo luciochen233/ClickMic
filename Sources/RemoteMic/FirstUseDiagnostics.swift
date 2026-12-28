@@ -40,6 +40,8 @@ enum VoiceAudioDeliveryRoute: String, Equatable {
     case none
     case virtualAudioDirect = "virtual_audio_direct"
     case virtualAudioViaFnTap = "virtual_audio_via_fn_tap"
+    /// To ClickMic's own voice typing. No virtual microphone is involved.
+    case builtIn = "built_in"
 }
 
 enum VoiceAudioDeliveryResult: String, Equatable {

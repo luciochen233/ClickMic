@@ -3,13 +3,15 @@ import Foundation
 
 /// Tools exposed by the dedicated Voice Input page.
 ///
-/// The page only offers Vokie, Typeless, and the manual “other” entry.
+/// The page offers ClickMic's own voice typing, Vokie, Typeless, and the manual “other” entry.
 enum VoiceInputTool: String, Codable, CaseIterable, Identifiable {
+    /// ClickMic turns speech into text itself, without another app or a virtual microphone.
+    case builtIn = "built_in"
     case vokie
     case typeless
     case other
 
-    static let settingsPageTools: [Self] = [.other, .vokie, .typeless]
+    static let settingsPageTools: [Self] = [.builtIn, .other, .vokie, .typeless]
 
     var id: String { rawValue }
 
@@ -31,7 +33,7 @@ enum VoiceInputTool: String, Codable, CaseIterable, Identifiable {
         switch self {
         case .vokie: AppLinks.vokieWebsite
         case .typeless: AppLinks.typelessWebsite
-        case .other: nil
+        case .builtIn, .other: nil
         }
     }
 
@@ -41,7 +43,7 @@ enum VoiceInputTool: String, Codable, CaseIterable, Identifiable {
         switch self {
         case .vokie: "com.vokie.desktop"
         case .typeless: "now.typeless.desktop"
-        case .other: nil
+        case .builtIn, .other: nil
         }
     }
 
@@ -51,7 +53,7 @@ enum VoiceInputTool: String, Codable, CaseIterable, Identifiable {
         switch self {
         case .typeless: return .applicationMenu
         case .vokie: return .applicationOnly
-        case .other: return .manual
+        case .builtIn, .other: return .manual
         }
     }
 
@@ -72,6 +74,7 @@ enum VoiceInputTool: String, Codable, CaseIterable, Identifiable {
 
     var onboardingTool: OnboardingVoiceTool {
         switch self {
+        case .builtIn: .builtIn
         case .vokie: .vokie
         case .typeless: .typeless
         case .other: .other
@@ -80,6 +83,7 @@ enum VoiceInputTool: String, Codable, CaseIterable, Identifiable {
 
     static func initial(for onboarding: OnboardingVoiceTool) -> Self {
         switch onboarding {
+        case .builtIn: .builtIn
         case .vokie: .vokie
         case .typeless: .typeless
         case .other, .unselected: .other
@@ -163,7 +167,7 @@ extension VoiceInputTool {
             // 语音输入工具只使用当前语音键的按住/松开语义。
             // 自定义触发快捷键录入暂不提供。
             return .hold
-        case .vokie:
+        case .vokie, .builtIn:
             return .hold
         }
     }

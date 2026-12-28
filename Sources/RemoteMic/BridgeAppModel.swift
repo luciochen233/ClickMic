@@ -877,6 +877,35 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
         logger: { AppLogger.shared.write($0) }
     )
 
+    /// ClickMic turns speech into text itself, without another app.
+    var usesBuiltInVoiceTyping: Bool { settings.voiceInputTool == .builtIn }
+    /// The current voice session goes to ClickMic's own voice typing.
+    private var builtInVoiceSessionActive = false
+    private var builtInVoiceTypingWasUsed = false
+
+    /// Everything here already runs on the main thread. This tells the compiler.
+    private func onMain<T: Sendable>(_ body: @MainActor () -> T) -> T {
+        MainActor.assumeIsolated { body() }
+    }
+
+    @MainActor private(set) lazy var builtInVoiceTyping: BuiltInVoiceTyping = {
+        builtInVoiceTypingWasUsed = true
+        let voiceTyping = makeBuiltInVoiceTyping()
+        voiceTyping.onText = { [weak self] utterance, text, endedAt in
+            guard let self, let application = utterance.application else { return }
+            self.archiveCapturedTranscript(CapturedTranscript(
+                sessionID: utterance.sessionID,
+                startedAt: utterance.startedAt,
+                endedAt: endedAt,
+                applicationName: application.applicationName,
+                bundleIdentifier: application.bundleIdentifier,
+                source: utterance.source,
+                text: text
+            ))
+        }
+        return voiceTyping
+    }()
+
     private func notifyVoiceFnTapCleanupStateChanged() {
         if Thread.isMainThread {
             objectWillChange.send()
@@ -1207,6 +1236,10 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
         stopBackupMicrophoneCapture(reason: "app_stop")
         preferredInputSourceMonitor.stop()
         transcriptCaptureCoordinator.cancel()
+        if builtInVoiceTypingWasUsed {
+            builtInVoiceSessionActive = false
+            onMain { self.builtInVoiceTyping.shutDown() }
+        }
         recordingAssetCoordinator.cancel(reason: "app_stop")
         stopRecordingPlayback()
         guard started else { return }
@@ -2414,6 +2447,7 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
             }) else {
                 completion(.inputUnavailable); return
             }
+            if self.usesBuiltInVoiceTyping { completion(nil); return }
             let output = self.audioDevices.first { $0.uid == self.settings.selectedAudioDeviceUID }
             guard let output, [.clickMicVirtual, .blackHole2ch].contains(VirtualAudioDeviceDiagnosticKind.classify(output)) else {
                 completion(.outputUnavailable); return
@@ -3157,7 +3191,8 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
 
         let requestedVoiceKeyMode = settings.voiceKeyMode
         let accessibilityGranted = KeyboardInjector.isAccessibilityTrusted
-        let requestedFnTapMode = settings.voiceFnTapModeEnabled && requestedVoiceKeyMode == .function
+        let requestedFnTapMode = settings.voiceFnTapModeEnabled && requestedVoiceKeyMode == .function &&
+            !usesBuiltInVoiceTyping
         let requestedSoftwareFnHold = requestedVoiceKeyMode == .function &&
             !requestedFnTapMode &&
             settings.voiceInputTool == .other &&
@@ -3182,7 +3217,18 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
             allowVoiceKeyModeFallback: allowVoiceKeyModeFallback
         )
         var powerKeySuppressed: Bool
-        if requestedFnTapMode, accessibilityGranted {
+        if usesBuiltInVoiceTyping {
+            // The voice button only starts and stops ClickMic's own voice typing. It presses no key.
+            voiceFnTapSession.setEnabled(false)
+            powerKeySuppressed = applyVoiceFunctionMapping(neutralizeVoiceKey: true)
+            if !voiceFunctionMapper.isVoiceKeyNeutralized {
+                AppLogger.shared.write(
+                    "VOICE TYPING voice_key_mapping result=pending " +
+                        "matching_services=\(voiceFunctionMapper.hasMatchingServices)"
+                )
+                if !voiceFunctionMapper.hasMatchingServices { scheduleHIDMappingRecoveryIfNeeded() }
+            }
+        } else if requestedFnTapMode, accessibilityGranted {
             powerKeySuppressed = applyVoiceFunctionMapping(neutralizeVoiceKey: true)
             if voiceFunctionMapper.isVoiceKeyNeutralized {
                 voiceFnTapSession.setEnabled(true)
@@ -4269,13 +4315,20 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
             }
             return
         }
+        let previousTool = settings.voiceInputTool
         settings.voiceInputTool = tool
         automaticInputSourceSwitchFailed = false
         settings.setOnboardingVoiceTool(tool.onboardingTool)
         if tool.requiresFunctionTap {
             settings.voiceInputMode = .dictation
         }
+        let usedBuiltIn = previousTool == .builtIn
         applyVoiceInputToolRuntime(tool)
+        if usedBuiltIn != usesBuiltInVoiceTyping {
+            // Only other apps need the virtual microphone.
+            applyAudioSettings(reason: "voice_tool_change")
+            if usedBuiltIn { onMain { self.builtInVoiceTyping.shutDown() } }
+        }
         AppLogger.shared.write(
             "VOICE INPUT tool_change completed tool=\(tool.rawValue) mode=\(settings.voiceInputMode.rawValue)"
         )
@@ -4425,7 +4478,9 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
         guard settings.needsAccessibility else { return }
         let request = HIDPermissionGate.nextPermissionRequest(
             mappingEnabled: settings.customMappingEnabled,
-            voiceFnTapModeEnabled: voiceFnTapModeRequested ?? settings.voiceFnTapModeEnabled,
+            // Putting text into a text field needs the same permission as sending a key.
+            voiceFnTapModeEnabled: usesBuiltInVoiceTyping ||
+                (voiceFnTapModeRequested ?? settings.voiceFnTapModeEnabled),
             voiceKeyMode: voiceKeyModeRequested ?? settings.voiceKeyMode,
             inputMonitoringGranted: HIDRemoteMonitor.isInputMonitoringGranted,
             accessibilityGranted: KeyboardInjector.isAccessibilityTrusted
@@ -5565,12 +5620,16 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
                 return
             }
         }
-        let outputReadyAtStart = audioOutput.isOutputReady
+        let typesItself = usesBuiltInVoiceTyping
+        let outputReadyAtStart = typesItself || audioOutput.isOutputReady
         let profileID = activateRemoteProfile(for: bridge)
-        if settings.voiceKeyMode != .function || settings.voiceFnTapModeEnabled || softwareFnHoldRequested {
+        if typesItself {
+            // A voice key that still presses Fn is a nuisance, but no reason to lose what is being said.
+            if !voiceFunctionMapper.isVoiceKeyNeutralized { applyHIDSettings(allowVoiceKeyModeFallback: false) }
+        } else if settings.voiceKeyMode != .function || settings.voiceFnTapModeEnabled || softwareFnHoldRequested {
             applyHIDSettings(allowVoiceKeyModeFallback: false)
         }
-        guard Self.canStartBluetoothVoice(
+        guard typesItself || Self.canStartBluetoothVoice(
             mode: settings.voiceKeyMode,
             voiceFnTapModeEnabled: settings.voiceFnTapModeEnabled,
             isVoiceKeyNeutralized: voiceFunctionMapper.isVoiceKeyNeutralized
@@ -5592,7 +5651,7 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
             )
             return
         }
-        if outputReadyAtStart {
+        if outputReadyAtStart, !typesItself {
             guard ensureVirtualAudioOutputReady(reason: "bluetooth_voice_start") else {
                 if bridge.audioDiagnostics === diagnostic { _ = bridge.requestMicrophoneClose() }
                 diagnostic.rejectStart(reason: "audio_output_unavailable")
@@ -5933,7 +5992,7 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
         let diagnostic = activeBluetoothVoiceDiagnostic
         activeBluetoothVoiceDiagnostic = nil
         let voiceKeyMode = heldVoiceKeyMode ?? pendingVoiceKeyMode ?? settings.voiceKeyMode
-        if BluetoothVoiceStopPolicy.shouldForceHardwareVoiceKeyRelease(
+        if !builtInVoiceSessionActive, BluetoothVoiceStopPolicy.shouldForceHardwareVoiceKeyRelease(
             mode: voiceKeyMode,
             fnTapEnabled: settings.voiceFnTapModeEnabled,
             isHeldByLatch: voiceKeyLatch.isHeld,
@@ -6277,9 +6336,13 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
         }
         recordingAssetCoordinator.append(samples: samples)
         let deliveryGeneration = voiceAudioDeliveryDiagnostic.generation
-        let handledByFnTapMode = voiceFnTapSession.receive(samples)
+        let typesItself = builtInVoiceSessionActive
+        let handledByFnTapMode = !typesItself && voiceFnTapSession.receive(samples)
         let enqueued: Bool
-        if handledByFnTapMode {
+        if typesItself {
+            onMain { self.builtInVoiceTyping.append(samples) }
+            enqueued = true
+        } else if handledByFnTapMode {
             enqueued = true
         } else {
             enqueued = audioOutput.enqueue(
@@ -6293,7 +6356,7 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
         }
         recordVoiceAudioReceipt(
             samples: samples,
-            route: handledByFnTapMode ? .virtualAudioViaFnTap : .virtualAudioDirect
+            route: typesItself ? .builtIn : handledByFnTapMode ? .virtualAudioViaFnTap : .virtualAudioDirect
         )
         activeBluetoothVoiceDiagnostic?.routed(samples: samples.count, enqueued: enqueued)
         bluetoothVoiceDecodedBatchCount += 1
@@ -6303,7 +6366,7 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
         if !enqueued {
             bluetoothVoiceEnqueueFailureCount += 1
         }
-        bluetoothVoiceTraceRoute = handledByFnTapMode ? "fn_tap" : "virtual_audio"
+        bluetoothVoiceTraceRoute = typesItself ? "built_in" : handledByFnTapMode ? "fn_tap" : "virtual_audio"
         if loggedBluetoothVoiceAudioDeviceIdentifier != identifier {
             loggedBluetoothVoiceAudioDeviceIdentifier = identifier
             let model = settings.profileID(forBluetoothIdentifier: identifier)
@@ -7247,7 +7310,8 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
     }
 
     private func shouldKeepVirtualAudioActive(allowingIdleBridgeRelease: Bool) -> Bool {
-        VirtualAudioConnectionLifecyclePolicy.shouldBeActive(
+        if usesBuiltInVoiceTyping, !onboardingAudioPreparationActive, !backupMicrophoneHoldsVirtualAudio { return false }
+        return VirtualAudioConnectionLifecyclePolicy.shouldBeActive(
             readyBluetoothBridgeCount: readyBluetoothBridgeCount,
             bluetoothVoiceActive: bluetoothVoiceActive,
             microphoneVoiceActive: macMicrophoneEnabled || backupMicrophoneHoldsVirtualAudio ||
@@ -7509,6 +7573,12 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
 
     private func enqueueMicrophoneVoiceAudio(_ samples: [Int16]) -> Bool {
         let deliveryGeneration = voiceAudioDeliveryDiagnostic.generation
+        if builtInVoiceSessionActive {
+            onMain { self.builtInVoiceTyping.append(samples) }
+            recordVoiceAudioReceipt(samples: samples, route: .builtIn)
+            microphoneVoiceAudioEnqueuedSampleCount += samples.count
+            return true
+        }
         let accepted = audioOutput.enqueue(
             samples: samples,
             deliveryGeneration: deliveryGeneration
@@ -7768,7 +7838,15 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
         } else {
             AppLogger.shared.write("RECORDING ASSET skipped reason=not_allowed")
         }
-        if canCapture {
+        if usesBuiltInVoiceTyping {
+            // The text is known here, so nothing has to be read back from the text field.
+            builtInVoiceSessionActive = true
+            onMain {
+                self.builtInVoiceTyping.begin(.init(
+                    sessionID: sessionID, startedAt: startedAt, source: source, application: frontmostApplication
+                ))
+            }
+        } else if canCapture {
             transcriptCaptureCoordinator.startSession(
                 sessionID: sessionID,
                 startedAt: startedAt,
@@ -7811,6 +7889,10 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
         )
         isStreaming = false
         activeVoiceSource = nil
+        if builtInVoiceSessionActive {
+            builtInVoiceSessionActive = false
+            onMain { self.builtInVoiceTyping.finish() }
+        }
         if flushAudio {
             audioOutput.endSession()
         }
@@ -7869,6 +7951,8 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
         } else {
             voiceKeyReleaseGeneration &+= 1
         }
+        // ClickMic's own voice typing needs no key. One that is still held has to go up as usual.
+        if usesBuiltInVoiceTyping, !voiceKeyLatch.isHeld { return true }
         let releaseGeneration = voiceKeyReleaseGeneration
         let keyDiagnostic = audioDiagnostic ?? (streaming ? nil : heldSoftwareVoiceKeyDiagnostic)
         let edge = streaming ? "down" : "up"

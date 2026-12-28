@@ -98,6 +98,8 @@ private struct PersonalizedConfiguration: Codable {
     let automaticInputSourceSwitchEnabled: Bool?
     let automaticInputSourceTargetID: String?
     let restorePreviousInputSourceEnabled: Bool?
+    /// Missing in files from before ClickMic had its own voice typing; the current choices stay then.
+    let voiceTyping: VoiceTypingPreferences?
     /// 唯一的用户音量（百分比）。早期配置没有这个字段，导入时回退到 `gainDB`。
     let outputVolumePercent: Double?
 }
@@ -339,6 +341,7 @@ final class AppSettings: ObservableObject {
         static let automaticInputSourceSwitchEnabled = "automaticInputSourceSwitchEnabled"
         static let automaticInputSourceTargetID = "automaticInputSourceTargetID"
         static let restorePreviousInputSourceEnabled = "restorePreviousInputSourceEnabled"
+        static let voiceTyping = "voiceTyping"
         static let localTranscriptHistoryEnabled = "localTranscriptHistoryEnabled"
         static let localOriginalAudioRecordingEnabled = "localOriginalAudioRecordingEnabled"
         static let localTranscriptAllowedBundleIdentifiers = "localTranscript.allowedBundleIdentifiers"
@@ -816,6 +819,11 @@ final class AppSettings: ObservableObject {
         }
     }
 
+    /// The choices for ClickMic's own voice typing.
+    @Published var voiceTyping: VoiceTypingPreferences {
+        didSet { persistPreference(try? JSONEncoder().encode(voiceTyping), forKey: Keys.voiceTyping) }
+    }
+
     var effectiveVoiceInputTriggerPlan: VoiceInputTriggerPlan {
         if voiceInputTool.requiresFunctionTap {
             guard voiceKeyMode == .function, voiceFnTapModeEnabled else { return .hold }
@@ -1012,7 +1020,7 @@ final class AppSettings: ObservableObject {
     /// Accessibility sends the remote's keys and reads text for Reflections.
     /// This Mac's microphone works without it.
     var needsAccessibility: Bool {
-        !isUsedWithoutRemote || customMappingEnabled || localTranscriptHistoryEnabled
+        !isUsedWithoutRemote || customMappingEnabled || localTranscriptHistoryEnabled || voiceInputTool == .builtIn
     }
 
     /// Automation only serves the button action that switches between light and dark.
@@ -1329,6 +1337,8 @@ final class AppSettings: ObservableObject {
         restorePreviousInputSourceEnabled = defaults.object(
             forKey: Keys.restorePreviousInputSourceEnabled
         ) == nil || defaults.bool(forKey: Keys.restorePreviousInputSourceEnabled)
+        voiceTyping = defaults.data(forKey: Keys.voiceTyping)
+            .flatMap { try? JSONDecoder().decode(VoiceTypingPreferences.self, from: $0) } ?? VoiceTypingPreferences()
         let resolvedVoiceTriggerShortcut: CustomKeyboardShortcut?
         if let data = defaults.data(forKey: Keys.voiceTriggerShortcut),
            let shortcut = try? JSONDecoder().decode(CustomKeyboardShortcut.self, from: data),
@@ -3366,6 +3376,7 @@ final class AppSettings: ObservableObject {
             automaticInputSourceSwitchEnabled: automaticInputSourceSwitchEnabled,
             automaticInputSourceTargetID: automaticInputSourceTargetID,
             restorePreviousInputSourceEnabled: restorePreviousInputSourceEnabled,
+            voiceTyping: voiceTyping,
             outputVolumePercent: outputVolumePercent
         )
         let encoder = JSONEncoder()
@@ -3593,6 +3604,7 @@ final class AppSettings: ObservableObject {
         automaticInputSourceSwitchEnabled = c.automaticInputSourceSwitchEnabled ?? false
         automaticInputSourceTargetID = Self.validatedInputSourceID(c.automaticInputSourceTargetID)
         restorePreviousInputSourceEnabled = c.restorePreviousInputSourceEnabled ?? true
+        if let voiceTyping = c.voiceTyping { self.voiceTyping = voiceTyping }
         if !voiceInputTool.requiresFunctionTap {
             voiceFnTapModeEnabled = false
         }
@@ -3857,6 +3869,7 @@ final class AppSettings: ObservableObject {
             importedVoiceKeyConfiguration.automaticInputSourceTargetID
         )
         restorePreviousInputSourceEnabled = importedVoiceKeyConfiguration.restorePreviousInputSourceEnabled ?? true
+        if let voiceTyping = configuration.voiceTyping { self.voiceTyping = voiceTyping }
         if !voiceInputTool.requiresFunctionTap {
             voiceFnTapModeEnabled = false
         }
