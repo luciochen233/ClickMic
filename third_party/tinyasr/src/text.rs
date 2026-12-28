@@ -81,6 +81,23 @@ pub fn since(ws: Vec<W>, t0: f64) -> Vec<W> {
     ws.into_iter().filter_map(cut).collect()
 }
 
+/// How much earlier than the cut a re-decode can time the word after it (s).
+const EARLY: f64 = 0.25;
+
+/// [`since`] the cut at `t0`, with the first word after the cut also if this re-decode times it a little earlier than
+/// the one that made the cut. `frozen`: the last words before the cut (end s, [`norm`]); such a word starts after them
+/// and is none of them.
+pub fn after_cut(ws: Vec<W>, t0: f64, frozen: &[(f64, String)]) -> Vec<W> {
+    let early = |w: &&W| {
+        w.t < t0 && w.t >= t0 - EARLY && frozen.last().is_some_and(|(te, _)| w.t > *te) && {
+            let w = norm(&w.w);
+            !w.is_empty() && frozen.iter().all(|(_, f)| *f != w)
+        }
+    };
+    let from = ws.iter().find(early).map_or(t0, |w| w.t);
+    since(ws, from)
+}
+
 /// Timed units inside words, as the model file says for the language ([`Units`]): whole words; one per character
 /// (Chinese: [`char_units`]); or Khmer syllables. Khmer writes no spaces inside a phrase, so a "word" can be a whole
 /// phrase: split each word with Khmer letters into syllables, each timed by the tokens it falls in. First clusters (a consonant or independent vowel with its coeng
@@ -379,6 +396,22 @@ mod tests {
         // the kept tokens still time the units
         let u = units(since(alloc::vec![w(["我", "哋", "去"])], 1.5), Units::Char);
         assert_eq!(u.iter().map(|w| (w.w.as_str(), w.t)).collect::<Vec<_>>(), [("哋", 1.6), ("去", 2.0)]);
+    }
+
+    #[test]
+    fn after_cut_keeps_a_word_timed_too_early() {
+        let words = || [("Wir", 3.9), ("gehen", 4.2), ("spazieren.", 4.6), ("Am", 5.08), ("Nachmittag", 5.4)].map(|(w, t)| W { w: w.into(), t, te: t, ..W::default() }).to_vec();
+        let left = |t0, frozen: &[(f64, &str)]| {
+            let frozen: Vec<_> = frozen.iter().map(|&(t, w)| (t, w.into())).collect();
+            after_cut(words(), t0, &frozen).into_iter().map(|w| w.w).collect::<Vec<_>>().join(" ")
+        };
+        let frozen = [(3.92, "wir"), (4.24, "gehen"), (4.72, "spazieren")];
+        assert_eq!(left(5.1, &frozen), "Am Nachmittag");
+        // not without knowing what is frozen, not from far before the cut, and never a frozen word
+        assert_eq!(left(5.1, &[]), "Nachmittag");
+        assert_eq!(left(5.39, &frozen), "Nachmittag");
+        assert_eq!(left(4.7, &[(4.24, "gehen"), (4.52, "spazieren")]), "Am Nachmittag");
+        assert_eq!(left(4.7, &frozen), "Am Nachmittag");
     }
 
     #[test]
