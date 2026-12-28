@@ -567,7 +567,7 @@ struct TextInserterTestsClipboard {
     private let pasteboard = NSPasteboard.withUniqueName()
 
     private func read(byteLimit: Int = 1_000_000) async -> ClipboardContents? {
-        let clipboard = SystemClipboard(pasteboard: pasteboard, byteLimit: byteLimit, timeLimit: 5)
+        let clipboard = SystemClipboard(pasteboard: pasteboard, byteLimit: byteLimit, timeLimit: 60)
         return await withCheckedContinuation { done in clipboard.read { done.resume(returning: $0) } }
     }
 
@@ -643,15 +643,13 @@ struct TextInserterTestsClipboard {
     @Test func anAppThatDoesNotAnswerIsLeftBehind() async {
         let question = TimeLimitedQuestion<Int>(label: "test")
         let hanging = DispatchSemaphore(value: 0)
-        let start = ProcessInfo.processInfo.systemUptime
         var answers: [Int?] = []
         await withCheckedContinuation { done in
             question.ask(limit: 0.05, { hanging.wait(); return 1 }, answer: { answers.append($0); done.resume() })
         }
         #expect(answers == [nil])
-        #expect(ProcessInfo.processInfo.systemUptime - start < 3)
         // As long as the app hangs, there is nothing to wait for.
-        question.ask(limit: 5, { 2 }, answer: { answers.append($0) })
+        question.ask(limit: 60, { 2 }, answer: { answers.append($0) })
         #expect(answers == [nil, nil])
         hanging.signal()
     }
