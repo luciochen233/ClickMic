@@ -138,7 +138,7 @@ public actor ModelStore {
                 try await run(pack, id, meter)
                 result = .success(())
             } catch {
-                result = .failure(LanguageInstallError(error))
+                result = .failure(LanguageInstallError(error, neededBytes: Self.neededBytes(for: pack.files)))
             }
             // Nobody waits any more if the download was stopped, and a new one may have taken its place.
             if downloads[pack.id]?.id == id, let download = downloads.removeValue(forKey: pack.id) {
@@ -194,7 +194,7 @@ public actor ModelStore {
         try Task.checkCancellation()
         guard !missing.isEmpty else { return nil }
 
-        let needed = missing.reduce(0) { $0 + $1.bytes } + (missing.map(\.downloadBytes).max() ?? 0)
+        let needed = Self.neededBytes(for: missing)
         if let free = freeBytes(directory), free < needed { throw LanguageInstallError.diskFull(neededBytes: needed) }
 
         let finished = work.url.appendingPathComponent("pack", isDirectory: true)
@@ -293,6 +293,11 @@ public actor ModelStore {
         guard !hasRemovedLeftOvers else { return }
         hasRemovedLeftOvers = true
         WorkFolder.removeLeftOvers(in: directory)
+    }
+
+    /// All unpacked files, and one download at a time next to them.
+    private static func neededBytes(for files: [ModelFile]) -> Int64 {
+        files.reduce(0) { $0 + $1.bytes } + (files.map(\.downloadBytes).max() ?? 0)
     }
 
     private static let freeBytes: @Sendable (URL) -> Int64? = { directory in
