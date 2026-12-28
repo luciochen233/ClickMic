@@ -7,22 +7,28 @@
 #
 # rules   what may be in the repository and in the code
 # texts   the English texts and all translations
-# tests   all unit tests
-# intel   builds dist/ClickMic.app for Intel Macs and inspects it
-# app     builds dist/ClickMic.app for Apple silicon and inspects it
+# tests   the unit tests of the app
+# voice   the unit tests of Packages/VoiceTyping
+# helper  the unit tests of helpers/tinyasr, skipped if Rust is not installed
+# intel   builds dist/ClickMic.app for Intel Macs and inspects it, needs Rust
+# app     builds dist/ClickMic.app for Apple silicon and inspects it, needs Rust
 #
 # The exit status is 0 only if every check passed. Full output: .build/check/<name>.log
 set -uo pipefail
 
 ROOT="${0:A:h:h}"
 LOGS="$ROOT/.build/check"
+SKIP=77
 cd "$ROOT" && mkdir -p "$LOGS" || exit 2
 
+# The checks of one lane use the same build folder, so they run one after the other. The lanes run at the same time.
+lanes=("rules texts" "tests intel app" "voice helper")
+all=(${=lanes})
 checks=("$@")
-[[ "${*:-all}" != all ]] || checks=(rules texts tests intel app)
+[[ "${*:-all}" != all ]] || checks=($all)
 [[ "$*" != quick ]] || checks=(rules texts)
 for name in $checks; do
-  [[ "$name" == (rules|texts|tests|intel|app) ]] || { sed -n '2,/^set /s/^# \{0,1\}//p' "$0" >&2; exit 2; }
+  (( ${all[(Ie)$name]} )) || { sed -n '2,/^set /s/^# \{0,1\}//p' "$0" >&2; exit 2; }
 done
 
 # Every file that is in the repository or would be added to it.
@@ -33,16 +39,18 @@ check_rules() {
   local bad=0 found
   rule() { [[ -z "$found" ]] || { print -r -- "RULE $1"; print -r -- "$found" | sed 's/^/  /'; bad=1; }; }
 
-  found="$(files | tr '\0' '\n' | grep -iE '\.(usd[azc]?|scn|p12|p8|pem|key|cer|mobileprovision|provisionprofile|dmg|pkg|zip)$|(^|/)(\.env[^/]*|remote\.json|[^/]*remote-photo[^/]*)$')"
-  rule "3D remotes, signing files, secrets and built downloads stay out of the repository:"
+  found="$(files | tr '\0' '\n' | grep -iE '\.(usd[azc]?|scn|tzf|onnx|p12|p8|pem|key|cer|mobileprovision|provisionprofile|dmg|pkg|zip)$|(^|/)(\.env[^/]*|remote\.json|tinylid\.bin|[^/]*remote-photo[^/]*)$')"
+  rule "3D remotes, speech models, signing files, secrets and built downloads stay out of the repository:"
 
-  found="$(search 'URLSession|URLRequest|NSURLConnection|NWConnection|NWListener|CFSocket|WKWebView|import (Network|WebKit)$' 'Sources/*')"
-  rule "The app stays offline. Remove the network code:"
+  # The app may name URLSessionModelTransport, the type in ModelDownload.swift.
+  found="$(search 'URLSession([^M]|M[^o]|$)|URLRequest|NSURLConnection|NWConnection|NWListener|CFSocket|WKWebView|import (Network|WebKit)$|std::net|(Tcp|Udp|Unix)(Stream|Listener|Socket|Datagram)' \
+    'Sources/*' 'Packages/*/Sources/*' 'helpers/*' 'third_party/*' | grep -v '^Packages/VoiceTyping/Sources/VoiceTyping/Models/ModelDownload\.swift:')"
+  rule "Only ModelDownload.swift goes online, and only for a language that a person added. Remove the network code:"
 
-  found="$(search '\.package\(' '*Package.swift' | grep -vE '\.package\(path: "Packages/[A-Za-z]+"\)' || true)"
+  found="$(search '\.package\(' '*Package.swift' | grep -vE '\.package\(path: "Packages/[A-Za-z]+"\)' || true; search '^source = ' '*Cargo.lock')"
   rule "The app has no outside packages:"
 
-  found="$(files 'Sources/RemoteMic/*.swift' | xargs -0 perl -ne '
+  found="$(files 'Sources/RemoteMic/*.swift' 'Packages/*/Sources/*.swift' | xargs -0 perl -ne '
     while ($ARGV !~ /ScreenshotRenderer/ && /\b(Text|Button|Label|Toggle|Picker|Section|TextField|LabeledContent|Link|Menu)\("((?:[^"\\]|\\.)*)"/g) {
       my $text = $2;
       print "$ARGV:$.: \"$text\"\n" if $text =~ /[A-Za-z\x80-\xff]{2,}/ && $text !~ /^[a-z0-9]+([._][a-z0-9]+)+$/ && $text !~ /^\\\(/;
@@ -69,10 +77,16 @@ check_rules() {
   return $bad
 }
 check_texts() { ./scripts/verify-localizations.sh; }
-check_tests() {
-  swift test --disable-keychain || return 1
-  # A run that found no tests is not a pass.
-  grep -qE 'Test run with [1-9][0-9]* tests' "$LOGS/tests.log" || { print "No tests were run."; return 1; }
+# A run that found no tests is not a pass.
+swift_tests() {
+  xcrun swift test --package-path "$2" --disable-keychain || return 1
+  grep -qE 'Test run with [1-9][0-9]* tests' "$LOGS/$1.log" || { print "No tests were run."; return 1; }
+}
+check_tests() { swift_tests tests "$ROOT"; }
+check_voice() { swift_tests voice "$ROOT/Packages/VoiceTyping"; }
+check_helper() {
+  command -v cargo >/dev/null || return $SKIP
+  cargo test --locked --manifest-path "$ROOT/helpers/tinyasr/Cargo.toml"
 }
 check_intel() { RELEASE_VARIANT=intel ./scripts/build-app.sh; }
 check_app() { RELEASE_VARIANT=apple-silicon ./scripts/build-app.sh; }
@@ -84,24 +98,50 @@ reason() {
   if [[ "$1" == (rules|texts) ]]; then
     lines="$(print -r -- "$text" | head -40)"
   else
-    lines="$(print -r -- "$text" | grep -E 'recorded an issue|(^|[: ])error: |Fatal error|Terminating app|unexpected signal|VERIFY FAIL|No tests were run' | grep -vE '^ *\||`- |SwiftCompile|error: (Process|fatalError|Build failed)' | awk '!seen[$0]++' | head -20)"
+    lines="$(print -r -- "$text" | grep -E 'recorded an issue|(^|[: ])error(\[E[0-9]+\])?: |Fatal error|Terminating app|unexpected signal|VERIFY FAIL|No tests were run|panicked at|needs Rust' | grep -vE '^ *\||`- |SwiftCompile|error: (Process|fatalError|Build failed)' | awk '!seen[$0]++' | head -20)"
     [[ -n "$lines" ]] || lines="$(print -r -- "$text" | tail -20)"
   fi
   print -r -- "$lines" | sed "s#$ROOT/##g" | cut -c1-240 | sed 's/^/      /'
 }
 
-failed=()
-for name in $checks; do
-  start=$SECONDS log="$LOGS/$name.log" note=""
-  if "check_$name" > "$log" 2>&1; then
-    [[ "$name" != tests ]] || note=", $(grep -oE 'Test run with [0-9]+ tests' "$log" | tail -1 | grep -oE '[0-9]+') tests"
+run() {
+  local name="$1" start=$SECONDS log="$LOGS/$1.log" note="" result
+  "check_$name" > "$log" 2>&1
+  result=$?
+  print -- $result > "$LOGS/$name.result"
+  if (( result == SKIP )); then
+    print -- "SKIP  $name: Rust is not installed"
+  elif (( ! result )); then
+    [[ "$name" != (tests|voice) ]] || note=", $(grep -oE 'Test run with [0-9]+ tests' "$log" | tail -1 | grep -oE '[0-9]+') tests"
     print -- "PASS  $name ($((SECONDS - start))s$note)"
   else
-    print -- "FAIL  $name ($((SECONDS - start))s), full output: ${log#$ROOT/}"
-    reason "$name"
-    [[ -z "${CI:-}" ]] || { print -- "::group::Full output of $name"; cat "$log"; print -- "::endgroup::"; }
-    failed+=("$name")
+    # In one piece, so that the lines of two lanes do not mix.
+    print -r -- "$(
+      print -- "FAIL  $name ($((SECONDS - start))s), full output: ${log#$ROOT/}"
+      reason "$name"
+      [[ -z "${CI:-}" ]] || { print -- "::group::Full output of $name"; cat "$log"; print -- "::endgroup::"; }
+    )"
   fi
+}
+
+rm -f -- "$LOGS"/*.result(N)
+for lane in $lanes; do
+  (
+    # In the background, a script would not stop with Control-C.
+    trap true INT; trap - INT
+    for name in ${=lane}; do (( ! ${checks[(Ie)$name]} )) || run "$name"; done
+  ) &
+done
+wait
+
+passed=() failed=()
+for name in $checks; do
+  case "$(cat "$LOGS/$name.result" 2>/dev/null)" in
+    0) passed+=("$name") ;;
+    $SKIP) ;;
+    *) failed+=("$name") ;;
+  esac
 done
 (( ! ${#failed} )) || { print -- "CHECK FAIL: ${(j:, :)failed}"; exit 1; }
-print -- "CHECK PASS: ${(j:, :)checks}"
+(( ${#passed} )) || { print -- "CHECK FAIL: nothing was checked"; exit 1; }
+print -- "CHECK PASS: ${(j:, :)passed}"
