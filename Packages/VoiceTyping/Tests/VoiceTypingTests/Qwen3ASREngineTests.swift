@@ -55,6 +55,16 @@ struct Qwen3ASREngineTests {
         #expect(language("我們明天早上開個會。", chinese: .traditionalChinese) == .traditionalChinese)
         #expect(language("我们明天早上开个会。", chinese: .traditionalChinese) == .traditionalChinese)
         #expect(language("") == nil)
+        #expect(language("12.5") == nil)
+    }
+
+    @Test func aFewForeignWordsDoNotChangeTheLanguage() {
+        func language(_ text: String) -> SpeechLanguage? { Qwen3ASREngine.language(of: text, chinese: .simplifiedChinese) }
+        #expect(language("帮我把这个 function 改成 async，然后提交一个 pull request。") == .simplifiedChinese)
+        #expect(language("打开 GitHub") == .simplifiedChinese)
+        #expect(language("この function を async に変えてください。") == .japanese)
+        #expect(language("이 function을 async로 바꿔 주세요.") == .korean)
+        #expect(language("Let's take the train to 北京 tomorrow morning.") == .english)
     }
 
     /// With the real program: CLICKMIC_QWEN_HELPER, CLICKMIC_QWEN_MODEL (the folder with the four files), CLICKMIC_SPEECH_WAV.

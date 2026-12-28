@@ -48,6 +48,35 @@ struct WholeChainTests {
     }
 }
 
+/// The same with Qwen3-ASR: CLICKMIC_QWEN_HELPER, CLICKMIC_QWEN_MODEL (a folder with its four files) and CLICKMIC_SPEECH_WAV.
+@MainActor
+@Suite("The whole chain with Qwen3-ASR", .enabled(if: WholeChain.isReadyForQwen), .serialized, .timeLimit(.minutes(2)))
+struct QwenWholeChainTests {
+    @Test func everyLanguageIsWrittenDownWithoutAChoice() async throws {
+        let chain = try WholeChain.withQwen()
+        try await chain.engine.prepare([.simplifiedChinese])
+        for (name, words, language) in [
+            ("zh1", "发布计划", SpeechLanguage.simplifiedChinese), ("en1", "release plan", .english), ("mix1", "pull request", .simplifiedChinese),
+        ] {
+            let run = try await chain.speak(name, mode: .recording, languages: [.simplifiedChinese])
+            #expect(run.result.error == nil)
+            #expect(run.result.text.contains(words), "\(run.result.text)")
+            #expect(run.result.language == language)
+            print("CHAIN qwen \(name): first text \(run.firstText.map { "\($0)" } ?? "-"), after the end \(run.wait): \(run.result.text)")
+        }
+        await chain.engine.unload()
+    }
+
+    @Test func nobodySpeaks() async throws {
+        let chain = try WholeChain.withQwen()
+        let words = Vocabulary(entries: [VocabularyEntry(word: "ClickMic")])
+        for name in ["silence", "noise"] {
+            #expect(try await chain.speak(name, mode: .recording, languages: [.english], vocabulary: words).result.text.isEmpty)
+        }
+        await chain.engine.unload()
+    }
+}
+
 @MainActor
 private final class WholeChain {
     struct Run {
@@ -62,26 +91,49 @@ private final class WholeChain {
     nonisolated static var isReady: Bool {
         ["CLICKMIC_TINYASR_HELPER", "CLICKMIC_TINYASR_MODELS", "CLICKMIC_SPEECH_WAV"].allSatisfy { folder($0) != nil }
     }
+    nonisolated static var isReadyForQwen: Bool {
+        ["CLICKMIC_QWEN_HELPER", "CLICKMIC_QWEN_MODEL", "CLICKMIC_SPEECH_WAV"].allSatisfy { folder($0) != nil }
+    }
     nonisolated static func folder(_ name: String) -> URL? {
         ProcessInfo.processInfo.environment[name].map { URL(fileURLWithPath: $0) }
     }
 
-    let engine: TinyASREngine
+    let engine: any SpeechEngine
     private let models: URL
 
-    init(leavingOut missing: String? = nil) throws {
-        models = FileManager.default.temporaryDirectory.appendingPathComponent("WholeChain-\(UUID().uuidString)")
-        let store = ModelStore(directory: models, transport: LocalFolderModelTransport(folder: models))
-        engine = TinyASREngine(helper: Self.folder("CLICKMIC_TINYASR_HELPER"), store: store, log: { _ in })
-        let source = try #require(Self.folder("CLICKMIC_TINYASR_MODELS"))
+    private init(models: URL, engine: any SpeechEngine) {
+        self.models = models
+        self.engine = engine
+    }
+
+    convenience init(leavingOut missing: String? = nil) throws {
         let packs = [TinyASRCatalog.common] + TinyASRCatalog.languages.compactMap(TinyASRCatalog.pack)
-        for pack in Set(packs) {
+        let (models, store) = try Self.store(of: Set(packs), from: "CLICKMIC_TINYASR_MODELS", leavingOut: missing)
+        self.init(models: models, engine: TinyASREngine(
+            helper: Self.folder("CLICKMIC_TINYASR_HELPER"), store: store, log: { _ in }))
+    }
+
+    static func withQwen() throws -> WholeChain {
+        let (models, store) = try store(of: [Qwen3ASRCatalog.pack], from: "CLICKMIC_QWEN_MODEL")
+        return WholeChain(models: models, engine: Qwen3ASREngine(
+            helper: folder("CLICKMIC_QWEN_HELPER"), store: store, log: { _ in }))
+    }
+
+    /// A store that has the packs already, as after a download.
+    private static func store(
+        of packs: Set<ModelPack>, from variable: String, leavingOut missing: String? = nil
+    ) throws -> (URL, ModelStore) {
+        let models = FileManager.default.temporaryDirectory.appendingPathComponent("WholeChain-\(UUID().uuidString)")
+        let store = ModelStore(directory: models, transport: LocalFolderModelTransport(folder: models))
+        let source = try #require(folder(variable))
+        for pack in packs {
             for file in pack.files where file.name != missing {
                 let target = store.url(of: file, in: pack)
                 try FileManager.default.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
                 try FileManager.default.linkItem(at: source.appendingPathComponent(file.name), to: target)
             }
         }
+        return (models, store)
     }
 
     deinit { try? FileManager.default.removeItem(at: models) }
