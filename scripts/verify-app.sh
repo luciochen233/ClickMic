@@ -15,8 +15,9 @@ architecture="$(lipo -archs "$BINARY")"
 # Qwen3-ASR is too slow on Intel Macs.
 engines=(tinyasr)
 [[ "$architecture" != arm64 ]] || engines=(qwen3-asr tinyasr)
-helpers=("$APP/Contents/Helpers/clickmic-"$^engines)
-[[ "$(ls -A "$APP/Contents/Helpers")" == "${(F)helpers:t}" ]] || fail "Helpers must hold ${helpers:t} and nothing else"
+names=(clickmic-$^engines)
+helpers=("$APP/Contents/Helpers/"$^names)
+[[ "$(ls -A "$APP/Contents/Helpers")" == "${(F)names}" ]] || fail "Helpers must hold $names and nothing else"
 for helper in $helpers; do [[ -x "$helper" ]] || fail "${helper:t} is no program"; done
 plutil -lint -s "$PLIST"
 [[ "$(value CFBundleIdentifier)" == com.luciochen.clickmic ]] || fail "unexpected app ID"
