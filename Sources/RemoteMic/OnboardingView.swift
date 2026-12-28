@@ -2382,6 +2382,7 @@ struct OnboardingView: View {
 
             Label {
                 Text(verbatim: localization.text("onboarding.complete.no_remote.add_remote"))
+                    .fixedSize(horizontal: false, vertical: true)
             } icon: {
                 Image(systemName: "appletvremote.gen4")
             }
@@ -2936,9 +2937,7 @@ struct OnboardingView: View {
             return false
         case .builtIn:
             return hasLanguage && accessibilityGranted
-        case .other:
-            return usesNoRemote || proposedPairingPlan != nil
-        case .vokie:
+        case .other, .vokie:
             return usesNoRemote || proposedPairingPlan != nil
         case .typeless:
             return voiceToolAvailability[settings.onboardingVoiceTool] == .available &&
@@ -4194,12 +4193,22 @@ struct OnboardingView: View {
     }
 
     private var voiceTypingDiagnostic: VoiceTypingDiagnostic {
-        VoiceTypingDiagnostic(
+        let problem: String
+        switch model.builtInVoiceTyping.problem {
+        case nil: problem = "none"
+        case .noLanguage: problem = "no_language"
+        case .copiedInstead: problem = "copied_instead"
+        case .secureField: problem = "secure_field"
+        // Its own words can name folders of this Mac.
+        case .engine(.failed): problem = "engine_failed"
+        case let .engine(error): problem = BuiltInVoiceTyping.name(error)
+        }
+        return VoiceTypingDiagnostic(
             engine: voiceTypingLibrary?.engine.id.rawValue ?? "none",
             mode: settings.voiceTyping.mode.rawValue,
             installedLanguages: installedLanguages.map(\.rawValue).sorted(),
             chosenLanguages: settings.voiceTyping.languages.map(\.rawValue),
-            problem: builtInFailure(model.builtInVoiceTyping.problem)?.observedFailure ?? "none"
+            problem: problem
         )
     }
 
