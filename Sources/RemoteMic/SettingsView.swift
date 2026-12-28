@@ -1368,8 +1368,8 @@ struct SettingsView: View {
     }
 
     private var outputDeviceHasProblem: Bool {
-        let status = model.audioStatus.key
         guard model.needsVirtualMicrophone else { return false }
+        let status = model.audioStatus.key
         return status == "audio.output.none_selected" || status.contains("failed") || status.contains("unavailable")
     }
 
@@ -1598,7 +1598,7 @@ struct SettingsView: View {
                 .labelsHidden()
                 .frame(width: 214)
             }
-            Divider()
+            if model.needsVirtualMicrophone || !settings.isUsedWithoutRemote { Divider() }
             if model.needsVirtualMicrophone {
                 VStack(alignment: .leading, spacing: 6) {
                     OutputVolumeSlider(settings: settings, model: model)

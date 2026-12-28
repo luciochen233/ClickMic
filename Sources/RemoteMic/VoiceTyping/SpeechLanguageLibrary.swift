@@ -12,6 +12,8 @@ final class SpeechLanguageLibrary: ObservableObject {
     /// Called after a language was installed or removed, with whether it is there now.
     var onChange: ((SpeechLanguage, Bool) -> Void)?
     private var downloads: [SpeechLanguage: Task<Void, Never>] = [:]
+    /// Goes up with every download that ended and every language that was removed.
+    private var changes = 0
 
     init(engine: any SpeechEngine) {
         self.engine = engine
@@ -41,11 +43,15 @@ final class SpeechLanguageLibrary: ObservableObject {
 
     /// Asks the engine again. Downloads in progress keep their own state.
     func refresh() async {
-        for language in languages {
-            let state = await engine.installer.state(of: language)
-            guard downloads[language] == nil else { continue }
-            if states[language] != state { states[language] = state }
-        }
+        var current: [SpeechLanguage: LanguageInstallState] = [:]
+        var seenChanges: Int
+        repeat {
+            seenChanges = changes
+            for language in languages { current[language] = await engine.installer.state(of: language) }
+        } while seenChanges != changes
+        for language in downloads.keys { current[language] = states[language] }
+        // All at once, so that a list does not fill up row by row.
+        if states != current { states = current }
     }
 
     func install(_ language: SpeechLanguage) {
@@ -81,6 +87,7 @@ final class SpeechLanguageLibrary: ObservableObject {
             } catch {
                 errors[language] = error as? LanguageInstallError ?? .failed(String(describing: type(of: error)))
             }
+            changes += 1
             await refresh()
             for language in affected where !isInstalled(language) { onChange?(language, false) }
         }
@@ -93,6 +100,7 @@ final class SpeechLanguageLibrary: ObservableObject {
 
     private func finishInstall(of language: SpeechLanguage, failure: LanguageInstallError?) async {
         downloads[language] = nil
+        changes += 1
         await refresh()
         if let failure {
             if failure != .cancelled { errors[language] = failure }
