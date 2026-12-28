@@ -2382,6 +2382,7 @@ struct OnboardingView: View {
 
             Label {
                 Text(verbatim: localization.text("onboarding.complete.no_remote.add_remote"))
+                    .fixedSize(horizontal: false, vertical: true)
             } icon: {
                 Image(systemName: "appletvremote.gen4")
             }
