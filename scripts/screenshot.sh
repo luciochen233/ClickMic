@@ -10,6 +10,7 @@
 # The pictures are written to .build/screenshots, and their names are printed.
 # SettingsScreenshotRenderer.swift and OnboardingScreenshotRenderer.swift list more states. Set them as
 # environment variables, for example REMOTE_MIC_SETTINGS_SCREENSHOT_CARD_SCENARIO=offline.
+# REMOTE_MIC_SETTINGS_SCREENSHOT_SCROLL=60 scrolls the page down by 60 points.
 # The remote is shown in 3D if you have the 3D files, see scripts/package-release.sh.
 set -euo pipefail
 

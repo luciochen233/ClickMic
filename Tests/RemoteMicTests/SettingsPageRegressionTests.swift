@@ -961,6 +961,46 @@ struct SettingsPageRegressionTests {
         #expect(!sidebarSource.contains(".ignoresSafeArea(.container, edges: .top)"))
     }
 
+    @MainActor
+    @Test func whatScrollsUnderTheTitleOfAPageCannotBeSeen() throws {
+        let size = NSSize(width: 300, height: 200)
+        let page = NSHostingView(rootView: ScrollView {
+            Color(red: 1, green: 0, blue: 0).frame(maxWidth: .infinity).frame(height: 2_000)
+        }.pageBar { Color.clear.frame(height: LiquidGlass.titleBarHeight) })
+        let window = NSWindow(
+            contentRect: NSRect(origin: .zero, size: size), styleMask: [.borderless], backing: .buffered, defer: false
+        )
+        window.isReleasedWhenClosed = false
+        window.contentView = page
+        page.layoutSubtreeIfNeeded()
+        func scrollView(in view: NSView) -> NSScrollView? {
+            view as? NSScrollView ?? view.subviews.lazy.compactMap(scrollView).first
+        }
+        let scroll = try #require(scrollView(in: page))
+        scroll.contentView.scroll(to: NSPoint(x: 0, y: 300))
+        scroll.reflectScrolledClipView(scroll.contentView)
+        RunLoop.current.run(until: Date().addingTimeInterval(0.1))
+        let picture = try #require(page.bitmapImageRepForCachingDisplay(in: page.bounds))
+        page.cacheDisplay(in: page.bounds, to: picture)
+
+        /// How red the page is, a number of points below its top.
+        func redness(at y: CGFloat) throws -> CGFloat {
+            let scale = CGFloat(picture.pixelsHigh) / size.height
+            let color = try #require(picture.colorAt(x: picture.pixelsWide / 2, y: Int(y * scale))?
+                .usingColorSpace(.deviceRGB))
+            return color.redComponent - color.greenComponent
+        }
+        // The colors of the display change the numbers a little.
+        let uncovered = try redness(at: 120)
+        #expect(uncovered > 0.5)
+        #expect(try redness(at: 10) < 0.02)
+        #expect(try redness(at: 32) < 0.02)
+        // It fades out, without a line.
+        let middle = try redness(at: 45)
+        #expect(middle > uncovered * 0.1 && middle < uncovered * 0.9)
+        #expect(try redness(at: 60) == uncovered)
+    }
+
     @Test func settingsWindowEstablishesItsFullSizeBeforeCentering() throws {
         let root = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()

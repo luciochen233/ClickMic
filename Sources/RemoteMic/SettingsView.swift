@@ -981,33 +981,40 @@ struct SettingsView: View {
         }
     }
 
-    private func settingsPage<Header: View, Content: View>(
-        contentPadding: CGFloat = 22,
-        @ViewBuilder header: () -> Header,
+    /// The title stays, everything else scrolls away under it. A notice stays too, below the title.
+    private func settingsPage<Trailing: View, Notice: View, Content: View>(
+        title: String,
+        subtitle: String,
+        @ViewBuilder trailing: () -> Trailing = { EmptyView() },
+        @ViewBuilder notice: () -> Notice = { EmptyView() },
         @ViewBuilder content: @escaping () -> Content
     ) -> some View {
         ScrollView(.vertical, showsIndicators: false) {
-            content()
-                .padding(contentPadding)
-                .frame(maxWidth: .infinity, alignment: .topLeading)
+            VStack(alignment: .leading, spacing: 16) {
+                Text(subtitle)
+                    .font(.system(size: 13))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                content()
+                    .frame(maxWidth: .infinity, alignment: .topLeading)
+            }
+            .padding([.horizontal, .bottom], 22)
         }
         .pageBar {
-            // 标题 24、副标题 13。
-            header()
-                .padding(.horizontal, 22)
-                .padding(.top, LiquidGlass.pageTop)
-                .padding(.bottom, 8)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            VStack(spacing: 0) {
+                PageHeader(title: title, trailing: trailing)
+                notice()
+                    .padding(.horizontal, 22)
+                    .padding(.bottom, 10)
+            }
         }
     }
 
     private var connectionPage: some View {
-        settingsPage {
-            PageHeader(
-                title: localization.text("connection.page.title"),
-                subtitle: localization.text("connection.page.subtitle")
-            )
-        } content: {
+        settingsPage(
+            title: localization.text("connection.page.title"),
+            subtitle: localization.text("connection.page.subtitle")
+        ) {
             VStack(spacing: 14) {
                 connectionDevicePanel
                 if !settings.isUsedWithoutRemote { devicesPanel }
@@ -1709,12 +1716,10 @@ struct SettingsView: View {
     }
 
     private var voiceInputPage: some View {
-        settingsPage {
-            PageHeader(
-                title: localization.text("voice_input.title"),
-                subtitle: localization.text("voice_input.subtitle")
-            )
-        } content: {
+        settingsPage(
+            title: localization.text("voice_input.title"),
+            subtitle: localization.text("voice_input.subtitle")
+        ) {
             VoiceInputSettingsView(model: model, settings: settings) {
                 selectedSection = .connection
             }
@@ -1926,10 +1931,6 @@ struct SettingsView: View {
             PageHeader(title: localization.text("button_mapping.page.title")) {
                 if isMappingOffNoticeNeeded { mappingOffNotice }
             }
-            .frame(minHeight: 48)
-            .padding(.horizontal, 22)
-            .padding(.top, LiquidGlass.pageTop)
-            .padding(.bottom, 8)
             mappingLayer(selected, canClose: false)
                 .padding([.horizontal, .bottom], LiquidGlass.layerInset)
         }
@@ -1959,11 +1960,6 @@ struct SettingsView: View {
                             .transition(.opacity)
                         }
                     }
-                    // As tall as the headers that have a second line, so that nothing jumps between the pages.
-                    .frame(minHeight: 48)
-                    .padding(.horizontal, 22)
-                    .padding(.top, LiquidGlass.pageTop)
-                    .padding(.bottom, 8)
 
                     VStack(spacing: 6) {
                         RemoteModelView(
@@ -3742,15 +3738,13 @@ struct SettingsView: View {
 
     private var applicationsPage: some View {
         ScrollViewReader { proxy in
-            settingsPage {
-                PageHeader(
-                    title: localization.text("settings.section.applications"),
-                    subtitle: localization.text("custom_application.page.subtitle")
-                ) {
-                    if !settings.customApplicationProfiles.isEmpty {
-                        addApplicationButton(.standard) { id in
-                            withAnimation(applicationAnimation) { proxy.scrollTo(id, anchor: .top) }
-                        }
+            settingsPage(
+                title: localization.text("settings.section.applications"),
+                subtitle: localization.text("custom_application.page.subtitle")
+            ) {
+                if !settings.customApplicationProfiles.isEmpty {
+                    addApplicationButton(.standard) { id in
+                        withAnimation(applicationAnimation) { proxy.scrollTo(id, anchor: .top) }
                     }
                 }
             } content: {
@@ -4691,12 +4685,10 @@ struct SettingsView: View {
     }
 
     private var statisticsPage: some View {
-        settingsPage {
-            PageHeader(
-                title: localization.text("statistics.page.title"),
-                subtitle: localization.text("statistics.page.subtitle")
-            )
-        } content: {
+        settingsPage(
+            title: localization.text("statistics.page.title"),
+            subtitle: localization.text("statistics.page.subtitle")
+        ) {
             VStack(spacing: 14) {
                 statisticsSummaryGrid
                 statisticsCalendarPanel
@@ -4969,22 +4961,20 @@ struct SettingsView: View {
 
     private var transcriptHistoryPage: some View {
         let isOn = settings.localTranscriptHistoryEnabled
-        return settingsPage {
-            PageHeader(
-                title: localization.text("statistics.transcripts.title"),
-                subtitle: localization.text(isOn
-                    ? "statistics.transcripts.privacy"
-                    : "statistics.transcripts.subtitle")
-            ) {
-                if isOn {
-                    Toggle(
-                        "statistics.transcripts.enable",
-                        isOn: $settings.localTranscriptHistoryEnabled
-                    )
-                    .toggleStyle(.switch)
-                    .font(.system(size: 13, weight: .medium))
-                    .fixedSize()
-                }
+        return settingsPage(
+            title: localization.text("statistics.transcripts.title"),
+            subtitle: localization.text(isOn
+                ? "statistics.transcripts.privacy"
+                : "statistics.transcripts.subtitle")
+        ) {
+            if isOn {
+                Toggle(
+                    "statistics.transcripts.enable",
+                    isOn: $settings.localTranscriptHistoryEnabled
+                )
+                .toggleStyle(.switch)
+                .font(.system(size: 13, weight: .medium))
+                .fixedSize()
             }
         } content: {
             TranscriptHistorySection(model: model, settings: settings)
@@ -4992,20 +4982,18 @@ struct SettingsView: View {
     }
 
     private var aboutPage: some View {
-        settingsPage {
-            VStack(alignment: .leading, spacing: 10) {
-                PageHeader(
-                    title: localization.text("settings.page.title"),
-                    subtitle: localization.text("settings.page.subtitle")
+        settingsPage(
+            title: localization.text("settings.page.title"),
+            subtitle: localization.text("settings.page.subtitle")
+        ) {
+            EmptyView()
+        } notice: {
+            // An import can start from a dropped file or from Finder, so its result does not scroll away.
+            if let configurationStatus {
+                NoticeInline(
+                    tier: configurationStatus.tier,
+                    title: configurationStatus.message.text(using: localization)
                 )
-                // An import can start from a dropped file or from Finder, so its result
-                // stays above the scrolling part of the page.
-                if let configurationStatus {
-                    NoticeInline(
-                        tier: configurationStatus.tier,
-                        title: configurationStatus.message.text(using: localization)
-                    )
-                }
             }
         } content: {
             VStack(spacing: 14) {
@@ -5798,13 +5786,23 @@ enum UsageStatisticsPresentation {
     }
 }
 
-private final class WindowDragNSView: NSView {
+/// Does what a title bar does.
+final class WindowDragNSView: NSView {
     override func mouseDown(with event: NSEvent) {
-        window?.performDrag(with: event)
+        guard event.clickCount == 2 else {
+            window?.performDrag(with: event)
+            return
+        }
+        // Chosen in System Settings under Desktop & Dock.
+        switch UserDefaults.standard.string(forKey: "AppleActionOnDoubleClick") {
+        case "None": break
+        case "Minimize": window?.performMiniaturize(nil)
+        default: window?.performZoom(nil)
+        }
     }
 }
 
-private struct WindowDragArea: NSViewRepresentable {
+struct WindowDragArea: NSViewRepresentable {
     func makeNSView(context: Context) -> WindowDragNSView {
         WindowDragNSView()
     }

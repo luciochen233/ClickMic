@@ -84,7 +84,12 @@ enum SettingsScreenshotRenderer {
             "REMOTE_MIC_SETTINGS_SCREENSHOT_REMOTE_CARDS"
         ] == "1"
         let onlySection = ProcessInfo.processInfo.environment["REMOTE_MIC_SETTINGS_SCREENSHOT_SECTION"]
-        let interactive = ProcessInfo.processInfo.environment["REMOTE_MIC_SETTINGS_SCREENSHOT_INTERACTIVE"] == "1"
+        // "behind" opens the window behind all others and leaves the focus where it is, for `screencapture -l`.
+        let interactiveMode = ProcessInfo.processInfo.environment["REMOTE_MIC_SETTINGS_SCREENSHOT_INTERACTIVE"]
+        let staysBehind = interactiveMode == "behind"
+        let interactive = interactiveMode == "1" || staysBehind
+        let scrollDistance = ProcessInfo.processInfo.environment["REMOTE_MIC_SETTINGS_SCREENSHOT_SCROLL"]
+            .flatMap(Double.init).map { CGFloat($0) }
         let showsConfigurationDropTarget = ProcessInfo.processInfo.environment[
             "REMOTE_MIC_SETTINGS_SCREENSHOT_DROP_TARGET"
         ] == "1"
@@ -462,13 +467,13 @@ enum SettingsScreenshotRenderer {
         NSApp.appearance = appearance
         defer { NSApp.appearance = previousAppearance }
         if interactive {
-            NSApp.setActivationPolicy(.regular)
+            NSApp.setActivationPolicy(staysBehind ? .prohibited : .regular)
             NSApp.finishLaunching()
         }
 
         // Interactive review uses the production view, navigation and window geometry,
         // with the same isolated fixture settings as the offscreen renderer.
-        if ProcessInfo.processInfo.environment["REMOTE_MIC_SETTINGS_SCREENSHOT_INTERACTIVE"] == "1" {
+        if interactive {
             RemoteModelStill.isPreferred = false
             let section = sections.first { $0.rawValue == onlySection } ?? onlySection.map { SettingsSection(rawValue: $0) } ?? .mapping
             let controller = NSHostingController(rootView: SettingsView(
@@ -493,9 +498,7 @@ enum SettingsScreenshotRenderer {
                 styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
                 backing: .buffered, defer: false)
             window.title = "ClickMic — Settings Review"
-            window.titleVisibility = .hidden
-            window.titlebarAppearsTransparent = true
-            window.titlebarSeparatorStyle = .none
+            window.useFloatingLayers()
             window.isMovableByWindowBackground = false
             window.hidesOnDeactivate = false
             window.isReleasedWhenClosed = false
@@ -503,9 +506,15 @@ enum SettingsScreenshotRenderer {
             window.contentViewController = controller
             window.setContentSize(size)
             window.center()
-            NSApp.setActivationPolicy(.regular)
-            window.makeKeyAndOrderFront(nil)
-            NSApp.activate(ignoringOtherApps: true)
+            if staysBehind {
+                window.orderBack(nil)
+            } else {
+                window.makeKeyAndOrderFront(nil)
+                NSApp.activate(ignoringOtherApps: true)
+            }
+            if let scrollDistance {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { scrollContent(by: scrollDistance, in: window) }
+            }
             showNoticeFixtureIfNeeded(noticeFixture, section: section, localization: localization)
             if ProcessInfo.processInfo.environment[
                 "REMOTE_MIC_SETTINGS_SCREENSHOT_SCROLL_BOTTOM"
@@ -578,6 +587,10 @@ enum SettingsScreenshotRenderer {
                 "REMOTE_MIC_SETTINGS_SCREENSHOT_SCROLL_BOTTOM"
             ] == "1" {
                 scrollContentToBottom(in: window)
+                RunLoop.current.run(until: Date().addingTimeInterval(0.1))
+            }
+            if let scrollDistance {
+                scrollContent(by: scrollDistance, in: window)
                 RunLoop.current.run(until: Date().addingTimeInterval(0.1))
             }
             window.contentView?.layoutSubtreeIfNeeded()
@@ -775,14 +788,20 @@ enum SettingsScreenshotRenderer {
     }
 
     private static func scrollContentToBottom(in window: NSWindow) {
+        scrollContent(by: .infinity, in: window)
+    }
+
+    /// Scrolls the page by a number of points, at most to its end.
+    private static func scrollContent(by distance: CGFloat, in window: NSWindow) {
         guard let contentView = window.contentView else { return }
         let scrollViews = descendants(of: contentView).compactMap { $0 as? NSScrollView }
         guard let scrollView = scrollViews.max(by: { $0.frame.width < $1.frame.width }),
               let documentView = scrollView.documentView
         else { return }
-        let maximumY = max(0, documentView.frame.height - scrollView.contentView.bounds.height)
-        scrollView.contentView.scroll(to: NSPoint(x: 0, y: maximumY))
-        scrollView.reflectScrolledClipView(scrollView.contentView)
+        let clipView = scrollView.contentView
+        let maximumY = max(0, documentView.frame.height - clipView.bounds.height)
+        clipView.scroll(to: NSPoint(x: 0, y: min(maximumY, clipView.bounds.minY + distance)))
+        scrollView.reflectScrolledClipView(clipView)
     }
 
     private static func descendants(of view: NSView) -> [NSView] {

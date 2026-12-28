@@ -7,10 +7,10 @@ enum LiquidGlass {
     static let layerRadius: CGFloat = 18
     /// The gap between a floating layer and the edge of the window.
     static let layerInset: CGFloat = 8
-    /// Pages start at the top of the window. Their titles are next to the window's buttons, not below them.
+    /// The setup guide starts at the top of the window, next to the window's buttons, not below them.
     static let pageTop: CGFloat = 32
     /// As high as `useFloatingLayers` makes it. The sidebar keeps this space free for the window's buttons,
-    /// also in full screen, where there is no title bar.
+    /// and the pages have their titles in it. It is the same in full screen, where there is no title bar.
     static let titleBarHeight: CGFloat = 52
     /// The smallest window is 760 high, title bar included.
     static let minimumContentSize = CGSize(width: 980, height: 760 - titleBarHeight)
@@ -84,18 +84,27 @@ extension View {
         }
     }
 
-    /// Keeps the title of a page in place while the page scrolls away under it.
-    @ViewBuilder
+    /// Keeps the title of a page in place. What scrolls away under it fades out, as in Apple's apps.
+    ///
+    /// macOS 26 has `scrollEdgeEffectStyle` for this. But SwiftPM marks an app as built with the SDK of the oldest
+    /// macOS it runs on, and macOS then leaves the effect out without a warning. This one is the same everywhere.
     func pageBar<Bar: View>(@ViewBuilder _ bar: () -> Bar) -> some View {
-        if #available(macOS 26.0, *), !LiquidGlass.isDrawingPictures {
-            scrollEdgeEffectStyle(.soft, for: .top)
-                .safeAreaBar(edge: .top, spacing: 0, content: bar)
+        safeAreaInset(edge: .top, spacing: 0) {
+            bar()
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background { SoftScrollEdge() }
+                // Moves the window, and keeps clicks away from what is under the bar.
+                .background { WindowDragArea().accessibilityHidden(true) }
+        }
+        .withoutSystemScrollEdge()
+    }
+
+    @ViewBuilder
+    private func withoutSystemScrollEdge() -> some View {
+        if #available(macOS 26.0, *) {
+            scrollEdgeEffectHidden(true, for: .top)
         } else {
-            VStack(spacing: 0) {
-                bar()
-                Divider()
-                self
-            }
+            self
         }
     }
 
@@ -109,6 +118,27 @@ extension View {
                 LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: length)
             }
         }
+    }
+}
+
+/// Hides what is behind the title. At the lower end it fades out, so that there is no line.
+private struct SoftScrollEdge: View {
+    private static let color = Color(nsColor: .controlBackgroundColor)
+    /// Starts slowly and ends slowly.
+    private static let fade: [(opacity: Double, location: CGFloat)] = [(1, 0), (0.86, 0.25), (0.5, 0.55), (0.16, 0.8), (0, 1)]
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Self.color
+            LinearGradient(
+                stops: Self.fade.map { .init(color: Self.color.opacity($0.opacity), location: $0.location) },
+                startPoint: .top, endPoint: .bottom
+            )
+            // Starts below the letters of the title.
+            .frame(height: 17)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }
 

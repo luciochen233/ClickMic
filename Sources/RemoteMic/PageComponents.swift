@@ -1,41 +1,24 @@
 import SwiftUI
 
-/// The title at the top of a settings page: a name, one short line about the page,
-/// and at most a few controls that apply to the whole page.
+/// The name of a settings page and at most a few controls that apply to the whole page.
+/// It is as high as the title bar, so that the name is in line with the window's buttons.
 struct PageHeader<Trailing: View>: View {
     let title: String
-    var subtitle: String?
     @ViewBuilder let trailing: Trailing
 
-    init(title: String, subtitle: String? = nil, @ViewBuilder trailing: () -> Trailing) {
-        self.title = title
-        self.subtitle = subtitle
-        self.trailing = trailing()
-    }
-
     var body: some View {
-        HStack(alignment: .center, spacing: 16) {
-            VStack(alignment: .leading, spacing: 3) {
-                Text(title)
-                    // 设置窗口页头标题的唯一字号。
-                    .font(.system(size: 24, weight: .semibold))
-                    .accessibilityAddTraits(.isHeader)
-                if let subtitle {
-                    Text(subtitle)
-                        .font(.system(size: 13))
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+        HStack(spacing: 16) {
+            Text(title)
+                // The only size for the title of a page. The floating layers have the same.
+                .font(.system(size: 18, weight: .semibold))
+                .lineLimit(1)
+                .accessibilityAddTraits(.isHeader)
+                .allowsHitTesting(false)
+                .frame(maxWidth: .infinity, alignment: .leading)
             trailing
         }
-    }
-}
-
-extension PageHeader where Trailing == EmptyView {
-    init(title: String, subtitle: String? = nil) {
-        self.init(title: title, subtitle: subtitle) { EmptyView() }
+        .padding(.horizontal, 22)
+        .frame(height: LiquidGlass.titleBarHeight)
     }
 }
 
