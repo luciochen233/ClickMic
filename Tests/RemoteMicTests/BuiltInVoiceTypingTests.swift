@@ -140,6 +140,26 @@ struct BuiltInVoiceTypingTests {
         try await stage.wait { changes == ["en true", "en false"] }
     }
 
+    @Test func theModelSwitchesAnInstalledLanguageOnAndARemovedOneOff() async throws {
+        let engine = FakeEngine(texts: [], installed: [])
+        let defaults = try #require(TestUserDefaults(suiteName: "BuiltInVoiceTypingTests.\(UUID().uuidString)"))
+        let settings = AppSettings(defaults: defaults)
+        settings.voiceInputTool = .builtIn
+        settings.setOnboardingPreferredGesture(.toggle)
+        let model = BridgeAppModel(settings: settings)
+        model.makeSpeechEngines = { [engine] }
+        #expect(model.usesBuiltInVoiceTyping)
+        #expect(model.macMicrophoneVoiceGesture == .hold)
+        let library = try #require(model.builtInVoiceTyping.library)
+        let stage = Stage(engine: engine)
+        await library.refresh()
+        library.install(.english)
+        try await stage.wait { settings.voiceTyping.languages == [.english] }
+        #expect(model.builtInVoiceTyping.readyLanguages == [.english])
+        library.remove(.english)
+        try await stage.wait { settings.voiceTyping.languages.isEmpty }
+    }
+
     @Test func aFailedDownloadSaysWhyAndCanBeRepeated() async throws {
         let engine = FakeEngine(texts: [], installed: [])
         engine.installError = .offline

@@ -2146,6 +2146,8 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
     }
 
     var macMicrophoneVoiceGesture: VoiceGestureMode {
+        // The choice below belongs to another app.
+        if usesBuiltInVoiceTyping { return .hold }
         if let binding = settings.verifiedVoiceToolBinding,
            binding.tool == settings.onboardingVoiceTool, binding.shortcut == settings.voiceKeyMode {
             return binding.gestureMode
