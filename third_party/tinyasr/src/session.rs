@@ -373,7 +373,7 @@ impl<'m> Session<'m> {
         }
         let (x, map) = {
             let (fr, v) = self.frames(a, b);
-            compress(fr, v, a)
+            compress(fr, v, a, self.m.asr.langs[self.lang].pause)
         };
         self.dec_len = map.len() as i64 * FR;
         if map.is_empty() {
@@ -655,8 +655,9 @@ impl<'m> Session<'m> {
 
 /// What a full pass sees of frames starting at frame `a`: silence before the first speech cut to 1 s, pauses over
 /// 1.6 s to 0.8 + 0.8 s (Silero can mark speech ~0.5 s late; ~2 s of leading silence made the model write nothing for a
-/// whole sentence), and 0.8 s of silence after. Returns the audio and the original frame of each kept frame.
-pub(crate) fn compress(fr: &[f32], v: &[bool], a: i64) -> (Vec<f32>, Vec<i64>) {
+/// whole sentence), and 0.8 s of silence after. `pause`: the language's own frames to keep at both ends of a pause
+/// ([`crate::model::LangInfo`]). Returns the audio and the original frame of each kept frame.
+pub(crate) fn compress(fr: &[f32], v: &[bool], a: i64, (after, before): (usize, usize)) -> (Vec<f32>, Vec<i64>) {
     let n = fr.len() / FR as usize;
     let voiced = |i: usize| v.get(i).copied().unwrap_or(false);
     let first = (0..n).find(|&i| voiced(i));
@@ -674,7 +675,7 @@ pub(crate) fn compress(fr: &[f32], v: &[bool], a: i64) -> (Vec<f32>, Vec<i64>) {
         }
         let lead = first.is_none_or(|f| i < f);
         for k in i..j {
-            let ok = if lead { j - k <= 25 } else { j - i <= 40 || k - i < 20 || j - k <= 20 };
+            let ok = if lead { j - k <= 25 } else { j - i <= after + before || k - i < after || j - k <= before };
             if ok || (j == n && k - i < 20) {
                 keep.push(k);
             }

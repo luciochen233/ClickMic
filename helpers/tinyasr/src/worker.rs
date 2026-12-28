@@ -216,7 +216,7 @@ impl<'a, Output: Write> Worker<'a, Output> {
         for words in transcription {
             append(&mut text, &words);
         }
-        let ends_sentence = ends_sentence(&text);
+        let ends_sentence = if models.has_end_of_turn() { ends_sentence(&text) } else { None };
         Ok(vec![("text", text.into()), ("endsSentence", ends_sentence.into())])
     }
 

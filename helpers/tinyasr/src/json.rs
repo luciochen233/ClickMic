@@ -41,10 +41,6 @@ impl Json {
     pub fn whole_number(&self) -> Option<u64> {
         if let Json::Number(number) = self { number.parse().ok() } else { None }
     }
-
-    pub fn list(&self) -> Option<&[Json]> {
-        if let Json::List(items) = self { Some(items) } else { None }
-    }
 }
 
 impl From<bool> for Json {
@@ -325,7 +321,7 @@ mod tests {
         assert_eq!(json.get("op").and_then(Json::text), Some("load"));
         assert_eq!(json.get("id").and_then(Json::whole_number), Some(12));
         assert_eq!(json.get("files").and_then(|f| f.get("asr")).and_then(Json::text), Some("/a b/zh.tzf"));
-        assert_eq!(json.get("hotWords").and_then(Json::list).map(<[Json]>::len), Some(2));
+        assert_eq!(json.get("hotWords"), Some(&Json::List(vec!["ClickMic".into(), "x".into()])));
         assert_eq!(json.get("no"), Some(&Json::Null));
         assert_eq!(json.get("yes"), Some(&Json::Bool(true)));
         assert_eq!(json.get("missing"), None);

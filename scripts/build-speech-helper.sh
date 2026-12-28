@@ -22,13 +22,14 @@ if rustc="$(rustup which rustc 2>/dev/null)" && cargo="$(rustup which cargo 2>/d
 else
   rustc="$(command -v rustc)" && cargo="$(command -v cargo)" || fail "install it from https://rustup.rs"
 fi
-version="$("$rustc" --version | awk '{ print $2 }')"
+version="$("$rustc" --version 2>/dev/null | awk '{ print $2 }')" || fail "set it up with: rustup default stable"
 autoload -Uz is-at-least
 is-at-least 1.88 "${version%%-*}" || fail "version 1.88 or later. This is $version, update it with: rustup update"
 [[ -d "$("$rustc" --print target-libdir --target "$target")" ]] || fail "run this once: rustup target add $target"
 
 # The prefix maps keep this Mac's folder names out of the program. The last one that fits counts.
-flags=("--remap-path-prefix=$HOME=home" "--remap-path-prefix=$ROOT=.")
+# TinyASR has a field that only its C interface reads.
+flags=("--remap-path-prefix=$HOME=home" "--remap-path-prefix=$ROOT=." -Adead_code)
 build="$ROOT/.build/speech-helper"
 # Apple's strip does it below. The one that comes with Rust does not run in every installation.
 RUSTC="$rustc" MACOSX_DEPLOYMENT_TARGET="$minimum" CARGO_ENCODED_RUSTFLAGS="${(pj:\x1f:)flags}" \

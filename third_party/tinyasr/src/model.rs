@@ -1371,6 +1371,8 @@ pub struct LangInfo {
     pub ends: String,
     /// Trailing marks dropped before an added full stop besides , ; : — – - ، ؛ ("lang.K.trim", Chinese ，、；：).
     pub trim: String,
+    /// Frames of silence a re-decode hears at the start and at the end of a pause; what is between them is cut out.
+    pub pause: (usize, usize),
 }
 
 /// How a word is cut into timed units for the output.
@@ -1387,7 +1389,7 @@ pub enum Units {
 impl LangInfo {
     pub(crate) fn new(code: &str) -> LangInfo {
         LangInfo { code: code.into(), code0: crate::compat::cat2(code, "\0"), full_stop: '.', quotes: None, own: String::new(), units: Units::Word,
-                   ends: String::new(), trim: String::new() }
+                   ends: String::new(), trim: String::new(), pause: (20, 20) }
     }
 }
 
@@ -1445,9 +1447,11 @@ fn file_langs(w: &Tensors, n: usize) -> R<Vec<LangInfo>> {
             }
             l.ends = w.text.get(&crate::compat::cat_idx("lang.", k, ".ends")).cloned().unwrap_or_default();
             l.trim = w.text.get(&crate::compat::cat_idx("lang.", k, ".trim")).cloned().unwrap_or_default();
-            // the Japanese file (ja, ja-Hira, ja-Kana) names no marks, but its model writes them
+            // the Japanese file (ja, ja-Hira, ja-Kana) names no marks, but its model writes them. It often writes
+            // nothing more after a pause of 0.6 s or longer
             if (code == "ja" || code.starts_with("ja-")) && l.ends.is_empty() {
                 (l.full_stop, l.ends, l.trim) = ('。', "。？！".into(), "、".into());
+                l.pause = (6, 10);
             }
             Ok(l)
         })
