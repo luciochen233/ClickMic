@@ -62,11 +62,13 @@ final class ScreenshotSpeechEngine: SpeechEngine, SpeechLanguageInstaller, @unch
 
     func state(of language: SpeechLanguage) async -> LanguageInstallState {
         guard features.languages.contains(language) else { return .unsupported }
-        let bytes = TinyASRCatalog.pack(for: language).map { $0.downloadBytes + TinyASRCatalog.common.downloadBytes }
+        let bytes = features.recognizesEveryLanguage ? Qwen3ASRCatalog.pack.downloadBytes
+            : TinyASRCatalog.pack(for: language).map { $0.downloadBytes + TinyASRCatalog.common.downloadBytes }
         return lock.withLock { installed.contains(language) } ? .installed(bytes: bytes) : .notInstalled(downloadBytes: bytes)
     }
 
     func languagesSharingDownload(with language: SpeechLanguage) -> [SpeechLanguage] {
+        if features.recognizesEveryLanguage { return features.languages.filter { $0 != language } }
         guard let pack = TinyASRCatalog.pack(for: language) else { return [] }
         return features.languages.filter { $0 != language && TinyASRCatalog.pack(for: $0) == pack }
     }

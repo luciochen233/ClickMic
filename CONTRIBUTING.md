@@ -82,7 +82,7 @@ Report only what you ran. If a check failed or you skipped it, say so and paste 
 `check.sh` tests these for you:
 
 - **Texts:** no text on screen is written in the code. It has a key in `Resources/en.lproj`, a comment that says where it is used, and a translation in every language. The words come from `Translations/glossary.json`. The app is called ClickMic, and 巧麦 in Simplified Chinese.
-- **One way online:** only `Packages/VoiceTyping/Sources/VoiceTyping/Models/ModelDownload.swift` uses the network, and only after a person has added a language. The addresses are in `TinyASRCatalog.swift` and `Qwen3ASREngine.swift`. The languages of Apple Speech are downloaded by macOS.
+- **One way online:** only `Packages/VoiceTyping/Sources/VoiceTyping/Models/ModelDownload.swift` uses the network, and only after a person has added a language. The addresses are in `TinyASRCatalog.swift` and `Qwen3ASRCatalog.swift`. The languages of Apple Speech are downloaded by macOS.
 - **No outside packages,** for Swift and for Rust.
 - **Clean repository:** no 3D remotes, speech models, signing files, secrets, built apps or folder names from your own Mac.
 - **Credit:** SayAll by HD838A stays named in both READMEs and in `COPYRIGHT.md`.

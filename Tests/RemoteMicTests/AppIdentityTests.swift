@@ -133,17 +133,20 @@ struct AppIdentityTests {
             #expect(Self.firstMatch(of: pattern, in: example as NSString) != nil, "\(pattern) finds nothing")
         }
         let anyPattern = Self.networkPatterns.map(\.pattern).joined(separator: "|")
+        // In plain C there is no class `Stream`, but the word is in comments.
+        let anyCPattern = Self.networkPatterns.map(\.pattern).filter { !$0.contains("Output)?Stream") }.joined(separator: "|")
         let anyRustPattern = Self.rustNetworkPatterns.map(\.pattern).joined(separator: "|")
         for source in try Self.appSources() where Self.path(of: source) != Self.onlineFile {
-            let pattern = source.pathExtension == "rs" ? anyRustPattern : anyPattern
+            let pattern = ["rs": anyRustPattern, "c": anyCPattern][source.pathExtension] ?? anyPattern
             let match = try Self.firstMatch(of: pattern, in: Self.text(of: source))
             #expect(match == nil, "\(source.lastPathComponent) uses \(match ?? "")")
         }
     }
 
-    /// The addresses of the speech models are in one file, and each belongs to one of three servers.
+    /// The addresses of the speech models are in the lists of the engines, and each belongs to one of three servers.
     @Test func voiceTypingOnlyKnowsTheAddressesOfItsModels() throws {
-        let catalog = "Packages/VoiceTyping/Sources/VoiceTyping/Engines/TinyASR/TinyASRCatalog.swift"
+        let engines = "Packages/VoiceTyping/Sources/VoiceTyping/Engines/"
+        let catalogs = ["TinyASR/TinyASRCatalog.swift", "Qwen3ASR/Qwen3ASRCatalog.swift"].map { engines + $0 }
         let servers = ["https://github.com/", "https://raw.githubusercontent.com/", "https://huggingface.co/"]
         let address = #"\b[A-Za-z][A-Za-z0-9+.-]*://[^\s"]*"#
         for source in try Self.appSources() where Self.path(of: source).hasPrefix("Packages/") {
@@ -151,7 +154,7 @@ struct AppIdentityTests {
             let found = try NSRegularExpression(pattern: address)
                 .matches(in: text as String, range: NSRange(location: 0, length: text.length))
                 .map { text.substring(with: $0.range) }
-            if Self.path(of: source) == catalog {
+            if catalogs.contains(Self.path(of: source)) {
                 #expect(!found.isEmpty)
                 #expect(found.allSatisfy { address in servers.contains { address.hasPrefix($0) } }, "\(found)")
             } else {

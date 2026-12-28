@@ -355,7 +355,7 @@ enum SettingsScreenshotRenderer {
             recordingAssetStore: recordingStore
         )
         if let languageScenario {
-            // The recognizers of this build with their own abilities. "apple-speech" chooses that one.
+            // All recognizers with their own abilities. "apple-speech" and "qwen3-asr" choose one of them.
             model.makeSpeechEngines = {
                 SpeechEngines.all().map { ScreenshotSpeechEngine(languageScenario, id: $0.id, features: $0.features) }
             }

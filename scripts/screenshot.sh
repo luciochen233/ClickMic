@@ -6,7 +6,7 @@
 #   scripts/screenshot.sh setup de                 every page of the setup guide
 #
 # Pages: buttons button voice apps connection history settings statistics setup
-# ClickMic's own voice typing: voice-empty voice-downloading voice-ready voice-error voice-recording voice-apple
+# ClickMic's own voice typing: voice-empty voice-downloading voice-ready voice-error voice-recording voice-apple voice-qwen
 # The pictures are written to .build/screenshots, and their names are printed.
 # SettingsScreenshotRenderer.swift and OnboardingScreenshotRenderer.swift list more states. Set them as
 # environment variables, for example REMOTE_MIC_SETTINGS_SCREENSHOT_CARD_SCENARIO=offline.
@@ -28,6 +28,7 @@ case "$page" in
   voice-downloading) section=voiceInput extra=(${S}_LANGUAGES=downloading) ;;
   voice-ready) section=voiceInput extra=(${S}_LANGUAGES=installed ${S}_WORDS=1) ;;
   voice-error) section=voiceInput extra=(${S}_LANGUAGES=error) ;;
+  voice-qwen) section=voiceInput extra=(${S}_LANGUAGES=installed ${S}_WORDS=1 ${S}_ENGINE=qwen3-asr) ;;
   voice-apple) section=voiceInput extra=(${S}_LANGUAGES=installed ${S}_WORDS=1 ${S}_ENGINE=apple-speech) ;;
   voice-recording) section=voiceInput extra=(${S}_LANGUAGES=installed ${S}_RECOGNITION_MODE=recording ${S}_WORDS=1) ;;
   apps) section=applications extra=(${S}_APPLICATIONS_FIXTURE=1) ;;
