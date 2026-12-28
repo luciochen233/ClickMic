@@ -108,6 +108,25 @@ struct BuiltInVoiceTypingTests {
         #expect(stage.problems == [.copiedInstead])
     }
 
+    @Test(arguments: [("com.example.notes", true), ("com.example.chat", false)])
+    func aLateTextOnlyGoesIntoTheAppItWasSpokenFor(front: String, isInserted: Bool) async throws {
+        let stage = Stage(engine: FakeEngine { _ in ("Hello.", .milliseconds(200)) }, latestInsertion: 0.1)
+        await stage.typing.refresh()
+        stage.speak()
+        stage.frontmostApplication = front
+        try await stage.wait { !stage.history.isEmpty }
+        #expect(stage.inserted == (isInserted ? ["Hello."] : []))
+        #expect(stage.copied == (isInserted ? [] : ["Hello."]))
+    }
+
+    @Test func aTextThatComesAtOnceFollowsThePerson() async throws {
+        let stage = Stage(engine: FakeEngine(texts: ["Hello."]))
+        await stage.typing.refresh()
+        stage.speak()
+        stage.frontmostApplication = "com.example.chat"
+        try await stage.wait { stage.inserted == ["Hello."] }
+    }
+
     /// Otherwise the setup guide ends the second try.
     @Test func nothingHeardDoesNotBelongToTheNextPress() async throws {
         let stage = Stage(engine: FakeEngine { audio in
@@ -316,6 +335,7 @@ private final class Stage {
     static let sound = (0..<16_000).map { Int16(sin(Double($0) * 0.2) * 12_000) }
 
     var preferences = VoiceTypingPreferences()
+    var frontmostApplication: String? = "com.example.notes"
     private(set) var typing: BuiltInVoiceTyping!
     private(set) var inserted: [String] = []
     private(set) var copied: [String] = []
@@ -329,7 +349,7 @@ private final class Stage {
 
     init(
         engine: FakeEngine, other: FakeEngine? = nil, insertion: TextInserter.Outcome = .inserted,
-        idleTime: Duration = .seconds(600), showsPreview: Bool = true
+        idleTime: Duration = .seconds(600), latestInsertion: TimeInterval = 60, showsPreview: Bool = true
     ) {
         preferences.mode = .recording
         preferences.languages = [.english]
@@ -342,6 +362,7 @@ private final class Stage {
                 announceEnd: { [weak self] in if $0.phase == .finished { self?.announcements += 1 } },
                 dismissPreview: { [weak self] in self?.dismissals += 1 },
                 showProblem: { [weak self] in self?.problems.append($0) },
+                frontmostApplication: { [weak self] in self?.frontmostApplication },
                 insert: { [weak self] text, completion in
                     if insertion == .inserted { self?.inserted.append(text) }
                     completion(insertion)
@@ -352,13 +373,15 @@ private final class Stage {
                 },
                 cleanUp: { [weak self] in self?.cleanUps += 1 }
             ),
-            idleTime: idleTime
+            idleTime: idleTime, latestInsertion: latestInsertion
         )
         typing.onText = { [weak self] utterance, text, _ in self?.history.append((utterance.sessionID, text)) }
     }
 
     func utterance() -> BuiltInVoiceTyping.Utterance {
-        .init(sessionID: UUID(), startedAt: Date(), source: .unknown, application: nil)
+        .init(
+            sessionID: UUID(), startedAt: Date(), source: .unknown,
+            application: .init(applicationName: "Notes", bundleIdentifier: "com.example.notes"))
     }
 
     @discardableResult

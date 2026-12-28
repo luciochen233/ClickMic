@@ -124,7 +124,7 @@ import Testing
     @Test func theSoundBeginsWithSilence() async throws {
         let setup = try setUp()
         defer { setup.remove() }
-        #expect(try await setup.report(.english).samples == Array(repeating: 0, count: 3_200) + [1])
+        #expect(try await setup.report(.english).samples == Array(repeating: 0, count: 8_000) + [1])
     }
 
     @Test func liveRecognitionWorks() async throws {

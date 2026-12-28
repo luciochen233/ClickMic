@@ -909,6 +909,11 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
         onMain { self.builtInVoiceTyping.wakeUp() }
     }
 
+    /// A language is on its way to this Mac, and this process is the one that downloads it.
+    @MainActor var isDownloadingLanguage: Bool {
+        builtInVoiceTypingWasUsed && builtInVoiceTyping.libraries.contains { $0.downloading != nil }
+    }
+
     @MainActor private(set) lazy var builtInVoiceTyping: BuiltInVoiceTyping = {
         builtInVoiceTypingWasUsed = true
         let voiceTyping = makeBuiltInVoiceTyping()

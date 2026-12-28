@@ -92,7 +92,7 @@ package actor SpeechHelperClient {
         await closing.value?.waitForExit()
     }
 
-    private func timeout(for audio: SpeechAudio) -> TimeInterval { timing.answer + 2 * audio.duration }
+    private func timeout(for audio: SpeechAudio) -> TimeInterval { timing.answer + audio.duration }
 
     // MARK: - Models
 

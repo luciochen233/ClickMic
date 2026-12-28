@@ -220,6 +220,7 @@ private final class RemoteMicAppDelegate: NSObject, NSApplicationDelegate, NSMen
     private var isTerminating = false
     fileprivate var instanceLock: ApplicationInstanceLock?
     private var didStopModelForCoreHandoff = false
+    private var waitingForDownloads: Task<Void, Never>?
     private var subscriptions = Set<AnyCancellable>()
     private var terminationSignalSources: [DispatchSourceSignal] = []
     private var applicationShortcutMonitor: Any?
@@ -1124,12 +1125,22 @@ private final class RemoteMicAppDelegate: NSObject, NSApplicationDelegate, NSMen
             OnboardingView.clearImageCache()
             self.appIconController.releaseBackgroundImages()
             Self.relieveMallocPressure()
-            if !self.isTerminating,
-               self.model.settings.isOnboardingComplete,
-               !self.model.settings.showDockIcon,
-               !self.model.settings.showStatusBarIcon {
-                self.handOffToCore()
-            }
+            self.handOffToCoreIfHidden()
+        }
+    }
+
+    /// Without a window and icons, the small core process is enough. This one stays until its downloads are done.
+    private func handOffToCoreIfHidden() {
+        waitingForDownloads?.cancel()
+        guard !isTerminating, !isSettingsWindowOpen, !didStopModelForCoreHandoff,
+              model.settings.isOnboardingComplete,
+              !model.settings.showDockIcon,
+              !model.settings.showStatusBarIcon
+        else { return }
+        guard model.isDownloadingLanguage else { return handOffToCore() }
+        waitingForDownloads = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(2))
+            if !Task.isCancelled { self?.handOffToCoreIfHidden() }
         }
     }
 

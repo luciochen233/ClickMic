@@ -344,7 +344,8 @@ import Testing
         await speak(TestSound().silence(2).say(13, 14, 15), to: session)
         let result = await session.finish()
         #expect(result.error == nil)
-        #expect(result.text.hasPrefix("One two three four five six seven eight nine ten eleven. Twelve."))
+        // The open text is only a guess. The sound after the last settled text is heard again.
+        #expect(result.text.hasPrefix("One two three four five six seven eight nine ten eleven."))
         #expect(result.text.hasSuffix("Thirteen fourteen fifteen."))
     }
 
@@ -437,6 +438,38 @@ import Testing
         session.start()
         await speak(TestSound().say(1, 2, 3).silence(2).say(4, 5, 6), to: session)
         #expect(await session.finish() == VoiceTypingResult(text: "One two three.", language: .english, error: .timedOut))
+        #expect(engine.calls.contains(.unload))
+    }
+
+    @Test func aHangingEngineIsReplacedAndNothingIsLost() async {
+        let engine = FakeEngine()
+        engine.transcribe = { $0 == 1 ? .hangs : .works }
+        let (session, _) = session(engine, .recording, limits: Self.short)
+        session.start()
+        await speak(TestSound().say(1, 2, 3).silence(2).say(4, 5, 6), to: session)
+        #expect(await session.finish() == VoiceTypingResult(text: "One two three. Four five six.", language: .english))
+        #expect(engine.calls.count { $0 == .unload } == 1)
+    }
+
+    @Test func aHangingLiveRecognitionIsReplacedAndNothingIsLost() async {
+        let engine = FakeEngine()
+        engine.finishLive = .hangs
+        let (session, _) = session(engine, .live, limits: Self.short)
+        session.start()
+        await speak(twoParts, to: session)
+        #expect(await session.finish() == VoiceTypingResult(text: "One two three four five six.", language: .english))
+        #expect(engine.calls.contains(.unload))
+    }
+
+    /// The person was already speaking when the microphone opened.
+    @Test func speechWithoutTextIsHeardOnceMoreWithoutItsBeginning() async {
+        let engine = FakeEngine()
+        engine.write = { numbers, _ in numbers.first == 1 ? "" : TestSound.text(numbers) }
+        let (session, _) = session(engine, .recording)
+        session.start()
+        await speak(TestSound().say(1, seconds: 0.2).say(2, 3, 4), to: session)
+        #expect(await session.finish().text == "Two three four.")
+        #expect(engine.transcribed == [[1, 2, 3, 4], [2, 3, 4]])
     }
 
     @Test func moreSoundGetsMoreTime() async {

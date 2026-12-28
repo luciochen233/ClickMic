@@ -4,8 +4,9 @@ import Foundation
 package struct SpeechHelperTiming: Sendable {
     package var start: TimeInterval = 20
     package var load: TimeInterval = 60
-    /// For everything else. Recognition may take longer the longer the sound is.
-    package var answer: TimeInterval = 20
+    /// For everything else. Recognition may take longer the longer the sound is. Shorter than a session waits, so that
+    /// a helper that hangs is replaced while the session can still ask the new one.
+    package var answer: TimeInterval = 8
     /// For the end, before the helper is killed.
     package var stop: TimeInterval = 2
     /// The first new start after a failure is immediate, the second one waits this long, and every further one

@@ -11,6 +11,7 @@ final class FakeEngine: SpeechEngine, @unchecked Sendable {
         case liveSound([Int])
         case liveFinish
         case liveCancel
+        case unload
     }
 
     enum Behavior: Sendable {
@@ -103,7 +104,7 @@ final class FakeEngine: SpeechEngine, @unchecked Sendable {
         return FakeLive(engine: self, options: options)
     }
 
-    func unload() async {}
+    func unload() async { add(.unload) }
 }
 
 private final class FakeLive: LiveRecognition, @unchecked Sendable {

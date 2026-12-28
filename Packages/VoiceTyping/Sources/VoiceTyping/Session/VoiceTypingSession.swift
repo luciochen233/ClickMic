@@ -142,6 +142,8 @@ public final class VoiceTypingSession {
     private var recordingStart = 0
     /// How much sound there was when the last live text came.
     private var heardSound = 0
+    /// The same for the last text that no longer changes. That comes at a pause.
+    private var settledSound = 0
     /// The live recognition failed, and its sound is recognized again.
     private var isRecovering = false
 
@@ -297,13 +299,19 @@ public final class VoiceTypingSession {
                 let error = SpeechEngineError(error)
                 failures += 1
                 if error.isLasting { return fail(error) }
-                if failures == 1, error != .timedOut { continue }
+                if error == .timedOut { await restartEngine() }
+                if failures == 1 { continue }
                 if state == .finishing { return fail(error) }
                 // The sound is kept, and there is one more try when the person lets go.
                 update { $0.isRecognizing = false }
                 while state == .running { await sleep() }
             }
         }
+    }
+
+    /// An engine that hangs would not answer the next call either. The next one loads it again.
+    private func restartEngine() async {
+        _ = try? await call { [engine] in await engine.unload() }
     }
 
     private func recognize(_ part: PauseSegmenter.Part, first: SpeechLanguage) async throws {
@@ -318,7 +326,13 @@ public final class VoiceTypingSession {
         // Alone, such an engine finds words in everything, also in a breath: "Okay.", or the person's own words.
         // A word that was said softly has been found together with its sentence above.
         if findsLanguage, part.speech == 0 { return }
-        let text = try await transcribe(part.audio, language: language)
+        var text = try await transcribe(part.audio, language: language)
+        if text.text.isEmpty, part.speech >= 0.5, !findsLanguage {
+            // Somebody was already speaking when the sound began. Half a word can make an engine miss all the rest,
+            // so it gets the sound once more without it.
+            let rest = part.audio.samples.dropFirst(SpeechAudio.sampleRate / 5)
+            text = try await transcribe(SpeechAudio(samples: Array(rest)), language: language)
+        }
         let spoken = findsLanguage ? text.language : language
         transcript.add(text, of: part, language: spoken)
         if !text.text.isEmpty { update { $0.language = spoken } }
@@ -392,6 +406,7 @@ public final class VoiceTypingSession {
             live = nil
             let error = SpeechEngineError(error)
             if error.isLasting { return fail(error) }
+            if error == .timedOut { await restartEngine() }
             await switchToParts(first: first)
         }
     }
@@ -418,9 +433,10 @@ public final class VoiceTypingSession {
             do {
                 for try await text in live.updates {
                     guard !Task.isCancelled, state != .over else { return }
+                    heardSound = recordingStart + recording.count
+                    if text.settled != liveText.settled { settledSound = heardSound }
                     liveText = text
                     liveUpdates += 1
-                    heardSound = recordingStart + recording.count
                     update { $0.text = corrected(text) }
                 }
                 end.resolve(state == .running ? .failure(SpeechEngineError.engineStopped) : .success(()))
@@ -462,11 +478,13 @@ public final class VoiceTypingSession {
         isRecovering = true
         var position = 0
         if recordingStart > 0 {
-            // The beginning is gone, so its text has to stay.
-            position = heardSound
+            // The beginning is gone, so its text has to stay. The best place to go on is the last pause, because the
+            // open text is only a guess, and the sound after it can begin in the middle of a word.
+            let hasPause = !liveText.settled.isEmpty && settledSound >= recordingStart
+            position = hasPause ? settledSound : heardSound
             transcript = Transcript(
-                hotWords: configuration.vocabulary.hotWords, beginning: liveText.settled + liveText.open,
-                language: snapshot.language ?? first)
+                hotWords: configuration.vocabulary.hotWords,
+                beginning: liveText.settled + (hasPause ? "" : liveText.open), language: snapshot.language ?? first)
             liveText = LiveText()
         }
         while state != .over, position < recordingStart + recording.count {

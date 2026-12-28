@@ -49,6 +49,8 @@ final class BuiltInVoiceTyping: ObservableObject {
         var dismissPreview: () -> Void
         /// Shows one line when there is no session that could show it.
         var showProblem: (Problem) -> Void
+        /// The bundle identifier of the app in front.
+        var frontmostApplication: () -> String?
         var insert: (String, @escaping (TextInserter.Outcome) -> Void) -> Void
         var copy: (String, ClipboardWriting) -> Void
         /// Gives the clipboard back at once.
@@ -67,6 +69,8 @@ final class BuiltInVoiceTyping: ObservableObject {
     private let preferences: () -> VoiceTypingPreferences
     private let dependencies: Dependencies
     private let idleTime: Duration
+    /// After this many seconds, the text only goes into the app it was spoken for.
+    private let latestInsertion: TimeInterval
     private var session: VoiceTypingSession?
     private var utterance: Utterance?
     /// Texts go into the text field in the order they were spoken.
@@ -83,12 +87,14 @@ final class BuiltInVoiceTyping: ObservableObject {
         engines: [any SpeechEngine],
         preferences: @escaping () -> VoiceTypingPreferences,
         dependencies: Dependencies,
-        idleTime: Duration = .seconds(600)
+        idleTime: Duration = .seconds(600),
+        latestInsertion: TimeInterval = 3
     ) {
         libraries = engines.filter(\.isAvailable).map { SpeechLanguageLibrary(engine: $0) }
         self.preferences = preferences
         self.dependencies = dependencies
         self.idleTime = idleTime
+        self.latestInsertion = latestInsertion
     }
 
     /// The languages of the chosen engine, or of the first one if this Mac cannot run the chosen one.
@@ -267,7 +273,7 @@ final class BuiltInVoiceTyping: ObservableObject {
         // macOS can delete a language of its own. The page then has to offer it again.
         if case .languageNotInstalled = result.error { Task { await refresh() } }
         if !result.text.isEmpty {
-            let outcome = await withCheckedContinuation { continuation in
+            let outcome = isTooLate(for: utterance, endedAt: endedAt) ? .noTextField : await withCheckedContinuation { continuation in
                 dependencies.insert(result.text) { continuation.resume(returning: $0) }
             }
             lastText = result.text
@@ -292,6 +298,13 @@ final class BuiltInVoiceTyping: ObservableObject {
         guard isIdle else { return }
         if hasNewChoices { choicesChanged() }
         unloadWhenIdle()
+    }
+
+    /// The text normally comes at once. If the recognizer had to be started again, the person may be in another app by
+    /// then, for example in a chat, and must not find the text there.
+    private func isTooLate(for utterance: Utterance, endedAt: Date) -> Bool {
+        guard Date().timeIntervalSince(endedAt) > latestInsertion, let application = utterance.application else { return false }
+        return dependencies.frontmostApplication() != application.bundleIdentifier
     }
 
     private func reportCopiedText() {

@@ -52,6 +52,7 @@ extension BridgeAppModel {
                 announceEnd: preview.announceEnd,
                 dismissPreview: preview.dismiss,
                 showProblem: { preview.show(message: text($0.textKey)) },
+                frontmostApplication: { NSWorkspace.shared.frontmostApplication?.bundleIdentifier },
                 insert: inserter.insert,
                 copy: { inserter.copy($0, as: $1) },
                 cleanUp: inserter.cleanUp
