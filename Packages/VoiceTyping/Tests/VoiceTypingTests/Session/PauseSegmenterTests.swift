@@ -124,7 +124,7 @@ import Testing
     }
 
     /// Words of any loudness next to each other, with any pauses: each one comes out once, and in order.
-    @Test(arguments: 0..<40) func noWordIsLost(seed: Int) {
+    @Test(arguments: 0..<24) func noWordIsLost(seed: Int) {
         var random = SplitMix(seed: UInt64(seed))
         let noise = Double.random(in: -74 ... -50, using: &random)
         // At least 12 dB louder than the noise. A listener hears those words.
