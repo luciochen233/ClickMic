@@ -13,10 +13,18 @@ let package = Package(
     products: [
         .executable(name: "RemoteMic", targets: ["RemoteMic"]),
     ],
+    dependencies: [
+        // Part of this repository.
+        .package(path: "Packages/VoiceTyping"),
+    ],
     targets: [
         .executableTarget(
             name: "RemoteMic",
-            dependencies: ["AudioExceptionGuard"],
+            dependencies: [
+                "AudioExceptionGuard",
+                .product(name: "VoiceTyping", package: "VoiceTyping"),
+                .product(name: "VoiceTypingUI", package: "VoiceTyping"),
+            ],
             path: "Sources/RemoteMic"
         ),
         .target(name: "AudioExceptionGuard", path: "Sources/AudioExceptionGuard", publicHeadersPath: "include"),

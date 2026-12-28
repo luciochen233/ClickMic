@@ -39,7 +39,7 @@ check_rules() {
   found="$(search 'URLSession|URLRequest|NSURLConnection|NWConnection|NWListener|CFSocket|WKWebView|import (Network|WebKit)$' 'Sources/*')"
   rule "The app stays offline. Remove the network code:"
 
-  found="$(search '\.package\(' Package.swift)"
+  found="$(search '\.package\(' '*Package.swift' | grep -vE '\.package\(path: "Packages/[A-Za-z]+"\)' || true)"
   rule "The app has no outside packages:"
 
   found="$(files 'Sources/RemoteMic/*.swift' | xargs -0 perl -ne '
