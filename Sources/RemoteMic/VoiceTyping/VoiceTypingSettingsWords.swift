@@ -107,12 +107,10 @@ struct VoiceTypingWords: View {
 
     private var newWord: some View {
         HStack(spacing: WordColumns.spacing) {
-            TextField("voice_typing.words.word", text: $word, prompt: placeholder("voice_typing.words.word.prompt"))
+            TextField("voice_typing.words.word", text: $word, prompt: Text("voice_typing.words.word.prompt"))
                 .focused($focus, equals: .word)
                 .modifier(WordField(isFocused: focus == .word))
-            TextField(
-                "voice_typing.words.misheard", text: $misheard, prompt: placeholder("voice_typing.words.misheard.prompt")
-            )
+            TextField("voice_typing.words.misheard", text: $misheard, prompt: Text("voice_typing.words.misheard.prompt"))
                 .focused($focus, equals: .misheard)
                 .modifier(WordField(isFocused: focus == .misheard))
             Button(action: add) {
@@ -129,10 +127,6 @@ struct VoiceTypingWords: View {
         }
         .labelsHidden()
         .onSubmit(add)
-    }
-
-    private func placeholder(_ key: LocalizedStringKey) -> Text {
-        Text(key).foregroundColor(Color(nsColor: .placeholderTextColor))
     }
 
     private var canAdd: Bool { !word.trimmingCharacters(in: .whitespaces).isEmpty }

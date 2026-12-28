@@ -216,7 +216,7 @@ struct VoiceTypingLanguageList: View {
             Image(systemName: isUsed ? "checkmark.circle.fill" : "circle")
                 .font(.system(size: 17))
                 .foregroundStyle(isUsed ? Color.accentColor : Color.secondary)
-                .frame(width: 28, height: 24)
+                .frame(width: 28, height: 24, alignment: .trailing)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
