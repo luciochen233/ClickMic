@@ -40,6 +40,19 @@ import VoiceTyping
         #expect(announced() == ["Typed: Hello there", "Nothing", "Too slow"])
     }
 
+    @Test func aLineOfTheAppIsAnnouncedOnceAndNotWhileSomeoneSpeaks() {
+        let (preview, announced) = preview()
+        preview.show(message: "Add a language first.")
+        preview.show(message: "Add a language first.")
+        #expect(announced() == ["Add a language first.", "Add a language first."])
+        preview.update(VoiceTypingSnapshot(phase: .listening))
+        preview.show(message: "Not now")
+        #expect(announced().count == 2)
+        // The next failure of a session has its own text again.
+        preview.update(VoiceTypingSnapshot(phase: .failed(.engineStopped)))
+        #expect(announced().last != "Add a language first.")
+    }
+
     @Test func theWindowStaysOutOfTheWay() {
         let metrics = PreviewMetrics()
         let look = PreviewLook(material: .solid)

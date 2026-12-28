@@ -88,7 +88,7 @@ public final class VoiceTypingPreview {
 
     /// Shows a line of the app, such as "Add a language first.", the way a failure looks. Not while someone speaks.
     public func show(message: String) {
-        guard shown.phase != .listening || motion.stage == .hidden else { return }
+        guard shown.phase != .listening else { return }
         prepareForDictation()
         self.message = message
         shown = VoiceTypingSnapshot()
@@ -98,6 +98,7 @@ public final class VoiceTypingPreview {
     /// Takes the preview off the screen without waiting. A later `update` with a listening person brings it back,
     /// so cancel the session first.
     public func dismiss() {
+        shown = VoiceTypingSnapshot()
         motion.dismiss(at: CACurrentMediaTime())
         run()
     }

@@ -206,7 +206,11 @@ final class BuiltInVoiceTyping: ObservableObject {
             "VOICE TYPING phase=finish characters=\(result.text.count) wait_ms=\(milliseconds) " +
                 "language=\(result.language?.rawValue ?? "none") result=\(result.error.map(Self.name) ?? "ok")"
         )
-        if let error = result.error { report(.engine(error)) }
+        if let error = result.error {
+            problem = .engine(error)
+            // The preview already says it.
+            if !preferences().showsPreview { report(.engine(error)) }
+        }
         if !result.text.isEmpty {
             lastText = result.text
             onText?(utterance, result.text, endedAt)

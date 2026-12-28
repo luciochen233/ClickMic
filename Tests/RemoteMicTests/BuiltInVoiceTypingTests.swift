@@ -78,6 +78,18 @@ struct BuiltInVoiceTypingTests {
         #expect(stage.typing.problem == .noLanguage)
     }
 
+    @Test(arguments: [true, false])
+    func aFailureIsShownOnce(showsPreview: Bool) async throws {
+        let engine = FakeEngine(texts: [])
+        engine.transcribeError = .engineStopped
+        let stage = Stage(engine: engine, showsPreview: showsPreview)
+        await stage.typing.refresh()
+        stage.speak()
+        try await stage.wait { stage.typing.problem == .engine(.engineStopped) }
+        #expect(stage.problems == (showsPreview ? [] : [.engine(.engineStopped)]))
+        #expect(stage.failedPreviews == (showsPreview ? 1 : 0))
+    }
+
     @Test func silenceTypesNothing() async throws {
         let engine = FakeEngine(texts: [""])
         let stage = Stage(engine: engine)
@@ -155,17 +167,22 @@ private final class Stage {
     private(set) var problems: [BuiltInVoiceTyping.Problem] = []
     private(set) var dismissals = 0
     private(set) var cleanUps = 0
+    private(set) var failedPreviews = 0
     private(set) var history: [(sessionID: UUID, text: String)] = []
 
-    init(engine: FakeEngine, insertion: TextInserter.Outcome = .inserted, idleTime: Duration = .seconds(600)) {
+    init(
+        engine: FakeEngine, insertion: TextInserter.Outcome = .inserted, idleTime: Duration = .seconds(600),
+        showsPreview: Bool = true
+    ) {
         var preferences = VoiceTypingPreferences()
         preferences.mode = .recording
         preferences.languages = [.english]
+        preferences.showsPreview = showsPreview
         typing = BuiltInVoiceTyping(
             engines: [engine],
             preferences: { preferences },
             dependencies: .init(
-                showPreview: { _ in },
+                showPreview: { [weak self] in if case .failed = $0.phase { self?.failedPreviews += 1 } },
                 dismissPreview: { [weak self] in self?.dismissals += 1 },
                 showProblem: { [weak self] in self?.problems.append($0) },
                 insert: { [weak self] text, completion in
@@ -210,6 +227,7 @@ private final class FakeEngine: SpeechEngine, SpeechLanguageInstaller, @unchecke
     private var _calls = 0
     private var _unloads = 0
     private var _installError: LanguageInstallError?
+    private var _transcribeError: SpeechEngineError?
 
     init(texts: [String], delays: [Duration] = [], installed: Set<SpeechLanguage> = [.english]) {
         self.texts = texts
@@ -224,6 +242,11 @@ private final class FakeEngine: SpeechEngine, SpeechLanguageInstaller, @unchecke
         set { lock.withLock { _installError = newValue } }
     }
 
+    var transcribeError: SpeechEngineError? {
+        get { lock.withLock { _transcribeError } }
+        set { lock.withLock { _transcribeError = newValue } }
+    }
+
     let id = SpeechEngineID.tinyASR
     let isAvailable = true
     let features = SpeechEngineFeatures(
@@ -234,6 +257,7 @@ private final class FakeEngine: SpeechEngine, SpeechLanguageInstaller, @unchecke
     func prepare(_ languages: [SpeechLanguage]) async throws {}
     func detectLanguage(in audio: SpeechAudio, among languages: [SpeechLanguage]) async throws -> SpeechLanguage? { nil }
     func transcribe(_ audio: SpeechAudio, options: RecognitionOptions) async throws -> RecognizedText {
+        if let transcribeError { throw transcribeError }
         let (text, delay) = lock.withLock {
             _calls += 1
             return (texts.isEmpty ? "" : texts.removeFirst(), delays.isEmpty ? .zero : delays.removeFirst())

@@ -33,10 +33,13 @@ extension BridgeAppModel {
         // A new store each time, because the person can change the language of the app.
         let text: (String) -> String = { [settings] in LocalizationStore(settings: settings).text($0) }
         let inserter = TextInserter()
-        let preview = VoiceTypingPreview(texts: .init(
-            failure: { text(BuiltInVoiceTyping.Problem.engine($0).textKey) },
-            finished: { _ in text("voice_typing.announcement.finished") }
-        ))
+        let preview = VoiceTypingPreview(
+            texts: .init(
+                failure: { text(BuiltInVoiceTyping.Problem.engine($0).textKey) },
+                finished: { _ in text("voice_typing.announcement.finished") }
+            ),
+            screen: { ActionFeedbackScreenResolver.preferredScreen() }
+        )
         let voiceTyping = BuiltInVoiceTyping(
             engines: makeSpeechEngines(),
             preferences: { [weak self] in self?.settings.voiceTyping ?? VoiceTypingPreferences() },
