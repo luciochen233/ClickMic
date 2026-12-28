@@ -19,6 +19,39 @@ SayAll, which ClickMic is based on, was originally forked from this project. Par
 
 ClickMic's voice typing uses TinyASR to turn speech into text. The app contains it as a program of its own, `Contents/Helpers/clickmic-tinyasr`. That program is built from `helpers/tinyasr` and from TinyASR's source code in `third_party/tinyasr`, which the ClickMic contributors have changed since 2026-12-28. `third_party/tinyasr/README.md` lists the changes. The license text is in `LICENSE.md`, in the source code and inside the app.
 
+## qwen-asr
+
+- Project: `antirez/qwen-asr`
+- Source: <https://github.com/antirez/qwen-asr>
+- Pinned source revision: `924694251d9e0f18e5d86bbd06aa3ab5f870002d`
+- License: MIT
+
+The app for Macs with Apple silicon contains `Contents/Helpers/clickmic-qwen3-asr`. That program runs the speech model Qwen3-ASR. It is built from `helpers/qwen3-asr` and from the source code of qwen-asr in `third_party/qwen-asr`. `third_party/qwen-asr/README.md` lists what the ClickMic contributors changed.
+
+```
+MIT License
+
+Copyright (c) 2026 Salvatore Sanfilippo
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
 ## Speech models
 
 ClickMic comes without speech models. When you add a language for voice typing, ClickMic downloads its files from TinyASR's repository on GitHub, or from [TinyASR's page on Hugging Face](https://huggingface.co/TelegramMessenger/TinyASR). It checks that they are the expected files.
@@ -38,6 +71,8 @@ TinyASR's README says about its models:
 [YODAS v3](https://huggingface.co/datasets/espnet/yodas3) is a collection of recordings that were published under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). The collection itself is published under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). It is described in: William Chen, Shinnosuke Takamichi, Sayaka Shiota, Satoru Fukayama, Samuele Cornell and Shinji Watanabe, “YODAS v3: Over 1 Million Hours of High-Bandwidth, Stereophonic, Multilingual Speech”, Interspeech 2026, <https://doi.org/10.21437/Interspeech.2026-386>. ClickMic contains none of these recordings.
 
 TinyASR describes `tinylid.bin` as a “4-bit Whisper-tiny encoder”. [Whisper](https://github.com/openai/whisper) is by OpenAI and has the MIT license, Copyright (c) 2022 OpenAI.
+
+When you add Qwen3-ASR, ClickMic downloads `Qwen/Qwen3-ASR-0.6B` from [its page on Hugging Face](https://huggingface.co/Qwen/Qwen3-ASR-0.6B). The model is by the Qwen team of Alibaba Cloud and has the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). ClickMic does not change it.
 
 ## Silero VAD
 

@@ -1,6 +1,6 @@
 # How voice typing works
 
-ClickMic turns speech into text on the Mac. The recognizer is a speech engine behind one interface, `SpeechEngine`, so that another one can take its place. There are two engines: TinyASR, and the one that is part of macOS 26 and later.
+ClickMic turns speech into text on the Mac. The recognizer is a speech engine behind one interface, `SpeechEngine`, so that another one can take its place. There are three engines: TinyASR, the one that is part of macOS 26 and later, and Qwen3-ASR on Macs with Apple silicon.
 
 ## From the button to the text field
 
@@ -15,7 +15,7 @@ BuiltInVoiceTyping        picks the engine and the languages, delivers the text
 VoiceTypingSession  ───►  preview on the screen
         │                 cuts the sound at pauses, applies the person's words
         ▼
-SpeechEngine              for TinyASR: the speech helper, a program of its own; for Apple Speech: macOS
+SpeechEngine              for TinyASR and Qwen3-ASR: a speech helper, a program of its own; for Apple Speech: macOS
         │  text
         ▼
 the text field in front, and History if the person saves it for this app
@@ -37,7 +37,7 @@ the text field in front, and History if the person saves it for this app
 - **Live:** the engine hears the sound while the person speaks. It reports words that no longer change (`settled`) and newer words that still can (`open`).
 - **Recording:** the session cuts the sound at pauses of 0.3 to 0.5 seconds, and the engine gets each part as a whole. This is usually more accurate.
 
-An engine names the modes it can do in `features.modes`. With several languages, the session first asks `detectLanguage`, if the engine can do that.
+An engine names the modes it can do in `features.modes`. With several languages, the session first asks `detectLanguage`, if the engine can do that. An engine with `recognizesEveryLanguage` needs no such question: it writes down whatever is spoken and says afterwards which language it was.
 
 ## What an engine has to do
 
@@ -53,10 +53,10 @@ Everything else works with any engine: cutting at pauses, corrections, the previ
 
 ## Languages
 
-ClickMic comes without languages. A person adds them on the Voice Typing page. `TinyASRCatalog` lists the files of each language with their address, size and SHA-256. `ModelStore` downloads them, checks them, and keeps a file only if it is the expected one. Several languages can share a file. Then they come and go together.
+ClickMic comes without languages. A person adds them on the Voice Typing page. `TinyASRCatalog` lists the files of each language with their address, size and SHA-256. `ModelStore` downloads them, checks them, and keeps a file only if it is the expected one. Several languages can share a file. Then they come and go together. Qwen3-ASR has one download for all languages, so the page shows it as one row.
 
 ## A recognizer as a program of its own
 
-TinyASR runs in `clickmic-tinyasr`, a small program inside the app. If it crashes, ClickMic goes on and starts it again. [The protocol](speech-helper-protocol.md) is not tied to TinyASR, so other recognizers can use it too. An engine that uses a macOS framework does not need a helper.
+TinyASR runs in `clickmic-tinyasr` and Qwen3-ASR in `clickmic-qwen3-asr`, small programs inside the app. If one crashes, ClickMic goes on and starts it again. [The protocol](speech-helper-protocol.md) is the same for both, and other recognizers can use it too. An engine that uses a macOS framework does not need a helper.
 
 [CONTRIBUTING.md](../CONTRIBUTING.md#add-a-speech-engine) has the steps to add an engine.

@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Build dist/ClickMic.app from this checkout. Needs Xcode 27 or later, and Rust for the speech helper.
+# Build dist/ClickMic.app from this checkout. Needs Xcode 27 or later, and Rust for a speech helper.
 #
 #   RELEASE_VARIANT=intel           build for Intel Macs (macOS 13 or later)
 #   CODE_SIGN_IDENTITY="..."        sign with your own certificate instead of ad hoc
@@ -17,8 +17,8 @@ VARIANT="${RELEASE_VARIANT:-apple-silicon}"
 BUILD="$ROOT/.build/app-$VARIANT"
 
 case "$VARIANT" in
-  apple-silicon) TRIPLE=arm64-apple-macosx14.0 MINIMUM=14.0 ICON=AppIcon.icns ;;
-  intel) TRIPLE=x86_64-apple-macosx13.0 MINIMUM=13.0 ICON=AppIcon-intel.icns ;;
+  apple-silicon) TRIPLE=arm64-apple-macosx14.0 MINIMUM=14.0 ICON=AppIcon.icns HELPERS=(tinyasr qwen3-asr) ;;
+  intel) TRIPLE=x86_64-apple-macosx13.0 MINIMUM=13.0 ICON=AppIcon-intel.icns HELPERS=(tinyasr) ;;
   *) print -u2 "RELEASE_VARIANT must be apple-silicon or intel"; exit 1 ;;
 esac
 xcode="$(xcodebuild -version | awk 'NR == 1 { print int($2) }' || true)"
@@ -30,6 +30,7 @@ xcode="$(xcodebuild -version | awk 'NR == 1 { print int($2) }' || true)"
 
 # First, because it takes only seconds and says so if Rust is missing.
 "$ROOT/scripts/build-speech-helper.sh" "$BUILD/helper"
+(( ! ${HELPERS[(Ie)qwen3-asr]} )) || "$ROOT/scripts/build-qwen-helper.sh" "$BUILD/helper"
 
 # The prefix map keeps this Mac's folder names out of the binary.
 build_flags=(--package-path "$ROOT" --scratch-path "$BUILD" --disable-keychain -c release --triple "$TRIPLE"
@@ -42,12 +43,11 @@ if [[ -e "$APP" ]]; then
 fi
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Helpers" "$APP/Contents/Resources"
 RESOURCES="$APP/Contents/Resources"
-HELPER="$APP/Contents/Helpers/clickmic-tinyasr"
 copy() { ditto --norsrc --noextattr --noqtn --noacl "$1" "$2"; }
 
 copy "$BIN" "$APP/Contents/MacOS/RemoteMic"
 strip -S -x "$APP/Contents/MacOS/RemoteMic"
-copy "$BUILD/helper/${HELPER:t}" "$HELPER"
+for helper in $HELPERS; do copy "$BUILD/helper/clickmic-$helper" "$APP/Contents/Helpers/clickmic-$helper"; done
 copy "$ROOT/Resources/$ICON" "$RESOURCES/AppIcon.icns"
 for item in AppIcons Fonts Onboarding StatusIconTemplate.png StatusIconTemplate@2x.png \
   StatusIconActiveTemplate.png StatusIconActiveTemplate@2x.png; do
@@ -83,12 +83,15 @@ fi
 
 find "$APP" -type d -exec chmod 755 {} +
 find "$APP" -type f -exec chmod 644 {} +
-chmod 755 "$APP/Contents/MacOS/RemoteMic" "$HELPER"
+chmod 755 "$APP/Contents/MacOS/RemoteMic" "$APP"/Contents/Helpers/*
 
 # Programs inside the app are signed before the app itself.
 timestamp=--timestamp
 [[ "$SIGN" != - ]] || timestamp=--timestamp=none
-codesign --force --options runtime $timestamp --sign "$SIGN" --identifier com.luciochen.clickmic.tinyasr "$HELPER"
+for helper in $HELPERS; do
+  codesign --force --options runtime $timestamp --sign "$SIGN" --identifier "com.luciochen.clickmic.$helper" \
+    "$APP/Contents/Helpers/clickmic-$helper"
+done
 if [[ "$SIGN" == - && "${CLICKMIC_BUILD_CHANNEL:-local}" == release ]]; then
   # On other people's Macs, no other program may pass for ClickMic. macOS asks again after an update instead.
   codesign --force --timestamp=none --sign - --entitlements "$ROOT/Resources/app.entitlements" "$APP"
