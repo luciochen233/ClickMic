@@ -16,7 +16,7 @@ use crate::model::Token;
 
 #[cfg(not(feature = "std"))]
 use crate::compat::F64Ext;
-use crate::text::{W, after_cut, balance_quotes, cap, end_mark, is_end, norm, show_quotes, spans, trim_trail, units, words};
+use crate::text::{W, after_cut, balance_quotes, cap, clauses, end_mark, is_end, norm, show_quotes, spans, trim_trail, units, words};
 use crate::vad::{CHUNK, VadState};
 use crate::{Event, Models, Options, Word};
 
@@ -399,7 +399,7 @@ impl<'m> Session<'m> {
         self.gap = mult * secs * SR as f64;
         // output frames are 40 ms = one input frame: back to the original timeline
         let tk: Vec<Token> = tk.iter().map(|t| Token { frame: map[(t.frame as usize).min(map.len() - 1)] as u32, ..*t }).collect();
-        let all = words(&self.m.asr.pieces, &tk, 0.0);
+        let all = clauses(words(&self.m.asr.pieces, &tk, 0.0), &self.m.asr.langs[self.lang]);
         let prev = core::mem::take(&mut self.open);
         // the left context's own words are dropped
         let o0 = self.open0 as f64 / SR as f64 - 0.02;
@@ -408,10 +408,11 @@ impl<'m> Session<'m> {
         // before its first word stay. A word only one of them wrote goes: over the first moments of a sound the model
         // often guesses words nobody said, and the next re-decode, hearing more, writes others. One that writes nothing at
         // all says nothing about them (the model goes blank on some short sentences): they stay, if they came from
-        // enough speech
+        // enough speech. Without spaces a word is a whole clause, so their number says little
         let wrote = !open.is_empty();
+        let unspaced = !self.m.asr.langs[self.lang].ends.is_empty();
         let near = |w: &W, l: &[W]| l.iter().any(|o| (o.te - w.te).abs() < 0.5 && norm(&o.w) == norm(&w.w));
-        if open.len() < prev.len() {
+        if open.len() < prev.len() || unspaced {
             let t1 = open.first().map_or(f64::INFINITY, |w| w.t - 0.1);
             let mut keep: Vec<W> = prev.iter().filter(|w| w.te < t1 && (near(w, &self.sure) || (open.is_empty() && self.heard >= HEARD))).cloned().collect();
             keep.extend(open);

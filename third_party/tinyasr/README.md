@@ -19,3 +19,4 @@ Each one is a commit of its own in ClickMic's history.
 4. **Live mode keeps the first word after a sentence.** Reported by AlphaMiro9 with an idea for the fix, [issue 30](https://github.com/dkaraush/tinyasr/issues/30). The version here also looks at where the last finished word ends, so that it cannot come twice.
 5. **Live mode keeps short words that only the first pass heard, also at the end of the recording.** By ClickMic. Before, this only worked when a pause ended the sentence.
 6. **Japanese sentences no longer end in `。.`** By ClickMic. The Japanese model file does not say which marks end a sentence, so a full stop was added after a pause.
+7. **Chinese and Japanese text is cut at its punctuation.** By ClickMic. The model writes several sentences as one word there. Such a word could not be cut, so live text was never final before a long pause, and recordings over 20 seconds lost words at the cut.

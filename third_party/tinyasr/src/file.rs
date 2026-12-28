@@ -15,7 +15,7 @@ use alloc::vec::Vec;
 use crate::model::Token;
 
 use crate::session::{CAP, FR, PAD, SR, close, compress, longest_pause, open_end};
-use crate::text::{W, balance_quotes, cap, end_mark, heard_until, is_end, show_quotes, since, spans, trim_trail, units, words};
+use crate::text::{W, balance_quotes, cap, clauses, end_mark, heard_until, is_end, show_quotes, since, spans, trim_trail, units, words};
 use crate::vad::{CHUNK, VadState};
 use crate::{Models, Word};
 
@@ -346,7 +346,7 @@ impl Transcription<'_> {
             };
             // the left context's own words are dropped
             let o0 = (self.open0 as i64 * FR) as f64 / SR as f64 - 0.02;
-            let mut ws = since(words(&self.m.asr.pieces, &tk, 0.0), o0);
+            let mut ws = since(clauses(words(&self.m.asr.pieces, &tk, 0.0), &self.m.asr.langs[self.lang]), o0);
             if let (Some(t), Some(w)) = (heard, ws.last_mut()) {
                 heard_until(w, t);
             }
