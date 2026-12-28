@@ -320,8 +320,8 @@ struct VoiceInputSettingsTests {
         #expect(VoiceInputTool.other.settingsDestination == .manual)
     }
 
-    @Test func settingsPageShowsVoiceInputToolFirstThenVokieAndTypeless() {
-        #expect(VoiceInputTool.pageTools() == [.other, .vokie, .typeless])
+    @Test func settingsPageShowsClickMicFirstThenVoiceInputToolThenVokieAndTypeless() {
+        #expect(VoiceInputTool.pageTools() == [.builtIn, .other, .vokie, .typeless])
     }
 
     @Test(arguments: ["qianwen", "doubao", "weixin", "chatterfly"])
