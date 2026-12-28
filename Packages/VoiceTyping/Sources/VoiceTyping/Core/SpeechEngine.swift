@@ -21,11 +21,20 @@ public struct SpeechEngineFeatures: Equatable, Sendable {
     public var modes: Set<RecognitionMode>
     public var usesHotWords: Bool
     public var detectsLanguage: Bool
-    public init(languages: [SpeechLanguage], modes: Set<RecognitionMode>, usesHotWords: Bool, detectsLanguage: Bool) {
+    /// Writes down every one of its languages without being told which one is spoken.
+    public var recognizesEveryLanguage: Bool
+    /// A person can speak several languages without choosing one first.
+    public var allowsSeveralLanguages: Bool { detectsLanguage || recognizesEveryLanguage }
+
+    public init(
+        languages: [SpeechLanguage], modes: Set<RecognitionMode>, usesHotWords: Bool, detectsLanguage: Bool,
+        recognizesEveryLanguage: Bool = false
+    ) {
         self.languages = languages
         self.modes = modes
         self.usesHotWords = usesHotWords
         self.detectsLanguage = detectsLanguage
+        self.recognizesEveryLanguage = recognizesEveryLanguage
     }
 }
 
