@@ -32,8 +32,8 @@
 "about.preferences.restart_onboarding" = "Guide de configuration";
 /* Run Again */
 "about.preferences.restart_onboarding_action" = "Relancer";
-/* Checks permissions, the remote, the virtual microphone and voice typing again. Your settings stay as they are. */
-"about.preferences.restart_onboarding_help" = "Vérifie à nouveau les autorisations, la télécommande, le micro virtuel et la dictée vocale. Vos réglages ne changent pas.";
+/* Checks permissions, the remote and voice typing again. Your settings stay as they are. */
+"about.preferences.restart_onboarding_help" = "Vérifie à nouveau les autorisations, la télécommande et la dictée vocale. Vos réglages ne changent pas.";
 /* Show the icon in the Dock */
 "about.preferences.show_dock_icon" = "Afficher l’icône dans le Dock";
 /* Show the icon in the menu bar */

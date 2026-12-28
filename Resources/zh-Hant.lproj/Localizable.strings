@@ -32,8 +32,8 @@
 "about.preferences.restart_onboarding" = "設定指南";
 /* Run Again */
 "about.preferences.restart_onboarding_action" = "重新執行";
-/* Checks permissions, the remote, the virtual microphone and voice typing again. Your settings stay as they are. */
-"about.preferences.restart_onboarding_help" = "重新檢查權限、遙控器、虛擬麥克風和語音輸入。你的設定不會改變。";
+/* Checks permissions, the remote and voice typing again. Your settings stay as they are. */
+"about.preferences.restart_onboarding_help" = "重新檢查權限、遙控器和語音輸入。你的設定不會改變。";
 /* Show the icon in the Dock */
 "about.preferences.show_dock_icon" = "在 Dock 中顯示圖像";
 /* Show the icon in the menu bar */
