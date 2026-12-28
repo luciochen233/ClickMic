@@ -882,8 +882,8 @@
 "connection.summary.device_failed" = "The remote’s buttons and microphone are not working";
 /* Connection page, status (title next to the picture of the remote). ClickMic found the remote but could not connect; the reason is the line below. */
 "connection.summary.failed" = "Could not connect to your remote";
-/* Connection page, hint under the status “Connected and ready”, with ClickMic’s own voice typing. No language has been added yet. The button “Open Voice Typing” is right below. */
-"connection.summary.language_needed" = "Add a language to use voice typing.";
+/* Connection page, hint under the status “Connected and ready”, with ClickMic’s own voice typing. No language is there, or none is switched on. The button “Open Voice Typing” is right below. */
+"connection.summary.language_needed" = "Choose a language to use voice typing.";
 /* Connection page, status (title next to the picture of the remote). The person uses ClickMic without a remote, on purpose. */
 "connection.summary.no_remote" = "No remote yet";
 /* Connection page, status (title next to the picture of the remote). The person clicked “Connect”, and the remote did not answer. */
@@ -1529,7 +1529,7 @@
 "onboarding.welcome.title" = "Turn Your Remote Into a Microphone";
 
 /* Settings page, hint under the permission %{accessibility}. Says what ClickMic needs it for. [quotes settings.section.transcripts] */
-"permission.accessibility.description" = "Lets ClickMic press keys in the app in front, find its text fields and scroll areas, and read what you said for History.";
+"permission.accessibility.description" = "Lets ClickMic type what you say, press keys in the app in front and find its text fields and scroll areas. If another app does the voice typing, ClickMic also reads what you said for History.";
 /* All places that name this macOS permission, label. Apple’s name up to macOS 26: copy it from System Settings > Privacy & Security in your language. */
 "permission.accessibility.name.accessibility" = "Accessibility";
 /* All places that name this macOS permission, label. Apple’s name in macOS 27.0 to 27.2: copy it from System Settings > Privacy & Security in your language. */
@@ -1561,7 +1561,7 @@
 /* Permission helper, VoiceOver only, label of the whole window with the 5 steps (macOS 27.3 and later). */
 "permission.guide.accessibility_label" = "Steps to allow ClickMic to override system protections in System Settings";
 /* Permission helper, hint under “How ClickMic Uses This Permission” (macOS 27.3 and later). “These warnings” are the ones macOS shows in the steps above. [quotes settings.section.transcripts] */
-"permission.guide.scope.body" = "When you use the remote or a shortcut you set, ClickMic runs the action in the app in front and finds its text fields and scroll areas. With History on, it also reads the text field you speak into, in the apps you add.\nmacOS shows these warnings for every app that can control the whole Mac.";
+"permission.guide.scope.body" = "When you use the remote or a shortcut you set, ClickMic runs the action in the app in front and finds its text fields and scroll areas.\nWhen you speak, ClickMic types the text for you. It looks at the few characters before the cursor and uses the clipboard for a moment. Then it puts back what was on the clipboard. If another app does the voice typing and History is on, ClickMic reads the text field you speak into, in the apps you add.\nmacOS shows these warnings for every app that can control the whole Mac.";
 /* Permission helper, section title (macOS 27.3 and later). Above the text that says what ClickMic uses the permission for. */
 "permission.guide.scope.title" = "How ClickMic Uses This Permission";
 /* Permission helper, status at the bottom (macOS 27.3 and later). ClickMic has the permission now; the window closes by itself. [max 48] */
@@ -2434,13 +2434,15 @@
 /* Voice Typing page and Setup guide, list of languages. Help tag and VoiceOver name of the button with an X next to a progress bar. */
 "voice_typing.language.stop" = "Stop Download";
 /* Voice Typing page, hint under the title “Languages”. Several languages can be on at the same time. */
-"voice_typing.languages.detail" = "Add the languages you speak. With several, ClickMic notices which one it is.";
+"voice_typing.languages.detail" = "Add the languages you speak. If you add several, ClickMic notices which one you are speaking.";
 /* Voice Typing page, hint under the title “Languages”, for an engine that can only use one language at a time. */
 "voice_typing.languages.detail_one" = "Choose the language you speak.";
 /* Voice Typing page, title of the list of languages that ClickMic can turn into text. */
 "voice_typing.languages.title" = "Languages";
 /* Voice Typing page, choice under “How the Text Appears”, short description of “While you speak”. */
 "voice_typing.mode.live.detail" = "You see every word at once";
+/* Voice Typing page, choice under “How the Text Appears”, short description of “While you speak” if the switch voice_typing.preview.title is off. The text then goes into the text field a little sooner than with the other choice. */
+"voice_typing.mode.live.detail_hidden" = "The text is ready sooner";
 /* Voice Typing page, choice under “How the Text Appears”. The preview at the bottom of the screen shows the words while they are spoken. */
 "voice_typing.mode.live.title" = "While you speak";
 /* Voice Typing page, choice under “How the Text Appears”, short description of “After each pause”. */
@@ -2458,7 +2460,7 @@
 /* Voice Typing page, hint in the box at the top, below the title voice_input.permission.title, which names the missing macOS permission. */
 "voice_typing.permission.detail" = "ClickMic needs it to type for you.";
 /* Voice Typing page, hint under voice_typing.preview.title. The text moves from the bottom of the screen into the text field. */
-"voice_typing.preview.detail" = "When you release the voice button, the text goes where your cursor is.";
+"voice_typing.preview.detail" = "When you are done speaking, the text goes where your cursor is.";
 /* Voice Typing page, switch. ON: a small box at the bottom of the screen shows what ClickMic understands while the person speaks. */
 "voice_typing.preview.title" = "Show the text at the bottom of the screen";
 /* Notice at the bottom of the screen after you spoke. The text could not be put into the text field, so ClickMic copied it. [max 50] */
@@ -2489,8 +2491,10 @@
 "voice_typing.readiness.language_off.detail" = "Turn on the language you speak below.";
 /* Voice Typing page, box at the top, title. There are languages on this Mac, but all are switched off. */
 "voice_typing.readiness.language_off.title" = "No language is on";
+/* Voice Typing page, hint in the card at the top, under “ClickMic is ready”, with ClickMic’s own voice typing, when you speak with this Mac’s microphone and not with the remote. The voice key is a key on the Mac’s keyboard. */
+"voice_typing.readiness.ready.mac_microphone" = "Using this Mac’s microphone. Hold the voice key while you speak.";
 /* Voice Typing page, hint next to “Voice key”. Shows only while this Mac’s microphone is used; the remote needs no key. */
-"voice_typing.voice_key.detail" = "Press it when you speak with this Mac’s microphone.";
+"voice_typing.voice_key.detail" = "Hold it while you speak with this Mac’s microphone.";
 /* Voice Typing page, under “Names and Special Words”, button with a plus sign. Help tag and VoiceOver name. */
 "voice_typing.words.add" = "Add Word";
 /* Voice Typing page, hint under “Names and Special Words”. */

@@ -44,11 +44,13 @@ final class BuiltInVoiceTyping: ObservableObject {
 
     struct Dependencies {
         var showPreview: (VoiceTypingSnapshot) -> Void
+        /// In place of the preview, for VoiceOver.
+        var announceEnd: (VoiceTypingSnapshot) -> Void
         var dismissPreview: () -> Void
         /// Shows one line when there is no session that could show it.
         var showProblem: (Problem) -> Void
         var insert: (String, @escaping (TextInserter.Outcome) -> Void) -> Void
-        var copy: (String) -> Void
+        var copy: (String, ClipboardWriting) -> Void
         /// Gives the clipboard back at once.
         var cleanUp: () -> Void
     }
@@ -153,12 +155,11 @@ final class BuiltInVoiceTyping: ObservableObject {
                 pause: choices.pause
             )
         )
-        if choices.showsPreview {
-            session.onChange = { [weak self, weak session] snapshot in
-                // A session that is still finishing must not draw over the next one.
-                guard let self, self.session === session || self.session == nil else { return }
-                self.dependencies.showPreview(snapshot)
-            }
+        let show = choices.showsPreview ? dependencies.showPreview : dependencies.announceEnd
+        session.onChange = { [weak self, weak session] snapshot in
+            // A session that is still finishing must not draw over the next one.
+            guard let self, self.session === session || self.session == nil else { return }
+            show(snapshot)
         }
         self.session = session
         session.start()
@@ -190,7 +191,7 @@ final class BuiltInVoiceTyping: ObservableObject {
     }
 
     func copyLastText() {
-        if let lastText { dependencies.copy(lastText) }
+        if let lastText { dependencies.copy(lastText, .copy) }
     }
 
     func cancel() {
@@ -228,16 +229,19 @@ final class BuiltInVoiceTyping: ObservableObject {
             problem = .nothingHeard
         }
         if !result.text.isEmpty {
-            lastText = result.text
-            onText?(utterance, result.text, endedAt)
             let outcome = await withCheckedContinuation { continuation in
                 dependencies.insert(result.text) { continuation.resume(returning: $0) }
+            }
+            // What somebody says into a password field is kept nowhere.
+            if outcome != .passwordField {
+                lastText = result.text
+                onText?(utterance, result.text, endedAt)
             }
             switch outcome {
             case .inserted: break
             case .passwordField: report(.secureField)
             case .noAccessibilityPermission, .noTextField, .failed:
-                dependencies.copy(result.text)
+                dependencies.copy(result.text, .onlyOnThisMac)
                 report(outcome == .noAccessibilityPermission ? .noPermission : .copiedInstead)
             }
         }

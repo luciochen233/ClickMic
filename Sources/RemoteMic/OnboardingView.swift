@@ -1957,7 +1957,11 @@ struct OnboardingView: View {
         VStack(alignment: .leading, spacing: OnboardingStyle.pageSpacing) {
             onboardingPageHeader("onboarding.voice_test.title", detail: voiceGestureInstruction)
 
-            if !usesBuiltIn { externalToolChecks }
+            if !usesBuiltIn {
+                externalToolChecks
+            } else if !usesNoRemote, !selectedControlConnected {
+                remoteDisconnectedCard
+            }
 
             ContentCard {
                 VStack(alignment: .leading, spacing: 12) {
@@ -2153,18 +2157,24 @@ struct OnboardingView: View {
                 }
             } else {
                 // Without the remote the output is closed on purpose, and setting it up again would do nothing.
-                problemContent(
-                    title: localization.text("connection.summary.offline"),
-                    detail: localization.text("connection.summary.wake_and_connect")
-                ) {
-                    onboardingActionButton(id: "voice-test.connect") {
-                        prepareSelectedControlConnection()
-                    } label: {
-                        Text(verbatim: localization.text("connection.history.connect"))
-                    }
-                    .buttonStyle(.bordered)
-                }
+                remoteDisconnectedContent
             }
+        }
+    }
+
+    private var remoteDisconnectedCard: some View { ContentCard { remoteDisconnectedContent } }
+
+    private var remoteDisconnectedContent: some View {
+        problemContent(
+            title: localization.text("connection.summary.offline"),
+            detail: localization.text("connection.summary.wake_and_connect")
+        ) {
+            onboardingActionButton(id: "voice-test.connect") {
+                prepareSelectedControlConnection()
+            } label: {
+                Text(verbatim: localization.text("connection.history.connect"))
+            }
+            .buttonStyle(.bordered)
         }
     }
 
@@ -2322,7 +2332,7 @@ struct OnboardingView: View {
     private var macMicrophoneGuide: OnboardingMacMicrophoneGuide {
         .resolve(
             hasMicrophone: model.macMicrophoneSelectedDeviceIsReady,
-            backupMode: settings.backupMicrophoneMode,
+            backupMode: model.backupMicrophoneMode,
             gesture: model.macMicrophoneVoiceGesture
         )
     }
@@ -2416,6 +2426,13 @@ struct OnboardingView: View {
                 ) {
                     Text(verbatim: localization.text("onboarding.audio.install_instructions"))
                 }
+            }
+            // The buttons of the remote work without voice typing.
+            if usesBuiltIn, settings.onboardingStep == .voiceTest {
+                onboardingActionButton(id: "voice-test.skip", action: continueWithoutVoiceTest) {
+                    Text(verbatim: localization.text("onboarding.voice_tool.languages.skip"))
+                }
+                .buttonStyle(.bordered)
             }
             copyDiagnosticsButton
         }
@@ -3406,6 +3423,13 @@ struct OnboardingView: View {
         if let next = path.next(after: .voiceTool) {
             settings.setOnboardingStep(next)
         }
+    }
+
+    private func continueWithoutVoiceTest() {
+        AppLogger.shared.write("ONBOARDING VOICE_TEST result=skipped")
+        guard let next = path.next(after: .voiceTest) else { return }
+        settings.onboardingSkipsVoiceTest = true
+        settings.setOnboardingStep(next)
     }
 
     private func stageCurrentDocumentedPairingPlanIfPossible() {

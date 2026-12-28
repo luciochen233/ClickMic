@@ -76,17 +76,6 @@ struct VoiceTypingSettings: View {
         ContentCard {
             VStack(alignment: .leading, spacing: 4) {
                 CardHeading(title: localization.text("voice_typing.mode.title"))
-                if features.modes.count > 1 {
-                    HStack(spacing: 8) {
-                        ForEach(RecognitionMode.allCases, id: \.self, content: modeButton)
-                    }
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.vertical, 8)
-                }
-                if mode == .recording {
-                    pauseRow
-                    Divider()
-                }
                 SettingRow(
                     localization.text("voice_typing.preview.title"),
                     detail: localization.text("voice_typing.preview.detail")
@@ -96,7 +85,17 @@ struct VoiceTypingSettings: View {
                         .toggleStyle(.switch)
                         .controlSize(.small)
                 }
-                .padding(.bottom, -8)
+                if features.modes.count > 1 {
+                    HStack(spacing: 8) {
+                        ForEach(RecognitionMode.allCases, id: \.self, content: modeButton)
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 8)
+                }
+                // Without the text on the screen, nobody sees when a part of it appears.
+                if mode == .recording, settings.voiceTyping.showsPreview {
+                    pauseRow.padding(.bottom, -8)
+                }
             }
         }
     }
@@ -108,7 +107,8 @@ struct VoiceTypingSettings: View {
         } label: {
             ChoiceLabel(
                 title: localization.text("voice_typing.mode.\(mode.rawValue).title"),
-                detail: localization.text("voice_typing.mode.\(mode.rawValue).detail"),
+                detail: localization.text(mode == .live && !settings.voiceTyping.showsPreview
+                    ? "voice_typing.mode.live.detail_hidden" : "voice_typing.mode.\(mode.rawValue).detail"),
                 symbol: mode == .live ? "waveform" : "pause", isSelected: isSelected
             )
         }

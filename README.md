@@ -178,7 +178,7 @@ Everything is stored on your Mac:
 
 - Settings, statistics and your own words: macOS preferences for `com.luciochen.clickmic`. You can export and import your settings as a `.clickmic` file.
 - History and the languages you added: `~/Library/Application Support/ClickMic`. History starts once you turn it on and add an app.
-- Logs: `~/Library/Logs/ClickMic`, plain text. They contain times, the remote buttons you press and what they do, the IDs of the apps you use ClickMic with and the names of your audio devices, but not what you say or type. Old logs go to the Trash after seven days, or sooner if there are many.
+- Logs: `~/Library/Logs/ClickMic`, plain text. They contain times, the remote buttons you press and what they do, the IDs of the apps you use ClickMic with, the names of your audio devices, the languages you speak and how many characters you said. What you say or type is not in them. Old logs go to the Trash after seven days, or sooner if there are many.
 
 ## Contributing
 

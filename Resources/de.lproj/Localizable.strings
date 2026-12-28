@@ -882,8 +882,8 @@
 "connection.summary.device_failed" = "Tasten und Mikrofon der Fernbedienung funktionieren nicht";
 /* Could not connect to your remote */
 "connection.summary.failed" = "Deine Fernbedienung konnte nicht verbunden werden";
-/* Add a language to use voice typing. */
-"connection.summary.language_needed" = "Füge eine Sprache hinzu, um zu diktieren.";
+/* Choose a language to use voice typing. */
+"connection.summary.language_needed" = "Wähle eine Sprache, um zu diktieren.";
 /* No remote yet */
 "connection.summary.no_remote" = "Noch keine Fernbedienung";
 /* Remote not found */
@@ -1528,8 +1528,8 @@
 /* Turn Your Remote Into a Microphone */
 "onboarding.welcome.title" = "Mach deine Fernbedienung zum Mikrofon";
 
-/* Lets ClickMic press keys in the app in front, find its text fields and scroll areas, and read what you said for History. */
-"permission.accessibility.description" = "Damit kann ClickMic Tasten in der aktiven App drücken, ihre Textfelder und Scrollbereiche finden und für den Verlauf lesen, was du gesagt hast.";
+/* Lets ClickMic type what you say, press keys in the app in front and find its text fields and scroll areas. If another app does the voice typing, ClickMic also reads what you said for History. */
+"permission.accessibility.description" = "Damit kann ClickMic tippen, was du sagst, Tasten in der aktiven App drücken und ihre Textfelder und Scrollbereiche finden. Wenn du mit einer anderen App diktierst, liest ClickMic für den Verlauf auch, was du gesagt hast.";
 /* Accessibility */
 "permission.accessibility.name.accessibility" = "Bedienungshilfen";
 /* Device Control and Data Access */
@@ -1560,8 +1560,8 @@
 "permission.bluetooth.title" = "Bluetooth";
 /* Steps to allow ClickMic to override system protections in System Settings */
 "permission.guide.accessibility_label" = "Schritte, um ClickMic in den Systemeinstellungen das Umgehen von Schutzfunktionen zu erlauben";
-/* When you use the remote or a shortcut you set, ClickMic runs the action in the app in front and finds its text fields and scroll areas. With History on, it also reads the text field you speak into, in the apps you add.\nmacOS shows these warnings for every app that can control the whole Mac. */
-"permission.guide.scope.body" = "Wenn du die Fernbedienung oder einen von dir festgelegten Kurzbefehl verwendest, führt ClickMic die Aktion in der aktiven App aus und findet ihre Textfelder und Scrollbereiche. Bei aktiviertem Verlauf liest ClickMic in den Apps, die du hinzufügst, auch das Textfeld, in das du sprichst.\nmacOS zeigt diese Warnungen bei jeder App, die den ganzen Mac steuern kann.";
+/* When you use the remote or a shortcut you set, ClickMic runs the action in the app in front and finds its text fields and scroll areas.\nWhen you speak, ClickMic types the text for you. It looks at the few characters before the cursor and uses the clipboard for a moment. Then it puts back what was on the clipboard. If another app does the voice typing and History is on, ClickMic reads the text field you speak into, in the apps you add.\nmacOS shows these warnings for every app that can control the whole Mac. */
+"permission.guide.scope.body" = "Wenn du die Fernbedienung oder einen von dir festgelegten Kurzbefehl verwendest, führt ClickMic die Aktion in der aktiven App aus und findet ihre Textfelder und Scrollbereiche.\nWenn du sprichst, tippt ClickMic den Text für dich. Dafür sieht es sich die paar Zeichen vor dem Cursor an und nutzt kurz die Zwischenablage. Danach kommt ihr alter Inhalt zurück. Wenn du mit einer anderen App diktierst und der Verlauf aktiviert ist, liest ClickMic in den Apps, die du hinzufügst, das Textfeld, in das du sprichst.\nmacOS zeigt diese Warnungen bei jeder App, die den ganzen Mac steuern kann.";
 /* How ClickMic Uses This Permission */
 "permission.guide.scope.title" = "Wofür ClickMic diese Berechtigung braucht";
 /* Allowed */
@@ -2433,14 +2433,16 @@
 "voice_typing.language.shared" = "Wird mit %1$@ geladen";
 /* Stop Download */
 "voice_typing.language.stop" = "Download stoppen";
-/* Add the languages you speak. With several, ClickMic notices which one it is. */
-"voice_typing.languages.detail" = "Füge die Sprachen hinzu, die du sprichst. Bei mehreren erkennt ClickMic, welche es gerade ist.";
+/* Add the languages you speak. If you add several, ClickMic notices which one you are speaking. */
+"voice_typing.languages.detail" = "Füge die Sprachen hinzu, die du sprichst. Bei mehreren erkennt ClickMic, welche du gerade sprichst.";
 /* Choose the language you speak. */
 "voice_typing.languages.detail_one" = "Wähle die Sprache, die du sprichst.";
 /* Languages */
 "voice_typing.languages.title" = "Sprachen";
 /* You see every word at once */
 "voice_typing.mode.live.detail" = "Du siehst jedes Wort sofort";
+/* The text is ready sooner */
+"voice_typing.mode.live.detail_hidden" = "Der Text ist schneller da";
 /* While you speak */
 "voice_typing.mode.live.title" = "Während du sprichst";
 /* Usually fewer mistakes */
@@ -2457,8 +2459,8 @@
 "voice_typing.pause.value" = "%1$@ s";
 /* ClickMic needs it to type for you. */
 "voice_typing.permission.detail" = "ClickMic braucht sie, um für dich zu tippen.";
-/* When you release the voice button, the text goes where your cursor is. */
-"voice_typing.preview.detail" = "Wenn du die Sprechtaste loslässt, kommt der Text dorthin, wo dein Cursor ist.";
+/* When you are done speaking, the text goes where your cursor is. */
+"voice_typing.preview.detail" = "Wenn du fertig gesprochen hast, kommt der Text dorthin, wo dein Cursor ist.";
 /* Show the text at the bottom of the screen */
 "voice_typing.preview.title" = "Text unten auf dem Bildschirm zeigen";
 /* Your text is copied. Press Command-V to paste it. */
@@ -2489,8 +2491,10 @@
 "voice_typing.readiness.language_off.detail" = "Aktiviere unten die Sprache, die du sprichst.";
 /* No language is on */
 "voice_typing.readiness.language_off.title" = "Keine Sprache ist aktiviert";
-/* Press it when you speak with this Mac’s microphone. */
-"voice_typing.voice_key.detail" = "Drücke sie, wenn du mit dem Mac-Mikrofon sprichst.";
+/* Using this Mac’s microphone. Hold the voice key while you speak. */
+"voice_typing.readiness.ready.mac_microphone" = "Das Mac-Mikrofon wird verwendet. Halte die Diktiertaste gedrückt, während du sprichst.";
+/* Hold it while you speak with this Mac’s microphone. */
+"voice_typing.voice_key.detail" = "Halte sie gedrückt, während du mit dem Mac-Mikrofon sprichst.";
 /* Add Word */
 "voice_typing.words.add" = "Wort hinzufügen";
 /* ClickMic listens for these words and writes them your way. */
