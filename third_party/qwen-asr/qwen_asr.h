@@ -184,6 +184,7 @@ typedef struct {
 
     /* Model files (kept open for mmap) */
     void *safetensors;         /* multi_safetensors_t* */
+    void *tokenizer;           /* qwen_tokenizer_t*, loaded on first use (ClickMic) */
     char model_dir[512];
 
     /* KV cache for decoder */

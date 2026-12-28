@@ -331,6 +331,8 @@ void qwen_free(qwen_ctx_t *ctx) {
     free(ctx->rope_cache_cos); free(ctx->rope_cache_sin);
     free(ctx->rope_inv_freq);
 
+    if (ctx->tokenizer) qwen_tokenizer_free((qwen_tokenizer_t *)ctx->tokenizer);
+
     /* Prompt/language options */
     free(ctx->prompt);
     free(ctx->force_language);
@@ -738,7 +740,9 @@ static char *transcribe_segment(qwen_ctx_t *ctx, const float *samples,
 
     /* ---- Autoregressive decode ---- */
     t0 = get_time_ms();
-    int max_tokens = 2048;
+    /* Nobody speaks more than 15 tokens a second: a loop ends soon (ClickMic). */
+    int max_tokens = 32 + (int)((int64_t)n_samples * 15 / QWEN_SAMPLE_RATE);
+    if (max_tokens > 2048) max_tokens = 2048;
     int n_generated = 0;
     /* If language is forced, <asr_text> is already part of prompt suffix. */
     int past_asr_text = (ctx->n_force_prompt_tokens > 0 || n_past_tokens > 0) ? 1 : 0;
@@ -887,16 +891,18 @@ char *qwen_transcribe_audio(qwen_ctx_t *ctx, const float *samples, int n_samples
         fprintf(stderr, "Audio: %d samples (%.1f seconds)\n",
                 audio_n_samples, (float)audio_n_samples / QWEN_SAMPLE_RATE);
 
-    /* Load tokenizer once for all segments */
-    char vocab_path[1024];
-    snprintf(vocab_path, sizeof(vocab_path), "%s/vocab.json", ctx->model_dir);
-    qwen_tokenizer_t *tokenizer = qwen_tokenizer_load(vocab_path);
+    /* Load the tokenizer once and keep it (ClickMic) */
+    if (!ctx->tokenizer) {
+        char vocab_path[1024];
+        snprintf(vocab_path, sizeof(vocab_path), "%s/vocab.json", ctx->model_dir);
+        ctx->tokenizer = qwen_tokenizer_load(vocab_path);
+    }
+    qwen_tokenizer_t *tokenizer = (qwen_tokenizer_t *)ctx->tokenizer;
     if (!tokenizer) {
         free(compacted_samples);
         return NULL;
     }
     if (prepare_prompt_tokens(ctx, tokenizer) != 0) {
-        qwen_tokenizer_free(tokenizer);
         free(compacted_samples);
         return NULL;
     }
@@ -912,7 +918,6 @@ char *qwen_transcribe_audio(qwen_ctx_t *ctx, const float *samples, int n_samples
     /* No splitting if segment_sec is 0 or audio fits in one segment */
     if (ctx->segment_sec <= 0 || audio_n_samples <= target_samples + margin_samples) {
         char *text = transcribe_segment(ctx, audio_samples, audio_n_samples, tokenizer, NULL, 0, NULL);
-        qwen_tokenizer_free(tokenizer);
         free(compacted_samples);
         return text;
     }
@@ -1069,7 +1074,6 @@ char *qwen_transcribe_audio(qwen_ctx_t *ctx, const float *samples, int n_samples
 
     ctx->token_cb = saved_cb;
     ctx->token_cb_userdata = saved_cb_userdata;
-    qwen_tokenizer_free(tokenizer);
     free(compacted_samples);
     return result;
 }
