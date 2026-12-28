@@ -138,22 +138,42 @@ func transcribe(_ request: Request) {
     // The model wants at least half a second.
     if samples.count < 8_000 { samples += Array(repeating: 0, count: 8_000 - samples.count) }
 
-    guard qwen_set_prompt(model.context, prompt(from: request.fields["hotWords"] as? [String] ?? [])) == 0 else {
-        return fail(request.id, "failed", "prompt")
-    }
     // The language is not forced. With a fixed language the model writes a word into every silence,
     // and it translates single words. It recognizes the language well by itself.
-    guard let result = qwen_transcribe_audio(model.context, samples, Int32(samples.count)) else {
-        return fail(request.id, "failed", "recognition")
+    func recognize(_ words: [String]) -> String? {
+        guard qwen_set_prompt(model.context, prompt(from: words)) == 0,
+              let result = qwen_transcribe_audio(model.context, samples, Int32(samples.count)) else { return nil }
+        defer { free(result) }
+        return String(cString: result).replacingOccurrences(of: "\u{FFFD}", with: "")
     }
-    defer { free(result) }
-    var text = String(cString: result).replacingOccurrences(of: "\u{FFFD}", with: "")
+    let words = request.fields["hotWords"] as? [String] ?? []
+    guard var text = recognize(words) else { return fail(request.id, "failed", "recognition") }
+    // A breath or a short "hm" can make the model repeat its list of words, as if somebody had read it out.
+    // Without the list, it shows whether there was anything to hear.
+    let repeated = numberOfWords(from: words, inOnlyThese: text)
+    if repeated > 0 {
+        guard let plain = recognize([]) else { return fail(request.id, "failed", "recognition") }
+        // Somebody can really say one of the words and nothing else.
+        if repeated > 1 || plain.isEmpty { text = plain }
+    }
     // The language only says how to write Chinese. Japanese shares characters with it and has to stay as it is.
     let isJapanese = text.unicodeScalars.contains { (0x3041...0x30FF).contains($0.value) && $0.properties.isAlphabetic }
     if language == "zh-Hant", !isJapanese {
         text = text.applyingTransform(StringTransform("Hans-Hant"), reverse: false) ?? text
     }
     answer(request.id, ["ok": true, "text": text, "endsSentence": NSNull()])
+}
+
+/// How many of the words the text has, if it has nothing else. Otherwise 0.
+func numberOfWords(from words: [String], inOnlyThese text: String) -> Int {
+    var rest = text, count = 0
+    for word in words.sorted(by: { $0.count > $1.count }) where !word.isEmpty {
+        while let range = rest.range(of: word, options: [.caseInsensitive, .widthInsensitive]) {
+            rest.replaceSubrange(range, with: " ")
+            count += 1
+        }
+    }
+    return rest.contains { $0.isLetter || $0.isNumber } ? 0 : count
 }
 
 /// Every word costs time, so a long list is cut.
