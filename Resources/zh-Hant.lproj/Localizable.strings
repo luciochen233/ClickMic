@@ -882,8 +882,8 @@
 "connection.summary.device_failed" = "遙控器的按鍵和麥克風都無法運作";
 /* Could not connect to your remote */
 "connection.summary.failed" = "無法連接你的遙控器";
-/* Add a language to use voice typing. */
-"connection.summary.language_needed" = "加入一種語言，就能使用語音輸入。";
+/* Choose a language to use voice typing. */
+"connection.summary.language_needed" = "選擇一種語言，就能使用語音輸入。";
 /* No remote yet */
 "connection.summary.no_remote" = "還沒有遙控器";
 /* Remote not found */
@@ -1155,6 +1155,10 @@
 "onboarding.complete.no_remote.voice_key.hold" = "說話時按住 %1$@。語音輸入 App 也必須使用同一個鍵。";
 /* Press %1$@ to start, press it again to stop. Your voice typing app must use the same key. */
 "onboarding.complete.no_remote.voice_key.toggle" = "按一下 %1$@ 開始，再按一下停止。語音輸入 App 也必須使用同一個鍵。";
+/* Try it on the Voice Typing page. */
+"onboarding.complete.no_voice_test.detail" = "你可以在「語音輸入」頁面試試看。";
+/* Setup is done, but voice typing is not tested */
+"onboarding.complete.no_voice_test.title" = "設定已完成，但語音輸入還沒有測試";
 /* ClickMic is ready */
 "onboarding.complete.title" = "ClickMic 準備就緒";
 /* Almost ready */
@@ -1528,8 +1532,8 @@
 /* Turn Your Remote Into a Microphone */
 "onboarding.welcome.title" = "把遙控器變成麥克風";
 
-/* Lets ClickMic press keys in the app in front, find its text fields and scroll areas, and read what you said for History. */
-"permission.accessibility.description" = "讓 ClickMic 在目前的 App 中按下鍵盤按鍵、尋找文字欄位和捲動區域，並為「歷史記錄」讀取你說的話。";
+/* Lets ClickMic type what you say, press keys in the app in front and find its text fields and scroll areas. If another app does the voice typing, ClickMic also reads what you said for History. */
+"permission.accessibility.description" = "讓 ClickMic 輸入你說的話、在目前的 App 中按下鍵盤按鍵、尋找文字欄位和捲動區域。如果你用其他工具語音輸入，ClickMic 也會為「歷史記錄」讀取你說的話。";
 /* Accessibility */
 "permission.accessibility.name.accessibility" = "輔助使用";
 /* Device Control and Data Access */
@@ -1560,8 +1564,8 @@
 "permission.bluetooth.title" = "藍牙";
 /* Steps to allow ClickMic to override system protections in System Settings */
 "permission.guide.accessibility_label" = "在「系統設定」中允許 ClickMic 覆蓋系統防護的步驟";
-/* When you use the remote or a shortcut you set, ClickMic runs the action in the app in front and finds its text fields and scroll areas. With History on, it also reads the text field you speak into, in the apps you add.\nmacOS shows these warnings for every app that can control the whole Mac. */
-"permission.guide.scope.body" = "當你使用遙控器或你設定的快速鍵時，ClickMic 會在目前的 App 中執行動作，並尋找它的文字欄位和捲動區域。開啟「歷史記錄」後，它也會在你加入的 App 中讀取你說話時所用的文字欄位。\n凡是能控制整台 Mac 的 App，macOS 都會顯示這些警告。";
+/* When you use the remote or a shortcut you set, ClickMic runs the action in the app in front and finds its text fields and scroll areas.\nWhen you speak, ClickMic types the text for you. It looks at the few characters before the cursor and uses the clipboard for a moment. Then it puts back what was on the clipboard. If another app does the voice typing and History is on, ClickMic reads the text field you speak into, in the apps you add.\nmacOS shows these warnings for every app that can control the whole Mac. */
+"permission.guide.scope.body" = "當你使用遙控器或你設定的快速鍵時，ClickMic 會在目前的 App 中執行動作，並尋找它的文字欄位和捲動區域。\n你說話時，ClickMic 會替你輸入文字。它會看一下游標前的幾個字，短暫使用剪貼板，然後把剪貼板恢復成原來的內容。如果你用其他工具語音輸入，並且開啟了「歷史記錄」，ClickMic 會在你加入的 App 中讀取你說話時所用的文字欄位。\n凡是能控制整台 Mac 的 App，macOS 都會顯示這些警告。";
 /* How ClickMic Uses This Permission */
 "permission.guide.scope.title" = "ClickMic 如何使用這項權限";
 /* Allowed */
@@ -2381,6 +2385,8 @@
 "voice_typing.announcement.finished" = "你說的是：%1$@";
 /* Nothing heard. Speak again. */
 "voice_typing.announcement.nothing_heard" = "沒有聽到聲音。請再說一次。";
+/* Turn it on in the menu bar or on the Connection page, then hold the voice key while you speak. */
+"voice_typing.capability.mac_microphone.detail" = "請在選單列或「連線」頁面開啟它，再按住語音快速鍵說話。";
 /* Part of macOS, one language at a time */
 "voice_typing.engine.apple_speech.detail" = "macOS 內建，一次用一種語言";
 /* The languages come from Apple. Your speech becomes text on this Mac. */
@@ -2433,7 +2439,7 @@
 "voice_typing.language.shared" = "和%1$@一起下載";
 /* Stop Download */
 "voice_typing.language.stop" = "停止下載";
-/* Add the languages you speak. With several, ClickMic notices which one it is. */
+/* Add the languages you speak. If you add several, ClickMic notices which one you are speaking. */
 "voice_typing.languages.detail" = "加入你說的語言。有多種語言時，ClickMic 會聽出你說的是哪一種。";
 /* Choose the language you speak. */
 "voice_typing.languages.detail_one" = "選擇你說的語言。";
@@ -2457,8 +2463,8 @@
 "voice_typing.pause.value" = "%1$@ 秒";
 /* ClickMic needs it to type for you. */
 "voice_typing.permission.detail" = "ClickMic 需要這項權限，才能替你打字。";
-/* When you release the voice button, the text goes where your cursor is. */
-"voice_typing.preview.detail" = "放開語音鍵後，文字會出現在游標所在的位置。";
+/* When you are done speaking, the text goes where your cursor is. */
+"voice_typing.preview.detail" = "說完後，文字會出現在游標所在的位置。";
 /* Show the text at the bottom of the screen */
 "voice_typing.preview.title" = "在螢幕底部顯示文字";
 /* Your text is copied. Press Command-V to paste it. */
@@ -2489,8 +2495,10 @@
 "voice_typing.readiness.language_off.detail" = "請在下方開啟你說的語言。";
 /* No language is on */
 "voice_typing.readiness.language_off.title" = "沒有開啟任何語言";
-/* Press it when you speak with this Mac’s microphone. */
-"voice_typing.voice_key.detail" = "用這台 Mac 的麥克風說話時，請按這個鍵。";
+/* Using this Mac’s microphone. Hold the voice key while you speak. */
+"voice_typing.readiness.ready.mac_microphone" = "正在使用這台 Mac 的麥克風。請按住語音快速鍵說話。";
+/* Hold it while you speak with this Mac’s microphone. */
+"voice_typing.voice_key.detail" = "用這台 Mac 的麥克風說話時，請按住這個鍵。";
 /* Add Word */
 "voice_typing.words.add" = "加入詞語";
 /* ClickMic listens for these words and writes them your way. */

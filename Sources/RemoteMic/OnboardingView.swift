@@ -1957,7 +1957,11 @@ struct OnboardingView: View {
         VStack(alignment: .leading, spacing: OnboardingStyle.pageSpacing) {
             onboardingPageHeader("onboarding.voice_test.title", detail: voiceGestureInstruction)
 
-            if !usesBuiltIn { externalToolChecks }
+            if !usesBuiltIn {
+                externalToolChecks
+            } else if !usesNoRemote, !selectedControlConnected {
+                remoteDisconnectedCard
+            }
 
             ContentCard {
                 VStack(alignment: .leading, spacing: 12) {
@@ -2153,18 +2157,24 @@ struct OnboardingView: View {
                 }
             } else {
                 // Without the remote the output is closed on purpose, and setting it up again would do nothing.
-                problemContent(
-                    title: localization.text("connection.summary.offline"),
-                    detail: localization.text("connection.summary.wake_and_connect")
-                ) {
-                    onboardingActionButton(id: "voice-test.connect") {
-                        prepareSelectedControlConnection()
-                    } label: {
-                        Text(verbatim: localization.text("connection.history.connect"))
-                    }
-                    .buttonStyle(.bordered)
-                }
+                remoteDisconnectedContent
             }
+        }
+    }
+
+    private var remoteDisconnectedCard: some View { ContentCard { remoteDisconnectedContent } }
+
+    private var remoteDisconnectedContent: some View {
+        problemContent(
+            title: localization.text("connection.summary.offline"),
+            detail: localization.text("connection.summary.wake_and_connect")
+        ) {
+            onboardingActionButton(id: "voice-test.connect") {
+                prepareSelectedControlConnection()
+            } label: {
+                Text(verbatim: localization.text("connection.history.connect"))
+            }
+            .buttonStyle(.bordered)
         }
     }
 
@@ -2288,7 +2298,7 @@ struct OnboardingView: View {
     }
 
     private var isReadyToUse: Bool {
-        canContinue && !microphoneIsMissing && !languageIsMissing
+        canContinue && !microphoneIsMissing && !languageIsMissing && !voiceTestIsMissing
     }
 
     private var microphoneIsMissing: Bool {
@@ -2300,10 +2310,15 @@ struct OnboardingView: View {
         usesBuiltIn && settings.onboardingSkipsVoiceTest && !hasLanguage
     }
 
+    private var voiceTestIsMissing: Bool {
+        usesBuiltIn && settings.onboardingSkipsVoiceTest && hasLanguage
+    }
+
     private var completeTitleKey: String {
         if !canContinue { return "onboarding.complete.unfinished.title" }
         if microphoneIsMissing { return "onboarding.complete.no_microphone.title" }
-        return languageIsMissing ? "onboarding.complete.no_language.title" : "onboarding.complete.title"
+        if languageIsMissing { return "onboarding.complete.no_language.title" }
+        return voiceTestIsMissing ? "onboarding.complete.no_voice_test.title" : "onboarding.complete.title"
     }
 
     /// The card below says what is wrong when something is.
@@ -2316,13 +2331,14 @@ struct OnboardingView: View {
         return [
             microphoneIsMissing ? "onboarding.complete.no_microphone.detail" : nil,
             languageIsMissing ? "onboarding.complete.no_language.detail" : nil,
+            voiceTestIsMissing ? "onboarding.complete.no_voice_test.detail" : nil,
         ].compactMap { $0.map(localization.text) }.joined(separator: "\n")
     }
 
     private var macMicrophoneGuide: OnboardingMacMicrophoneGuide {
         .resolve(
             hasMicrophone: model.macMicrophoneSelectedDeviceIsReady,
-            backupMode: settings.backupMicrophoneMode,
+            backupMode: model.backupMicrophoneMode,
             gesture: model.macMicrophoneVoiceGesture
         )
     }
@@ -2382,6 +2398,7 @@ struct OnboardingView: View {
 
             Label {
                 Text(verbatim: localization.text("onboarding.complete.no_remote.add_remote"))
+                    .fixedSize(horizontal: false, vertical: true)
             } icon: {
                 Image(systemName: "appletvremote.gen4")
             }
@@ -2415,6 +2432,13 @@ struct OnboardingView: View {
                 ) {
                     Text(verbatim: localization.text("onboarding.audio.install_instructions"))
                 }
+            }
+            // The buttons of the remote work without voice typing.
+            if usesBuiltIn, settings.onboardingStep == .voiceTest {
+                onboardingActionButton(id: "voice-test.skip", action: continueWithoutVoiceTest) {
+                    Text(verbatim: localization.text("onboarding.voice_tool.languages.skip"))
+                }
+                .buttonStyle(.bordered)
             }
             copyDiagnosticsButton
         }
@@ -2936,9 +2960,7 @@ struct OnboardingView: View {
             return false
         case .builtIn:
             return hasLanguage && accessibilityGranted
-        case .other:
-            return usesNoRemote || proposedPairingPlan != nil
-        case .vokie:
+        case .other, .vokie:
             return usesNoRemote || proposedPairingPlan != nil
         case .typeless:
             return voiceToolAvailability[settings.onboardingVoiceTool] == .available &&
@@ -3407,6 +3429,13 @@ struct OnboardingView: View {
         if let next = path.next(after: .voiceTool) {
             settings.setOnboardingStep(next)
         }
+    }
+
+    private func continueWithoutVoiceTest() {
+        AppLogger.shared.write("ONBOARDING VOICE_TEST result=skipped")
+        guard let next = path.next(after: .voiceTest) else { return }
+        settings.onboardingSkipsVoiceTest = true
+        settings.setOnboardingStep(next)
     }
 
     private func stageCurrentDocumentedPairingPlanIfPossible() {
@@ -3965,6 +3994,7 @@ struct OnboardingView: View {
         case .noLanguage, .engine(.languageNotInstalled): return .noLanguage
         // There was a text, but the cursor was somewhere else.
         case .copiedInstead, .secureField: return .inputTargetFocusLost
+        case .nothingHeard: return .noText
         default: return .typingFailed
         }
     }
@@ -4194,12 +4224,24 @@ struct OnboardingView: View {
     }
 
     private var voiceTypingDiagnostic: VoiceTypingDiagnostic {
-        VoiceTypingDiagnostic(
+        let problem: String
+        switch model.builtInVoiceTyping.problem {
+        case nil: problem = "none"
+        case .noLanguage: problem = "no_language"
+        case .copiedInstead: problem = "copied_instead"
+        case .secureField: problem = "secure_field"
+        case .noPermission: problem = "no_permission"
+        case .nothingHeard: problem = "nothing_heard"
+        // Its own words can name folders of this Mac.
+        case .engine(.failed): problem = "engine_failed"
+        case let .engine(error): problem = BuiltInVoiceTyping.name(error)
+        }
+        return VoiceTypingDiagnostic(
             engine: voiceTypingLibrary?.engine.id.rawValue ?? "none",
             mode: settings.voiceTyping.mode.rawValue,
             installedLanguages: installedLanguages.map(\.rawValue).sorted(),
             chosenLanguages: settings.voiceTyping.languages.map(\.rawValue),
-            problem: builtInFailure(model.builtInVoiceTyping.problem)?.observedFailure ?? "none"
+            problem: problem
         )
     }
 
@@ -4451,7 +4493,7 @@ struct OnboardingView: View {
             }
         }
         if settings.onboardingStep == .complete {
-            model.completeOnboarding(opening: languageIsMissing ? .voiceTyping : nil)
+            model.completeOnboarding(opening: languageIsMissing || voiceTestIsMissing ? .voiceTyping : nil)
             return
         }
         if let next = path.next(after: settings.onboardingStep) {

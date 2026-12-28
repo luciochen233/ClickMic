@@ -1146,7 +1146,7 @@ struct SettingsView: View {
             hasPermissions: inputMonitoringGranted && accessibilityGranted,
             outputHasProblem: outputDeviceHasProblem,
             canRecoverVoice: model.remoteCardCanRecoverAudio(for: profile, status: display.status),
-            needsLanguage: model.usesBuiltInVoiceTyping && settings.voiceTyping.languages.isEmpty
+            needsLanguage: model.needsSpeechLanguage
         )
     }
 
@@ -1354,11 +1354,11 @@ struct SettingsView: View {
                     ? String(
                         format: localization.text("connection.more.summary"),
                         localization.percent(Int(settings.outputVolumePercent.rounded())),
-                        localization.text(backupMicrophoneModeKey(settings.backupMicrophoneMode))
+                        localization.text(backupMicrophoneModeKey(model.backupMicrophoneMode))
                     )
                     : String(
                         format: localization.text("connection.more.summary.backup"),
-                        localization.text(backupMicrophoneModeKey(settings.backupMicrophoneMode))
+                        localization.text(backupMicrophoneModeKey(model.backupMicrophoneMode))
                     ),
                 isOpen: opensMoreOptions
             ) {
@@ -1417,7 +1417,7 @@ struct SettingsView: View {
                                 ? Color.primary : Color.secondary
                         )
                         .lineLimit(1)
-                    if settings.backupMicrophoneMode == .manual, model.macMicrophoneEnabled {
+                    if model.backupMicrophoneMode == .manual, model.macMicrophoneEnabled {
                         macMicrophoneButton(title: localization.text("audio.mac_microphone.stop.short"))
                     }
                 }
@@ -1435,7 +1435,7 @@ struct SettingsView: View {
 
     /// Nil while the microphone of this Mac is simply not in use.
     private var microphoneStatusKey: String? {
-        guard settings.backupMicrophoneMode == .manual else { return model.backupMicrophoneStatus.statusKey }
+        guard model.backupMicrophoneMode == .manual else { return model.backupMicrophoneStatus.statusKey }
         let state = model.macMicrophoneState
         return state == .armed || state.isActive ? state.statusKey : nil
     }
@@ -1464,7 +1464,7 @@ struct SettingsView: View {
     private var microphoneSpeakRow: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 12) {
-                if settings.backupMicrophoneMode == .manual, model.macMicrophoneSelectedDeviceIsReady {
+                if model.backupMicrophoneMode == .manual, model.macMicrophoneSelectedDeviceIsReady {
                     macMicrophoneButton(title: model.macMicrophoneButtonTitle(using: localization))
                 }
                 HStack(spacing: 5) {
@@ -1477,7 +1477,7 @@ struct SettingsView: View {
                 }
                 .fixedSize()
             }
-            if settings.backupMicrophoneMode == .manual {
+            if model.backupMicrophoneMode == .manual {
                 HStack(spacing: 8) {
                     Text("audio.mac_microphone.voice_key")
                     Text(LocalizedStringKey(settings.voiceKeyMode.localizationKey)).foregroundStyle(.primary)
@@ -1583,20 +1583,22 @@ struct SettingsView: View {
                 ) { macMicrophonePicker }
                 microphoneSpeakRow
             }
-            SettingRow(
-                localization.text("audio.backup_microphone.mode"),
-                detail: localization.text(backupMicrophoneHelpKey)
-            ) {
-                Picker("audio.backup_microphone.mode", selection: Binding(
-                    get: { settings.backupMicrophoneMode },
-                    set: { model.setBackupMicrophoneMode($0) }
-                )) {
-                    ForEach(BackupMicrophoneMode.allCases, id: \.self) { mode in
-                        Text(LocalizedStringKey(backupMicrophoneModeKey(mode))).tag(mode)
+            if model.needsVirtualMicrophone {
+                SettingRow(
+                    localization.text("audio.backup_microphone.mode"),
+                    detail: localization.text(backupMicrophoneHelpKey)
+                ) {
+                    Picker("audio.backup_microphone.mode", selection: Binding(
+                        get: { settings.backupMicrophoneMode },
+                        set: { model.setBackupMicrophoneMode($0) }
+                    )) {
+                        ForEach(BackupMicrophoneMode.allCases, id: \.self) { mode in
+                            Text(LocalizedStringKey(backupMicrophoneModeKey(mode))).tag(mode)
+                        }
                     }
+                    .labelsHidden()
+                    .frame(width: 214)
                 }
-                .labelsHidden()
-                .frame(width: 214)
             }
             if model.needsVirtualMicrophone || !settings.isUsedWithoutRemote { Divider() }
             if model.needsVirtualMicrophone {

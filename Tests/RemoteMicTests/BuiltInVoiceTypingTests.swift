@@ -38,6 +38,7 @@ struct BuiltInVoiceTypingTests {
         stage.speak()
         try await stage.wait { stage.copied == ["Hello."] }
         #expect(stage.problems == [.copiedInstead])
+        #expect(stage.writings == [.onlyOnThisMac])
         #expect(stage.history.count == 1)
     }
 
@@ -58,6 +59,7 @@ struct BuiltInVoiceTypingTests {
         try await stage.wait { stage.typing.lastText == "Hello." }
         stage.typing.copyLastText()
         #expect(stage.copied == ["Hello."])
+        #expect(stage.writings == [.copy])
     }
 
     @Test func quittingGivesTheClipboardBackAndStopsTheRecognizer() async throws {
@@ -74,6 +76,33 @@ struct BuiltInVoiceTypingTests {
         stage.speak()
         try await stage.wait { stage.problems == [.secureField] }
         #expect(stage.copied.isEmpty)
+        #expect(stage.history.isEmpty)
+        // The person can still copy it, if ClickMic was wrong about the field.
+        #expect(stage.typing.lastText == "Secret.")
+    }
+
+    @Test func twoQuickTextsStayOnTheClipboardTogether() async throws {
+        let stage = Stage(engine: FakeEngine(texts: ["One.", "Two."]), insertion: .noTextField)
+        await stage.typing.refresh()
+        stage.speak()
+        // The person holds the button again before the first text is there.
+        stage.typing.begin(stage.utterance())
+        try await stage.wait { stage.copied == ["One."] }
+        #expect(stage.problems.isEmpty)
+        stage.typing.append(Stage.sound)
+        stage.typing.finish()
+        try await stage.wait { stage.problems == [.copiedInstead] }
+        #expect(stage.copied.last == "One.\nTwo.")
+    }
+
+    @Test func aCanceledSecondPressStillTellsAboutTheFirstText() async throws {
+        let stage = Stage(engine: FakeEngine(texts: ["One."]), insertion: .noTextField)
+        await stage.typing.refresh()
+        stage.speak()
+        stage.typing.begin(stage.utterance())
+        try await stage.wait { stage.copied == ["One."] }
+        stage.typing.cancel()
+        #expect(stage.problems == [.copiedInstead])
     }
 
     @Test func aMissingLanguageIsReportedAtOnce() async throws {
@@ -97,13 +126,23 @@ struct BuiltInVoiceTypingTests {
         #expect(stage.failedPreviews == (showsPreview ? 1 : 0))
     }
 
+    @Test(arguments: [true, false])
+    func voiceOverHearsTheTextWithoutThePreviewToo(showsPreview: Bool) async throws {
+        let stage = Stage(engine: FakeEngine(texts: ["Hello."]), showsPreview: showsPreview)
+        await stage.typing.refresh()
+        stage.speak()
+        try await stage.wait { stage.inserted == ["Hello."] }
+        // The preview announces it by itself.
+        #expect(stage.announcements == (showsPreview ? 0 : 1))
+    }
+
     @Test func silenceTypesNothing() async throws {
         let engine = FakeEngine(texts: [""])
         let stage = Stage(engine: engine)
         await stage.typing.refresh()
         stage.speak()
-        try await stage.wait { engine.calls > 0 }
-        try await Task.sleep(for: .milliseconds(100))
+        // The setup guide waits for this.
+        try await stage.wait { stage.typing.problem == .nothingHeard }
         #expect(stage.inserted.isEmpty)
         #expect(stage.history.isEmpty)
         #expect(stage.problems.isEmpty)
@@ -191,10 +230,12 @@ private final class Stage {
     private(set) var typing: BuiltInVoiceTyping!
     private(set) var inserted: [String] = []
     private(set) var copied: [String] = []
+    private(set) var writings: [ClipboardWriting] = []
     private(set) var problems: [BuiltInVoiceTyping.Problem] = []
     private(set) var dismissals = 0
     private(set) var cleanUps = 0
     private(set) var failedPreviews = 0
+    private(set) var announcements = 0
     private(set) var history: [(sessionID: UUID, text: String)] = []
 
     init(
@@ -210,13 +251,17 @@ private final class Stage {
             preferences: { preferences },
             dependencies: .init(
                 showPreview: { [weak self] in if case .failed = $0.phase { self?.failedPreviews += 1 } },
+                announceEnd: { [weak self] in if $0.phase == .finished { self?.announcements += 1 } },
                 dismissPreview: { [weak self] in self?.dismissals += 1 },
                 showProblem: { [weak self] in self?.problems.append($0) },
                 insert: { [weak self] text, completion in
                     if insertion == .inserted { self?.inserted.append(text) }
                     completion(insertion)
                 },
-                copy: { [weak self] in self?.copied.append($0) },
+                copy: { [weak self] text, writing in
+                    self?.copied.append(text)
+                    self?.writings.append(writing)
+                },
                 cleanUp: { [weak self] in self?.cleanUps += 1 }
             ),
             idleTime: idleTime

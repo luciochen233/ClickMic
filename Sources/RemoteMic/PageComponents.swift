@@ -164,7 +164,7 @@ struct ChoiceButton<Label: View>: View {
 /// What a `ChoiceButton` holds if there is room for a symbol and a short explanation.
 struct ChoiceLabel: View {
     let title: String
-    let detail: String
+    let detail: String?
     let symbol: String
     let isSelected: Bool
 
@@ -178,10 +178,12 @@ struct ChoiceLabel: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(.system(size: 13, weight: .semibold))
-                Text(detail)
-                    .font(.system(size: 12))
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                if let detail {
+                    Text(detail)
+                        .font(.system(size: 12))
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             Spacer(minLength: 0)
             if isSelected { ChoiceMark() }

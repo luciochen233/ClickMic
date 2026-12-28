@@ -93,6 +93,19 @@ struct OnboardingVoiceTypingTests {
         #expect(!fixture.settings.voiceFnTapModeEnabled)
     }
 
+    /// The guide of a test changes the tool too, and must not make macOS show a window.
+    @Test func onlyTheRunningAppAsksMacOSForPermissions() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let source = try String(
+            contentsOf: root.appendingPathComponent("Sources/RemoteMic/BridgeAppModel.swift"), encoding: .utf8
+        )
+        for function in ["func requestNextHIDPermissionIfNeeded(", "func applyVoiceToolChosenInGuide("] {
+            let start = try #require(source.range(of: function))
+            #expect(source[start.upperBound...].prefix(600).contains("guard started, "), "\(function)")
+        }
+    }
+
     @Test func closingTheGuideGivesThePreviousToolBack() throws {
         let suiteName = "RemoteMicTests.OnboardingVoiceTyping.\(UUID().uuidString)"
         let defaults = try #require(TestUserDefaults(suiteName: suiteName))

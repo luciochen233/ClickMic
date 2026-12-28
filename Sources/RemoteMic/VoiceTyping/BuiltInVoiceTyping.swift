@@ -26,6 +26,8 @@ final class BuiltInVoiceTyping: ObservableObject {
         case noPermission
         /// A password field.
         case secureField
+        /// There were no words in the sound. The preview only leaves.
+        case nothingHeard
 
         var textKey: String {
             switch self {
@@ -35,27 +37,31 @@ final class BuiltInVoiceTyping: ObservableObject {
             case .copiedInstead: "voice_typing.problem.copied"
             case .noPermission: "voice_typing.problem.no_permission"
             case .secureField: "voice_typing.problem.secure_field"
+            case .nothingHeard: "voice_typing.announcement.nothing_heard"
             }
         }
     }
 
     struct Dependencies {
         var showPreview: (VoiceTypingSnapshot) -> Void
+        /// In place of the preview, for VoiceOver.
+        var announceEnd: (VoiceTypingSnapshot) -> Void
         var dismissPreview: () -> Void
         /// Shows one line when there is no session that could show it.
         var showProblem: (Problem) -> Void
         var insert: (String, @escaping (TextInserter.Outcome) -> Void) -> Void
-        var copy: (String) -> Void
+        var copy: (String, ClipboardWriting) -> Void
         /// Gives the clipboard back at once.
         var cleanUp: () -> Void
     }
 
     let libraries: [SpeechLanguageLibrary]
     @Published private(set) var problem: Problem?
-    /// Nobody can tell whether an app really took the text, so it can still be copied. It is only in memory.
+    /// Nobody can tell whether an app really took the text, or whether a field that looks like one for
+    /// passwords is one, so the text can still be copied. It is only in memory.
     @Published private(set) var lastText: String?
 
-    /// Called with every finished text, also if it could not be inserted.
+    /// Called with every finished text, also if it could not be inserted, but not for a password field.
     var onText: ((Utterance, String, _ endedAt: Date) -> Void)?
 
     private let preferences: () -> VoiceTypingPreferences
@@ -66,6 +72,8 @@ final class BuiltInVoiceTyping: ObservableObject {
     /// Texts go into the text field in the order they were spoken.
     private var lastDelivery: Task<Void, Never>?
     private var unloading: Task<Void, Never>?
+    /// Went to the clipboard while the person was already speaking again. They do not know it yet.
+    private var unreported: (text: String, problem: Problem)?
 
     init(
         engines: [any SpeechEngine],
@@ -128,7 +136,7 @@ final class BuiltInVoiceTyping: ObservableObject {
     }
 
     func begin(_ utterance: Utterance) {
-        cancel()
+        stopSession()
         unloading?.cancel()
         problem = nil
         self.utterance = utterance
@@ -150,12 +158,11 @@ final class BuiltInVoiceTyping: ObservableObject {
                 pause: choices.pause
             )
         )
-        if choices.showsPreview {
-            session.onChange = { [weak self, weak session] snapshot in
-                // A session that is still finishing must not draw over the next one.
-                guard let self, self.session === session || self.session == nil else { return }
-                self.dependencies.showPreview(snapshot)
-            }
+        let show = choices.showsPreview ? dependencies.showPreview : dependencies.announceEnd
+        session.onChange = { [weak self, weak session] snapshot in
+            // A session that is still finishing must not draw over the next one.
+            guard let self, self.session === session || self.session == nil else { return }
+            show(snapshot)
         }
         self.session = session
         session.start()
@@ -187,10 +194,16 @@ final class BuiltInVoiceTyping: ObservableObject {
     }
 
     func copyLastText() {
-        if let lastText { dependencies.copy(lastText) }
+        if let lastText { dependencies.copy(lastText, .copy) }
     }
 
     func cancel() {
+        guard session != nil else { return }
+        stopSession()
+        reportCopiedText()
+    }
+
+    private func stopSession() {
         guard let session else { return }
         session.cancel()
         self.session = nil
@@ -201,7 +214,8 @@ final class BuiltInVoiceTyping: ObservableObject {
 
     /// The app quits or the person chose another tool.
     func shutDown() {
-        cancel()
+        stopSession()
+        unreported = nil
         unloading?.cancel()
         dependencies.dismissPreview()
         dependencies.cleanUp()
@@ -221,22 +235,34 @@ final class BuiltInVoiceTyping: ObservableObject {
             problem = .engine(error)
             // The preview already says it.
             if !preferences().showsPreview { report(.engine(error)) }
+        } else if result.text.isEmpty {
+            problem = .nothingHeard
         }
         if !result.text.isEmpty {
-            lastText = result.text
-            onText?(utterance, result.text, endedAt)
             let outcome = await withCheckedContinuation { continuation in
                 dependencies.insert(result.text) { continuation.resume(returning: $0) }
             }
+            lastText = result.text
+            // A password must not get into History.
+            if outcome != .passwordField { onText?(utterance, result.text, endedAt) }
             switch outcome {
             case .inserted: break
             case .passwordField: report(.secureField)
             case .noAccessibilityPermission, .noTextField, .failed:
-                dependencies.copy(result.text)
-                report(outcome == .noAccessibilityPermission ? .noPermission : .copiedInstead)
+                // The clipboard has room for one text, so an earlier one has to stay in it.
+                let text = [unreported?.text, result.text].compactMap { $0 }.joined(separator: "\n")
+                dependencies.copy(text, .onlyOnThisMac)
+                unreported = (text, outcome == .noAccessibilityPermission ? .noPermission : .copiedInstead)
             }
         }
+        reportCopiedText()
         if session == nil { unloadWhenIdle() }
+    }
+
+    private func reportCopiedText() {
+        guard let unreported else { return }
+        report(unreported.problem)
+        if session == nil { self.unreported = nil }
     }
 
     private func report(_ problem: Problem) {

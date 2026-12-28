@@ -12,6 +12,16 @@ struct ClipboardContents: Equatable {
     var byteCount: Int { items.joined().reduce(0) { $0 + $1.data.count } }
 }
 
+/// How a text gets onto the clipboard.
+enum ClipboardWriting: Equatable {
+    /// The person asked for a copy.
+    case copy
+    /// ClickMic copies by itself. macOS does not offer it to the person's iPhone and other Macs.
+    case onlyOnThisMac
+    /// Only for the moment in which the app in front pastes it.
+    case temporary
+}
+
 /// What `TextInserter` needs from a clipboard.
 @MainActor
 protocol TextInserterClipboard: AnyObject {
@@ -20,7 +30,7 @@ protocol TextInserterClipboard: AnyObject {
     /// Answers nil if the content cannot be given back later exactly as it is, or not in time.
     func read(completion: @escaping (ClipboardContents?) -> Void)
     /// Returns the new change count, nil if it did not work.
-    func write(_ text: String, temporary: Bool) -> Int?
+    func write(_ text: String, as writing: ClipboardWriting) -> Int?
     func restore(_ contents: ClipboardContents) -> Bool
 }
 
@@ -113,12 +123,11 @@ final class SystemClipboard: TextInserterClipboard {
             || type.rawValue.range(of: "promise", options: .caseInsensitive) != nil
     }
 
-    func write(_ text: String, temporary: Bool) -> Int? {
-        // Only on this Mac: the text must not travel to an iPhone for the second it is here.
-        pasteboard.prepareForNewContents(with: temporary ? .currentHostOnly : [])
+    func write(_ text: String, as writing: ClipboardWriting) -> Int? {
+        pasteboard.prepareForNewContents(with: writing == .copy ? [] : .currentHostOnly)
         let item = NSPasteboardItem()
         guard item.setString(text, forType: .string) else { return nil }
-        if temporary {
+        if writing == .temporary {
             for mark in Self.temporaryMarks { item.setData(Data(), forType: mark) }
         }
         return pasteboard.writeObjects([item]) ? pasteboard.changeCount : nil

@@ -47,10 +47,11 @@ extension BridgeAppModel {
             preferences: { [weak self] in self?.settings.voiceTyping ?? VoiceTypingPreferences() },
             dependencies: .init(
                 showPreview: preview.update,
+                announceEnd: preview.announceEnd,
                 dismissPreview: preview.dismiss,
                 showProblem: { preview.show(message: text($0.textKey)) },
                 insert: inserter.insert,
-                copy: { inserter.copy($0) },
+                copy: { inserter.copy($0, as: $1) },
                 cleanUp: inserter.cleanUp
             )
         )

@@ -91,13 +91,13 @@ final class TextInserter {
         startNext()
     }
 
-    /// An ordinary copy, as if the person had copied the text.
+    /// A copy that stays on the clipboard.
     @discardableResult
-    func copy(_ text: String) -> Bool {
+    func copy(_ text: String, as writing: ClipboardWriting = .copy) -> Bool {
         restoreTask?.cancel()
         restoreTask = nil
         held = nil
-        return clipboard.write(text, temporary: false) != nil
+        return clipboard.write(text, as: writing) != nil
     }
 
     /// Gives back the clipboard and the input method at once. For the moment before ClickMic quits.
@@ -180,7 +180,7 @@ final class TextInserter {
         restoreTask?.cancel()
         restoreTask = nil
         held = nil
-        guard let changeCount = clipboard.write(text, temporary: true) else {
+        guard let changeCount = clipboard.write(text, as: .temporary) else {
             _ = clipboard.restore(contents)
             return type(text)
         }
