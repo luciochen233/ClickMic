@@ -9,6 +9,7 @@ enum SpeechEngines {
         let log: @Sendable (String) -> Void = { AppLogger.shared.write("SPEECH HELPER \($0)") }
         return [
             TinyASREngine(helper: helper("clickmic-tinyasr"), store: store, log: log),
+            AppleSpeechEngine(),
         ]
     }
 
@@ -56,6 +57,10 @@ extension BridgeAppModel {
         for library in voiceTyping.libraries {
             library.onChange = { [weak self, weak library] language, isInstalled in
                 guard let self, let library else { return }
+                if isInstalled, !library.engine.features.detectsLanguage {
+                    // Somebody who adds a language wants to speak it.
+                    return self.settings.voiceTyping.putFirst(language)
+                }
                 self.settings.voiceTyping.setLanguage(
                     language, on: isInstalled,
                     // Another recognizer may still have the language.

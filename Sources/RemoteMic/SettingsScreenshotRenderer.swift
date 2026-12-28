@@ -355,11 +355,12 @@ enum SettingsScreenshotRenderer {
             recordingAssetStore: recordingStore
         )
         if let languageScenario {
-            // "2" and "3" show how the page looks when there is more than one recognizer to choose from.
-            let count = ProcessInfo.processInfo.environment["REMOTE_MIC_SETTINGS_SCREENSHOT_ENGINES"].flatMap(Int.init) ?? 1
+            // The recognizers of this build with their own abilities. "apple-speech" chooses that one.
             model.makeSpeechEngines = {
-                [SpeechEngineID.tinyASR, .appleSpeech, .qwen3ASR].prefix(count)
-                    .map { ScreenshotSpeechEngine(languageScenario, id: $0) }
+                SpeechEngines.all().map { ScreenshotSpeechEngine(languageScenario, id: $0.id, features: $0.features) }
+            }
+            if let engine = ProcessInfo.processInfo.environment["REMOTE_MIC_SETTINGS_SCREENSHOT_ENGINE"] {
+                settings.voiceTyping.engine = SpeechEngineID(rawValue: engine)
             }
             ScreenshotSpeechEngine.show(languageScenario, in: model.builtInVoiceTyping, settings: settings)
         }

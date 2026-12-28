@@ -2381,8 +2381,8 @@
 "voice_typing.announcement.finished" = "你说的是：%1$@";
 /* Nothing heard. Speak again. */
 "voice_typing.announcement.nothing_heard" = "没有听到声音。请再说一次。";
-/* Made by Apple, many languages */
-"voice_typing.engine.apple_speech.detail" = "苹果自带，语言多";
+/* Part of macOS, one language at a time */
+"voice_typing.engine.apple_speech.detail" = "macOS 自带，一次用一种语言";
 /* The languages come from Apple. Your speech becomes text on this Mac. */
 "voice_typing.engine.apple_speech.download" = "语言从苹果下载。语音在这台 Mac 上转成文字。";
 /* Apple Speech */
@@ -2400,7 +2400,7 @@
 /* TinyASR */
 "voice_typing.engine.tinyasr.name" = "TinyASR";
 /* Turn speech into text with */
-"voice_typing.engine.title" = "语音转文字使用";
+"voice_typing.engine.title" = "识别引擎";
 /* Add */
 "voice_typing.language.add" = "添加";
 /* Add %1$@ */

@@ -97,6 +97,25 @@ struct RealAppleSpeechTests {
         await engine.unload()
     }
 
+    /// The same steps as in the app, with the person's words.
+    @Test(arguments: RecognitionMode.allCases)
+    @MainActor func aSessionWritesDownWhatWasSaid(mode: RecognitionMode) async throws {
+        let sound = try RealAppleSpeech.sound("en1")
+        let session = VoiceTypingSession(engine: engine, configuration: VoiceTypingConfiguration(
+            mode: mode, languages: [.english],
+            vocabulary: Vocabulary(entries: [VocabularyEntry(word: "launch plan", misheard: ["release plan"])])
+        ))
+        session.start()
+        for start in stride(from: 0, to: sound.samples.count, by: 3_200) {
+            session.append(Array(sound.samples[start..<min(start + 3_200, sound.samples.count)]))
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        let result = await session.finish()
+        #expect(result.error == nil)
+        #expect(result.text.contains("launch plan"), "\(result.text)")
+        #expect(result.language == .english)
+    }
+
     @Test func aCancelledTaskDoesNotReturnText() async throws {
         let sound = try RealAppleSpeech.sound("en1")
         let task = Task { try await engine.transcribe(sound, options: .init(language: .english)) }

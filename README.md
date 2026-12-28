@@ -145,6 +145,13 @@ Under **How the Text Appears**, choose what suits you:
 
 Under **Names and Special Words**, add words that ClickMic should know. If it often writes one of them wrong, enter the wrong spelling too, and ClickMic replaces it.
 
+On macOS 26 or later, you can choose the recognizer under **Turn speech into text with**:
+
+| Recognizer | Good to know |
+| --- | --- |
+| TinyASR | The languages in the table above. It notices which one you are speaking, and listens for your own words. |
+| Apple Speech | Part of macOS. macOS downloads the languages from Apple and deletes them when no app needs them. You choose one language at a time. Your own words are corrected in the finished text. |
+
 ## Virtual microphone
 
 You only need this to use another voice typing app. ClickMic sends the remote's voice to a virtual microphone, and the app listens to it. Install one of these:

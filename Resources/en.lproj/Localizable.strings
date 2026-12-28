@@ -2382,7 +2382,7 @@
 /* What VoiceOver says when voice typing is done and there was no speech. */
 "voice_typing.announcement.nothing_heard" = "Nothing heard. Speak again.";
 /* Voice Typing page, choice under voice_typing.engine.title, short description of the engine Apple Speech, which is part of macOS. */
-"voice_typing.engine.apple_speech.detail" = "Made by Apple, many languages";
+"voice_typing.engine.apple_speech.detail" = "Part of macOS, one language at a time";
 /* Voice Typing page and Setup guide, hint below the list of languages, for the engine Apple Speech. The first sentence says where the downloads come from, the second one where speech is turned into text. */
 "voice_typing.engine.apple_speech.download" = "The languages come from Apple. Your speech becomes text on this Mac.";
 /* Voice Typing page, choice under voice_typing.engine.title. The name of an engine. It stays the same in every language. */

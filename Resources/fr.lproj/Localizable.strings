@@ -2381,8 +2381,8 @@
 "voice_typing.announcement.finished" = "Vous avez dit : %1$@";
 /* Nothing heard. Speak again. */
 "voice_typing.announcement.nothing_heard" = "Rien entendu. Parlez à nouveau.";
-/* Made by Apple, many languages */
-"voice_typing.engine.apple_speech.detail" = "Par Apple, nombreuses langues";
+/* Part of macOS, one language at a time */
+"voice_typing.engine.apple_speech.detail" = "Inclus dans macOS, une langue à la fois";
 /* The languages come from Apple. Your speech becomes text on this Mac. */
 "voice_typing.engine.apple_speech.download" = "Les langues viennent d’Apple. Votre voix est convertie en texte sur ce Mac.";
 /* Apple Speech */

@@ -154,7 +154,9 @@ struct VoiceTypingLanguageList: View {
                 }
             case .installed:
                 HStack(spacing: 10) {
-                    iconButton("trash", title: text("voice_typing.language.remove", name)) { languageToRemove = language }
+                    if library.engine.features.removesLanguages {
+                        iconButton("trash", title: text("voice_typing.language.remove", name)) { languageToRemove = language }
+                    }
                     if library.engine.features.detectsLanguage {
                         onOffSwitch(language)
                     } else {
@@ -210,8 +212,7 @@ struct VoiceTypingLanguageList: View {
     private func useButton(_ language: SpeechLanguage) -> some View {
         let isUsed = settings.voiceTyping.languages.first(where: library.isInstalled) == language
         return Button {
-            settings.voiceTyping.languages.removeAll { $0 == language }
-            settings.voiceTyping.languages.insert(language, at: 0)
+            settings.voiceTyping.putFirst(language)
         } label: {
             Image(systemName: isUsed ? "checkmark.circle.fill" : "circle")
                 .font(.system(size: 17))

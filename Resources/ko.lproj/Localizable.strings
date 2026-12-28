@@ -2381,8 +2381,8 @@
 "voice_typing.announcement.finished" = "말한 내용: %1$@";
 /* Nothing heard. Speak again. */
 "voice_typing.announcement.nothing_heard" = "아무 소리도 들리지 않았습니다. 다시 말하십시오.";
-/* Made by Apple, many languages */
-"voice_typing.engine.apple_speech.detail" = "Apple 제공, 다양한 언어";
+/* Part of macOS, one language at a time */
+"voice_typing.engine.apple_speech.detail" = "macOS 내장, 한 번에 한 언어";
 /* The languages come from Apple. Your speech becomes text on this Mac. */
 "voice_typing.engine.apple_speech.download" = "언어는 Apple에서 다운로드됩니다. 음성은 이 Mac에서 텍스트로 바뀝니다.";
 /* Apple Speech */

@@ -70,6 +70,15 @@ struct VoiceTypingPreferencesTests {
         #expect(value.showsPreview)
     }
 
+    @Test func theLanguageInUseComesFirst() {
+        var choices = VoiceTypingPreferences()
+        choices.languages = [.english, .german]
+        choices.putFirst(.german)
+        #expect(choices.languages == [.german, .english])
+        choices.putFirst(.korean)
+        #expect(choices.languages == [.korean, .german, .english])
+    }
+
     @Test func builtInToolNeedsNoOtherApp() {
         let tool = VoiceInputTool.builtIn
         #expect(tool.onboardingTool == .builtIn)

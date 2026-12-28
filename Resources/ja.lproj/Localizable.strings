@@ -2381,8 +2381,8 @@
 "voice_typing.announcement.finished" = "話した内容: %1$@";
 /* Nothing heard. Speak again. */
 "voice_typing.announcement.nothing_heard" = "聞き取れませんでした。もう一度話してください。";
-/* Made by Apple, many languages */
-"voice_typing.engine.apple_speech.detail" = "Apple製、多くの言語に対応";
+/* Part of macOS, one language at a time */
+"voice_typing.engine.apple_speech.detail" = "macOSの機能、言語は一度に1つ";
 /* The languages come from Apple. Your speech becomes text on this Mac. */
 "voice_typing.engine.apple_speech.download" = "言語はAppleからダウンロードされます。音声はこのMacでテキストになります。";
 /* Apple Speech */

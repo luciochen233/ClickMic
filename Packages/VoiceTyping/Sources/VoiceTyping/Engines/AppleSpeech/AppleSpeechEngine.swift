@@ -16,7 +16,8 @@ public struct AppleSpeechEngine: SpeechEngine {
         ],
         modes: [.live, .recording],
         usesHotWords: false,
-        detectsLanguage: false
+        detectsLanguage: false,
+        removesLanguages: false
     )
     public let installer: any SpeechLanguageInstaller
     private let locale: Locale
@@ -200,8 +201,16 @@ enum AppleSpeech {
     static func keepInstalled(_ transcriber: SpeechTranscriber) async throws {
         let reserved = await AssetInventory.reservedLocales.map { $0.identifier(.bcp47) }
         for locale in transcriber.selectedLocales where !reserved.contains(locale.identifier(.bcp47)) {
+            await makeRoom()
             _ = try await AssetInventory.reserve(locale: locale)
         }
+    }
+
+    /// An app can only keep a few languages. The one that gives way can be downloaded again.
+    private static func makeRoom() async {
+        let reserved = await AssetInventory.reservedLocales
+        guard reserved.count >= AssetInventory.maximumReservedLocales, let first = reserved.first else { return }
+        await AssetInventory.release(reservedLocale: first)
     }
 
     static func analyzer(for transcriber: SpeechTranscriber) -> SpeechAnalyzer {

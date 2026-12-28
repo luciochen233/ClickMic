@@ -1,6 +1,6 @@
 # How voice typing works
 
-ClickMic turns speech into text on the Mac. The recognizer is a speech engine behind one interface, `SpeechEngine`, so that another one can take its place. The first engine is TinyASR.
+ClickMic turns speech into text on the Mac. The recognizer is a speech engine behind one interface, `SpeechEngine`, so that another one can take its place. There are two engines: TinyASR, and the one that is part of macOS 26 and later.
 
 ## From the button to the text field
 
@@ -15,7 +15,7 @@ BuiltInVoiceTyping        picks the engine and the languages, delivers the text
 VoiceTypingSession  ───►  preview on the screen
         │                 cuts the sound at pauses, applies the person's words
         ▼
-SpeechEngine              for TinyASR: the speech helper, a program of its own
+SpeechEngine              for TinyASR: the speech helper, a program of its own; for Apple Speech: macOS
         │  text
         ▼
 the text field in front, and History if the person saves it for this app

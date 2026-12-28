@@ -21,11 +21,18 @@ public struct SpeechEngineFeatures: Equatable, Sendable {
     public var modes: Set<RecognitionMode>
     public var usesHotWords: Bool
     public var detectsLanguage: Bool
-    public init(languages: [SpeechLanguage], modes: Set<RecognitionMode>, usesHotWords: Bool, detectsLanguage: Bool) {
+    /// False if macOS keeps the languages and deletes them by itself.
+    public var removesLanguages: Bool
+
+    public init(
+        languages: [SpeechLanguage], modes: Set<RecognitionMode>, usesHotWords: Bool, detectsLanguage: Bool,
+        removesLanguages: Bool = true
+    ) {
         self.languages = languages
         self.modes = modes
         self.usesHotWords = usesHotWords
         self.detectsLanguage = detectsLanguage
+        self.removesLanguages = removesLanguages
     }
 }
 

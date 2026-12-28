@@ -49,6 +49,12 @@ struct VoiceTypingPreferences: Codable, Equatable {
         }
     }
 
+    /// The first language is the one that is used if a recognizer cannot tell languages apart.
+    mutating func putFirst(_ language: SpeechLanguage) {
+        languages.removeAll { $0 == language }
+        languages.insert(language, at: 0)
+    }
+
     private enum CodingKeys: String, CodingKey {
         case engine, mode, languages, pause, showsPreview, vocabulary
     }
