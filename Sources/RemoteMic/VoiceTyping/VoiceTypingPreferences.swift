@@ -35,6 +35,7 @@ struct VoiceTypingPreferences: Codable, Equatable {
         var seen = Set<SpeechLanguage>()
         copy.languages = languages.filter { !$0.rawValue.isEmpty && $0.rawValue.count <= 20 && seen.insert($0).inserted }
         let range = VoiceTypingConfiguration.pauseRange
+        copy.vocabulary = vocabulary.cleaned()
         copy.pause = pause.isFinite ? min(max(pause, range.lowerBound), range.upperBound) : 0.4
         return copy
     }

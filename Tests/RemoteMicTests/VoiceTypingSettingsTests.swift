@@ -91,6 +91,23 @@ import VoiceTyping
         library.cancelInstall(of: .english)
     }
 
+    @Test @MainActor func anOldAnswerDoesNotBringARemovedLanguageBack() async throws {
+        let engine = HesitantEngine()
+        let library = SpeechLanguageLibrary(engine: engine)
+        await library.refresh()
+        #expect(library.isInstalled(.japanese))
+
+        engine.hold(.japanese)
+        let slowRefresh = Task { await library.refresh() }
+        try await wait { engine.isHolding }
+        library.remove(.japanese)
+        try await wait { !library.isInstalled(.japanese) }
+        engine.release()
+        await slowRefresh.value
+        #expect(!library.isInstalled(.japanese))
+        #expect(library.isInstalled(.english))
+    }
+
     @Test @MainActor func everyDownloadErrorHasItsOwnText() {
         let localization = localizationStore(.english)
         let errors: [LanguageInstallError] = [
@@ -106,13 +123,23 @@ import VoiceTyping
 
     @Test func wordsAreTidiedAndComeNewestFirst() {
         var words = Vocabulary()
-        words.add("  Claude   Code ", replacing: "cloud code, Cloud Code，cloud code; ,")
+        words.add("  Claude   Code ", replacing: "cloud code, clod code，Cloud Code; ,")
         words.add("ClickMic", replacing: "")
         words.add("   ", replacing: "nothing")
         #expect(words.entries.map(\.word) == ["ClickMic", "Claude Code"])
-        #expect(words.entries[1].misheard == ["cloud code", "Cloud Code"])
+        #expect(words.entries[1].misheard == ["cloud code", "clod code"])
         words.add(String(repeating: "a", count: 500), replacing: "")
         #expect(words.entries[0].word.count == Vocabulary.maximumLength)
+    }
+
+    @Test func aListOfWordsBecomesSeveralEntries() {
+        var words = Vocabulary()
+        words.add("Rust, Claude Code、小米", replacing: " ")
+        #expect(words.entries.map(\.word) == ["Rust", "Claude Code", "小米"])
+        #expect(words.entries.allSatisfy { $0.misheard.isEmpty })
+        words.add("Meier, Anna", replacing: "maier anna")
+        #expect(words.entries.first == words.entries.first { $0.word == "Meier, Anna" })
+        #expect(words.entries.count == 4)
     }
 
     @Test func aWordIsOnlyThereOnce() {
@@ -176,4 +203,47 @@ import VoiceTyping
             }
         }
     }
+}
+
+/// Looks up one language, but does not tell the answer until it may.
+private final class HesitantEngine: SpeechEngine, SpeechLanguageInstaller, @unchecked Sendable {
+    private let engine = ScreenshotSpeechEngine(.installed)
+    private let lock = NSLock()
+    private var languageToHold: SpeechLanguage?
+    private var holds = false
+
+    func hold(_ language: SpeechLanguage) { lock.withLock { languageToHold = language } }
+    func release() { lock.withLock { holds = false } }
+    var isHolding: Bool { lock.withLock { holds } }
+
+    func state(of language: SpeechLanguage) async -> LanguageInstallState {
+        let state = await engine.state(of: language)
+        let waits = lock.withLock {
+            guard languageToHold == language else { return false }
+            languageToHold = nil
+            holds = true
+            return true
+        }
+        while waits, isHolding { try? await Task.sleep(for: .milliseconds(5)) }
+        return state
+    }
+
+    var id: SpeechEngineID { engine.id }
+    var features: SpeechEngineFeatures { engine.features }
+    var isAvailable: Bool { true }
+    var installer: any SpeechLanguageInstaller { self }
+    func languagesSharingDownload(with language: SpeechLanguage) -> [SpeechLanguage] {
+        engine.languagesSharingDownload(with: language)
+    }
+    func install(_ language: SpeechLanguage, progress: @escaping @Sendable (Double) -> Void) async throws {
+        try await engine.install(language, progress: progress)
+    }
+    func remove(_ language: SpeechLanguage) async throws { try await engine.remove(language) }
+    func prepare(_ languages: [SpeechLanguage]) async throws {}
+    func detectLanguage(in audio: SpeechAudio, among languages: [SpeechLanguage]) async throws -> SpeechLanguage? { nil }
+    func transcribe(_ audio: SpeechAudio, options: RecognitionOptions) async throws -> RecognizedText {
+        RecognizedText(text: "", language: options.language)
+    }
+    func startLive(options: RecognitionOptions) async throws -> any LiveRecognition { throw SpeechEngineError.engineUnavailable }
+    func unload() async {}
 }

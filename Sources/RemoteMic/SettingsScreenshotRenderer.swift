@@ -563,6 +563,12 @@ enum SettingsScreenshotRenderer {
                     RunLoop.current.run(until: Date().addingTimeInterval(0.1))
                 }
             }
+            if languageScenario != nil {
+                let deadline = Date().addingTimeInterval(5)
+                while model.builtInVoiceTyping.library?.states.isEmpty == true, Date() < deadline {
+                    RunLoop.current.run(until: Date().addingTimeInterval(0.05))
+                }
+            }
             // A progress bar needs a moment to move to its place.
             RunLoop.current.run(until: Date().addingTimeInterval(languageScenario == .downloading ? 1.2 : 0.2))
             if ProcessInfo.processInfo.environment[

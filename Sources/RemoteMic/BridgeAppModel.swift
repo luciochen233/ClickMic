@@ -6826,7 +6826,9 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
         if offline { remoteRecoveryStates[first] = .waiting }
         isConnected = !offline
         connectionStatus = LocalizedMessage(offline ? "connection.history.empty" : "connection.status.connected_to_device")
-        voiceShortcutStatus = LocalizedMessage("connection.history.voice_key_ready")
+        voiceShortcutStatus = LocalizedMessage(
+            usesBuiltInVoiceTyping ? voiceButtonReadyKey : "connection.history.voice_key_ready"
+        )
         if scenario == "bluetooth" { screenshotBluetoothConnectionBlock = LocalizedMessage("bluetooth.status.off") }
         if scenario == "permission" { screenshotBluetoothConnectionBlock = LocalizedMessage("bluetooth.status.permission_denied") }
     }
@@ -6866,7 +6868,9 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
             isAudioOutputReady = true
         }
         connectionStatus = LocalizedMessage(isConnected ? "common.status.connected" : "connection.history.empty")
-        voiceShortcutStatus = LocalizedMessage("connection.history.voice_key_ready")
+        voiceShortcutStatus = LocalizedMessage(
+            usesBuiltInVoiceTyping ? voiceButtonReadyKey : "connection.history.voice_key_ready"
+        )
     }
 
     func isRemoteConnected(_ profileID: UUID) -> Bool {

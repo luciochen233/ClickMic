@@ -11,19 +11,40 @@ import VoiceTyping
 struct OnboardingVoiceTypingTests {
     // MARK: - Languages
 
-    @Test @MainActor func oneInstalledLanguageIsEnoughWhileOthersStillDownload() async throws {
-        for (scenario, canGoOn) in [
-            (ScreenshotSpeechEngine.Scenario.empty, false), (.downloading, true), (.installed, true), (.error, true),
-        ] {
+    @Test @MainActor func continueWaitsUntilOneLanguageIsInstalled() async throws {
+        for scenario in [ScreenshotSpeechEngine.Scenario.empty, .downloading] {
             let fixture = try languagePage(scenario)
             defer { fixture.close() }
-            try await fixture.waitUntil { fixture.model.builtInVoiceTyping.library?.isInstalled(.german) == canGoOn }
-            try await Task.sleep(for: .milliseconds(300))
-            fixture.settleLayout()
+            try await fixture.waitUntil { fixture.model.builtInVoiceTyping.library?.states.isEmpty == false }
             fixture.probe.invoke("continue")
-            // There is no page for a virtual microphone.
-            #expect(fixture.settings.onboardingStep == (canGoOn ? .voiceTest : .voiceTool), "\(scenario)")
+            #expect(fixture.settings.onboardingStep == .voiceTool, "\(scenario)")
         }
+    }
+
+    @Test @MainActor func oneInstalledLanguageIsEnoughWhileAnotherIsDownloading() async throws {
+        let fixture = try languagePage(.installed)
+        defer { fixture.close() }
+        let library = try #require(fixture.model.builtInVoiceTyping.library)
+        try await fixture.waitUntil { library.isInstalled(.german) }
+        library.install(.korean)
+        try await fixture.waitUntil {
+            fixture.probe.invoke("continue")
+            return fixture.settings.onboardingStep != .voiceTool
+        }
+        #expect(!library.isInstalled(.korean))
+        // There is no page for a virtual microphone.
+        #expect(fixture.settings.onboardingStep == .voiceTest)
+    }
+
+    /// A language that is on this Mac but switched off types nothing.
+    @Test @MainActor func aLanguageThatIsSwitchedOffDoesNotCount() async throws {
+        let fixture = try languagePage(.installed)
+        defer { fixture.close() }
+        fixture.settings.voiceTyping.languages = []
+        try await fixture.waitUntil { fixture.model.builtInVoiceTyping.library?.isInstalled(.german) == true }
+        fixture.settleLayout()
+        fixture.probe.invoke("continue")
+        #expect(fixture.settings.onboardingStep == .voiceTool)
     }
 
     @Test @MainActor func goingOnWithoutALanguageLeavesOutTheVoiceTest() async throws {
