@@ -22,7 +22,7 @@ struct VoiceTypingSettings: View {
         languagesCard
         textCard
         ContentCard {
-            VoiceTypingWords(settings: settings, usesHotWords: features.usesHotWords)
+            VoiceTypingWords(settings: settings, features: features)
         }
     }
 

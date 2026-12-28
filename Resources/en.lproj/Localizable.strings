@@ -2513,6 +2513,8 @@
 "voice_typing.words.detail" = "ClickMic listens for these words and writes them your way.";
 /* Voice Typing page, hint under “Names and Special Words”, for an engine that cannot listen for certain words. ClickMic still corrects them. */
 "voice_typing.words.detail_corrections" = "ClickMic corrects these words when they come out wrong.";
+/* Voice Typing page, hint under “Names and Special Words”, for an engine that cannot listen for all words of a long list. %1$d is how many it can, for example 40. New words are at the top of the list. */
+"voice_typing.words.detail_newest" = "ClickMic listens for the newest %1$d of these words.";
 /* Voice Typing page, under “Names and Special Words”, hint as long as the list is empty. An example of a word and of what ClickMic writes by mistake. “Claude Code” is the name of an app and stays the same; “cloud code” is the mistake. [quotes voice_typing.words.misheard] */
 "voice_typing.words.empty" = "Example: add “Claude Code”. If ClickMic writes “cloud code”, enter that under “Replaces”.";
 /* Voice Typing page, under “Names and Special Words”, hint in place of the text fields. %1$d is the largest number of words, 200. */

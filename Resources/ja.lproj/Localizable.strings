@@ -2513,6 +2513,8 @@
 "voice_typing.words.detail" = "ClickMicがこれらの言葉を聞き取り、ここに書いたとおりに入力します。";
 /* ClickMic corrects these words when they come out wrong. */
 "voice_typing.words.detail_corrections" = "間違って入力されたとき、ClickMicがこれらの言葉に直します。";
+/* ClickMic listens for the newest %1$d of these words. */
+"voice_typing.words.detail_newest" = "新しい順に%1$d語まで、ClickMicが聞き取ります。";
 /* Example: add “Claude Code”. If ClickMic writes “cloud code”, enter that under “Replaces”. */
 "voice_typing.words.empty" = "例: 「Claude Code」を追加します。「cloud code」と入力されてしまう場合は、それを「誤った表記」に書きます。";
 /* %1$d words is the most. Remove one to add another. */

@@ -135,6 +135,7 @@ func transcribe(_ request: Request) {
         }
     }
     guard !samples.isEmpty else { return answer(request.id, ["ok": true, "text": "", "endsSentence": NSNull()]) }
+    let length = samples.count
     // The model wants at least half a second.
     if samples.count < 8_000 { samples += Array(repeating: 0, count: 8_000 - samples.count) }
 
@@ -148,12 +149,11 @@ func transcribe(_ request: Request) {
     }
     let words = request.fields["hotWords"] as? [String] ?? []
     guard var text = recognize(words) else { return fail(request.id, "failed", "recognition") }
-    // A breath or a short "hm" can make the model repeat its list of words, as if somebody had read it out.
-    // Without the list, it shows whether there was anything to hear.
+    // A short "hm" can make the model repeat its list of words, as if somebody had read it out. Nobody says a word in
+    // less than half a second on average. Longer sound stays as it is, because somebody can really say these words.
     let repeated = numberOfWords(from: words, inOnlyThese: text)
-    if repeated > 0 {
+    if repeated > 0, length < repeated * 8_000 {
         guard let plain = recognize([]) else { return fail(request.id, "failed", "recognition") }
-        // Somebody can really say one of the words and nothing else.
         if repeated > 1 || plain.isEmpty { text = plain }
     }
     // The language only says how to write Chinese. Japanese shares characters with it and has to stay as it is.
@@ -176,8 +176,8 @@ func numberOfWords(from words: [String], inOnlyThese text: String) -> Int {
     return rest.contains { $0.isLetter || $0.isNumber } ? 0 : count
 }
 
-/// Every word costs time: this many letters are about half a second for each sentence. The newest words come first.
-let longestPrompt = 1_000
+/// The model does not find a word in a much longer list, and every word costs time. The newest words come first.
+let longestPrompt = 550
 
 func prompt(from words: [String]) -> String {
     var prompt = ""

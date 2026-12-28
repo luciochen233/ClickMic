@@ -2513,6 +2513,8 @@
 "voice_typing.words.detail" = "ClickMic está atento a estas palabras y las escribe como tú.";
 /* ClickMic corrects these words when they come out wrong. */
 "voice_typing.words.detail_corrections" = "ClickMic corrige estas palabras cuando salen mal.";
+/* ClickMic listens for the newest %1$d of these words. */
+"voice_typing.words.detail_newest" = "ClickMic está atento a las %1$d palabras más nuevas.";
 /* Example: add “Claude Code”. If ClickMic writes “cloud code”, enter that under “Replaces”. */
 "voice_typing.words.empty" = "Ejemplo: añade “Claude Code”. Si ClickMic escribe “cloud code”, ponlo en “Reemplaza”.";
 /* %1$d words is the most. Remove one to add another. */

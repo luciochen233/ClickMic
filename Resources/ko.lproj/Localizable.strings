@@ -2513,6 +2513,8 @@
 "voice_typing.words.detail" = "ClickMic이 이 단어를 알아듣고 여기에 적힌 대로 입력합니다.";
 /* ClickMic corrects these words when they come out wrong. */
 "voice_typing.words.detail_corrections" = "잘못 입력되면 ClickMic이 이 단어로 고칩니다.";
+/* ClickMic listens for the newest %1$d of these words. */
+"voice_typing.words.detail_newest" = "ClickMic이 최근에 추가한 단어 %1$d개를 알아듣습니다.";
 /* Example: add “Claude Code”. If ClickMic writes “cloud code”, enter that under “Replaces”. */
 "voice_typing.words.empty" = "예: ‘Claude Code’를 추가하십시오. ClickMic이 ‘cloud code’라고 쓰면 ‘잘못된 표기’에 적으십시오.";
 /* %1$d words is the most. Remove one to add another. */

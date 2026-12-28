@@ -139,16 +139,25 @@ import Testing
         #expect(!engine.calls.contains { if case .detect = $0 { true } else { false } })
     }
 
-    /// Such an engine writes a word, or the person's own words, for a breath before letting go.
+    /// Such an engine writes a word, or the person's own words, for a breath that it gets alone.
     @Test(arguments: [true, false])
-    func aBreathIsNotGivenToAnEngineThatKnowsEveryLanguage(knowsEveryLanguage: Bool) async {
+    func aBreathGoesToAnEngineThatKnowsEveryLanguageOnlyWithItsSentence(knowsEveryLanguage: Bool) async {
         let engine = FakeEngine(
             modes: [.recording], detectsLanguage: false, recognizesEveryLanguage: knowsEveryLanguage)
         let (session, _) = session(engine, .recording)
         session.start()
+        let sentence = TestSound().say(1, 2, 3, peak: 20_000).silence(0.8)
+        await speak(sentence.silence(0.3).noise(-80).noise(-52, from: sentence.duration), to: session)
+        #expect(await session.finish().text == "One two three.")
+        #expect(engine.calls.contains(.transcribe([], "en")) == !knowsEveryLanguage)
+    }
+
+    @Test func aSoftLastWordIsFoundTogetherWithItsSentence() async {
+        let engine = FakeEngine(modes: [.recording], detectsLanguage: false, recognizesEveryLanguage: true)
+        let (session, _) = session(engine, .recording)
+        session.start()
         await speak(TestSound().say(1, 2, 3, peak: 20_000).silence(0.8).say(9, peak: 400).noise(-80), to: session)
-        let result = await session.finish()
-        #expect(result.text == (knowsEveryLanguage ? "One two three." : "One two three. Nine."))
+        #expect(await session.finish().text == "One two three nine.")
     }
 
     @Test func theFirstLanguageIsUsedIfDetectionDoesNotWork() async {

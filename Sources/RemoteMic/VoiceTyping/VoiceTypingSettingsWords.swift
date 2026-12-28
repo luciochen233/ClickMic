@@ -51,7 +51,7 @@ extension Vocabulary {
 /// The names and special words the person taught ClickMic.
 struct VoiceTypingWords: View {
     @ObservedObject var settings: AppSettings
-    let usesHotWords: Bool
+    let features: SpeechEngineFeatures
     @EnvironmentObject private var localization: LocalizationStore
     @State private var word = ""
     @State private var misheard = ""
@@ -59,11 +59,20 @@ struct VoiceTypingWords: View {
 
     private var words: Vocabulary { settings.voiceTyping.vocabulary }
 
+    /// What the recognizer does with the words.
+    static func detail(for words: Vocabulary, features: SpeechEngineFeatures, using localization: LocalizationStore) -> String {
+        guard features.usesHotWords else { return localization.text("voice_typing.words.detail_corrections") }
+        guard let limit = features.hotWordLimit, words.entries.count > limit else {
+            return localization.text("voice_typing.words.detail")
+        }
+        return String(format: localization.text("voice_typing.words.detail_newest"), limit)
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             CardHeading(
                 title: localization.text("voice_typing.words.title"),
-                detail: localization.text(usesHotWords ? "voice_typing.words.detail" : "voice_typing.words.detail_corrections")
+                detail: Self.detail(for: words, features: features, using: localization)
             )
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: WordColumns.spacing) {

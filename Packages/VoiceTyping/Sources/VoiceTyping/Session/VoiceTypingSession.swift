@@ -250,7 +250,8 @@ public final class VoiceTypingSession {
     }
 
     private func options(for language: SpeechLanguage) -> RecognitionOptions {
-        RecognitionOptions(language: language, hotWords: configuration.vocabulary.hotWords)
+        let words = configuration.vocabulary.hotWords
+        return RecognitionOptions(language: language, hotWords: Array(words.prefix(engine.features.hotWordLimit ?? words.count)))
     }
 
     /// Loads the models while the person speaks. If that fails, the next call says why.
@@ -306,17 +307,17 @@ public final class VoiceTypingSession {
     }
 
     private func recognize(_ part: PauseSegmenter.Part, first: SpeechLanguage) async throws {
-        // An engine without a language to listen for finds words in everything, also in a breath: "Okay.", or the
-        // person's own words.
-        if engine.features.recognizesEveryLanguage, part.speech == 0 { return }
         let language = try await language(of: part, first: first)
         // An engine that knows every language says afterwards which one it was.
         let findsLanguage = engine.features.recognizesEveryLanguage
         let expected = findsLanguage ? snapshot.language ?? first : language
-        if part.speech > 0, let audio = transcript.passage(with: part, language: expected), isFast(for: audio) {
+        if part.speech > 0 || findsLanguage, let audio = transcript.passage(with: part, language: expected), isFast(for: audio) {
             let text = try await transcribe(audio, language: language)
             if transcript.extend(with: text, audio: audio, part: part) { return }
         }
+        // Alone, such an engine finds words in everything, also in a breath: "Okay.", or the person's own words.
+        // A word that was said softly has been found together with its sentence above.
+        if findsLanguage, part.speech == 0 { return }
         let text = try await transcribe(part.audio, language: language)
         let spoken = findsLanguage ? text.language : language
         transcript.add(text, of: part, language: spoken)

@@ -7,7 +7,7 @@ public final class Qwen3ASREngine: SpeechEngine {
     /// It has no live mode, and it hears by itself which language is spoken.
     public let features = SpeechEngineFeatures(
         languages: TinyASRCatalog.languages, modes: [.recording], usesHotWords: true, detectsLanguage: false,
-        recognizesEveryLanguage: true)
+        recognizesEveryLanguage: true, hotWordLimit: 40)
     public let installer: any SpeechLanguageInstaller
 
     private let store: ModelStore

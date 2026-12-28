@@ -2513,6 +2513,8 @@
 "voice_typing.words.detail" = "巧麦会留意这些词，并按你的写法打出来。";
 /* ClickMic corrects these words when they come out wrong. */
 "voice_typing.words.detail_corrections" = "这些词写错时，巧麦会改正。";
+/* ClickMic listens for the newest %1$d of these words. */
+"voice_typing.words.detail_newest" = "巧麦会留意最近添加的 %1$d 个词。";
 /* Example: add “Claude Code”. If ClickMic writes “cloud code”, enter that under “Replaces”. */
 "voice_typing.words.empty" = "例如添加“Claude Code”。如果巧麦写成“cloud code”，就把它填到“常被写成”里。";
 /* %1$d words is the most. Remove one to add another. */

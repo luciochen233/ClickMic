@@ -17,6 +17,25 @@ import VoiceTyping
         #expect(names == "English, German, Spanish, French, Portuguese, Japanese, Korean, and Chinese")
     }
 
+    @Test func aListThatIsTooLongForTheRecognizerSaysSo() throws {
+        let suite = "VoiceTypingSettingsTests.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let localization = LocalizationStore(
+            settings: AppSettings(defaults: defaults), resourceBundle: RemoteMicResourceBundle.mainOrDevelopment)
+        func detail(_ count: Int, limit: Int?, usesHotWords: Bool = true) -> String {
+            VoiceTypingWords.detail(
+                for: Vocabulary(entries: (0..<count).map { VocabularyEntry(word: "Word \($0)") }),
+                features: SpeechEngineFeatures(
+                    languages: [.english], modes: [.recording], usesHotWords: usesHotWords, detectsLanguage: false, hotWordLimit: limit),
+                using: localization)
+        }
+        #expect(detail(41, limit: 40).contains("40"))
+        #expect(detail(40, limit: 40) == localization.text("voice_typing.words.detail"))
+        #expect(detail(200, limit: nil) == localization.text("voice_typing.words.detail"))
+        #expect(detail(41, limit: 40, usesHotWords: false) == localization.text("voice_typing.words.detail_corrections"))
+    }
+
     @Test func theLanguageOfTheAppIsSuggestedFirst() {
         for language in TinyASRCatalog.languages {
             let sorted = languages(first: language.rawValue)
