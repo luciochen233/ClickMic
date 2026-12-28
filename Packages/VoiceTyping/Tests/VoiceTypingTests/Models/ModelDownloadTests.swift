@@ -63,7 +63,7 @@ private final class StubServer: URLProtocol {
     }
 }
 
-@Suite struct ModelDownloadTests {
+@Suite(.timeLimit(.minutes(1))) struct ModelDownloadTests {
     private let folder: TemporaryFolder
     private let content = Data.noise(100_000)
 
@@ -272,13 +272,19 @@ private final class StubServer: URLProtocol {
         #expect(try folder.contents.isEmpty)
     }
 
+    /// The end can come before anybody waits for it, so this is tried many times.
     @Test func aCancelledTaskEndsToo() async {
         let url = StubServer.start { _ in .init(hangs: true) }
-        let call = Task {
-            withUnsafeCurrentTask { $0?.cancel() }
-            return await installError { _ = try await download(url) }
+        let transport = transport
+        await withTaskGroup(of: LanguageInstallError?.self) { group in
+            for _ in 0..<300 {
+                group.addTask {
+                    withUnsafeCurrentTask { $0?.cancel() }
+                    return await installError { _ = try await transport.download(url, expectedBytes: 1) { _ in } }
+                }
+            }
+            for await error in group { #expect(error == .cancelled) }
         }
-        #expect(await call.value == .cancelled)
     }
 
     @Test func leftOversOfACrashAreRemoved() throws {

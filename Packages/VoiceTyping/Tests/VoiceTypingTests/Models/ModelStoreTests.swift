@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import VoiceTyping
 
-@Suite struct ModelStoreTests {
+@Suite(.timeLimit(.minutes(1))) struct ModelStoreTests {
     private let folder: TemporaryFolder
     private let first = Data.noise(40_000, seed: 1)
     private let second = Data.noise(60_000, seed: 2)
