@@ -838,8 +838,6 @@
 "connection.history.voice_key_ready" = "Mantener pulsado el botón de voz equivale a mantener pulsada la tecla Fn";
 /* Volume %1$@ · Backup mode: %2$@ */
 "connection.more.summary" = "Volumen %1$@ · Modo de reserva: %2$@";
-/* Backup mode: %1$@ */
-"connection.more.summary.backup" = "Modo de reserva: %1$@";
 /* More Voice Settings */
 "connection.more.title" = "Más ajustes de voz";
 /* Add a Remote */
@@ -2423,6 +2421,8 @@
 "voice_typing.language.error.damaged" = "La descarga estaba dañada. Inténtalo de nuevo.";
 /* Could not add it. This Mac needs %1$@ of free space. */
 "voice_typing.language.error.disk_full" = "No se ha podido añadir. Este Mac necesita %1$@ de espacio libre.";
+/* Could not add it. This Mac needs more free space. */
+"voice_typing.language.error.disk_full.unknown" = "No se ha podido añadir. Este Mac necesita más espacio libre.";
 /* Could not add this language. Try again. */
 "voice_typing.language.error.failed" = "No se ha podido añadir este idioma. Inténtalo de nuevo.";
 /* Could not download it. Check your internet connection. */

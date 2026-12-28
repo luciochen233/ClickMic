@@ -233,8 +233,26 @@ private final class StubServer: URLProtocol {
             return .init(pieces: [content.prefix(10_000)], error: .timedOut)
         }
         #expect(await installError { _ = try await download(url) } == .offline)
-        #expect(requests.values.count == 4)
+        #expect(requests.values.count == 10)
         #expect(try folder.contents.isEmpty)
+    }
+
+    /// Two gigabytes over a bad network.
+    @Test func aDownloadThatGetsFurtherEachTimeIsNotGivenUp() async throws {
+        let requests = Recorder<Bool>()
+        let content = content
+        let url = StubServer.start { request in
+            requests.add(true)
+            let start = request.value(forHTTPHeaderField: "Range").map { Int($0.dropFirst("bytes=".count).dropLast())! } ?? 0
+            let end = min(start + 4_000, content.count)
+            var headers = start > 0 ? ["Content-Range": "bytes \(start)-\(content.count - 1)/\(content.count)"] : [:]
+            headers["ETag"] = "\"v1\""
+            return .init(
+                status: start > 0 ? 206 : 200, headers: headers, pieces: [content[start..<end]],
+                error: end == content.count ? nil : .networkConnectionLost)
+        }
+        #expect(try await download(url) == content)
+        #expect(requests.values.count == 25)
     }
 
     // MARK: Limits

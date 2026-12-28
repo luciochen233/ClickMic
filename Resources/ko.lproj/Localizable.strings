@@ -838,8 +838,6 @@
 "connection.history.voice_key_ready" = "음성 버튼을 누르고 있으면 Fn 키가 눌림";
 /* Volume %1$@ · Backup mode: %2$@ */
 "connection.more.summary" = "음량 %1$@ · 예비 마이크 모드: %2$@";
-/* Backup mode: %1$@ */
-"connection.more.summary.backup" = "예비 마이크 모드: %1$@";
 /* More Voice Settings */
 "connection.more.title" = "추가 음성 설정";
 /* Add a Remote */
@@ -2423,6 +2421,8 @@
 "voice_typing.language.error.damaged" = "다운로드한 파일이 손상되었습니다. 다시 시도하십시오.";
 /* Could not add it. This Mac needs %1$@ of free space. */
 "voice_typing.language.error.disk_full" = "추가할 수 없습니다. 이 Mac에 %1$@의 여유 공간이 필요합니다.";
+/* Could not add it. This Mac needs more free space. */
+"voice_typing.language.error.disk_full.unknown" = "추가할 수 없습니다. 이 Mac의 여유 공간이 부족합니다.";
 /* Could not add this language. Try again. */
 "voice_typing.language.error.failed" = "이 언어를 추가할 수 없습니다. 다시 시도하십시오.";
 /* Could not download it. Check your internet connection. */

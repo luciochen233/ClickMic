@@ -838,8 +838,6 @@
 "connection.history.voice_key_ready" = "Maintenir le bouton Micro revient à maintenir Fn";
 /* Volume %1$@ · Backup mode: %2$@ */
 "connection.more.summary" = "Volume %1$@ · Mode du micro de secours : %2$@";
-/* Backup mode: %1$@ */
-"connection.more.summary.backup" = "Mode du micro de secours : %1$@";
 /* More Voice Settings */
 "connection.more.title" = "Autres réglages de la voix";
 /* Add a Remote */
@@ -2423,6 +2421,8 @@
 "voice_typing.language.error.damaged" = "Le téléchargement était endommagé. Réessayez.";
 /* Could not add it. This Mac needs %1$@ of free space. */
 "voice_typing.language.error.disk_full" = "Ajout impossible. Ce Mac a besoin de %1$@ d’espace libre.";
+/* Could not add it. This Mac needs more free space. */
+"voice_typing.language.error.disk_full.unknown" = "Ajout impossible. Ce Mac a besoin de plus d’espace libre.";
 /* Could not add this language. Try again. */
 "voice_typing.language.error.failed" = "Impossible d’ajouter cette langue. Réessayez.";
 /* Could not download it. Check your internet connection. */

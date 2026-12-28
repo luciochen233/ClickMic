@@ -1347,22 +1347,22 @@ struct SettingsView: View {
                     }
                 }
             }
-            Divider()
-            MoreOptions(
-                localization.text("connection.more.title"),
-                summary: model.needsVirtualMicrophone
-                    ? String(
-                        format: localization.text("connection.more.summary"),
-                        localization.percent(Int(settings.outputVolumePercent.rounded())),
-                        localization.text(backupMicrophoneModeKey(model.backupMicrophoneMode))
-                    )
-                    : String(
-                        format: localization.text("connection.more.summary.backup"),
-                        localization.text(backupMicrophoneModeKey(model.backupMicrophoneMode))
-                    ),
-                isOpen: opensMoreOptions
-            ) {
-                moreVoiceSettings
+            // Without a remote and without another app, there is nothing more to set.
+            if model.needsVirtualMicrophone || !settings.isUsedWithoutRemote {
+                Divider()
+                MoreOptions(
+                    localization.text("connection.more.title"),
+                    summary: model.needsVirtualMicrophone
+                        ? String(
+                            format: localization.text("connection.more.summary"),
+                            localization.percent(Int(settings.outputVolumePercent.rounded())),
+                            localization.text(backupMicrophoneModeKey(model.backupMicrophoneMode))
+                        )
+                        : nil,
+                    isOpen: opensMoreOptions
+                ) {
+                    moreVoiceSettings
+                }
             }
         }
     }

@@ -838,8 +838,6 @@
 "connection.history.voice_key_ready" = "Holding the voice button is like holding Fn";
 /* Connection page, label at the right of “More Voice Settings” while it is closed. The current settings. %1$@ is the volume, for example 100%; %2$@ is the backup mode, for example Manual. [quotes audio.volume.title, audio.backup_microphone.mode] */
 "connection.more.summary" = "Volume %1$@ · Backup mode: %2$@";
-/* Connection page, label at the right of “More Voice Settings” while it is closed, with ClickMic’s own voice typing. %1$@ is the backup mode, for example Manual. [quotes audio.backup_microphone.mode] */
-"connection.more.summary.backup" = "Backup mode: %1$@";
 /* Connection page, section title. Opens the less common settings: backup mode, volume and the state of the voice button. */
 "connection.more.title" = "More Voice Settings";
 /* Connection page, Sidebar and Menu bar menu, button. Opens the setup guide to connect the first remote. Shown while ClickMic is used without a remote. [max 16] */
@@ -2423,6 +2421,8 @@
 "voice_typing.language.error.damaged" = "The download was damaged. Try again.";
 /* Voice Typing page and Setup guide, list of languages, error below a language. %1$@ is the free space it needs, for example 80 MB. The button “Try Again” is next to it. */
 "voice_typing.language.error.disk_full" = "Could not add it. This Mac needs %1$@ of free space.";
+/* Voice Typing page and Setup guide, list of languages, error below a language that macOS downloads itself, so ClickMic does not know its size. The button “Try Again” is next to it. */
+"voice_typing.language.error.disk_full.unknown" = "Could not add it. This Mac needs more free space.";
 /* Voice Typing page and Setup guide, list of languages, error below a language. It could not be added, for a reason that has no text of its own. The button “Try Again” is next to it. */
 "voice_typing.language.error.failed" = "Could not add this language. Try again.";
 /* Voice Typing page and Setup guide, list of languages, error below a language. There was no internet connection. The button “Try Again” is next to it. */

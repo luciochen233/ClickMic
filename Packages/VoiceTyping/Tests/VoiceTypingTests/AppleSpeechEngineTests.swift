@@ -1,5 +1,6 @@
 import AVFoundation
 import Foundation
+import Speech
 import Testing
 @testable import VoiceTyping
 
@@ -16,6 +17,30 @@ struct AppleSpeechEngineTests {
         #expect(candidates(.brazilianPortuguese, "pt_PT") == ["pt_BR"])
         #expect(candidates(.simplifiedChinese, "zh_Hant_TW") == ["zh_CN"])
         #expect(candidates(.traditionalChinese, "zh_Hans_CN") == ["zh_TW"])
+    }
+
+    @Test func theLanguageInUseKeepsItsPlace() {
+        func unneeded(_ reserved: [String], _ wanted: String, inUse: String? = nil) -> Int? {
+            AppleSpeechInstaller.unneeded(reserved, wanted: [wanted], inUse: inUse, limit: 3)
+        }
+        #expect(unneeded(["en-US", "de-DE"], "fr-FR") == nil)
+        #expect(unneeded(["en-US", "de-DE", "fr-FR"], "fr-FR") == nil)
+        #expect(unneeded(["en-US", "de-DE", "fr-FR"], "ja-JP") == 0)
+        #expect(unneeded(["en-US", "de-DE", "fr-FR"], "ja-JP", inUse: "en-US") == 1)
+    }
+
+    /// macOS knows no English for Germany, and then answers with any other one.
+    @Test func aRegionWithoutItsOwnVariantGetsTheUsualOne() async throws {
+        guard #available(macOS 26, *), SpeechTranscriber.isAvailable else { return }
+        for _ in 0..<5 {
+            for (language, region, expected) in [
+                (SpeechLanguage.english, "en_DE", "US"), (.english, "en_GB", "GB"), (.german, "de_LU", "DE"), (.spanish, "es_AR", "ES"),
+                (.simplifiedChinese, "en_DE", "CN"), (.traditionalChinese, "zh_Hans_CN", "TW"), (.brazilianPortuguese, "pt_PT", "BR"),
+            ] {
+                let transcriber = try await AppleSpeech.transcriber(for: language, near: Locale(identifier: region), live: true)
+                #expect(transcriber.selectedLocales.map(\.region?.identifier) == [expected])
+            }
+        }
     }
 
     @Test func errorsOfTheDownloadAreUnderstood() {

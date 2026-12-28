@@ -4,7 +4,8 @@ import Foundation
 ///
 /// The server learns the address of the file and nothing about the person: no cookies, no language, no version of macOS.
 public final class URLSessionModelTransport: ModelTransport {
-    private static let attempts = 4
+    /// How often in a row a connection can fail without a single new byte. With the pauses this is most of a minute.
+    private static let attempts = 10
     private let session: URLSession
     private let folder: URL
     private let retryDelay: Duration
@@ -50,16 +51,20 @@ public final class URLSessionModelTransport: ModelTransport {
             let unfinished = work.url.appendingPathComponent("download")
             let receiver = try Receiver(unfinished, expectedBytes: expectedBytes, progress: progress)
             defer { receiver.close() }
-            var attempt = 1
+            var attempt = 0
+            var furthest: Int64 = 0
             while true {
                 do {
                     try await receiver.receive(url, with: session)
                     break
-                } catch let error as URLError
-                    where error.isConnectionProblem && receiver.received > 0 && attempt < Self.attempts {
+                } catch let error as URLError where error.isConnectionProblem && receiver.received > 0 {
                     // The connection broke in the middle, for example because the Mac changed to another network.
-                    try await Task.sleep(for: retryDelay * attempt)
+                    // As long as each connection gets further, a large file may take as many as it needs.
+                    if receiver.received > furthest { attempt = 0 }
+                    furthest = max(furthest, receiver.received)
                     attempt += 1
+                    guard attempt < Self.attempts else { throw error }
+                    try await Task.sleep(for: retryDelay * attempt)
                 }
             }
             let finished = folder.appendingPathComponent(UUID().uuidString)

@@ -71,6 +71,10 @@ final class BuiltInVoiceTyping: ObservableObject {
     private var utterance: Utterance?
     /// Texts go into the text field in the order they were spoken.
     private var lastDelivery: Task<Void, Never>?
+    /// How many texts are still on their way after the person let go of the button.
+    private var waiting = 0
+    /// The person chose something else while the recognizer was busy.
+    private var hasNewChoices = false
     private var unloading: Task<Void, Never>?
     /// Went to the clipboard while the person was already speaking again. They do not know it yet.
     private var unreported: (text: String, problem: Problem)?
@@ -118,7 +122,8 @@ final class BuiltInVoiceTyping: ObservableObject {
 
     /// The person chose another engine or other languages. An engine that is not used does not have to stay in memory.
     func choicesChanged() {
-        guard session == nil else { return }
+        hasNewChoices = !isIdle
+        guard isIdle else { return }
         let chosen = library?.engine.id
         for engine in libraries.map(\.engine) where engine.id != chosen {
             Task.detached { await engine.unload() }
@@ -126,11 +131,16 @@ final class BuiltInVoiceTyping: ObservableObject {
         prepare()
     }
 
+    /// Nobody speaks, and no text is on its way.
+    private var isIdle: Bool { session == nil && waiting == 0 }
+
     /// Loads the languages that are switched on, unless somebody is speaking.
     func prepare() {
         guard session == nil else { return }
-        let languages = readyLanguages
-        guard let engine = library?.engine, !languages.isEmpty else { return }
+        guard let engine = library?.engine else { return }
+        // An engine for one language at a time only uses the first.
+        let languages = engine.features.allowsSeveralLanguages ? readyLanguages : Array(readyLanguages.prefix(1))
+        guard !languages.isEmpty else { return }
         unloading?.cancel()
         Task {
             try? await engine.prepare(languages)
@@ -195,6 +205,7 @@ final class BuiltInVoiceTyping: ObservableObject {
         }
         self.session = nil
         self.utterance = nil
+        waiting += 1
         let endedAt = Date()
         let previous = lastDelivery
         lastDelivery = Task { [weak self] in
@@ -220,7 +231,7 @@ final class BuiltInVoiceTyping: ObservableObject {
         self.session = nil
         utterance = nil
         dependencies.dismissPreview()
-        unloadWhenIdle()
+        rest()
     }
 
     /// The app quits or the person chose another tool.
@@ -237,18 +248,24 @@ final class BuiltInVoiceTyping: ObservableObject {
     }
 
     private func deliver(_ result: VoiceTypingResult, of utterance: Utterance, endedAt: Date) async {
+        waiting -= 1
         let milliseconds = Int(Date().timeIntervalSince(endedAt) * 1_000)
         AppLogger.shared.write(
             "VOICE TYPING phase=finish characters=\(result.text.count) wait_ms=\(milliseconds) " +
                 "language=\(result.language?.rawValue ?? "none") result=\(result.error.map(Self.name) ?? "ok")"
         )
-        if let error = result.error {
-            problem = .engine(error)
-            // The preview already says it.
-            if !preferences().showsPreview { report(.engine(error)) }
-        } else if result.text.isEmpty {
-            problem = .nothingHeard
+        // A problem of an earlier press must not look like one of the press that is running or waiting now.
+        if isIdle {
+            if let error = result.error {
+                problem = .engine(error)
+                // The preview already says it.
+                if !preferences().showsPreview { report(.engine(error)) }
+            } else if result.text.isEmpty {
+                problem = .nothingHeard
+            }
         }
+        // macOS can delete a language of its own. The page then has to offer it again.
+        if case .languageNotInstalled = result.error { Task { await refresh() } }
         if !result.text.isEmpty {
             let outcome = await withCheckedContinuation { continuation in
                 dependencies.insert(result.text) { continuation.resume(returning: $0) }
@@ -267,13 +284,21 @@ final class BuiltInVoiceTyping: ObservableObject {
             }
         }
         reportCopiedText()
-        if session == nil { unloadWhenIdle() }
+        rest()
+    }
+
+    /// After the last text: makes up for a new choice, and frees the memory if nothing else happens for a while.
+    private func rest() {
+        guard isIdle else { return }
+        if hasNewChoices { choicesChanged() }
+        unloadWhenIdle()
     }
 
     private func reportCopiedText() {
-        guard let unreported else { return }
+        // The next text may have to go to the clipboard as well.
+        guard isIdle, let unreported else { return }
         report(unreported.problem)
-        if session == nil { self.unreported = nil }
+        self.unreported = nil
     }
 
     private func report(_ problem: Problem) {

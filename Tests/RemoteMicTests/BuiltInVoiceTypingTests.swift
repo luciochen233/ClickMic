@@ -95,6 +95,72 @@ struct BuiltInVoiceTypingTests {
         #expect(stage.copied.last == "One.\nTwo.")
     }
 
+    @Test func twoTextsAreKeptIfBothPressesAreOverBeforeTheFirstText() async throws {
+        let stage = Stage(engine: FakeEngine { audio in
+            audio.duration < 1.5 ? ("One.", .milliseconds(200)) : ("Two.", .zero)
+        }, insertion: .noTextField)
+        await stage.typing.refresh()
+        stage.speak(seconds: 1)
+        stage.speak(seconds: 2)
+        try await stage.wait { stage.copied.count == 2 }
+        #expect(stage.copied.last == "One.\nTwo.")
+        try await stage.wait { !stage.problems.isEmpty }
+        #expect(stage.problems == [.copiedInstead])
+    }
+
+    /// Otherwise the setup guide ends the second try.
+    @Test func nothingHeardDoesNotBelongToTheNextPress() async throws {
+        let stage = Stage(engine: FakeEngine { audio in
+            audio.duration < 1.5 ? ("", .milliseconds(100)) : ("Two.", .milliseconds(100))
+        })
+        await stage.typing.refresh()
+        stage.speak(seconds: 1)
+        stage.speak(seconds: 2)
+        var problems: [BuiltInVoiceTyping.Problem] = []
+        let watching = stage.typing.$problem.sink { if let problem = $0 { problems.append(problem) } }
+        defer { watching.cancel() }
+        try await stage.wait { stage.inserted == ["Two."] }
+        #expect(problems.isEmpty)
+    }
+
+    @Test func aRecognizerThatIsNoLongerUsedLeavesTheMemoryAfterTheLastText() async throws {
+        let first = FakeEngine(texts: ["One."]), second = FakeEngine(texts: [], id: .qwen3ASR)
+        let stage = Stage(engine: first, other: second)
+        await stage.typing.refresh()
+        stage.typing.begin(stage.utterance())
+        stage.preferences.engine = .qwen3ASR
+        stage.typing.choicesChanged()
+        stage.typing.append(Stage.sound)
+        stage.typing.finish()
+        // Right after letting go, the first one still works on the text.
+        stage.typing.choicesChanged()
+        #expect(first.unloads == 0)
+        try await stage.wait { stage.inserted == ["One."] && first.unloads == 1 }
+        try await stage.wait { second.prepared == [[.english]] }
+        #expect(second.unloads == 0)
+    }
+
+    @Test func anEngineForOneLanguageLoadsOnlyThatOne() async throws {
+        let engine = FakeEngine(texts: [], installed: [.english, .german])
+        let stage = Stage(engine: engine)
+        stage.preferences.languages = [.german, .english]
+        await stage.typing.refresh()
+        stage.typing.prepare()
+        try await stage.wait { engine.prepared == [[.german]] }
+    }
+
+    @Test func aLanguageThatMacOSDeletedIsOfferedAgain() async throws {
+        let engine = FakeEngine(texts: [])
+        let stage = Stage(engine: engine)
+        await stage.typing.refresh()
+        #expect(stage.typing.readyLanguages == [.english])
+        engine.transcribeError = .languageNotInstalled(.english)
+        try await engine.remove(.english)
+        stage.speak()
+        try await stage.wait { stage.typing.readyLanguages.isEmpty }
+        #expect(stage.typing.problem == .engine(.languageNotInstalled(.english)))
+    }
+
     @Test func aCanceledSecondPressStillTellsAboutTheFirstText() async throws {
         let stage = Stage(engine: FakeEngine(texts: ["One."]), insertion: .noTextField)
         await stage.typing.refresh()
@@ -249,6 +315,7 @@ struct BuiltInVoiceTypingTests {
 private final class Stage {
     static let sound = (0..<16_000).map { Int16(sin(Double($0) * 0.2) * 12_000) }
 
+    var preferences = VoiceTypingPreferences()
     private(set) var typing: BuiltInVoiceTyping!
     private(set) var inserted: [String] = []
     private(set) var copied: [String] = []
@@ -261,16 +328,15 @@ private final class Stage {
     private(set) var history: [(sessionID: UUID, text: String)] = []
 
     init(
-        engine: FakeEngine, insertion: TextInserter.Outcome = .inserted, idleTime: Duration = .seconds(600),
-        showsPreview: Bool = true
+        engine: FakeEngine, other: FakeEngine? = nil, insertion: TextInserter.Outcome = .inserted,
+        idleTime: Duration = .seconds(600), showsPreview: Bool = true
     ) {
-        var preferences = VoiceTypingPreferences()
         preferences.mode = .recording
         preferences.languages = [.english]
         preferences.showsPreview = showsPreview
         typing = BuiltInVoiceTyping(
-            engines: [engine],
-            preferences: { preferences },
+            engines: [engine] + [other].compactMap { $0 },
+            preferences: { [weak self] in self?.preferences ?? VoiceTypingPreferences() },
             dependencies: .init(
                 showPreview: { [weak self] in if case .failed = $0.phase { self?.failedPreviews += 1 } },
                 announceEnd: { [weak self] in if $0.phase == .finished { self?.announcements += 1 } },
@@ -320,11 +386,13 @@ private final class FakeEngine: SpeechEngine, SpeechLanguageInstaller, @unchecke
     private var installed: Set<SpeechLanguage>
     private var _calls = 0
     private var _unloads = 0
+    private var _prepared: [[SpeechLanguage]] = []
     private var _installError: LanguageInstallError?
     private var _transcribeError: SpeechEngineError?
 
     /// Gives one text after the other.
-    init(texts: [String], installed: Set<SpeechLanguage> = [.english]) {
+    init(texts: [String], installed: Set<SpeechLanguage> = [.english], id: SpeechEngineID = .tinyASR) {
+        self.id = id
         self.texts = texts
         self.installed = installed
         answer = nil
@@ -332,6 +400,7 @@ private final class FakeEngine: SpeechEngine, SpeechLanguageInstaller, @unchecke
 
     /// Gives a text for the sound, after a while.
     init(answer: @escaping @Sendable (SpeechAudio) -> (String, Duration)) {
+        id = .tinyASR
         texts = []
         installed = [.english]
         self.answer = answer
@@ -349,14 +418,15 @@ private final class FakeEngine: SpeechEngine, SpeechLanguageInstaller, @unchecke
         set { lock.withLock { _transcribeError = newValue } }
     }
 
-    let id = SpeechEngineID.tinyASR
+    let id: SpeechEngineID
     let isAvailable = true
     var features = SpeechEngineFeatures(
         languages: [.english, .german], modes: [.recording], usesHotWords: false, detectsLanguage: false
     )
     var installer: any SpeechLanguageInstaller { self }
 
-    func prepare(_ languages: [SpeechLanguage]) async throws {}
+    var prepared: [[SpeechLanguage]] { lock.withLock { _prepared } }
+    func prepare(_ languages: [SpeechLanguage]) async throws { lock.withLock { _prepared.append(languages) } }
     func detectLanguage(in audio: SpeechAudio, among languages: [SpeechLanguage]) async throws -> SpeechLanguage? { nil }
     func transcribe(_ audio: SpeechAudio, options: RecognitionOptions) async throws -> RecognizedText {
         if let transcribeError { throw transcribeError }

@@ -838,8 +838,6 @@
 "connection.history.voice_key_ready" = "音声ボタンがFnキーの代わりになります";
 /* Volume %1$@ · Backup mode: %2$@ */
 "connection.more.summary" = "音量 %1$@ · 予備マイクのモード: %2$@";
-/* Backup mode: %1$@ */
-"connection.more.summary.backup" = "予備マイクのモード: %1$@";
 /* More Voice Settings */
 "connection.more.title" = "その他の音声設定";
 /* Add a Remote */
@@ -2423,6 +2421,8 @@
 "voice_typing.language.error.damaged" = "ダウンロードしたファイルが壊れていました。やり直してください。";
 /* Could not add it. This Mac needs %1$@ of free space. */
 "voice_typing.language.error.disk_full" = "追加できませんでした。このMacに%1$@の空き容量が必要です。";
+/* Could not add it. This Mac needs more free space. */
+"voice_typing.language.error.disk_full.unknown" = "追加できませんでした。このMacの空き容量が足りません。";
 /* Could not add this language. Try again. */
 "voice_typing.language.error.failed" = "この言語を追加できませんでした。やり直してください。";
 /* Could not download it. Check your internet connection. */

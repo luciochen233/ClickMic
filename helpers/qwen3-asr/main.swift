@@ -148,7 +148,11 @@ func transcribe(_ request: Request) {
     }
     defer { free(result) }
     var text = String(cString: result).replacingOccurrences(of: "\u{FFFD}", with: "")
-    if language == "zh-Hant" { text = text.applyingTransform(StringTransform("Hans-Hant"), reverse: false) ?? text }
+    // The language only says how to write Chinese. Japanese shares characters with it and has to stay as it is.
+    let isJapanese = text.unicodeScalars.contains { (0x3041...0x30FF).contains($0.value) && $0.properties.isAlphabetic }
+    if language == "zh-Hant", !isJapanese {
+        text = text.applyingTransform(StringTransform("Hans-Hant"), reverse: false) ?? text
+    }
     answer(request.id, ["ok": true, "text": text, "endsSentence": NSNull()])
 }
 

@@ -49,6 +49,8 @@ extension LanguageInstallError {
         case .offline: return localization.text("voice_typing.language.error.offline")
         case .server: return localization.text("voice_typing.language.error.server")
         case .damaged: return localization.text("voice_typing.language.error.damaged")
+        // macOS does not say how much its own languages need.
+        case .diskFull(0): return localization.text("voice_typing.language.error.disk_full.unknown")
         case let .diskFull(bytes):
             return String(format: localization.text("voice_typing.language.error.disk_full"), localization.size(bytes))
         case .cancelled, .failed: return localization.text("voice_typing.language.error.failed")

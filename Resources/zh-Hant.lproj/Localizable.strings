@@ -838,8 +838,6 @@
 "connection.history.voice_key_ready" = "按住語音鍵就等於按住 Fn";
 /* Volume %1$@ · Backup mode: %2$@ */
 "connection.more.summary" = "音量 %1$@ · 備用模式：%2$@";
-/* Backup mode: %1$@ */
-"connection.more.summary.backup" = "備用模式：%1$@";
 /* More Voice Settings */
 "connection.more.title" = "更多語音設定";
 /* Add a Remote */
@@ -2423,6 +2421,8 @@
 "voice_typing.language.error.damaged" = "下載的檔案已損毀。請再試一次。";
 /* Could not add it. This Mac needs %1$@ of free space. */
 "voice_typing.language.error.disk_full" = "無法加入。這台 Mac 需要 %1$@ 的可用空間。";
+/* Could not add it. This Mac needs more free space. */
+"voice_typing.language.error.disk_full.unknown" = "無法加入。這台 Mac 的可用空間不足。";
 /* Could not add this language. Try again. */
 "voice_typing.language.error.failed" = "無法加入這種語言。請再試一次。";
 /* Could not download it. Check your internet connection. */

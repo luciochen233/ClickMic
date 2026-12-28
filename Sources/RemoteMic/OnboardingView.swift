@@ -991,9 +991,15 @@ struct OnboardingView: View {
     private func languageGuide(_ library: SpeechLanguageLibrary) -> some View {
         ContentCard {
             VStack(alignment: .leading, spacing: 12) {
+                // One of the recognizers has a single download for all languages.
+                let isOneDownload = library.engine.features.recognizesEveryLanguage
                 CardHeading(
-                    title: localization.text("onboarding.voice_tool.languages.title"),
-                    detail: localization.text("onboarding.voice_tool.languages.detail")
+                    title: localization.text(isOneDownload ? "voice_typing.languages.title" : "onboarding.voice_tool.languages.title"),
+                    detail: localization.text(
+                        isOneDownload ? "voice_typing.languages.detail_every"
+                            : library.engine.features.allowsSeveralLanguages ? "onboarding.voice_tool.languages.detail"
+                            : "voice_typing.languages.detail_one"
+                    )
                 )
                 VoiceTypingLanguageList(library: library, settings: settings)
                 if !hasLanguage {
@@ -2310,8 +2316,9 @@ struct OnboardingView: View {
         usesBuiltIn && settings.onboardingSkipsVoiceTest && !hasLanguage
     }
 
+    /// Without a remote, the guide has no voice test.
     private var voiceTestIsMissing: Bool {
-        usesBuiltIn && settings.onboardingSkipsVoiceTest && hasLanguage
+        usesBuiltIn && !usesNoRemote && settings.onboardingSkipsVoiceTest && hasLanguage
     }
 
     private var completeTitleKey: String {

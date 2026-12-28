@@ -57,3 +57,13 @@ Unknown fields are ignored. Sound for a session that does not exist is ignored.
 | language detection | `lid` (`tinylid.bin`), `vad` (`silero_vad.onnx`) |
 
 `detect` needs the language detection model, `transcribe` and `live.*` need a language pack. Language codes are the model's own: `en`, `de`, `es`, `fr`, `pt`, `ja`, `ko`, `zh-Hans`, `zh-Hant`; `detect` answers `zh` for both kinds of Chinese.
+
+## Model of the Qwen3-ASR helper
+
+| Model | `files` |
+| --- | --- |
+| Qwen3-ASR 0.6B | `config` (`config.json`), `vocab` (`vocab.json`), `merges` (`merges.txt`), `weights` (`model.safetensors`) |
+
+The files need exactly these names and have to be in one folder. Otherwise `load` answers `bad_request`. There is no `detect` and no `live.*`; both answer `unknown_op`.
+
+The model hears by itself which language is spoken, also when it changes in the middle of a sentence. `language` in `transcribe` does not change that. It only decides how Chinese is written: with `zh-Hant`, the text gets Traditional characters, unless it has Japanese kana in it.

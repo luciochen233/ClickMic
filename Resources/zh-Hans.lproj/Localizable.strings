@@ -838,8 +838,6 @@
 "connection.history.voice_key_ready" = "按住语音键就等于按住 Fn";
 /* Volume %1$@ · Backup mode: %2$@ */
 "connection.more.summary" = "音量 %1$@ · 备用模式：%2$@";
-/* Backup mode: %1$@ */
-"connection.more.summary.backup" = "备用模式：%1$@";
 /* More Voice Settings */
 "connection.more.title" = "更多语音设置";
 /* Add a Remote */
@@ -2423,6 +2421,8 @@
 "voice_typing.language.error.damaged" = "下载的文件已损坏。请重试。";
 /* Could not add it. This Mac needs %1$@ of free space. */
 "voice_typing.language.error.disk_full" = "无法添加。这台 Mac 需要 %1$@ 的可用空间。";
+/* Could not add it. This Mac needs more free space. */
+"voice_typing.language.error.disk_full.unknown" = "无法添加。这台 Mac 的可用空间不足。";
 /* Could not add this language. Try again. */
 "voice_typing.language.error.failed" = "无法添加这种语言。请重试。";
 /* Could not download it. Check your internet connection. */

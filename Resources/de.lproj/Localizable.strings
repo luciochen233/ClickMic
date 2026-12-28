@@ -838,8 +838,6 @@
 "connection.history.voice_key_ready" = "Beim Halten wirkt die Sprechtaste wie Fn";
 /* Volume %1$@ · Backup mode: %2$@ */
 "connection.more.summary" = "Pegel %1$@ · Ersatzmodus: %2$@";
-/* Backup mode: %1$@ */
-"connection.more.summary.backup" = "Ersatzmodus: %1$@";
 /* More Voice Settings */
 "connection.more.title" = "Weitere Mikrofoneinstellungen";
 /* Add a Remote */
@@ -2423,6 +2421,8 @@
 "voice_typing.language.error.damaged" = "Der Download war beschädigt. Versuche es erneut.";
 /* Could not add it. This Mac needs %1$@ of free space. */
 "voice_typing.language.error.disk_full" = "Hinzufügen nicht möglich. Dieser Mac braucht %1$@ freien Speicher.";
+/* Could not add it. This Mac needs more free space. */
+"voice_typing.language.error.disk_full.unknown" = "Hinzufügen nicht möglich. Dieser Mac braucht mehr freien Speicher.";
 /* Could not add this language. Try again. */
 "voice_typing.language.error.failed" = "Die Sprache konnte nicht hinzugefügt werden. Versuche es erneut.";
 /* Could not download it. Check your internet connection. */

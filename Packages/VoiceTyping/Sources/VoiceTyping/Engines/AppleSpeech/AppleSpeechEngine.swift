@@ -1,6 +1,7 @@
 import Foundation
 #if canImport(Speech)
 import AVFoundation
+import os
 import Speech
 #endif
 
@@ -38,7 +39,7 @@ public struct AppleSpeechEngine: SpeechEngine {
             let transcriber = try await AppleSpeech.transcriber(for: language, near: locale, live: true)
             try await AppleSpeech.keepInstalled(transcriber)
             let analyzer = AppleSpeech.analyzer(for: transcriber)
-            try await analyzer.prepareToAnalyze(in: AppleSpeech.format(for: transcriber))
+            try await analyzer.prepareToAnalyze(in: AppleSpeech.format(for: transcriber, language: language))
             await analyzer.cancelAndFinishNow()
         }
     }
@@ -50,7 +51,7 @@ public struct AppleSpeechEngine: SpeechEngine {
     public func transcribe(_ audio: SpeechAudio, options: RecognitionOptions) async throws -> RecognizedText {
         guard #available(macOS 26, *) else { throw SpeechEngineError.engineUnavailable }
         let recognition = try await AppleLiveRecognition(
-            transcriber: AppleSpeech.transcriber(for: options.language, near: locale, live: false)
+            transcriber: AppleSpeech.transcriber(for: options.language, near: locale, live: false), language: options.language
         )
         return try await withTaskCancellationHandler {
             recognition.append(audio)
@@ -67,7 +68,7 @@ public struct AppleSpeechEngine: SpeechEngine {
     public func startLive(options: RecognitionOptions) async throws -> any LiveRecognition {
         guard #available(macOS 26, *) else { throw SpeechEngineError.engineUnavailable }
         return try await AppleLiveRecognition(
-            transcriber: AppleSpeech.transcriber(for: options.language, near: locale, live: true)
+            transcriber: AppleSpeech.transcriber(for: options.language, near: locale, live: true), language: options.language
         )
     }
 
@@ -114,8 +115,9 @@ struct AppleSpeechInstaller: SpeechLanguageInstaller {
         }
         switch await AssetInventory.status(forModules: [transcriber]) {
         case .installed: return .installed(bytes: nil)
-        case .supported: return .notInstalled(downloadBytes: nil)
-        case .downloading: return .installing(progress: 0)
+        // "Downloading" also means that macOS waits for a better moment, which can take days. Adding the language
+        // again joins that download.
+        case .supported, .downloading: return .notInstalled(downloadBytes: nil)
         case .unsupported: return .unsupported
         @unknown default: return .unsupported
         }
@@ -125,6 +127,8 @@ struct AppleSpeechInstaller: SpeechLanguageInstaller {
         guard #available(macOS 26, *) else { throw LanguageInstallError.failed("macos_too_old") }
         do {
             let transcriber = try await AppleSpeech.transcriber(for: language, near: locale, live: true)
+            // The request reserves the language and fails if there is no room.
+            await AppleSpeech.makeRoom(for: transcriber)
             guard let request = try await AssetInventory.assetInstallationRequest(supporting: [transcriber]) else {
                 try await AppleSpeech.keepInstalled(transcriber)
                 progress(1)
@@ -160,6 +164,12 @@ struct AppleSpeechInstaller: SpeechLanguageInstaller {
         for locale in transcriber.selectedLocales { await AssetInventory.release(reservedLocale: locale) }
     }
 
+    /// Which reserved language gives way to the wanted one. Nothing if there is room, or if it has its place already.
+    static func unneeded(_ reserved: [String], wanted: [String], inUse: String?, limit: Int) -> Int? {
+        guard reserved.count >= limit, !wanted.allSatisfy(reserved.contains) else { return nil }
+        return reserved.firstIndex { $0 != inUse && !wanted.contains($0) }
+    }
+
     static func installError(from error: any Error, isCancelled: Bool) -> LanguageInstallError {
         if let error = error as? LanguageInstallError { return error }
         if isCancelled || error is CancellationError { return .cancelled }
@@ -185,8 +195,10 @@ enum AppleSpeech {
         for language: SpeechLanguage, near locale: Locale, live: Bool
     ) async throws -> SpeechTranscriber {
         for candidate in AppleSpeechEngine.candidates(for: language, near: locale) {
-            guard let supported = await SpeechTranscriber.supportedLocale(equivalentTo: Locale(identifier: candidate))
-            else { continue }
+            let wanted = Locale(identifier: candidate)
+            // Without this region, macOS answers with any other region of the language, and not always the same one.
+            guard let supported = await SpeechTranscriber.supportedLocale(equivalentTo: wanted),
+                  supported.region == wanted.region else { continue }
             return SpeechTranscriber(
                 locale: supported,
                 transcriptionOptions: [],
@@ -199,18 +211,25 @@ enum AppleSpeech {
 
     /// Tells macOS that this app needs the language, so that it does not delete it.
     static func keepInstalled(_ transcriber: SpeechTranscriber) async throws {
+        await makeRoom(for: transcriber)
         let reserved = await AssetInventory.reservedLocales.map { $0.identifier(.bcp47) }
         for locale in transcriber.selectedLocales where !reserved.contains(locale.identifier(.bcp47)) {
-            await makeRoom()
             _ = try await AssetInventory.reserve(locale: locale)
         }
+        lastUsed.withLock { $0 = transcriber.selectedLocales.first?.identifier(.bcp47) }
     }
 
+    /// The language that the person speaks at the moment.
+    private static let lastUsed = OSAllocatedUnfairLock<String?>(initialState: nil)
+
     /// An app can only keep a few languages. The one that gives way can be downloaded again.
-    private static func makeRoom() async {
+    static func makeRoom(for transcriber: SpeechTranscriber) async {
         let reserved = await AssetInventory.reservedLocales
-        guard reserved.count >= AssetInventory.maximumReservedLocales, let first = reserved.first else { return }
-        await AssetInventory.release(reservedLocale: first)
+        guard let unneeded = AppleSpeechInstaller.unneeded(
+            reserved.map { $0.identifier(.bcp47) }, wanted: transcriber.selectedLocales.map { $0.identifier(.bcp47) },
+            inUse: lastUsed.withLock { $0 }, limit: AssetInventory.maximumReservedLocales
+        ) else { return }
+        await AssetInventory.release(reservedLocale: reserved[unneeded])
     }
 
     static func analyzer(for transcriber: SpeechTranscriber) -> SpeechAnalyzer {
@@ -218,10 +237,11 @@ enum AppleSpeech {
         SpeechAnalyzer(modules: [transcriber], options: .init(priority: .userInitiated, modelRetention: .lingering))
     }
 
-    static func format(for transcriber: SpeechTranscriber) async throws -> AVAudioFormat {
+    static func format(for transcriber: SpeechTranscriber, language: SpeechLanguage) async throws -> AVAudioFormat {
+        // There is no format for a language that is not on this Mac. macOS can delete one at any time.
         guard let format = await SpeechAnalyzer.bestAvailableAudioFormat(
             compatibleWith: [transcriber], considering: AudioFeed.sourceFormat
-        ) else { throw SpeechEngineError.failed("no_audio_format") }
+        ) else { throw SpeechEngineError.languageNotInstalled(language) }
         return format
     }
 }
@@ -284,7 +304,7 @@ final class AppleLiveRecognition: LiveRecognition, @unchecked Sendable {
     private var isOpen = true
     private var tasks: [Task<Void, Never>] = []
 
-    init(transcriber: SpeechTranscriber) async throws {
+    init(transcriber: SpeechTranscriber, language: SpeechLanguage) async throws {
         let (updates, output) = AsyncThrowingStream<LiveText, any Error>.makeStream()
         let (sound, input) = AsyncStream<AnalyzerInput>.makeStream()
         self.updates = updates
@@ -292,7 +312,7 @@ final class AppleLiveRecognition: LiveRecognition, @unchecked Sendable {
         self.input = input
         analyzer = AppleSpeech.analyzer(for: transcriber)
         do {
-            let format = try await AppleSpeech.format(for: transcriber)
+            let format = try await AppleSpeech.format(for: transcriber, language: language)
             feed = try AudioFeed(format: format)
             try await analyzer.prepareToAnalyze(in: format)
             try await analyzer.start(inputSequence: sound)
