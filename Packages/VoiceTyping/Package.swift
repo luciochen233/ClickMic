@@ -12,7 +12,9 @@ let package = Package(
     targets: [
         .target(name: "VoiceTyping"),
         .target(name: "VoiceTypingUI", dependencies: ["VoiceTyping"]),
-        .testTarget(name: "VoiceTypingTests", dependencies: ["VoiceTyping"]),
+        // Stands in for a real speech helper in the tests. Not part of any product.
+        .executableTarget(name: "FakeSpeechHelper", dependencies: ["VoiceTyping"]),
+        .testTarget(name: "VoiceTypingTests", dependencies: ["VoiceTyping", "FakeSpeechHelper"]),
         .testTarget(name: "VoiceTypingUITests", dependencies: ["VoiceTypingUI"]),
     ],
     swiftLanguageModes: [.v6]
