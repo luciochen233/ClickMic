@@ -2312,3 +2312,42 @@
 "voice_input.voice_key.title" = "Voice key";
 /* Voice Typing page, button (a link) under the setup steps, next to “Open Vokie”. Opens the website of the voice typing app. */
 "voice_input.website" = "Open Website";
+
+/* Voice Typing page and Setup guide, hint below the list of languages, for the engine Apple Speech. The first sentence says where the downloads come from, the second one where speech is turned into text. */
+"voice_typing.engine.apple_speech.download" = "The languages come from Apple. Your speech becomes text on this Mac.";
+/* Voice Typing page and Setup guide, hint below the list of languages, for the engine Qwen3-ASR. The first sentence says where the downloads come from, the second one where speech is turned into text. Hugging Face is a website. */
+"voice_typing.engine.qwen3_asr.download" = "The languages come from Hugging Face. Your speech becomes text on this Mac.";
+/* Voice Typing page and Setup guide, hint below the list of languages, for the engine TinyASR. The first sentence says where the downloads come from, the second one where speech is turned into text. GitHub and Hugging Face are websites. */
+"voice_typing.engine.tinyasr.download" = "The languages come from GitHub or Hugging Face. Your speech becomes text on this Mac.";
+/* Voice Typing page and Setup guide, list of languages, button. Downloads the language, so that ClickMic can turn it into text. The size of the download is next to it. [max 12] */
+"voice_typing.language.add" = "Add";
+/* Voice Typing page and Setup guide, list of languages. What VoiceOver says for the button voice_typing.language.add. %1$@ is the name of a language, for example English. */
+"voice_typing.language.add.label" = "Add %1$@";
+/* Voice Typing page and Setup guide, list of languages. What VoiceOver says for the progress bar of a download. %1$@ is the name of a language, for example English. */
+"voice_typing.language.downloading" = "Downloading %1$@";
+/* Voice Typing page and Setup guide, list of languages, error below a language. The downloaded file was not the right one. The button “Try Again” is next to it. */
+"voice_typing.language.error.damaged" = "The download was damaged. Try again.";
+/* Voice Typing page and Setup guide, list of languages, error below a language. %1$@ is the free space it needs, for example 80 MB. The button “Try Again” is next to it. */
+"voice_typing.language.error.disk_full" = "This Mac needs %1$@ of free space for it.";
+/* Voice Typing page and Setup guide, list of languages, error below a language. It could not be added, for a reason that has no text of its own. The button “Try Again” is next to it. */
+"voice_typing.language.error.failed" = "Could not add this language. Try again.";
+/* Voice Typing page and Setup guide, list of languages, error below a language. There was no internet connection. The button “Try Again” is next to it. */
+"voice_typing.language.error.offline" = "Could not download it. Check your internet connection.";
+/* Voice Typing page and Setup guide, list of languages, error below a language that could not be removed. */
+"voice_typing.language.error.remove" = "Could not remove this language. Try again.";
+/* Voice Typing page and Setup guide, list of languages, error below a language. The website did not send the file. The button “Try Again” is next to it. */
+"voice_typing.language.error.server" = "Could not download it. Try again later.";
+/* Voice Typing page and Setup guide, list of languages. Help tag and VoiceOver name of the button with a trash can. A question follows. %1$@ is the name of a language, for example English. */
+"voice_typing.language.remove" = "Remove %1$@…";
+/* Voice Typing page and Setup guide, button in the question “Remove English?”. Deletes the downloaded language from this Mac. */
+"voice_typing.language.remove.action" = "Remove";
+/* Voice Typing page and Setup guide, below the question “Remove English?”. Some languages share one download, so they go together. %1$@ is one or more languages, for example “Spanish and Portuguese (Brazil)”. */
+"voice_typing.language.remove.shared" = "This also removes %1$@.";
+/* Voice Typing page and Setup guide, question before a language is removed. %1$@ is the name of the language, for example English. */
+"voice_typing.language.remove.title" = "Remove %1$@?";
+/* Voice Typing page and Setup guide, list of languages, button next to an error. Downloads the language again. [max 18] */
+"voice_typing.language.retry" = "Try Again";
+/* Voice Typing page and Setup guide, list of languages, status. Shows instead of the button “Add” while another language is downloaded that brings this one along. %1$@ is the name of that other language, for example English. */
+"voice_typing.language.shared" = "Comes with %1$@";
+/* Voice Typing page and Setup guide, list of languages. Help tag and VoiceOver name of the button with an X next to a progress bar. */
+"voice_typing.language.stop" = "Stop Download";
