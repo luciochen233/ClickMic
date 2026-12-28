@@ -32,8 +32,8 @@
 "about.preferences.restart_onboarding" = "设置向导";
 /* Run Again */
 "about.preferences.restart_onboarding_action" = "重新运行";
-/* Checks permissions, the remote, the virtual microphone and voice typing again. Your settings stay as they are. */
-"about.preferences.restart_onboarding_help" = "重新检查权限、遥控器、虚拟麦克风和语音输入，保留现有设置。";
+/* Checks permissions, the remote and voice typing again. Your settings stay as they are. */
+"about.preferences.restart_onboarding_help" = "重新检查权限、遥控器和语音输入，保留现有设置。";
 /* Show the icon in the Dock */
 "about.preferences.show_dock_icon" = "在程序坞显示图标";
 /* Show the icon in the menu bar */

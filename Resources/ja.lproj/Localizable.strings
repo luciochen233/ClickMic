@@ -32,8 +32,8 @@
 "about.preferences.restart_onboarding" = "設定ガイド";
 /* Run Again */
 "about.preferences.restart_onboarding_action" = "もう一度実行";
-/* Checks permissions, the remote, the virtual microphone and voice typing again. Your settings stay as they are. */
-"about.preferences.restart_onboarding_help" = "権限、リモコン、仮想マイク、音声入力をもう一度確認します。現在の設定は変わりません。";
+/* Checks permissions, the remote and voice typing again. Your settings stay as they are. */
+"about.preferences.restart_onboarding_help" = "権限、リモコン、音声入力をもう一度確認します。現在の設定は変わりません。";
 /* Show the icon in the Dock */
 "about.preferences.show_dock_icon" = "Dockにアイコンを表示";
 /* Show the icon in the menu bar */

@@ -164,6 +164,8 @@ Tests of the app are in `Tests/RemoteMicTests`, texts in `Resources/<language>.l
 | Run all tests of the voice typing package | `swift test --disable-keychain --package-path Packages/VoiceTyping` |
 | Run all tests of the speech helper | `cargo test --manifest-path helpers/tinyasr/Cargo.toml` |
 | Build a speech helper alone | `./scripts/build-speech-helper.sh <folder>` or `./scripts/build-qwen-helper.sh <folder>` |
+| Test a built speech helper with real speech models | `helpers/tinyasr/test.py <program> <folder with the models>` or `helpers/qwen3-asr/test.py <program> <folder with the model> <folder with WAV files>` |
+| Draw the preview of voice typing into pictures | `swift run --package-path Packages/VoiceTyping PreviewStudio <folder>` |
 | Build `dist/ClickMic.app` | `./scripts/build-app.sh` |
 | Build `dist/ClickMic.app` for Intel Macs | `RELEASE_VARIANT=intel ./scripts/build-app.sh` |
 | List texts that may not use the word list | `./scripts/translations.rb review de` |

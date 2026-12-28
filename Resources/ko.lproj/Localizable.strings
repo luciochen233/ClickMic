@@ -32,8 +32,8 @@
 "about.preferences.restart_onboarding" = "설정 안내";
 /* Run Again */
 "about.preferences.restart_onboarding_action" = "다시 실행";
-/* Checks permissions, the remote, the virtual microphone and voice typing again. Your settings stay as they are. */
-"about.preferences.restart_onboarding_help" = "권한, 리모컨, 가상 마이크 및 음성 입력을 다시 확인합니다. 설정은 그대로 유지됩니다.";
+/* Checks permissions, the remote and voice typing again. Your settings stay as they are. */
+"about.preferences.restart_onboarding_help" = "권한, 리모컨 및 음성 입력을 다시 확인합니다. 설정은 그대로 유지됩니다.";
 /* Show the icon in the Dock */
 "about.preferences.show_dock_icon" = "Dock에서 아이콘 보기";
 /* Show the icon in the menu bar */

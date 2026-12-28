@@ -33,7 +33,7 @@
 /* Settings page, button. Starts the setup guide from the beginning. The words “Setup guide” are in front of it. */
 "about.preferences.restart_onboarding_action" = "Run Again";
 /* Settings page, hint. Below “Setup guide”. Says what the guide checks and that running it changes nothing by itself. */
-"about.preferences.restart_onboarding_help" = "Checks permissions, the remote, the virtual microphone and voice typing again. Your settings stay as they are.";
+"about.preferences.restart_onboarding_help" = "Checks permissions, the remote and voice typing again. Your settings stay as they are.";
 /* Settings page, switch. When on, ClickMic’s icon is in the Dock. Pair with the switch for the menu bar. */
 "about.preferences.show_dock_icon" = "Show the icon in the Dock";
 /* Settings page, switch. When on, ClickMic’s icon is in the menu bar at the top of the screen. Pair with the switch for the Dock. */

@@ -397,7 +397,7 @@
   },
   {
     "id": "voice_typing",
-    "meaning": "Speaking instead of typing: the voice typing app turns what you say into text.",
+    "meaning": "Speaking instead of typing: ClickMic itself or another voice typing app turns what you say into text.",
     "note": "It cannot be counted: write “the next time you speak”, not “the next voice input”. Another app's label with this name is quoted in its own language only. “Dictation” is only Apple's own feature, see dictation.",
     "avoid": {
       "en": [
@@ -452,7 +452,7 @@
   },
   {
     "id": "voice_typing_app",
-    "meaning": "The separate app that turns speech into text, for example Vokie or Typeless; ClickMic only gives it the sound.",
+    "meaning": "What turns speech into text: ClickMic itself, or another app such as Vokie or Typeless, which gets the sound from ClickMic.",
     "note": "On second mention in the same text “the app” (这个工具) is enough.",
     "avoid": {
       "en": [

@@ -32,8 +32,8 @@
 "about.preferences.restart_onboarding" = "Assistente de configuração";
 /* Run Again */
 "about.preferences.restart_onboarding_action" = "Executar Novamente";
-/* Checks permissions, the remote, the virtual microphone and voice typing again. Your settings stay as they are. */
-"about.preferences.restart_onboarding_help" = "Verifica novamente as permissões, o controle remoto, o microfone virtual e a digitação por voz. Seus ajustes não mudam.";
+/* Checks permissions, the remote and voice typing again. Your settings stay as they are. */
+"about.preferences.restart_onboarding_help" = "Verifica novamente as permissões, o controle remoto e a digitação por voz. Seus ajustes não mudam.";
 /* Show the icon in the Dock */
 "about.preferences.show_dock_icon" = "Mostrar o ícone no Dock";
 /* Show the icon in the menu bar */
