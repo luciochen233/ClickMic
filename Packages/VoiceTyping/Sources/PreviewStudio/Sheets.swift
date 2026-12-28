@@ -45,7 +45,7 @@ struct Sheet {
 
     static let lines: [Scene] = [
         .still("one line", Sample.short),
-        .still("three lines", LiveText(settled: String(Sample.long.settled.prefix(190)), open: " so I will")),
+        .still("three lines", LiveText(settled: String(Sample.long.settled.prefix(189)), open: " so I will")),
         .still("more than four lines", Sample.long),
         Scene(title: "a line leaves", steps: Scene.typed(Sample.long), moment: 3.13),
     ]
@@ -116,6 +116,22 @@ struct SheetView: View {
                 }
             }
         }
+    }
+}
+
+/// The picture for a settings page, on the colors of a page.
+struct PageSheet: View {
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        HStack(spacing: 40) {
+            VoiceRemoteView(isListening: false)
+            VoiceRemoteView(level: 0.1)
+            VoiceRemoteView(level: 0.9)
+            VoiceRemoteView(level: 0.5, height: 64)
+        }
+        .padding(40)
+        .background(scheme == .dark ? Color(white: 0.13) : .white)
     }
 }
 

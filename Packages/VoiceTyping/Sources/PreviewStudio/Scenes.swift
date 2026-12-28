@@ -59,7 +59,7 @@ enum Sample {
         """,
         open: " the weekend, and we can"
     )
-    static let chinese = LiveText(settled: "我们明天下午三点开会，讨论 ClickMic 新版本的", open: "语音输入和")
+    static let chinese = LiveText(settled: "我们明天下午三点开会，讨论 Keynote 新版本的", open: "语音输入和")
     static let chineseLong = LiveText(
         settled: """
         今天上午我和设计团队开了一个短会，大家一致认为新的预览窗口应该先显示一个很小的遥控器，然后随着说话慢慢变成文本框。\

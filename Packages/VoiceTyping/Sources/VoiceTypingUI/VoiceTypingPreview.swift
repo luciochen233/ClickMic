@@ -77,7 +77,9 @@ public final class VoiceTypingPreview {
         // Most updates only change the level.
         if layout == nil || previous.text != snapshot.text || previous.phase != snapshot.phase
             || previous.language != snapshot.language {
-            layout = BoxLayout(snapshot: snapshot, failure: failure, textSize: metrics.textSize, screen: area)
+            layout = BoxLayout(
+                snapshot: snapshot, failure: failure, textSize: metrics.textSize, screen: area, previous: layout
+            )
         }
         guard let layout else { return }
         motion.show(snapshot, layout: layout, at: CACurrentMediaTime())
@@ -133,18 +135,20 @@ public final class VoiceTypingPreview {
         if panel.frame != frame { panel.setFrame(frame, display: false) }
         if !panel.isVisible { panel.orderFrontRegardless() }
         if ticker == nil, let view = panel.contentView {
-            ticker = PreviewTicker(view: view) { [weak self] in self?.tick() }
+            ticker = PreviewTicker(view: view) { [weak self] in self?.tick() ?? false }
         }
     }
 
-    private func tick() {
+    /// Returns false when nothing is left to move.
+    private func tick() -> Bool {
         motion.advance(to: CACurrentMediaTime())
         apply()
-        guard motion.stage == .hidden else { return }
-        ticker?.stop()
+        guard motion.stage == .hidden else { return true }
         ticker = nil
         panel?.orderOut(nil)
         layout = nil
+        if case .failed = shown.phase { shown.phase = .idle }
+        return false
     }
 
     private func apply() {
