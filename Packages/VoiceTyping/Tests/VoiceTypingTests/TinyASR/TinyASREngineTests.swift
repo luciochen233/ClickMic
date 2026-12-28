@@ -138,6 +138,14 @@ import Testing
         #expect(last == LiveText(settled: "0 3"))
     }
 
+    @Test func unloadEndsLiveRecognition() async throws {
+        let setup = try setUp()
+        defer { setup.remove() }
+        let live = try await setup.engine.startLive(options: RecognitionOptions(language: .korean))
+        await setup.engine.unload()
+        await #expect(throws: SpeechEngineError.engineStopped) { for try await _ in live.updates {} }
+    }
+
     @Test func itWorksAgainAfterACrashAndAfterUnload() async throws {
         let setup = try setUp()
         defer { setup.remove() }

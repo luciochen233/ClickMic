@@ -207,10 +207,11 @@ private struct Helper {
         exit(1)
     }
 
-    /// Reads nothing and answers nothing any more.
+    /// Reads nothing and answers nothing any more, until the tests are over.
     private func hang() -> Never {
         isHanging.withLock { $0 = true }
-        while true { pause() }
+        while getppid() != 1 { usleep(100_000) }
+        exit(0)
     }
 }
 
