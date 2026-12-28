@@ -71,4 +71,19 @@ import Testing
         #expect(progress.values.last == 1)
         #expect(progress.values.count > 2)
     }
+
+    /// The same way the app goes: one language with everything it needs, 44 MB.
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["CLICKMIC_ONLINE_TESTS"] == "1"))
+    func aLanguageCanBeAdded() async throws {
+        let folder = try TemporaryFolder()
+        let store = ModelStore(directory: folder.url, transport: URLSessionModelTransport())
+        let installer = ModelPackInstaller(store: store, languages: TinyASRCatalog.languages, packs: TinyASRCatalog.packs)
+        let progress = Recorder<Double>()
+        try await installer.install(.korean) { progress.add($0) }
+        guard case .installed = await installer.state(of: .korean) else { throw LanguageInstallError.damaged }
+        #expect(progress.values == progress.values.sorted())
+        #expect(progress.values.last == 1)
+        try await installer.remove(.korean)
+        #expect(await installer.state(of: .korean) != .installed(bytes: nil))
+    }
 }

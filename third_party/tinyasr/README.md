@@ -1,0 +1,14 @@
+# TinyASR
+
+Speech recognition for ClickMic's voice typing. `helpers/tinyasr` builds it into a small program.
+
+- Project: `dkaraush/tinyasr`
+- Source: <https://github.com/dkaraush/tinyasr>
+- Commit: `39021c5372df3d311c9968583c60331e03ab097b`
+- License: GNU General Public License v3.0 or later (`GPL-3.0-or-later`), see [LICENSE](LICENSE)
+
+Only `src`, `Cargo.toml` and `LICENSE` are here, unchanged except for the list below. The speech models are not in this repository. ClickMic downloads them when a person asks for a language.
+
+## Changes
+
+None yet.
