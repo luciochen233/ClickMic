@@ -891,6 +891,11 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
         MainActor.assumeIsolated { body() }
     }
 
+    private func wakeUpBuiltInVoiceTyping() {
+        guard started, usesBuiltInVoiceTyping else { return }
+        onMain { self.builtInVoiceTyping.wakeUp() }
+    }
+
     @MainActor private(set) lazy var builtInVoiceTyping: BuiltInVoiceTyping = {
         builtInVoiceTypingWasUsed = true
         let voiceTyping = makeBuiltInVoiceTyping()
@@ -1167,6 +1172,7 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
     func startIfNeeded() {
         guard !started else { return }
         started = true
+        wakeUpBuiltInVoiceTyping()
         startAudioSubsystem()
         applyHIDSettings()
         refreshRemoteDeviceNames(reason: .startup)
@@ -4331,6 +4337,7 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
             // Only other apps need the virtual microphone.
             applyAudioSettings(reason: "voice_tool_change")
             if usedBuiltIn { onMain { self.builtInVoiceTyping.shutDown() } }
+            wakeUpBuiltInVoiceTyping()
         }
         AppLogger.shared.write(
             "VOICE INPUT tool_change completed tool=\(tool.rawValue) mode=\(settings.voiceInputMode.rawValue)"
@@ -5532,6 +5539,7 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
         }
         if isConnected {
             voiceFnTapSession.resume()
+            wakeUpBuiltInVoiceTyping()
             if shouldKeepVirtualAudioActive {
                 cancelVirtualAudioReleaseIfPending(trigger: "bluetooth_ready")
                 _ = ensureVirtualAudioOutputReady(reason: "bluetooth_ready")

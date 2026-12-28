@@ -88,6 +88,8 @@ final class BuiltInVoiceTyping: ObservableObject {
     /// The languages that are switched on and on this Mac.
     var readyLanguages: [SpeechLanguage] {
         guard let library else { return [] }
+        // Right after the start nobody has looked yet. The engine says so if one is missing.
+        guard !library.states.isEmpty else { return preferences().languages.filter(library.languages.contains) }
         return preferences().languages.filter(library.isInstalled)
     }
 
@@ -95,8 +97,16 @@ final class BuiltInVoiceTyping: ObservableObject {
         for library in libraries { await library.refresh() }
     }
 
-    /// Loads the recognizer ahead of time, for example when the remote connects.
-    func prepare() {
+    /// Looks which languages are here and loads the recognizer, so that the first press does not have to wait.
+    func wakeUp() {
+        Task {
+            await refresh()
+            prepare()
+        }
+    }
+
+    private func prepare() {
+        guard session == nil else { return }
         let languages = readyLanguages
         guard let engine = library?.engine, !languages.isEmpty else { return }
         unloading?.cancel()
