@@ -16,7 +16,7 @@
 
 Hold the voice button on the remote and speak. ClickMic types what you say into the text field you are in.
 
-ClickMic is free and open source, and works without an account. Your voice, text and settings stay on your Mac. It goes online only to download the languages you add.
+ClickMic is free and open source, and works without an account. Your voice, text and settings stay on your Mac. ClickMic goes online only to download the languages you add.
 
 ## What it does
 
@@ -125,6 +125,8 @@ The downloads have no certificate either, but they do not rely on the app ID, so
 1. On ClickMic's Voice Typing page, choose **ClickMic** under **Your voice typing app**.
 2. Click **Add** next to each language you speak.
 3. Click a text field in any app, hold the voice button on the remote and speak. Release it when you are done.
+
+The setup guide does the first two steps with you.
 
 | Languages | Download |
 | --- | --- |

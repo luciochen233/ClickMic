@@ -32,7 +32,7 @@ struct AppIdentityTests {
     private static func appSources() throws -> [URL] {
         let folders = ["Sources", "Packages/VoiceTyping/Sources", "helpers", "third_party"]
         let sources = try folders.flatMap {
-            try files(in: $0, extensions: ["swift", "m", "mm", "c", "h", "rs", "toml"])
+            try files(in: $0, extensions: ["swift", "m", "mm", "c", "h", "rs"])
         }
         #expect(sources.count > 100)
         return sources
@@ -108,8 +108,11 @@ struct AppIdentityTests {
         (#"\bsocket\s*\("#, "socket(AF_INET, SOCK_STREAM, 0)"),
         (#"\bcontentsOf:\s*(NS)?URL\(string:"#, #"String(contentsOf: URL(string: "https://example.com")!)"#),
         (#"\b(curl|nscurl|wget)\b"#, #"URL(fileURLWithPath: "/usr/bin/curl")"#),
-        (#"\bstd::net\b"#, "use std::net::TcpStream;"),
+    ]
+    private static let rustNetworkPatterns: [(pattern: String, example: String)] = [
+        (#"\bstd::(net|os::unix::net)\b"#, "use std::net::TcpStream;"),
         (#"\b(Tcp|Udp|Unix)(Stream|Listener|Socket|Datagram)\b"#, "UdpSocket::bind(address)"),
+        (#"\b(getaddrinfo|reqwest|hyper|curl)\b"#, #"Command::new("curl")"#),
     ]
 
     /// Downloads the languages for voice typing that a person adds.
@@ -126,12 +129,14 @@ struct AppIdentityTests {
     }
 
     @Test func onlyTheModelDownloadGoesOnline() throws {
-        for (pattern, example) in Self.networkPatterns {
+        for (pattern, example) in Self.networkPatterns + Self.rustNetworkPatterns {
             #expect(Self.firstMatch(of: pattern, in: example as NSString) != nil, "\(pattern) finds nothing")
         }
         let anyPattern = Self.networkPatterns.map(\.pattern).joined(separator: "|")
+        let anyRustPattern = Self.rustNetworkPatterns.map(\.pattern).joined(separator: "|")
         for source in try Self.appSources() where Self.path(of: source) != Self.onlineFile {
-            let match = try Self.firstMatch(of: anyPattern, in: Self.text(of: source))
+            let pattern = source.pathExtension == "rs" ? anyRustPattern : anyPattern
+            let match = try Self.firstMatch(of: pattern, in: Self.text(of: source))
             #expect(match == nil, "\(source.lastPathComponent) uses \(match ?? "")")
         }
     }

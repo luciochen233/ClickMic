@@ -36,7 +36,7 @@ To build the app itself, you also need [Rust](https://rustup.rs) 1.88 or later, 
    ./scripts/check.sh
    ```
 
-You are done when the last line is `CHECK PASS: rules, texts, tests, intel, app, voice, helper` and the exit status is 0.
+You are done when the last line is `CHECK PASS: rules, texts, tests, app, voice, helper, intel` and the exit status is 0.
 
 ### Reading the result
 
