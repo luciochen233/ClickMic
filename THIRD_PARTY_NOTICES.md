@@ -10,6 +10,76 @@
 
 SayAll, which ClickMic is based on, was originally forked from this project. Parts of its code remain in ClickMic, mainly for the Bluetooth connection, the remote's voice and buttons, and audio output.
 
+## TinyASR
+
+- Project: `dkaraush/tinyasr`
+- Source: <https://github.com/dkaraush/tinyasr>
+- Pinned source revision: `39021c5372df3d311c9968583c60331e03ab097b`
+- License: GNU General Public License v3.0 or later (`GPL-3.0-or-later`)
+
+ClickMic's voice typing uses TinyASR to turn speech into text. The app contains it as a program of its own, `Contents/Helpers/clickmic-tinyasr`. That program is built from `helpers/tinyasr` and from TinyASR's source code in `third_party/tinyasr`, which the ClickMic contributors have changed since 2026-12-28. `third_party/tinyasr/README.md` lists the changes. The license text is in `LICENSE.md`, in the source code and inside the app.
+
+## Speech models
+
+ClickMic comes without speech models. When you add a language for voice typing, ClickMic downloads its files from TinyASR's repository on GitHub, or from [TinyASR's page on Hugging Face](https://huggingface.co/TelegramMessenger/TinyASR). It checks that they are the expected files.
+
+| Files | What they do | License |
+| --- | --- | --- |
+| `en-es-it-pt.tzf`, `fr-de.tzf`, `ja.tzf`, `ko.tzf`, `zh.tzf` | turn speech into text | `GPL-3.0-or-later` |
+| `tinylid.bin` | notices which language is spoken | `GPL-3.0-or-later` |
+| `silero_vad.onnx` | notices when someone speaks | MIT, see [Silero VAD](#silero-vad) |
+
+TinyASR's README says about its models:
+
+> tinyasr, including the model files in `models/`, is licensed under the GNU General Public License v3.0 or later.
+
+> Models were trained primarily on YODAS v3 (ESPnet, CC BY 3.0), a corpus of Creative Commons-licensed YouTube audio; see the dataset card for per-source attribution.
+
+[YODAS v3](https://huggingface.co/datasets/espnet/yodas3) is a collection of recordings that were published under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). The collection itself is published under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). It is described in: William Chen, Shinnosuke Takamichi, Sayaka Shiota, Satoru Fukayama, Samuele Cornell and Shinji Watanabe, “YODAS v3: Over 1 Million Hours of High-Bandwidth, Stereophonic, Multilingual Speech”, Interspeech 2026, <https://doi.org/10.21437/Interspeech.2026-386>. ClickMic contains none of these recordings.
+
+TinyASR describes `tinylid.bin` as a “4-bit Whisper-tiny encoder”. [Whisper](https://github.com/openai/whisper) is by OpenAI and has the MIT license, Copyright (c) 2022 OpenAI.
+
+## Silero VAD
+
+- Project: `snakers4/silero-vad`
+- Source: <https://github.com/snakers4/silero-vad>
+- License: MIT
+
+ClickMic downloads this model together with the first language, from TinyASR's repository.
+
+```
+MIT License
+
+Copyright (c) 2020-present Silero Team
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## Rust standard library
+
+- Project: `rust-lang/rust`
+- Source: <https://github.com/rust-lang/rust>
+- License: MIT or Apache License 2.0. ClickMic uses it under the MIT license.
+- Copyright (c) The Rust Project Contributors
+
+`clickmic-tinyasr` is written in Rust, so it contains Rust's standard library and small libraries that belong to it, among them `gimli`, `addr2line`, `object`, `hashbrown`, `memchr` and `rustc-demangle`. All of them can be used under the MIT license. Its text is the same as the one above. The file `COPYRIGHT-library.html` of every Rust release names their authors.
+
 ## Oxanium
 
 - Project: Google Fonts Oxanium
