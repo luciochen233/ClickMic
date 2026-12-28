@@ -84,6 +84,18 @@ struct VoiceAudioDeliveryDiagnostic: Equatable {
     var outputAtObservation = VirtualAudioOutputDiagnosticSnapshot()
     var countersAtStart = VirtualAudioPlaybackCounters()
 
+    /// What went wrong with the sound of a session. ClickMic's own voice typing does not play it to the virtual
+    /// microphone, so nothing is missing there.
+    func failureReason(receivedSamples: Int, failureCount: Int, isPlayed: Bool) -> String? {
+        if receivedSamples == 0 { return "no_samples" }
+        if failureCount > 0 { return "audio_enqueue_failed" }
+        guard isPlayed else { return nil }
+        if interruptedSamples > 0 { return "playback_interrupted" }
+        let isIncomplete = outputAtObservation.pendingSamples > 0
+            || scheduledSamples < receivedSamples || playedSamples < receivedSamples
+        return isIncomplete ? "audio_incomplete" : nil
+    }
+
     var scheduledBuffers: Int {
         max(0, outputAtObservation.counters.scheduledBuffers - countersAtStart.scheduledBuffers)
     }

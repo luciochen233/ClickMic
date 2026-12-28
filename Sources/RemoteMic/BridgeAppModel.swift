@@ -4716,18 +4716,9 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
         let interrupted = diagnostic.interruptedSamples
         let pending = diagnostic.outputAtObservation.pendingSamples
         let totalFailures = max(failureCount, diagnostic.enqueueFailures)
-        let failureReason: String?
-        if received == 0 {
-            failureReason = "no_samples"
-        } else if totalFailures > 0 {
-            failureReason = "audio_enqueue_failed"
-        } else if interrupted > 0 {
-            failureReason = "playback_interrupted"
-        } else if pending > 0 || scheduled < received || played < received {
-            failureReason = "audio_incomplete"
-        } else {
-            failureReason = nil
-        }
+        let failureReason = diagnostic.failureReason(
+            receivedSamples: received, failureCount: totalFailures, isPlayed: needsVirtualMicrophone
+        )
         recordDiagnosticEvent(
             operationID: operationID,
             component: "voice",

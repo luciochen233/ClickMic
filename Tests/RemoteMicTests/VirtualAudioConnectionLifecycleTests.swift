@@ -6,6 +6,21 @@ import Testing
 
 @Suite("Virtual audio connection lifecycle", .serialized)
 struct VirtualAudioConnectionLifecycleTests {
+    @Test func aSessionThatIsNotPlayedIsMissingNothing() {
+        var delivery = VoiceAudioDeliveryDiagnostic()
+        // ClickMic's own voice typing: the sound does not go to the virtual microphone.
+        #expect(delivery.failureReason(receivedSamples: 100, failureCount: 0, isPlayed: false) == nil)
+        #expect(delivery.failureReason(receivedSamples: 0, failureCount: 0, isPlayed: false) == "no_samples")
+        #expect(delivery.failureReason(receivedSamples: 100, failureCount: 1, isPlayed: false) == "audio_enqueue_failed")
+        // Another app listens to it there.
+        #expect(delivery.failureReason(receivedSamples: 100, failureCount: 0, isPlayed: true) == "audio_incomplete")
+        delivery.outputAtObservation.counters.scheduledSamples = 100
+        delivery.outputAtObservation.counters.playedSamples = 100
+        #expect(delivery.failureReason(receivedSamples: 100, failureCount: 0, isPlayed: true) == nil)
+        delivery.outputAtObservation.counters.interruptedSamples = 1
+        #expect(delivery.failureReason(receivedSamples: 100, failureCount: 0, isPlayed: true) == "playback_interrupted")
+    }
+
     @Test func virtualAudioDeviceLevelStaysPinnedToFullScale() {
         #expect(VirtualAudioDeviceLevelPolicy.requiresUnmute(mute: true))
         #expect(!VirtualAudioDeviceLevelPolicy.requiresUnmute(mute: false))
