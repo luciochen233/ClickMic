@@ -34,7 +34,7 @@
 <table>
   <tr>
     <td width="50%"><img src="docs/screenshots/zh-Hans/button.png" alt="3D 遥控器上选中了确定键，旁边是动作列表"><br>点击遥控器上的按键，设置单击、双击和长按时做什么。</td>
-    <td width="50%"><img src="docs/screenshots/zh-Hans/connection.png" alt="深色模式下的“连接”页和 3D 遥控器"><br>查看遥控器状态，选择虚拟麦克风（图为深色模式）。</td>
+    <td width="50%"><img src="docs/screenshots/zh-Hans/connection.png" alt="深色模式下的“连接”页和 3D 遥控器"><br>查看遥控器和麦克风的状态（图为深色模式）。</td>
   </tr>
   <tr>
     <td width="50%"><img src="docs/screenshots/zh-Hans/voice.png" alt="“语音输入”页和试用输入框"><br>添加你说的语言，然后试一试。</td>

@@ -34,7 +34,7 @@ ClickMic is free and open source, and works without an account. Your voice, text
 <table>
   <tr>
     <td width="50%"><img src="docs/screenshots/en/button.png" alt="The OK button is selected on the 3D remote, next to a list of actions"><br>Click a button on the remote and choose what it does on a single, double or long press.</td>
-    <td width="50%"><img src="docs/screenshots/en/connection.png" alt="The Connection page with the 3D remote in dark mode"><br>Check the remote and choose the virtual microphone, here in dark mode.</td>
+    <td width="50%"><img src="docs/screenshots/en/connection.png" alt="The Connection page with the 3D remote in dark mode"><br>Check the remote and its microphone, here in dark mode.</td>
   </tr>
   <tr>
     <td width="50%"><img src="docs/screenshots/en/voice.png" alt="The Voice Typing page with a field to try it"><br>Add the languages you speak, then try it out.</td>
