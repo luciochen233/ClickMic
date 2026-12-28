@@ -30,3 +30,7 @@ try FileManager.default.createDirectory(at: folder, withIntermediateDirectories:
 
 for sheet in Sheet.all { try draw(sheet.name, SheetView(sheet: sheet)) }
 try draw("7-page", PageSheet())
+try draw("8-readme-en", ReadmeSheet(text: Sample.readme, firstWords: Sample.words, language: .english))
+try draw("8-readme-zh-Hans", ReadmeSheet(
+    text: Sample.readmeChinese, firstWords: "你能把今天早上的笔记发给我吗", language: .simplifiedChinese
+))

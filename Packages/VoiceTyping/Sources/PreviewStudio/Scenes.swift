@@ -59,6 +59,17 @@ enum Sample {
         """,
         open: " the weekend, and we can"
     )
+    static let readme = LiveText(
+        settled: """
+        Could you send me the notes from this morning? I would like to read them before the meeting, because we \
+        still have to decide who writes
+        """,
+        open: " the draft"
+    )
+    static let readmeChinese = LiveText(
+        settled: "你能把今天早上的笔记发给我吗？我想在开会之前先看一遍，因为我们还要决定谁来写初稿，另外 Keynote 文件也",
+        open: "需要更新一下"
+    )
     static let chinese = LiveText(settled: "我们明天下午三点开会，讨论 Keynote 新版本的", open: "语音输入和")
     static let chineseLong = LiveText(
         settled: """

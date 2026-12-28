@@ -16,6 +16,10 @@
 
 Hold the voice button on the remote and speak. ClickMic types what you say into the text field you are in.
 
+<p align="center">
+  <img src="docs/screenshots/en/preview.png" width="700" alt="A small remote that becomes a text box while you speak, in three steps">
+</p>
+
 ClickMic is free and open source, and works without an account. Your voice, text and settings stay on your Mac. ClickMic goes online only to download the languages you add.
 
 ## What it does
@@ -39,6 +43,10 @@ ClickMic is free and open source, and works without an account. Your voice, text
   <tr>
     <td width="50%"><img src="docs/screenshots/en/voice.png" alt="The Voice Typing page with a field to try it"><br>Add the languages you speak, then try it out.</td>
     <td width="50%"><img src="docs/screenshots/en/statistics.png" alt="The Statistics page with a usage calendar"><br>See how often you used the remote and how long you spoke.</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/en/words.png" alt="The Voice Typing page with the choice of when the text appears, and a list of names and special words"><br>Choose when the text appears, and add names and special words.</td>
+    <td width="50%"><img src="docs/screenshots/en/setup.png" alt="The page of the setup guide where you choose your remote, with the remote in 3D"><br>The setup guide helps you to connect the remote and to try everything.</td>
   </tr>
 </table>
 

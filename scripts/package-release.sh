@@ -37,7 +37,7 @@ for variant in apple-silicon intel; do
   mkdir "$stage"
   ditto "$ROOT/dist/ClickMic.app" "$stage/ClickMic.app"
   ln -s /Applications "$stage/Applications"
-  hdiutil create -quiet -volname "ClickMic $VERSION" -srcfolder "$stage" -fs HFS+ -format ULFO \
+  hdiutil create -quiet -volname "ClickMic $VERSION" -srcfolder "$stage" -fs HFS+ -format ULMO \
     "$OUT/ClickMic-$VERSION-$variant.dmg"
 done
 cd "$OUT"

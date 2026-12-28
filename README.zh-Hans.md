@@ -16,6 +16,10 @@
 
 按住遥控器的语音键说话，巧麦就会把你说的话输入到当前的输入框。
 
+<p align="center">
+  <img src="docs/screenshots/zh-Hans/preview.png" width="700" alt="说话时，小遥控器分三步变成文本框">
+</p>
+
 巧麦免费、开源，不用注册账号。你的声音、文字和设置都留在这台 Mac 上。只有下载你添加的语言时才会联网。
 
 ## 功能
@@ -39,6 +43,10 @@
   <tr>
     <td width="50%"><img src="docs/screenshots/zh-Hans/voice.png" alt="“语音输入”页和试用输入框"><br>添加你说的语言，然后试一试。</td>
     <td width="50%"><img src="docs/screenshots/zh-Hans/statistics.png" alt="“使用统计”页和使用日历"><br>查看按键次数和说话时长。</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/zh-Hans/words.png" alt="“语音输入”页，可以选择文字什么时候显示，下面是人名和专有词的列表"><br>选择文字什么时候显示，添加人名和专有词。</td>
+    <td width="50%"><img src="docs/screenshots/zh-Hans/setup.png" alt="设置向导中选择遥控器的一页，右边是 3D 遥控器"><br>设置向导帮你连接遥控器，并逐项试用。</td>
   </tr>
 </table>
 

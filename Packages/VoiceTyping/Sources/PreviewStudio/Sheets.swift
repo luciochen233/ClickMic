@@ -135,6 +135,40 @@ struct PageSheet: View {
     }
 }
 
+/// The picture in the README: the remote, the first words, and a longer text.
+struct ReadmeSheet: View {
+    let text: LiveText
+    let firstWords: String
+    let language: SpeechLanguage
+
+    private var scenes: [(scene: Scene, height: CGFloat)] {
+        let quiet = Scene.Step.show(at: 0, Scene.talking(LiveText(), level: 0.7, language: language))
+        let words = Scene.Step.show(at: 1, Scene.talking(LiveText(open: firstWords), language: language))
+        return [
+            (Scene(title: "", steps: [quiet], moment: 1), 62),
+            (Scene(title: "", steps: [quiet, words], moment: 3), 84),
+            (.still("", text, language), 106),
+        ]
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ForEach(scenes.indices, id: \.self) { index in
+                let (scene, height) = scenes[index]
+                let frame = scene.frame()
+                PreviewPicture(frame: frame, metrics: PreviewMetrics(textSize: scene.textSize), look: scene.look)
+                    .frame(width: 760, height: height, alignment: .bottom)
+            }
+        }
+        .padding(.bottom, 30)
+        .background(LinearGradient(
+            colors: [Color(red: 0.62, green: 0.80, blue: 0.93), Color(red: 0.80, green: 0.76, blue: 0.93)],
+            startPoint: .topLeading, endPoint: .bottomTrailing
+        ))
+        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+    }
+}
+
 struct SceneView: View {
     let scene: Scene
     let size: CGSize
