@@ -241,6 +241,12 @@ impl Models {
         &self.asr.langs[k].code
     }
 
+    /// Whether the recognizer has the end-of-turn head ([`Files::asr`]). Without it, a full stop at the end of the audio
+    /// says little: the model also writes one on cut-off speech.
+    pub fn has_end_of_turn(&self) -> bool {
+        self.asr.has_head()
+    }
+
     /// Streaming chunk of the recognizer (ms).
     pub fn chunk_ms(&self) -> u32 {
         (self.asr.chunk * 20) as u32

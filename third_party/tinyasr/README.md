@@ -21,3 +21,5 @@ Each one is a commit of its own in ClickMic's history.
 6. **Japanese sentences no longer end in `。.`** By ClickMic. The Japanese model file does not say which marks end a sentence, so a full stop was added after a pause.
 7. **Chinese and Japanese text is cut at its punctuation.** By ClickMic. The model writes several sentences as one word there. Such a word could not be cut, so live text was never final before a long pause, and recordings over 20 seconds lost words at the cut.
 8. **Hot words are expected the way they are written, also inside Chinese and Japanese text.** By ClickMic. Before, other capital letters were just as welcome ("Swiftui"), a Chinese word only counted after a space or a mark, and only the first 64 words were used. Now it is 1000.
+9. **Japanese speech goes on after a pause.** By ClickMic. After 0.6 seconds of silence or more, the model often wrote nothing for the next sentence. It now hears at most 0.64 seconds of a pause, other languages still 1.6 seconds.
+10. **`Models::has_end_of_turn`** says whether a language pack can hear that a sentence is over. By ClickMic.

@@ -277,13 +277,13 @@ class Recognition(HelperTest):
         for language, (locale, first, second) in SPEECH.items():
             with self.subTest(language):
                 name = self.load(language)
-                sound = speak(locale, first) + silence(0.9) + speak(locale, second)
                 separator = "" if language[:2] in ("zh", "ja") else " "
                 expected = first + separator + second
-                answer = self.transcribe(language, sound)
-                self.assertLike(answer["text"], expected)
-                self.assertIs(answer["endsSentence"], True)
-                events = self.live(1, language, sound)
+                answer = self.transcribe(language, speak(locale, first) + silence(0.4))
+                self.assertLike(answer["text"], first)
+                # Only this language pack hears whether a sentence is over.
+                self.assertIs(answer["endsSentence"], True if name == "en-es-it-pt" else None)
+                events = self.live(1, language, speak(locale, first) + silence(0.9) + speak(locale, second) + silence(0.4))
                 self.assertLive(events, 1)
                 self.assertLike(events[-1]["settled"], expected)
                 for text in (answer["text"], *(e["settled"] + e["open"] for e in events)):
@@ -400,15 +400,22 @@ class Recognition(HelperTest):
 
     def test_hot_words(self):
         self.load("en")
-        sound = speak("en_US", "Please send the notes to Siobhan Kowalczyk before we meet.")
+        sound = speak("en_US", "We flew to Reykjavik in May.")
         plain = self.transcribe("en", sound)["text"]
-        self.assertNotIn("Kowalczyk", plain)
-        self.assertIn("Kowalczyk", self.transcribe("en", sound, ["Kowalczyk"])["text"])
-        self.assertIn("Kowalczyk", self.live(1, "en", sound, ["Kowalczyk"])[-1]["settled"])
+        self.assertNotIn("Reykjavik", plain)
+        self.assertIn("Reykjavik", self.transcribe("en", sound, ["Reykjavik"])["text"])
+        self.assertIn("Reykjavik", self.live(1, "en", sound, ["Reykjavik"])[-1]["settled"])
         nothing = ["", " ", "a", "I", "s", ".", "\u0000", "巧", "😀", "\n", "\ud83d", "x" * 5000]
         self.assertEqual(self.transcribe("en", sound, nothing)["text"], plain)
-        many = [f"Notinthere{n}" for n in range(300)]
+        many = [f"Notinthere{n}" for n in range(900)]
         self.assertEqual(self.transcribe("en", sound, many)["text"], plain)
+        self.assertIn("Reykjavik", self.transcribe("en", sound, [*many, "Reykjavik"])["text"])
+
+    def test_hot_words_inside_chinese_text(self):
+        self.load("zh-Hans")
+        sound = speak("zh_CN", "我在用巧麦说话。")
+        self.assertNotIn("巧麦", self.transcribe("zh-Hans", sound)["text"])
+        self.assertIn("巧麦", self.transcribe("zh-Hans", sound, ["巧麦"])["text"])
 
     def test_detect(self):
         if not has_model("tinylid.bin"):
