@@ -1,0 +1,18 @@
+# TinyASR
+
+Speech recognition for ClickMic's voice typing. `helpers/tinyasr` builds it into a small program.
+
+- Project: `dkaraush/tinyasr`
+- Source: <https://github.com/dkaraush/tinyasr>
+- Commit: `39021c5372df3d311c9968583c60331e03ab097b`
+- License: GNU General Public License v3.0 or later (`GPL-3.0-or-later`), see [LICENSE](LICENSE)
+
+Only `src`, `Cargo.toml` and `LICENSE` are here, unchanged except for the list below. The speech models are not in this repository. ClickMic downloads them when a person asks for a language.
+
+## Changes
+
+Each one is a commit of its own in ClickMic's history.
+
+1. **Chinese and Japanese keep the rest of a phrase that crosses a cut.** By sennett-lau, [pull request 47](https://github.com/dkaraush/tinyasr/pull/47), unchanged.
+2. **Live mode writes nothing for the silence after a sentence.** By SVolsa, [pull request 34](https://github.com/dkaraush/tinyasr/pull/34), without its test, which needs a model that ClickMic does not use.
+3. **Live mode keeps very short words that it hears late.** By MykhailoMS, [pull request 33](https://github.com/dkaraush/tinyasr/pull/33), unchanged. It only makes a difference in the languages with an end-of-turn detector: English, Spanish, Italian and Portuguese.
