@@ -196,7 +196,7 @@ public final class VoiceTypingSession {
     public func finish() async -> VoiceTypingResult {
         if let result { return await result.value }
         guard state == .running else {
-            state = .over
+            if state == .idle { state = .over }
             return VoiceTypingResult(text: "")
         }
         // Together, so that the worker never sees the end without the last sound.
