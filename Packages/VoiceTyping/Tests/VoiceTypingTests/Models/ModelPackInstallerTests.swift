@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import VoiceTyping
 
-@Suite struct ModelPackInstallerTests {
+@Suite(.timeLimit(.minutes(1))) struct ModelPackInstallerTests {
     private static let common = ModelPack(id: "common", files: [.test("common", .noise(10_000, seed: 1))])
     private static let latin = ModelPack(id: "latin", files: [.test("latin", .noise(30_000, seed: 2))])
     private static let chinese = ModelPack(id: "chinese", files: [.test("chinese", .noise(20_000, seed: 3))])

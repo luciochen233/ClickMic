@@ -98,7 +98,8 @@ private final class Gunzip {
                 let status = inflate(stream, Z_NO_FLUSH)
                 guard [Z_OK, Z_STREAM_END, Z_BUF_ERROR].contains(status) else { throw LanguageInstallError.damaged }
                 isAtEnd = status == Z_STREAM_END
-                try write(UnsafeRawBufferPointer(rebasing: UnsafeRawBufferPointer(output)[..<(output.count - Int(stream.pointee.avail_out))]))
+                let count = output.count - Int(stream.pointee.avail_out)
+                try write(UnsafeRawBufferPointer(rebasing: UnsafeRawBufferPointer(output)[..<count]))
             } while stream.pointee.avail_in > 0 || (stream.pointee.avail_out == 0 && !isAtEnd)
         }
     }

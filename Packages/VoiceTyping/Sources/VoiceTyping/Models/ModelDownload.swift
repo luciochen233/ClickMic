@@ -84,7 +84,8 @@ private extension URLError {
 
 /// Writes one download into a file, over as many connections as it takes.
 ///
-/// There is no lock: the session calls it from one queue, and `receive` waits until the session is done with it.
+/// Only the end of a connection needs a lock. For the rest, the session calls from one queue, and `receive` waits until
+/// the session is done.
 private final class Receiver: NSObject, URLSessionDataDelegate, @unchecked Sendable {
     private let file: FileHandle
     private let expectedBytes: Int64
@@ -95,7 +96,11 @@ private final class Receiver: NSObject, URLSessionDataDelegate, @unchecked Senda
     /// The server's name for exactly this content. Without it, a broken download starts again.
     private var version: String?
     private var problem: LanguageInstallError?
-    private var continuation: CheckedContinuation<Void, any Error>?
+
+    private let lock = NSLock()
+    /// How the connection ended, if nobody was waiting yet. This happens when the task is cancelled right at the start.
+    private var end: Result<Void, any Error>?
+    private var waiting: CheckedContinuation<Void, any Error>?
 
     init(_ url: URL, expectedBytes: Int64, progress: @escaping @Sendable (Int64) -> Void) throws {
         guard FileManager.default.createFile(atPath: url.path, contents: nil) else { throw CocoaError(.fileWriteUnknown) }
@@ -118,8 +123,11 @@ private final class Receiver: NSObject, URLSessionDataDelegate, @unchecked Senda
         task.delegate = self
         try await withTaskCancellationHandler {
             try await withCheckedThrowingContinuation { continuation in
-                self.continuation = continuation
-                task.resume()
+                let end = lock.withLock {
+                    if self.end == nil { waiting = continuation }
+                    return self.end
+                }
+                if let end { continuation.resume(with: end) } else { task.resume() }
             }
         } onCancel: {
             task.cancel()
@@ -170,7 +178,11 @@ private final class Receiver: NSObject, URLSessionDataDelegate, @unchecked Senda
 
     func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: (any Error)?) {
         let result = (problem ?? error).map { Result<Void, any Error>.failure($0) } ?? .success(())
-        continuation?.resume(with: result)
-        continuation = nil
+        let waiting = lock.withLock {
+            if self.waiting == nil { end = result }
+            defer { self.waiting = nil }
+            return self.waiting
+        }
+        waiting?.resume(with: result)
     }
 }
