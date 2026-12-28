@@ -11,4 +11,6 @@ Only `src`, `Cargo.toml` and `LICENSE` are here, unchanged except for the list b
 
 ## Changes
 
-None yet.
+Each one is a commit of its own in ClickMic's history.
+
+1. **Chinese and Japanese keep the rest of a phrase that crosses a cut.** By sennett-lau, [pull request 47](https://github.com/dkaraush/tinyasr/pull/47), unchanged.
