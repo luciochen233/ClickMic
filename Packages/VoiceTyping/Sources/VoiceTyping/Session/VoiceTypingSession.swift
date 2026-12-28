@@ -142,8 +142,6 @@ public final class VoiceTypingSession {
     private var recordingStart = 0
     /// How much sound there was when the last live text came.
     private var heardSound = 0
-    /// The same for the last text that no longer changes. That comes at a pause.
-    private var settledSound = 0
     /// The live recognition failed, and its sound is recognized again.
     private var isRecovering = false
 
@@ -433,10 +431,9 @@ public final class VoiceTypingSession {
             do {
                 for try await text in live.updates {
                     guard !Task.isCancelled, state != .over else { return }
-                    heardSound = recordingStart + recording.count
-                    if text.settled != liveText.settled { settledSound = heardSound }
                     liveText = text
                     liveUpdates += 1
+                    heardSound = recordingStart + recording.count
                     update { $0.text = corrected(text) }
                 }
                 end.resolve(state == .running ? .failure(SpeechEngineError.engineStopped) : .success(()))
@@ -478,13 +475,12 @@ public final class VoiceTypingSession {
         isRecovering = true
         var position = 0
         if recordingStart > 0 {
-            // The beginning is gone, so its text has to stay. The best place to go on is the last pause, because the
-            // open text is only a guess, and the sound after it can begin in the middle of a word.
-            let hasPause = !liveText.settled.isEmpty && settledSound >= recordingStart
-            position = hasPause ? settledSound : heardSound
+            // The beginning is gone, so its text has to stay. Going on where the settled text came loses more words:
+            // it comes seconds after its last word, when the next sentence has begun.
+            position = heardSound
             transcript = Transcript(
-                hotWords: configuration.vocabulary.hotWords,
-                beginning: liveText.settled + (hasPause ? "" : liveText.open), language: snapshot.language ?? first)
+                hotWords: configuration.vocabulary.hotWords, beginning: liveText.settled + liveText.open,
+                language: snapshot.language ?? first)
             liveText = LiveText()
         }
         while state != .over, position < recordingStart + recording.count {

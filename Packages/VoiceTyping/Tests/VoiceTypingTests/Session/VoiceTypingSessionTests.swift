@@ -344,8 +344,7 @@ import Testing
         await speak(TestSound().silence(2).say(13, 14, 15), to: session)
         let result = await session.finish()
         #expect(result.error == nil)
-        // The open text is only a guess. The sound after the last settled text is heard again.
-        #expect(result.text.hasPrefix("One two three four five six seven eight nine ten eleven."))
+        #expect(result.text.hasPrefix("One two three four five six seven eight nine ten eleven. Twelve."))
         #expect(result.text.hasSuffix("Thirteen fourteen fifteen."))
     }
 
