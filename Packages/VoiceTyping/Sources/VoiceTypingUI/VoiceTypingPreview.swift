@@ -32,12 +32,14 @@ public final class VoiceTypingPreview {
     private let model: PreviewModel
     private var panel: PreviewPanel?
     private var ticker: PreviewTicker?
-    /// The part of the screen in use, from the start of a dictation to its end.
+    /// The part of the screen in use, from the start of a dictation to its end. Empty without a screen.
     private var area = CGRect.zero
-    private var layout: PreviewLayout?
+    private var layout: BoxLayout?
     private var shown = VoiceTypingSnapshot()
 
     var motion: PreviewMotion
+    /// Shows what other systems and settings would show.
+    var materialForTests: PreviewMaterial?
     var announce: (String, NSAccessibilityPriorityLevel) -> Void = { text, priority in
         NSAccessibility.post(element: NSApplication.shared, notification: .announcementRequested, userInfo: [
             .announcement: text, .priority: priority.rawValue,
@@ -61,26 +63,26 @@ public final class VoiceTypingPreview {
     public func update(_ snapshot: VoiceTypingSnapshot) {
         let previous = shown
         shown = snapshot
-        let now = CACurrentMediaTime()
         if motion.stage == .hidden || (snapshot.phase == .listening && previous.phase != .listening) {
             prepareForDictation()
         }
-
         var failure = ""
         if case .failed(let error) = snapshot.phase { failure = texts.failure(error) }
+        if previous.phase != snapshot.phase { announceEnd(of: snapshot, failure: failure) }
+        guard !area.isEmpty else { return }
+
         // Most updates only change the level.
         if layout == nil || previous.text != snapshot.text || previous.phase != snapshot.phase
             || previous.language != snapshot.language {
-            layout = PreviewLayout(snapshot: snapshot, failure: failure, textSize: metrics.textSize, screen: area)
+            layout = BoxLayout(snapshot: snapshot, failure: failure, textSize: metrics.textSize, screen: area)
         }
         guard let layout else { return }
-        if model.look.language != snapshot.language?.rawValue { model.look.language = snapshot.language?.rawValue }
-        motion.show(snapshot, layout: layout, at: now)
-        if previous.phase != snapshot.phase { announceEnd(of: snapshot, failure: failure) }
+        motion.show(snapshot, layout: layout, at: CACurrentMediaTime())
         run()
     }
 
-    /// Takes the preview off the screen, for example because the person cancelled.
+    /// Takes the preview off the screen without waiting. A later `update` with a listening person brings it back,
+    /// so cancel the session first.
     public func dismiss() {
         motion.dismiss(at: CACurrentMediaTime())
         run()
@@ -88,8 +90,9 @@ public final class VoiceTypingPreview {
 
     private func prepareForDictation() {
         layout = nil
-        area = screen()?.visibleFrame ?? area
-        model.look = .current(language: model.look.language)
+        area = screen()?.visibleFrame ?? .zero
+        model.look = .current()
+        if let materialForTests { model.look.material = materialForTests }
         motion.reducesMotion = model.look.reducesMotion
     }
 
@@ -153,7 +156,7 @@ final class PreviewModel: ObservableObject {
 
 extension PreviewLook {
     /// What the person has set for all apps.
-    @MainActor static func current(language: String? = nil) -> PreviewLook {
+    @MainActor static func current() -> PreviewLook {
         let settings = NSWorkspace.shared
         var material = PreviewMaterial.blur
         if #available(macOS 26.0, *) { material = .glass }
@@ -162,7 +165,7 @@ extension PreviewLook {
         }
         return PreviewLook(
             material: material, hasClearEdge: settings.accessibilityDisplayShouldIncreaseContrast,
-            reducesMotion: settings.accessibilityDisplayShouldReduceMotion, language: language
+            reducesMotion: settings.accessibilityDisplayShouldReduceMotion
         )
     }
 }

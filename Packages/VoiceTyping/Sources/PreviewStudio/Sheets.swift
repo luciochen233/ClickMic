@@ -85,7 +85,7 @@ struct Sheet {
                 .show(at: 0, Scene.talking(Sample.short)),
                 .show(at: 1, Scene.talking(LiveText(settled: String(Sample.long.settled.prefix(90))))),
             ],
-            moment: 1.06, look: PreviewLook(material: .tint, reducesMotion: true)
+            moment: 1.12, look: PreviewLook(material: .tint, reducesMotion: true)
         ),
         Scene(
             title: "large text", steps: Scene.typed(Sample.short), moment: 6, textSize: 21
@@ -185,7 +185,7 @@ struct Backdrop: View {
                 let width = size.width * (0.35 + 0.1 * Double(line * 7 % 5))
                 context.fill(
                     Path(CGRect(x: size.width * 0.3, y: Double(line) * 14 + 8, width: width, height: 3)),
-                    with: .color((isDark ? Color.white : .black).opacity(0.35))
+                    with: .color((isDark ? Color.white : .black).opacity(0.18))
                 )
             }
         }

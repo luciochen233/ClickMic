@@ -53,7 +53,7 @@ package struct PreviewLine: Equatable, Identifiable, Sendable {
 }
 
 /// What to show and how large. Always the same for the same input: how it gets there is up to `PreviewMotion`.
-package struct PreviewLayout: Equatable, Sendable {
+package struct BoxLayout: Equatable, Sendable {
     package enum Form: Equatable, Sendable {
         case nothing
         /// The tiny remote.
@@ -64,6 +64,8 @@ package struct PreviewLayout: Equatable, Sendable {
 
     package let form: Form
     package let lines: [PreviewLine]
+    /// Decides how some Chinese and Japanese characters are drawn, and how wide they are.
+    package let language: String
     /// In the coordinates of the screen.
     package let frame: CGRect
     /// As wide as it can become here.
@@ -72,6 +74,7 @@ package struct PreviewLayout: Equatable, Sendable {
     /// Between the box and the Dock or the edge of the screen.
     static let gap: CGFloat = 20
     static let sideMargin: CGFloat = 24
+    package static let unknownLanguage = "en"
 
     /// `screen` is the part of the screen without the Dock and the menu bar. `failure` is the text for a failure.
     package init(snapshot: VoiceTypingSnapshot, failure: String = "", textSize: CGFloat, screen: CGRect) {
@@ -85,8 +88,9 @@ package struct PreviewLayout: Equatable, Sendable {
         case .failed: (settled, open) = (failure, "")
         case .listening, .finishing, .finished: (settled, open) = (snapshot.text.settled, snapshot.text.open)
         }
+        language = snapshot.language?.rawValue ?? Self.unknownLanguage
         lines = Self.lines(
-            settled: settled, open: open, language: snapshot.language,
+            settled: settled, open: open, language: language,
             width: widest - metrics.textStart - metrics.textEnd, font: metrics.font
         )
 
@@ -120,7 +124,7 @@ package struct PreviewLayout: Equatable, Sendable {
     /// Breaks the text into lines the way each language does it. The width is always the same while a box grows,
     /// so words stay in their line.
     static func lines(
-        settled: String, open: String, language: SpeechLanguage?, width: CGFloat, font: NSFont
+        settled: String, open: String, language: String, width: CGFloat, font: NSFont
     ) -> [PreviewLine] {
         func onOneLine(_ text: String) -> String {
             String(text.map { $0.isNewline ? " " : $0 })
@@ -135,11 +139,9 @@ package struct PreviewLayout: Equatable, Sendable {
         paragraph.lineBreakMode = .byWordWrapping
         // Korean is broken between words, as in books.
         paragraph.lineBreakStrategy = .hangulWordPriority
-        var attributes: [NSAttributedString.Key: Any] = [.font: font, .paragraphStyle: paragraph]
-        if let language {
-            attributes[NSAttributedString.Key(kCTLanguageAttributeName as String)] = language.rawValue
-        }
-        let storage = NSTextStorage(string: text, attributes: attributes)
+        let storage = NSTextStorage(string: text, attributes: [
+            .font: font, .paragraphStyle: paragraph, NSAttributedString.Key(kCTLanguageAttributeName as String): language,
+        ])
         let container = NSTextContainer(size: CGSize(width: width, height: .greatestFiniteMagnitude))
         container.lineFragmentPadding = 0
         let manager = NSLayoutManager()

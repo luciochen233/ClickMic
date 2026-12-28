@@ -19,10 +19,10 @@ struct RemoteColors {
     var body: Color { isDark ? Color(white: 0.13) : Color(white: 0.965) }
     var bodyShade: Color { isDark ? Color(white: 0.09) : Color(white: 0.90) }
     var edge: Color { isDark ? .white : .black }
-    var keyTop: Color { isDark ? Color(white: 0.42) : Color(white: 0.36) }
-    var keyBottom: Color { isDark ? Color(white: 0.27) : Color(white: 0.21) }
-    var dishTop: Color { isDark ? Color(white: 0.24) : Color(white: 0.19) }
-    var dishBottom: Color { isDark ? Color(white: 0.36) : Color(white: 0.31) }
+    var keyTop: Color { isDark ? Color(white: 0.46) : Color(white: 0.36) }
+    var keyBottom: Color { isDark ? Color(white: 0.31) : Color(white: 0.21) }
+    var dishTop: Color { isDark ? Color(white: 0.25) : Color(white: 0.19) }
+    var dishBottom: Color { isDark ? Color(white: 0.38) : Color(white: 0.31) }
     var light: Color {
         isDark ? Color(red: 0.24, green: 0.86, blue: 0.70) : Color(red: 0.05, green: 0.68, blue: 0.55)
     }
@@ -107,18 +107,17 @@ struct RemoteHeadView: View {
     private func drawLight(_ context: inout GraphicsContext, _ colors: RemoteColors) {
         guard lit > 0 else { return }
         let center = CGPoint(x: head.microphoneCenter, y: height / 2)
-        let radius = head.microphoneRadius + (7 + 22 * level) * head.scale
-        let strength = lit * (0.30 + 0.55 * level)
+        let radius = head.microphoneRadius + (6 + 22 * level) * head.scale
+        let strength = lit * (0.42 + 0.46 * level)
+        // Falls off like light: steep next to the button and without a visible end.
+        let start = head.microphoneRadius / radius * 0.85
+        let stops = [Gradient.Stop(color: colors.light.opacity(strength), location: start)]
+            + stride(from: 0.1, through: 1, by: 0.1).map { part in
+                .init(color: colors.light.opacity(strength * pow(1 - part, 2.4)), location: start + (1 - start) * part)
+            }
         context.fill(
             Path(ellipseIn: circle(center.x, center.y, radius)),
-            with: .radialGradient(
-                Gradient(stops: [
-                    .init(color: colors.light.opacity(strength), location: 0),
-                    .init(color: colors.light.opacity(strength * 0.55), location: 0.45),
-                    .init(color: colors.light.opacity(0), location: 1),
-                ]),
-                center: center, startRadius: 0, endRadius: radius
-            )
+            with: .radialGradient(Gradient(stops: stops), center: center, startRadius: 0, endRadius: radius)
         )
     }
 
@@ -190,7 +189,10 @@ struct RemoteHeadView: View {
         drawKey(context, colors, rect)
         if lit > 0 {
             context.fill(Path(ellipseIn: rect), with: .color(colors.light.opacity(lit)))
-            context.fill(Path(ellipseIn: rect), with: .color(.white.opacity(lit * level * 0.25)))
+            context.stroke(
+                Path(ellipseIn: rect.insetBy(dx: 0.4, dy: 0.4)),
+                with: .color(.white.opacity(lit * (0.25 + 0.45 * level))), lineWidth: 0.8 * head.scale
+            )
         }
         var glyph = context.resolve(Image(systemName: "mic.fill"))
         glyph.shading = .color(.white)

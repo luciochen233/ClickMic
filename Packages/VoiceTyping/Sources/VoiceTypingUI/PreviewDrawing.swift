@@ -6,16 +6,11 @@ package struct PreviewLook: Equatable, Sendable {
     package var material: PreviewMaterial
     package var hasClearEdge: Bool
     package var reducesMotion: Bool
-    /// Chinese and Japanese write some characters differently.
-    package var language: String?
 
-    package init(
-        material: PreviewMaterial, hasClearEdge: Bool = false, reducesMotion: Bool = false, language: String? = nil
-    ) {
+    package init(material: PreviewMaterial, hasClearEdge: Bool = false, reducesMotion: Bool = false) {
         self.material = material
         self.hasClearEdge = hasClearEdge
         self.reducesMotion = reducesMotion
-        self.language = language
     }
 }
 
@@ -33,28 +28,26 @@ package struct PreviewPicture: View {
 
     package var body: some View {
         ZStack(alignment: .bottom) {
+            // One after the other, so that two texts never lie on top of each other.
             if let old = frame.oldShell {
-                // The larger one is on top and changes, so that the smaller one never shines through.
-                let isGrowing = frame.shell.size.width * frame.shell.size.height > old.size.width * old.size.height
-                shell(old).opacity(isGrowing ? 1 : 1 - frame.fade).zIndex(isGrowing ? 0 : 1)
-                shell(frame.shell).opacity(isGrowing ? frame.fade : 1)
-            } else {
-                shell(frame.shell)
+                shell(old, contentOpacity: 1 - 2 * frame.fade).opacity(1 - frame.fade)
             }
+            shell(frame.shell, contentOpacity: frame.oldShell == nil ? 1 : 2 * frame.fade - 1)
+                .opacity(frame.oldShell == nil ? 1 : frame.fade)
         }
         .offset(y: frame.drop)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
         .environment(\.layoutDirection, .leftToRight)
-        .environment(\.locale, look.language.map(Locale.init(identifier:)) ?? .current)
     }
 
-    private func shell(_ shell: PreviewFrame.Shell) -> some View {
-        ShellView(shell: shell, frame: frame, metrics: metrics, look: look)
+    private func shell(_ shell: PreviewFrame.Shell, contentOpacity: Double) -> some View {
+        ShellView(shell: shell, contentOpacity: min(max(contentOpacity, 0), 1), frame: frame, metrics: metrics, look: look)
     }
 }
 
 private struct ShellView: View {
     let shell: PreviewFrame.Shell
+    let contentOpacity: Double
     let frame: PreviewFrame
     let metrics: PreviewMetrics
     let look: PreviewLook
@@ -63,7 +56,9 @@ private struct ShellView: View {
         let radius = min(shell.size.height, metrics.boxHeight(rows: 1)) / 2
         ZStack(alignment: .leading) {
             if !shell.lines.isEmpty, shell.textOpacity > 0 {
-                PreviewTextView(shell: shell, metrics: metrics, isStronger: look.hasClearEdge)
+                PreviewTextView(
+                    shell: shell, metrics: metrics, language: frame.language, isStronger: look.hasClearEdge
+                )
             }
             RemoteHeadView(
                 head: RemoteHead(scale: metrics.scale, openness: shell.openness),
@@ -72,6 +67,7 @@ private struct ShellView: View {
                 warning: frame.warning, showsWorkAsPulse: look.reducesMotion
             )
         }
+        .opacity(contentOpacity)
         .frame(width: shell.size.width, height: shell.size.height, alignment: .leading)
         .background { RemoteBody(cornerRadius: radius, look: look) }
     }
@@ -87,26 +83,33 @@ struct RemoteBody: View {
         // Real half circles, so that the ring has the same distance everywhere.
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .circular)
         let colors = RemoteColors(isDark: colorScheme == .dark)
-        if look.material == .glass, #available(macOS 26.0, *) {
-            Color.clear
-                .glassEffect(.regular.tint(colors.body.opacity(colors.isDark ? 0.55 : 0.45)), in: shape)
-                .overlay { if look.hasClearEdge { clearEdge(shape, colors) } }
-        } else {
-            ZStack {
-                shadow(shape, isDark: colors.isDark)
-                if look.material == .blur {
-                    BlurredBackground(cornerRadius: cornerRadius)
-                }
-                shape.fill(LinearGradient(
-                    colors: [colors.body, colors.bodyShade], startPoint: .top, endPoint: .bottom
-                ))
-                .opacity(look.material == .solid || look.material == .glass ? 1 : colors.isDark ? 0.66 : 0.70)
-                if look.hasClearEdge {
-                    clearEdge(shape, colors)
-                } else {
-                    edgeLight(shape, colors)
-                }
+        ZStack {
+            shadow(shape, isDark: colors.isDark)
+            switch look.material {
+            case .glass:
+                if #available(macOS 26.0, *) { Color.clear.glassEffect(.regular, in: shape) }
+            case .blur: BlurredBackground(cornerRadius: cornerRadius)
+            case .solid, .tint: EmptyView()
             }
+            // Glass takes on the color of what is behind it. This keeps the text readable everywhere.
+            shape.fill(LinearGradient(
+                colors: [colors.body, colors.bodyShade], startPoint: .top, endPoint: .bottom
+            ))
+            .opacity(fillOpacity(isDark: colors.isDark))
+            if look.hasClearEdge {
+                clearEdge(shape, colors)
+            } else {
+                edgeLight(shape, colors)
+            }
+        }
+    }
+
+    private func fillOpacity(isDark: Bool) -> Double {
+        switch look.material {
+        case .glass, .tint: isDark ? 0.70 : 0.66
+        // Brings a color of its own.
+        case .blur: 0.35
+        case .solid: 1
         }
     }
 
@@ -145,6 +148,7 @@ struct RemoteBody: View {
 private struct PreviewTextView: View {
     let shell: PreviewFrame.Shell
     let metrics: PreviewMetrics
+    let language: String
     let isStronger: Bool
 
     /// The space above the first and below the last line.
@@ -156,10 +160,7 @@ private struct PreviewTextView: View {
             ForEach(visibleLines) { line in
                 let baseline = baseline(of: line)
                 Color.clear.overlay(alignment: .topLeading) {
-                    Text(styled(line))
-                        .font(.system(size: metrics.textSize, weight: .medium))
-                        .lineLimit(1)
-                        .fixedSize()
+                    PreviewLineView(line: line, metrics: metrics, language: language, isStronger: isStronger)
                         // All lines have the same distance, also with characters from other fonts.
                         .alignmentGuide(.top) { $0[.firstTextBaseline] - baseline }
                 }
@@ -187,14 +188,6 @@ private struct PreviewTextView: View {
         return top(of: line) + (metrics.rowHeight - font.ascender + font.descender) / 2 + font.ascender
     }
 
-    private func styled(_ line: PreviewLine) -> AttributedString {
-        var settled = AttributedString(String(line.text.prefix(line.settled)))
-        settled.foregroundColor = .primary
-        var open = AttributedString(String(line.text.dropFirst(line.settled)))
-        open.foregroundColor = .primary.opacity(isStronger ? 0.75 : 0.55)
-        return settled + open
-    }
-
     /// The text up to the point it has been revealed to, with a soft end.
     private var revealMask: some View {
         Canvas { context, size in
@@ -218,10 +211,10 @@ private struct PreviewTextView: View {
         let height = max(shell.size.height, 1)
         // With more than four lines, the oldest one is on its way out.
         let leaving = min(max(shell.rows - Double(PreviewMetrics.mostRows), 0), 1)
-        let topEnd = margin * 0.9 + leaving * metrics.rowHeight * 0.55
+        let topEnd = margin * 0.9 + leaving * metrics.rowHeight * 0.5
         return LinearGradient(
             stops: [
-                .init(color: .clear, location: leaving * 0.03),
+                .init(color: .clear, location: leaving * margin * 0.7 / height),
                 .init(color: .black, location: topEnd / height),
                 .init(color: .black, location: 1 - margin * 0.5 / height),
                 .init(color: .clear, location: 1),
@@ -235,6 +228,31 @@ private struct PreviewTextView: View {
                     .frame(width: min(metrics.textEnd, width))
             }
         }
+    }
+}
+
+/// As wide as `BoxLayout` has measured the line.
+struct PreviewLineView: View {
+    let line: PreviewLine
+    let metrics: PreviewMetrics
+    let language: String
+    let isStronger: Bool
+
+    var body: some View {
+        Text(styled)
+            .font(.system(size: metrics.textSize, weight: .medium))
+            .lineLimit(1)
+            .fixedSize()
+    }
+
+    private var styled: AttributedString {
+        var settled = AttributedString(String(line.text.prefix(line.settled)))
+        settled.foregroundColor = .primary
+        var open = AttributedString(String(line.text.dropFirst(line.settled)))
+        open.foregroundColor = .primary.opacity(isStronger ? 0.75 : 0.55)
+        var whole = settled + open
+        whole.languageIdentifier = language
+        return whole
     }
 }
 

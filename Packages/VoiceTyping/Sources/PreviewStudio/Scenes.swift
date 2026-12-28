@@ -31,7 +31,7 @@ struct Scene {
             case .show(let time, let snapshot):
                 guard time <= moment else { break }
                 play(to: time)
-                let layout = PreviewLayout(
+                let layout = BoxLayout(
                     snapshot: snapshot, failure: Sample.failure, textSize: textSize, screen: screen
                 )
                 motion.show(snapshot, layout: layout, at: time)

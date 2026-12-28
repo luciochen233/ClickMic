@@ -62,6 +62,7 @@ package struct PreviewFrame: Equatable, Sendable {
     }
 
     package var shell: Shell
+    package var language: String
     /// With Reduce Motion, one shell fades into the next.
     package var oldShell: Shell?
     package var fade: Double = 1
@@ -103,11 +104,14 @@ package struct PreviewMotion: Sendable {
 
     private var time: TimeInterval = 0
     private var phase = VoiceTypingSnapshot.Phase.idle
-    private var layout: PreviewLayout?
+    private var layout: BoxLayout?
     private var lines: [PreviewLine] = []
     private var smallerSince: TimeInterval?
 
     private var width: Spring
+    /// The height of the box, in lines.
+    private var height = Spring(1, response: 0.38)
+    /// Moves the lines up. The same as the height, until there are more lines than the box can show.
     private var rows = Spring(1, response: 0.38)
     private var reveal = Spring(0, response: 0.3)
     private var textOpacity = Spring(0, response: 0.2)
@@ -119,7 +123,7 @@ package struct PreviewMotion: Sendable {
     private var workTurn = 0.0
     private var warning = Spring(0, response: 0.25)
     private var oldShell: PreviewFrame.Shell?
-    private var fade = Spring(1, response: 0.24)
+    private var fade = Spring(1, response: 0.3)
 
     package init(metrics: PreviewMetrics, reducesMotion: Bool = false) {
         self.metrics = metrics
@@ -129,7 +133,7 @@ package struct PreviewMotion: Sendable {
 
     // MARK: What to show
 
-    package mutating func show(_ snapshot: VoiceTypingSnapshot, layout: PreviewLayout, at now: TimeInterval) {
+    package mutating func show(_ snapshot: VoiceTypingSnapshot, layout: BoxLayout, at now: TimeInterval) {
         advance(to: now)
         let previous = phase
         phase = snapshot.phase
@@ -158,8 +162,9 @@ package struct PreviewMotion: Sendable {
         var isFailure = false
         if case .failed = phase { isFailure = true }
         warning.target = isFailure ? 1 : 0
-        setText(layout.lines, startsAnew: isFailure && isNewPhase)
+        // In this order, because the old shell fades with the old text.
         fit(atOnce: isFailure && isNewPhase)
+        setText(layout.lines, startsAnew: isFailure && isNewPhase)
 
         if isNewPhase, phase == .finished || isFailure {
             stage = .resting(until: now + (isFailure ? Self.failureRest : Self.textRest))
@@ -183,7 +188,7 @@ package struct PreviewMotion: Sendable {
     private mutating func begin() {
         if stage == .hidden {
             width.jump(to: metrics.remote.width)
-            rows.jump(to: 1)
+            height.jump(to: 1)
             textOpacity.jump(to: 0)
             opacity.jump(to: 0)
             for light in [\PreviewMotion.lit, \.level, \.work, \.warning] { self[keyPath: light].jump(to: 0) }
@@ -198,7 +203,7 @@ package struct PreviewMotion: Sendable {
         textOpacity.target = 0
         warning.target = 0
         smallerSince = nil
-        moveShell(width: metrics.remote.width, rows: 1)
+        moveShell(width: metrics.remote.width, height: 1)
     }
 
     private mutating func setLevel(_ value: Double) {
@@ -211,32 +216,42 @@ package struct PreviewMotion: Sendable {
         let end = new.reduce(0) { $0 + $1.width } + Self.revealEdge
         if startsAnew || lines.isEmpty || textOpacity.target == 0 {
             reveal.jump(to: 0)
+            rows.jump(to: 1)
             textOpacity.jump(to: 1)
         }
         lines = new
         reveal.target = end
         if reducesMotion || reveal.value > end { reveal.jump(to: end) }
+        placeRows()
+    }
+
+    /// A line that is gone leaves its place free until the box becomes smaller.
+    private mutating func placeRows() {
+        rows.target = max(Double(lines.count), height.target)
+        if reducesMotion { rows.jump(to: rows.target) }
     }
 
     /// Makes the box as large as the text needs. It grows at once and becomes smaller only after a while,
     /// because a word that is still open can become shorter and longer again.
     private mutating func fit(atOnce: Bool = false) {
         guard let layout else { return }
-        let wantedWidth = reducesMotion && layout.form == .box ? layout.widest : layout.frame.width
-        let wantedRows = Double(max(layout.lines.count, 1))
-        if atOnce { return moveShell(width: wantedWidth, rows: wantedRows) }
+        let isBox = layout.form == .box
+        let wantedWidth = reducesMotion && isBox ? layout.widest : layout.frame.width
+        let wantedHeight = Double(min(max(layout.lines.count, 1), PreviewMetrics.mostRows))
+        if atOnce { return moveShell(width: wantedWidth, height: wantedHeight) }
 
-        if wantedRows < rows.target || layout.form == .remote {
+        if wantedHeight < height.target || (!isBox && width.target > wantedWidth) {
             let since = smallerSince ?? time
             smallerSince = since
             if time - since >= Self.patience {
-                if layout.form == .remote { textOpacity.target = 0 }
-                moveShell(width: layout.form == .remote ? wantedWidth : width.target, rows: wantedRows)
+                smallerSince = nil
+                if !isBox { textOpacity.target = 0 }
+                return moveShell(width: isBox ? width.target : wantedWidth, height: wantedHeight)
             }
         } else {
             smallerSince = nil
         }
-        moveShell(width: max(wantedWidth, width.target), rows: max(wantedRows, rows.target))
+        moveShell(width: max(wantedWidth, width.target), height: max(wantedHeight, height.target))
     }
 
     private mutating func close() {
@@ -246,7 +261,7 @@ package struct PreviewMotion: Sendable {
         warning.target = 0
         setLevel(0)
         textOpacity.target = 0
-        moveShell(width: metrics.remote.width, rows: 1)
+        moveShell(width: metrics.remote.width, height: 1)
     }
 
     private mutating func fadeOut() {
@@ -258,23 +273,21 @@ package struct PreviewMotion: Sendable {
         if !reducesMotion { drop.target = 6 * metrics.scale }
     }
 
-    private mutating func moveShell(width newWidth: Double, rows newRows: Double) {
-        guard newWidth != width.target || newRows != rows.target else { return }
+    private mutating func moveShell(width newWidth: Double, height newHeight: Double) {
+        guard newWidth != width.target || newHeight != height.target else { return }
         if reducesMotion {
             oldShell = shell
             fade.jump(to: 0)
             fade.target = 1
             width.jump(to: newWidth)
-            rows.jump(to: newRows)
+            height.jump(to: newHeight)
             return
         }
         // The first stretch swings a little. After that the box only follows the words.
         let isOpening = openness < 1 && newWidth > width.value
         width.damping = isOpening ? 0.78 : newWidth < width.value ? 0.86 : 1
-        // While nothing can be seen of the lines, they do not have to move.
-        if isOpening, textOpacity.value == 0 || reveal.value == 0 { rows.jump(to: 1) }
         width.target = newWidth
-        rows.target = newRows
+        height.target = newHeight
     }
 
     // MARK: Time
@@ -286,7 +299,10 @@ package struct PreviewMotion: Sendable {
 
         width.advance(by: step)
         // First wider, then higher.
-        if openness > 0.7 || rows.target < rows.value { rows.advance(by: step) }
+        if openness > 0.7 || height.target < height.value {
+            height.advance(by: step)
+            rows.advance(by: step)
+        }
         reveal.advance(by: step)
         textOpacity.advance(by: step)
         opacity.advance(by: step)
@@ -301,11 +317,14 @@ package struct PreviewMotion: Sendable {
 
         switch stage {
         case .shown:
-            if smallerSince != nil { fit() }
+            if smallerSince != nil {
+                fit()
+                placeRows()
+            }
         case .resting(let end):
             if now >= end { close() }
         case .closing:
-            if abs(width.value - metrics.remote.width) < 3, rows.value < 1.1, oldShell == nil { fadeOut() }
+            if abs(width.value - metrics.remote.width) < 3, height.value < 1.1, oldShell == nil { fadeOut() }
         case .fading:
             if opacity.value < 0.01 {
                 stage = .hidden
@@ -327,7 +346,7 @@ package struct PreviewMotion: Sendable {
         return PreviewFrame.Shell(
             size: CGSize(
                 width: width.value,
-                height: remoteHeight + (metrics.boxHeight(rows: rows.value) - remoteHeight) * open
+                height: remoteHeight + (metrics.boxHeight(rows: height.value) - remoteHeight) * open
             ),
             openness: open, rows: rows.value, lines: lines, reveal: reveal.value,
             textOpacity: textOpacity.value * open
@@ -336,7 +355,8 @@ package struct PreviewMotion: Sendable {
 
     package var frame: PreviewFrame {
         PreviewFrame(
-            shell: shell, oldShell: oldShell, fade: fade.value,
+            shell: shell, language: layout?.language ?? BoxLayout.unknownLanguage,
+            oldShell: oldShell, fade: fade.value,
             opacity: min(max(opacity.value, 0), 1), drop: drop.value,
             lit: lit.value, level: min(max(level.value, 0), 1),
             work: work.value, workTurn: workTurn, warning: warning.value

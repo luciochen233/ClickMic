@@ -45,10 +45,10 @@ final class PreviewPanel: NSPanel {
     override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
 
     static func frame(for metrics: PreviewMetrics, on area: CGRect) -> CGRect {
-        let width = PreviewLayout.widestBox(metrics, on: area)
+        let width = BoxLayout.widestBox(metrics, on: area)
         let height = metrics.boxHeight(rows: Double(PreviewMetrics.mostRows))
         return CGRect(
-            x: (area.midX - width / 2 - margin).rounded(), y: area.minY + PreviewLayout.gap - margin,
+            x: (area.midX - width / 2 - margin).rounded(), y: area.minY + BoxLayout.gap - margin,
             width: width + 2 * margin, height: height + 2 * margin
         )
     }
