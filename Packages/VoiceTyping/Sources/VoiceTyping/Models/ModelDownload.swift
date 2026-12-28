@@ -28,9 +28,9 @@ public final class URLSessionModelTransport: ModelTransport {
             "User-Agent": userAgent, "Accept-Language": "*", "Accept-Encoding": "identity",
         ]
         configuration.waitsForConnectivity = false
-        // The first is the longest silence, the second is for the whole file.
+        // The first is the longest silence, the second is for the whole file, which can have 2 GB.
         configuration.timeoutIntervalForRequest = 20
-        configuration.timeoutIntervalForResource = 3600
+        configuration.timeoutIntervalForResource = 12 * 3600
         session = URLSession(configuration: configuration)
         self.folder = folder
         self.retryDelay = retryDelay

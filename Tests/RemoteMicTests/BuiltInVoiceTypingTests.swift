@@ -1,0 +1,258 @@
+import Foundation
+import Testing
+import VoiceTyping
+@testable import RemoteMic
+
+@MainActor
+@Suite("Built-in voice typing", .timeLimit(.minutes(1)))
+struct BuiltInVoiceTypingTests {
+    @Test func textGoesIntoTheTextFieldAndIntoTheHistory() async throws {
+        let stage = Stage(engine: FakeEngine(texts: ["Hello world."]))
+        await stage.typing.refresh()
+        let utterance = stage.speak()
+        try await stage.wait { stage.inserted == ["Hello world."] }
+        #expect(stage.history.map(\.text) == ["Hello world."])
+        #expect(stage.history.first?.sessionID == utterance.sessionID)
+        #expect(stage.copied.isEmpty)
+        #expect(stage.problems.isEmpty)
+    }
+
+    @Test func textsArriveInTheOrderTheyWereSpoken() async throws {
+        let stage = Stage(engine: FakeEngine(texts: ["One.", "Two.", "Three."], delays: [.milliseconds(250), .zero, .zero]))
+        await stage.typing.refresh()
+        for _ in 0..<3 { stage.speak() }
+        try await stage.wait { stage.inserted.count == 3 }
+        #expect(stage.inserted == ["One.", "Two.", "Three."])
+    }
+
+    @Test func aTextThatCannotBeInsertedIsCopied() async throws {
+        let stage = Stage(engine: FakeEngine(texts: ["Hello."]), insertion: .noTextField)
+        await stage.typing.refresh()
+        stage.speak()
+        try await stage.wait { stage.copied == ["Hello."] }
+        #expect(stage.problems == [.copiedInstead])
+        #expect(stage.history.count == 1)
+    }
+
+    @Test func withoutThePermissionTheTextIsCopiedAndThePersonIsTold() async throws {
+        let stage = Stage(engine: FakeEngine(texts: ["Hello."]), insertion: .noAccessibilityPermission)
+        await stage.typing.refresh()
+        stage.speak()
+        try await stage.wait { stage.problems == [.noPermission] }
+        #expect(stage.copied == ["Hello."])
+    }
+
+    @Test func theLastTextCanBeCopiedAgain() async throws {
+        let stage = Stage(engine: FakeEngine(texts: ["Hello."]))
+        await stage.typing.refresh()
+        stage.typing.copyLastText()
+        #expect(stage.copied.isEmpty)
+        stage.speak()
+        try await stage.wait { stage.typing.lastText == "Hello." }
+        stage.typing.copyLastText()
+        #expect(stage.copied == ["Hello."])
+    }
+
+    @Test func quittingGivesTheClipboardBackAndStopsTheRecognizer() async throws {
+        let engine = FakeEngine(texts: [])
+        let stage = Stage(engine: engine)
+        stage.typing.shutDown()
+        #expect(stage.cleanUps == 1)
+        try await stage.wait { engine.unloads == 1 }
+    }
+
+    @Test func aPasswordFieldGetsNothingAndNothingIsCopied() async throws {
+        let stage = Stage(engine: FakeEngine(texts: ["Secret."]), insertion: .passwordField)
+        await stage.typing.refresh()
+        stage.speak()
+        try await stage.wait { stage.problems == [.secureField] }
+        #expect(stage.copied.isEmpty)
+    }
+
+    @Test func aMissingLanguageIsReportedAtOnce() async throws {
+        let stage = Stage(engine: FakeEngine(texts: [], installed: []))
+        await stage.typing.refresh()
+        stage.speak()
+        #expect(stage.problems == [.noLanguage])
+        #expect(stage.inserted.isEmpty)
+        #expect(stage.typing.problem == .noLanguage)
+    }
+
+    @Test func silenceTypesNothing() async throws {
+        let engine = FakeEngine(texts: [""])
+        let stage = Stage(engine: engine)
+        await stage.typing.refresh()
+        stage.speak()
+        try await stage.wait { engine.calls > 0 }
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(stage.inserted.isEmpty)
+        #expect(stage.history.isEmpty)
+        #expect(stage.problems.isEmpty)
+    }
+
+    @Test func cancelTypesNothing() async throws {
+        let stage = Stage(engine: FakeEngine(texts: ["Hello."]))
+        await stage.typing.refresh()
+        stage.typing.begin(stage.utterance())
+        stage.typing.append(Stage.sound)
+        stage.typing.cancel()
+        stage.typing.finish()
+        try await Task.sleep(for: .milliseconds(150))
+        #expect(stage.inserted.isEmpty)
+        #expect(stage.dismissals == 1)
+    }
+
+    @Test func memoryIsFreedAfterAWhile() async throws {
+        let engine = FakeEngine(texts: ["Hello."])
+        let stage = Stage(engine: engine, idleTime: .milliseconds(30))
+        await stage.typing.refresh()
+        stage.speak()
+        try await stage.wait { engine.unloads > 0 }
+        #expect(stage.inserted == ["Hello."])
+    }
+
+    @Test func aDownloadShowsItsProgressAndSwitchesTheLanguageOn() async throws {
+        let engine = FakeEngine(texts: [], installed: [])
+        let library = SpeechLanguageLibrary(engine: engine)
+        await library.refresh()
+        #expect(library.states[.english] == .notInstalled(downloadBytes: 10))
+        var changes: [String] = []
+        library.onChange = { changes.append("\($0.rawValue) \($1)") }
+        library.install(.english)
+        #expect(library.states[.english] == .installing(progress: 0))
+        let stage = Stage(engine: engine)
+        try await stage.wait { library.isInstalled(.english) }
+        #expect(changes == ["en true"])
+        library.remove(.english)
+        try await stage.wait { !library.isInstalled(.english) }
+        try await stage.wait { changes == ["en true", "en false"] }
+    }
+
+    @Test func aFailedDownloadSaysWhyAndCanBeRepeated() async throws {
+        let engine = FakeEngine(texts: [], installed: [])
+        engine.installError = .offline
+        let library = SpeechLanguageLibrary(engine: engine)
+        await library.refresh()
+        library.install(.english)
+        let stage = Stage(engine: engine)
+        try await stage.wait { library.errors[.english] == .offline }
+        #expect(library.states[.english] == .notInstalled(downloadBytes: 10))
+        engine.installError = nil
+        library.install(.english)
+        try await stage.wait { library.isInstalled(.english) }
+        #expect(library.errors.isEmpty)
+    }
+}
+
+/// Everything around the voice typing, without a clipboard, a window or a real text field.
+@MainActor
+private final class Stage {
+    static let sound = (0..<16_000).map { Int16(sin(Double($0) * 0.2) * 12_000) }
+
+    private(set) var typing: BuiltInVoiceTyping!
+    private(set) var inserted: [String] = []
+    private(set) var copied: [String] = []
+    private(set) var problems: [BuiltInVoiceTyping.Problem] = []
+    private(set) var dismissals = 0
+    private(set) var cleanUps = 0
+    private(set) var history: [(sessionID: UUID, text: String)] = []
+
+    init(engine: FakeEngine, insertion: TextInserter.Outcome = .inserted, idleTime: Duration = .seconds(600)) {
+        var preferences = VoiceTypingPreferences()
+        preferences.mode = .recording
+        preferences.languages = [.english]
+        typing = BuiltInVoiceTyping(
+            engines: [engine],
+            preferences: { preferences },
+            dependencies: .init(
+                showPreview: { _ in },
+                dismissPreview: { [weak self] in self?.dismissals += 1 },
+                showProblem: { [weak self] in self?.problems.append($0) },
+                insert: { [weak self] text, completion in
+                    if insertion == .inserted { self?.inserted.append(text) }
+                    completion(insertion)
+                },
+                copy: { [weak self] in self?.copied.append($0) },
+                cleanUp: { [weak self] in self?.cleanUps += 1 }
+            ),
+            idleTime: idleTime
+        )
+        typing.onText = { [weak self] utterance, text, _ in self?.history.append((utterance.sessionID, text)) }
+    }
+
+    func utterance() -> BuiltInVoiceTyping.Utterance {
+        .init(sessionID: UUID(), startedAt: Date(), source: .unknown, application: nil)
+    }
+
+    @discardableResult
+    func speak() -> BuiltInVoiceTyping.Utterance {
+        let utterance = utterance()
+        typing.begin(utterance)
+        typing.append(Self.sound)
+        typing.finish()
+        return utterance
+    }
+
+    func wait(for condition: @MainActor () -> Bool) async throws {
+        for _ in 0..<400 {
+            if condition() { return }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        Issue.record("Nothing happened in 4 seconds")
+    }
+}
+
+private final class FakeEngine: SpeechEngine, SpeechLanguageInstaller, @unchecked Sendable {
+    private let lock = NSLock()
+    private var texts: [String]
+    private var delays: [Duration]
+    private var installed: Set<SpeechLanguage>
+    private var _calls = 0
+    private var _unloads = 0
+    private var _installError: LanguageInstallError?
+
+    init(texts: [String], delays: [Duration] = [], installed: Set<SpeechLanguage> = [.english]) {
+        self.texts = texts
+        self.delays = delays
+        self.installed = installed
+    }
+
+    var calls: Int { lock.withLock { _calls } }
+    var unloads: Int { lock.withLock { _unloads } }
+    var installError: LanguageInstallError? {
+        get { lock.withLock { _installError } }
+        set { lock.withLock { _installError = newValue } }
+    }
+
+    let id = SpeechEngineID.tinyASR
+    let isAvailable = true
+    let features = SpeechEngineFeatures(
+        languages: [.english, .german], modes: [.recording], usesHotWords: false, detectsLanguage: false
+    )
+    var installer: any SpeechLanguageInstaller { self }
+
+    func prepare(_ languages: [SpeechLanguage]) async throws {}
+    func detectLanguage(in audio: SpeechAudio, among languages: [SpeechLanguage]) async throws -> SpeechLanguage? { nil }
+    func transcribe(_ audio: SpeechAudio, options: RecognitionOptions) async throws -> RecognizedText {
+        let (text, delay) = lock.withLock {
+            _calls += 1
+            return (texts.isEmpty ? "" : texts.removeFirst(), delays.isEmpty ? .zero : delays.removeFirst())
+        }
+        try await Task.sleep(for: delay)
+        return RecognizedText(text: text, language: options.language, endsSentence: true)
+    }
+    func startLive(options: RecognitionOptions) async throws -> any LiveRecognition { throw SpeechEngineError.engineUnavailable }
+    func unload() async { lock.withLock { _unloads += 1 } }
+
+    func state(of language: SpeechLanguage) async -> LanguageInstallState {
+        lock.withLock { installed.contains(language) ? .installed(bytes: 20) : .notInstalled(downloadBytes: 10) }
+    }
+    func languagesSharingDownload(with language: SpeechLanguage) -> [SpeechLanguage] { [] }
+    func install(_ language: SpeechLanguage, progress: @escaping @Sendable (Double) -> Void) async throws {
+        progress(0.5)
+        try await Task.sleep(for: .milliseconds(20))
+        if let installError { throw installError }
+        lock.withLock { _ = installed.insert(language) }
+    }
+    func remove(_ language: SpeechLanguage) async throws { lock.withLock { _ = installed.remove(language) } }
+}
