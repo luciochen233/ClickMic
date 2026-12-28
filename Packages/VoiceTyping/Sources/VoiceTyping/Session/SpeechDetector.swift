@@ -74,7 +74,9 @@ struct SpeechDetector {
             ? max(floor + Self.speechEnd, loud)
             : max(floor + Self.speechStart, loud + Self.speechStart - Self.speechEnd)
         isSpeaking = level > limit
-        let kind: Kind = isSpeaking ? .speech : smooth > floor + Self.silenceLimit ? .unclear : .silence
+        // Noise can be louder for a moment, and after a word the average is still falling.
+        let isLoud = min(level, smooth) > floor + Self.silenceLimit
+        let kind: Kind = isSpeaking ? .speech : isLoud ? .unclear : .silence
         return Frame(kind: kind, level: level, noiseFrames: noiseFrames)
     }
 

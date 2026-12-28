@@ -8,6 +8,8 @@ struct PauseSegmenter {
         var audio: SpeechAudio
         /// How much of the sound is speech, in seconds.
         var speech: TimeInterval
+        /// The silence between the speech of the part before this one and the speech of this one, in seconds.
+        var pauseBefore: TimeInterval = 0
         /// False if the part became too long and was cut while the person was speaking.
         var endsAtPause: Bool
     }
@@ -20,12 +22,22 @@ struct PauseSegmenter {
     /// Where a part that is too long can be cut, counted from its end.
     static let cutRange: TimeInterval = 5
 
+    private struct Frame {
+        var kind: SpeechDetector.Kind
+        var level: Float
+        /// Counts from the start of the sound.
+        var number: Int
+    }
+
     private let pauseFrames: Int
     private let marginFrames = Self.frames(Self.margin)
     private var detector = SpeechDetector()
     /// The sound that is not in a part yet, in whole frames.
     private var samples: [Int16] = []
-    private var frames: [SpeechDetector.Frame] = []
+    private var frames: [Frame] = []
+    private var frameCount = 0
+    /// The last speech that is in a part.
+    private var lastSpeech: Int?
     /// Less than one frame.
     private var rest: [Int16] = []
 
@@ -37,14 +49,15 @@ struct PauseSegmenter {
         Int((duration / SpeechDetector.frameDuration).rounded())
     }
 
-    /// Returns the parts that are complete with this sound.
-    mutating func append(_ sound: [Int16]) -> [Part] {
+    /// Returns the parts that are complete with this sound. `meter` gets the loudness of the sound and of the
+    /// background for every frame.
+    mutating func append(_ sound: [Int16], meter: (Float, Float) -> Void = { _, _ in }) -> [Part] {
         rest += sound
         var parts: [Part] = []
         var start = 0
         while rest.count - start >= SpeechDetector.frameLength {
             let end = start + SpeechDetector.frameLength
-            if let part = add(rest[start..<end]) { parts.append(part) }
+            if let part = add(rest[start..<end], meter: meter) { parts.append(part) }
             start = end
         }
         rest.removeFirst(start)
@@ -60,14 +73,19 @@ struct PauseSegmenter {
             rest = []
         }
         guard !isSilent else { return nil }
-        return Part(audio: SpeechAudio(samples: samples + rest), speech: speech(in: frames[...]), endsAtPause: true)
+        var part = part(of: frames.count, endsAtPause: true)
+        part.audio.samples += rest
+        return part
     }
 
-    private mutating func add(_ sound: ArraySlice<Int16>) -> Part? {
+    private mutating func add(_ sound: ArraySlice<Int16>, meter: (Float, Float) -> Void) -> Part? {
         let frame = detector.add(sound)
+        meter(frame.level, detector.floor)
         samples += sound
-        frames.append(frame)
-        for index in frames.indices.suffix(frame.noiseFrames) { frames[index].kind = .silence }
+        frames.append(Frame(kind: frame.kind, level: frame.level, number: frameCount))
+        frameCount += 1
+        for index in frames.indices.suffix(frame.noiseFrames)
+        where frames[index].number >= frameCount - frame.noiseFrames { frames[index].kind = .silence }
 
         if let part = cutAtPause() { return part }
         dropSilence()
@@ -75,18 +93,17 @@ struct PauseSegmenter {
         return nil
     }
 
-    private func speech(in frames: ArraySlice<SpeechDetector.Frame>) -> TimeInterval {
+    private func speech(in frames: ArraySlice<Frame>) -> TimeInterval {
         Double(frames.count { $0.kind == .speech }) * SpeechDetector.frameDuration
     }
 
     private mutating func cutAtPause() -> Part? {
-        guard frames.suffix(pauseFrames).allSatisfy({ $0.kind != .speech }),
-              let last = frames.lastIndex(where: { $0.kind == .speech }),
+        // By number, since the middle of a long silence is not in `frames` any more.
+        guard let last = frames.lastIndex(where: { $0.kind == .speech }),
+              frameCount - 1 - frames[last].number >= pauseFrames,
               speech(in: frames[...last]) >= Self.shortestSpeech
         else { return nil }
-        let pause = frames[(last + 1)...]
-        guard pause.count >= pauseFrames else { return nil }
-        if pause.allSatisfy({ $0.kind == .silence }) {
+        if frames[(last + 1)...].allSatisfy({ $0.kind == .silence }) {
             return cut(at: min(last + 1 + marginFrames, frames.count), endsAtPause: true)
         }
         // Something soft is in the pause. Nothing of it is dropped, and the cut goes where it hurts least.
@@ -123,12 +140,20 @@ struct PauseSegmenter {
     }
 
     private mutating func cut(at index: Int, endsAtPause: Bool) -> Part {
-        let end = index * SpeechDetector.frameLength
-        let part = Part(
-            audio: SpeechAudio(samples: Array(samples[..<end])), speech: speech(in: frames[..<index]),
-            endsAtPause: endsAtPause)
-        samples.removeFirst(end)
+        let part = part(of: index, endsAtPause: endsAtPause)
+        lastSpeech = frames[..<index].last { $0.kind == .speech }?.number ?? lastSpeech
+        samples.removeFirst(index * SpeechDetector.frameLength)
         frames.removeFirst(index)
         return part
+    }
+
+    /// The first `count` frames.
+    private func part(of count: Int, endsAtPause: Bool) -> Part {
+        let first = frames[..<count].first { $0.kind == .speech }?.number ?? frameCount
+        return Part(
+            audio: SpeechAudio(samples: Array(samples[..<(count * SpeechDetector.frameLength)])),
+            speech: speech(in: frames[..<count]),
+            pauseBefore: Double(first - 1 - (lastSpeech ?? first - 1)) * SpeechDetector.frameDuration,
+            endsAtPause: endsAtPause)
     }
 }
