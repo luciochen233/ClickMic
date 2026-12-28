@@ -102,8 +102,8 @@ struct BuiltInVoiceTypingTests {
         let stage = Stage(engine: engine)
         await stage.typing.refresh()
         stage.speak()
-        try await stage.wait { engine.calls > 0 }
-        try await Task.sleep(for: .milliseconds(100))
+        // The setup guide waits for this.
+        try await stage.wait { stage.typing.problem == .nothingHeard }
         #expect(stage.inserted.isEmpty)
         #expect(stage.history.isEmpty)
         #expect(stage.problems.isEmpty)

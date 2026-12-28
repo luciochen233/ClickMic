@@ -3964,6 +3964,7 @@ struct OnboardingView: View {
         case .noLanguage, .engine(.languageNotInstalled): return .noLanguage
         // There was a text, but the cursor was somewhere else.
         case .copiedInstead, .secureField: return .inputTargetFocusLost
+        case .nothingHeard: return .noText
         default: return .typingFailed
         }
     }
@@ -4199,6 +4200,8 @@ struct OnboardingView: View {
         case .noLanguage: problem = "no_language"
         case .copiedInstead: problem = "copied_instead"
         case .secureField: problem = "secure_field"
+        case .noPermission: problem = "no_permission"
+        case .nothingHeard: problem = "nothing_heard"
         // Its own words can name folders of this Mac.
         case .engine(.failed): problem = "engine_failed"
         case let .engine(error): problem = BuiltInVoiceTyping.name(error)

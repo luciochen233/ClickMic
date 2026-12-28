@@ -26,6 +26,8 @@ final class BuiltInVoiceTyping: ObservableObject {
         case noPermission
         /// A password field.
         case secureField
+        /// There were no words in the sound. The preview only leaves.
+        case nothingHeard
 
         var textKey: String {
             switch self {
@@ -35,6 +37,7 @@ final class BuiltInVoiceTyping: ObservableObject {
             case .copiedInstead: "voice_typing.problem.copied"
             case .noPermission: "voice_typing.problem.no_permission"
             case .secureField: "voice_typing.problem.secure_field"
+            case .nothingHeard: "voice_typing.announcement.nothing_heard"
             }
         }
     }
@@ -221,6 +224,8 @@ final class BuiltInVoiceTyping: ObservableObject {
             problem = .engine(error)
             // The preview already says it.
             if !preferences().showsPreview { report(.engine(error)) }
+        } else if result.text.isEmpty {
+            problem = .nothingHeard
         }
         if !result.text.isEmpty {
             lastText = result.text
