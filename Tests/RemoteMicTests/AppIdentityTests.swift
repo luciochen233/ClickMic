@@ -4,16 +4,42 @@ import Testing
 @testable import RemoteMic
 
 /// Guards what makes ClickMic its own project: its name, its artwork, one credit to the
-/// original app, and no network access.
+/// original app, and a single file that goes online.
 struct AppIdentityTests {
     private static let root = URL(fileURLWithPath: #filePath)
         .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
 
-    private static func files(in folder: String, extensions: Set<String>) throws -> [URL] {
+    /// Everything in a folder, except what a build leaves there.
+    private static func files(in folder: String) throws -> [URL] {
         let enumerator = try #require(FileManager.default.enumerator(
             at: root.appendingPathComponent(folder), includingPropertiesForKeys: nil
         ))
-        return enumerator.compactMap { $0 as? URL }.filter { extensions.contains($0.pathExtension) }
+        return enumerator.compactMap { item in
+            guard let url = item as? URL else { return nil }
+            guard ![".build", "target"].contains(url.lastPathComponent) else {
+                enumerator.skipDescendants()
+                return nil
+            }
+            return url
+        }
+    }
+
+    private static func files(in folder: String, extensions: Set<String>) throws -> [URL] {
+        try files(in: folder).filter { extensions.contains($0.pathExtension) }
+    }
+
+    /// All code that ends up in the app.
+    private static func appSources() throws -> [URL] {
+        let folders = ["Sources", "Packages/VoiceTyping/Sources", "helpers", "third_party"]
+        let sources = try folders.flatMap {
+            try files(in: $0, extensions: ["swift", "m", "mm", "c", "h", "rs", "toml"])
+        }
+        #expect(sources.count > 100)
+        return sources
+    }
+
+    private static func path(of file: URL) -> String {
+        String(file.standardizedFileURL.path.dropFirst(root.standardizedFileURL.path.count + 1))
     }
 
     /// SHA-256 of the original project's logo and product photos, which ClickMic may not use.
@@ -50,9 +76,7 @@ struct AppIdentityTests {
 
     /// The app credits the original project in one place, and nowhere else.
     @Test func originalNameAppearsOnlyInTheCredit() throws {
-        let sources = try Self.files(in: "Sources", extensions: ["swift", "m", "h"])
-        #expect(sources.count > 50)
-        for source in sources {
+        for source in try Self.appSources() {
             let text = try String(contentsOf: source, encoding: .utf8)
             #expect(!text.localizedCaseInsensitiveContains("sayall"), "\(source.lastPathComponent)")
             #expect(!text.localizedCaseInsensitiveContains("hd838a"), "\(source.lastPathComponent)")
@@ -69,7 +93,8 @@ struct AppIdentityTests {
         (#"\bimport\s+(Network|CFNetwork|WebKit|MultipeerConnectivity)\b"#, "import Network"),
         (#"<(Network|CFNetwork|WebKit|MultipeerConnectivity)/"#, "#import <CFNetwork/CFNetwork.h>"),
         (#"<(sys/socket|netdb|netinet/in|curl/curl)\.h>"#, "#include <sys/socket.h>"),
-        (#"\bURLSession"#, "URLSessionWebSocketTask"),
+        // The app may name `URLSessionModelTransport`, the type in the one file that goes online.
+        (#"\bURLSession(?!ModelTransport\b)"#, "URLSessionWebSocketTask"),
         (#"\b(NS)?URLConnection\b"#, "NSURLConnection.sendSynchronousRequest"),
         (#"\bWKWebView"#, "WKWebView(frame: .zero)"),
         (#"\bNW[A-Z][A-Za-z]+"#, "NWPathMonitor()"),
@@ -83,7 +108,12 @@ struct AppIdentityTests {
         (#"\bsocket\s*\("#, "socket(AF_INET, SOCK_STREAM, 0)"),
         (#"\bcontentsOf:\s*(NS)?URL\(string:"#, #"String(contentsOf: URL(string: "https://example.com")!)"#),
         (#"\b(curl|nscurl|wget)\b"#, #"URL(fileURLWithPath: "/usr/bin/curl")"#),
+        (#"\bstd::net\b"#, "use std::net::TcpStream;"),
+        (#"\b(Tcp|Udp|Unix)(Stream|Listener|Socket|Datagram)\b"#, "UdpSocket::bind(address)"),
     ]
+
+    /// Downloads the languages for voice typing that a person adds.
+    private static let onlineFile = "Packages/VoiceTyping/Sources/VoiceTyping/Models/ModelDownload.swift"
 
     /// Takes `NSString` because searching a long Swift string with a regular expression is slow.
     private static func firstMatch(of pattern: String, in text: NSString) -> String? {
@@ -95,16 +125,33 @@ struct AppIdentityTests {
         try NSString(contentsOf: file, encoding: String.Encoding.utf8.rawValue)
     }
 
-    @Test func appContainsNoNetworkCode() throws {
+    @Test func onlyTheModelDownloadGoesOnline() throws {
         for (pattern, example) in Self.networkPatterns {
             #expect(Self.firstMatch(of: pattern, in: example as NSString) != nil, "\(pattern) finds nothing")
         }
         let anyPattern = Self.networkPatterns.map(\.pattern).joined(separator: "|")
-        let sources = try Self.files(in: "Sources", extensions: ["swift", "m", "mm", "c", "h"])
-        #expect(sources.count > 50)
-        for source in sources {
+        for source in try Self.appSources() where Self.path(of: source) != Self.onlineFile {
             let match = try Self.firstMatch(of: anyPattern, in: Self.text(of: source))
             #expect(match == nil, "\(source.lastPathComponent) uses \(match ?? "")")
+        }
+    }
+
+    /// The addresses of the speech models are in one file, and each belongs to one of three servers.
+    @Test func voiceTypingOnlyKnowsTheAddressesOfItsModels() throws {
+        let catalog = "Packages/VoiceTyping/Sources/VoiceTyping/Engines/TinyASR/TinyASRCatalog.swift"
+        let servers = ["https://github.com/", "https://raw.githubusercontent.com/", "https://huggingface.co/"]
+        let address = #"\b[A-Za-z][A-Za-z0-9+.-]*://[^\s"]*"#
+        for source in try Self.appSources() where Self.path(of: source).hasPrefix("Packages/") {
+            let text = try Self.text(of: source)
+            let found = try NSRegularExpression(pattern: address)
+                .matches(in: text as String, range: NSRange(location: 0, length: text.length))
+                .map { text.substring(with: $0.range) }
+            if Self.path(of: source) == catalog {
+                #expect(!found.isEmpty)
+                #expect(found.allSatisfy { address in servers.contains { address.hasPrefix($0) } }, "\(found)")
+            } else {
+                #expect(found.isEmpty, "\(source.lastPathComponent) has the address \(found.first ?? "")")
+            }
         }
     }
 
@@ -125,11 +172,8 @@ struct AppIdentityTests {
     /// list above and old settings files.
     @Test func absentFeaturesAreNotMentioned() throws {
         var files = ["Package.swift", ".gitignore"].map(Self.root.appendingPathComponent)
-        for folder in ["Sources", "Resources", "scripts", "third_party", ".github"] {
-            let enumerator = try #require(FileManager.default.enumerator(
-                at: Self.root.appendingPathComponent(folder), includingPropertiesForKeys: nil
-            ))
-            files += enumerator.compactMap { $0 as? URL }
+        for folder in ["Sources", "Packages", "helpers", "Resources", "scripts", "third_party", ".github"] {
+            files += try Self.files(in: folder)
         }
         var readable = 0
         for file in files {
