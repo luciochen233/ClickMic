@@ -49,7 +49,7 @@ pub fn words(pieces: &[String], tk: &[Token], t0: f64) -> Vec<W> {
 }
 
 /// A letter of a script written without spaces between words: Thai, Lao, Myanmar, Khmer, and [`wide`] without Hangul.
-fn unspaced(c: char) -> bool {
+pub fn unspaced(c: char) -> bool {
     let spaced = matches!(c, '\u{3130}'..='\u{318F}' | '\u{A960}'..='\u{A97F}' | '\u{AC00}'..='\u{D7FF}');
     c.is_alphabetic() && (matches!(c, '\u{0E00}'..='\u{0EFF}' | '\u{1000}'..='\u{109F}' | '\u{1780}'..='\u{17FF}') || wide(c) && !spaced)
 }
@@ -79,6 +79,35 @@ pub fn since(ws: Vec<W>, t0: f64) -> Vec<W> {
         Some(W { w: w.w[b..].into(), t, ts, join: true, ..w })
     };
     ws.into_iter().filter_map(cut).collect()
+}
+
+/// Without spaces, the model writes several sentences as one "word", which can then not be cut anywhere. This makes a word
+/// of each part that ends in one of the language's own marks ("lang.K.ends", "lang.K.trim"); other languages stay as
+/// they are.
+pub fn clauses(ws: Vec<W>, lang: &LangInfo) -> Vec<W> {
+    if lang.ends.is_empty() {
+        return ws;
+    }
+    let mark = |c: char| lang.ends.contains(c) || lang.trim.contains(c);
+    let mut out = Vec::with_capacity(ws.len());
+    for w in ws {
+        let mut cuts: Vec<usize> = w.w.char_indices().zip(w.w.chars().skip(1)).filter(|&((_, a), b)| mark(a) && b.is_alphanumeric()).map(|((i, a), _)| i + a.len_utf8()).collect();
+        if cuts.is_empty() {
+            out.push(w);
+            continue;
+        }
+        cuts.push(w.w.len());
+        let time = |b: usize| w.ts.iter().rev().find(|x| x.0 <= b).map_or(w.t, |x| x.1);
+        let mut a = 0;
+        for b in cuts {
+            let text = &w.w[a..b];
+            let last = |f: fn(char) -> bool| text.char_indices().rev().find(|&(_, c)| f(c)).map_or(a, |(i, _)| a + i);
+            let ts = core::iter::once((0, time(a))).chain(w.ts.iter().filter(|x| x.0 > a && x.0 < b).map(|x| (x.0 - a, x.1))).collect();
+            out.push(W { w: text.into(), t: time(a), te: time(last(|_| true)), tw: time(last(char::is_alphanumeric)), lp: w.lp, ts, join: a > 0 || w.join });
+            a = b;
+        }
+    }
+    out
 }
 
 /// How much earlier than the cut a re-decode can time the word after it (s).
@@ -396,6 +425,23 @@ mod tests {
         // the kept tokens still time the units
         let u = units(since(alloc::vec![w(["我", "哋", "去"])], 1.5), Units::Char);
         assert_eq!(u.iter().map(|w| (w.w.as_str(), w.t)).collect::<Vec<_>>(), [("哋", 1.6), ("去", 2.0)]);
+    }
+
+    #[test]
+    fn clauses_of_an_unspaced_text() {
+        let mut zh = LangInfo::new("zh");
+        (zh.ends, zh.trim) = ("。？！".into(), "，、；：".into());
+        // one token per character, 0.1 s apart
+        let w = |s: &str| W { w: s.into(), t: 0.0, te: 0.1 * (s.chars().count() - 1) as f64, tw: 0.0, ts: s.char_indices().enumerate().map(|(k, (i, _))| (i, 0.1 * k as f64)).collect(), ..W::default() };
+        let cut = |s: &str, l: &LangInfo| clauses(alloc::vec![w(s)], l).into_iter().map(|w| (w.w, (w.t * 10.0).round(), (w.te * 10.0).round(), (w.tw * 10.0).round(), w.join)).collect::<Vec<_>>();
+        assert_eq!(cut("你好。去，吧！", &zh), [("你好。".into(), 0.0, 2.0, 1.0, false), ("去，".into(), 3.0, 4.0, 3.0, true), ("吧！".into(), 5.0, 6.0, 5.0, true)]);
+        assert_eq!(cut("好。»", &zh).len(), 1);
+        assert_eq!(cut("好？！走", &zh).len(), 2);
+        assert_eq!(cut("你好。去", &LangInfo::new("de")).len(), 1);
+        // the parts have the times of their own tokens
+        let parts = clauses(alloc::vec![w("你好。去吧")], &zh);
+        assert_eq!(parts[1].ts.iter().map(|x| (x.0, (x.1 * 10.0).round())).collect::<Vec<_>>(), [(0, 3.0), (3, 4.0)]);
+        assert_eq!(units(parts, Units::Char).iter().map(|w| w.w.as_str()).collect::<Vec<_>>(), ["你", "好。", "去", "吧"]);
     }
 
     #[test]

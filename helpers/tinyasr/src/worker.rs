@@ -14,8 +14,11 @@ use crate::text::{append, ends_sentence, usable_hot_words};
 const PROTOCOL: u64 = 1;
 const MAX_THREADS: u64 = 64;
 
-/// How strongly the recognizer expects a hot word, for each of its parts.
-const HOT_WORD_SCORE: f32 = 1.5;
+/// How strongly the recognizer expects a hot word, for each of its parts. Measured with 138 recordings that have a rare
+/// name or a technical term, in nine languages: without hot words 20 of them are written correctly, with a score of
+/// 1.0 47, 1.5 69, 1.7 75, 2.0 80 and 3.0 85. In 993 recordings without any of the 26 hot words, none is written up to
+/// 2.0, 10 texts have one at 2.5, and at 3.0 Chinese falls apart. 1.7 keeps some distance from that.
+const HOT_WORD_SCORE: f32 = 1.7;
 
 /// Live sound is recognized in steps of half a second, so that a cancelled session stops soon and the text keeps
 /// coming while the helper catches up.

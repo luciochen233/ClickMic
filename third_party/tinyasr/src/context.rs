@@ -19,6 +19,9 @@ pub const DEFAULT_CONTEXT_SCORE: f32 = 1.3;
 /// Maximum number of extracted phrases kept in a context graph.
 const MAX_PHRASES: usize = 32;
 
+/// Maximum number of phrases taken from an explicit list (their tokens fit into the u16 node numbers).
+const MAX_EXPLICIT: usize = 1000;
+
 #[derive(Clone, Debug)]
 struct Node {
     edges: Vec<(u32, u16)>, // sorted by token id
@@ -53,27 +56,20 @@ impl ContextGraph {
         let score = if score > 0.0 && score.is_finite() { score } else { DEFAULT_CONTEXT_SCORE };
         let bpe = BpeEncoder::new(pieces, allowed_ids);
         let mut seqs: Vec<Vec<u32>> = Vec::new();
-        for &raw in phrases.iter().take(MAX_PHRASES * 2) {
+        for &raw in phrases.iter().take(MAX_EXPLICIT) {
             let trimmed = raw.trim();
             if trimmed.is_empty() {
                 continue;
             }
-            // Add original casing, lowercase, and title-case variants so cased models match mid-sentence & sentence-start.
-            let mut variants: Vec<String> = Vec::with_capacity(3);
-            variants.push(String::from(trimmed));
-            let lower = to_lower(trimmed);
-            if lower != trimmed {
-                variants.push(lower.clone());
+            // as the host writes it, and with a capital for the start of a sentence; other spellings would win over it
+            let mut variants = vec![bpe.encode_phrase(trimmed), bpe.encode_phrase(&crate::text::cap(trimmed))];
+            if trimmed.chars().next().is_some_and(crate::text::unspaced) {
+                variants.push(bpe.encode_part(trimmed, false)); // inside a text without spaces
             }
-            let titled = title_case(&lower);
-            if titled != trimmed && titled != lower {
-                variants.push(titled);
-            }
-            for v in variants {
-                if let Some(ids) = bpe.encode_phrase(&v) {
-                    if ids.len() >= 2 && ids.len() <= 12 && !seqs.contains(&ids) {
-                        seqs.push(ids);
-                    }
+            for ids in variants.into_iter().flatten() {
+                // one token alone: common words, and the bonus would write them again and again
+                if (2..=12).contains(&ids.len()) && !seqs.contains(&ids) {
+                    seqs.push(ids);
                 }
             }
         }
@@ -227,34 +223,37 @@ fn find_edge(edges: &[(u32, u16)], tok: u32) -> Option<u16> {
 /// training frequency) restricted to one language's allowed token IDs.
 struct BpeEncoder<'a> {
     pieces: &'a [String],
-    allowed: Vec<u32>,
+    allowed: Vec<Vec<u32>>, // by the piece's first byte
     vocab_size: usize,
 }
 
 impl<'a> BpeEncoder<'a> {
     fn new(pieces: &'a [String], allowed_ids: &[u32]) -> Self {
-        let mut allowed: Vec<u32> = allowed_ids
-            .iter()
-            .copied()
-            .filter(|&id| {
-                id != 0
-                    && id != crate::text::EOU_TOKEN
-                    && pieces.get(id as usize).is_some_and(|p| !p.is_empty() && !p.starts_with('<'))
-            })
-            .collect();
-        allowed.sort_unstable();
-        allowed.dedup();
+        let mut allowed = vec![Vec::new(); 256];
+        for &id in allowed_ids {
+            let first = pieces.get(id as usize).and_then(|p| p.bytes().next());
+            if let Some(b) = first.filter(|&b| b != b'<' && id != 0 && id != crate::text::EOU_TOKEN) {
+                allowed[b as usize].push(id);
+            }
+        }
         BpeEncoder { pieces, allowed, vocab_size: pieces.len().max(1) }
     }
 
     /// Encode a single word (prepends SentencePiece `▁`) using DP to find the minimum-piece,
     /// highest-frequency segmentation. Returns `None` if any byte cannot be covered.
     fn encode_word(&self, word: &str) -> Option<Vec<u32>> {
+        self.encode_part(word, true)
+    }
+
+    /// [`Self::encode_word`]; without the `▁` if the text before it goes on without a space.
+    fn encode_part(&self, word: &str, start: bool) -> Option<Vec<u32>> {
         if word.is_empty() {
             return None;
         }
         let mut s = String::with_capacity(word.len() + 3);
-        s.push('▁');
+        if start {
+            s.push('▁');
+        }
         s.push_str(word);
         let n = s.len();
         // dp[i] = (piece_count, piece_id_sum, prev_byte_pos, piece_id)
@@ -268,7 +267,7 @@ impl<'a> BpeEncoder<'a> {
             let Some(rem) = s.get(pos..) else {
                 continue;
             };
-            for &id in &self.allowed {
+            for &id in &self.allowed[s.as_bytes()[pos] as usize] {
                 let Some(p) = self.pieces.get(id as usize) else {
                     continue;
                 };
@@ -472,25 +471,6 @@ fn to_lower(s: &str) -> String {
     out
 }
 
-fn title_case(s: &str) -> String {
-    let mut out = String::with_capacity(s.len());
-    let mut cap_next = true;
-    for c in s.chars() {
-        if c.is_whitespace() {
-            out.push(c);
-            cap_next = true;
-        } else if cap_next {
-            for uc in c.to_uppercase() {
-                out.push(uc);
-            }
-            cap_next = false;
-        } else {
-            out.push(c);
-        }
-    }
-    out
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -578,6 +558,26 @@ mod tests {
             let _ = cg.delta(u16::MAX, u32::MAX);
             let _ = cg.finalize(u16::MAX);
         }
+    }
+
+    #[test]
+    fn phrases_are_expected_as_written() {
+        let pieces: Vec<String> =
+            ["<blk>", "▁", "巧", "麦", "▁Swift", "UI", "▁s", "wift", "ui", "▁", "s", "S", "w"].map(String::from).to_vec();
+        let allowed: Vec<u32> = (1..pieces.len() as u32).collect();
+        let bonus = |phrase: &str, ids: &[u32]| {
+            let cg = ContextGraph::from_phrases(&pieces, &allowed, &[phrase], 1.0).unwrap();
+            let (state, sum) = ids.iter().fold((0, 0.0), |(s, sum), &id| (cg.step(s, id).0, sum + cg.delta(s, id)));
+            sum + cg.finalize(state)
+        };
+        // not in small letters
+        assert_eq!(bonus("SwiftUI", &[4, 5]), 2.0);
+        assert_eq!(bonus("SwiftUI", &[6, 7, 8]), 0.0);
+        // at the start of a word and inside a text without spaces
+        assert_eq!(bonus("巧麦", &[1, 2, 3]), 3.0);
+        assert_eq!(bonus("巧麦", &[2, 3]), 2.0);
+        // a single token gets nothing
+        assert!(ContextGraph::from_phrases(&pieces, &allowed, &["Swift", "巧", ""], 1.0).is_some_and(|cg| cg.step(0, 4).1 == 0.0));
     }
 
     #[test]
