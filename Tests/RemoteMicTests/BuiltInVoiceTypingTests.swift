@@ -18,9 +18,16 @@ struct BuiltInVoiceTypingTests {
     }
 
     @Test func textsArriveInTheOrderTheyWereSpoken() async throws {
-        let stage = Stage(engine: FakeEngine(texts: ["One.", "Two.", "Three."], delays: [.milliseconds(250), .zero, .zero]))
+        // The first one is the longest and takes the longest.
+        let stage = Stage(engine: FakeEngine { audio in
+            switch audio.duration {
+            case 2.5...: ("One.", .milliseconds(250))
+            case 1.5...: ("Two.", .milliseconds(50))
+            default: ("Three.", .zero)
+            }
+        })
         await stage.typing.refresh()
-        for _ in 0..<3 { stage.speak() }
+        for seconds in [3, 2, 1] { stage.speak(seconds: seconds) }
         try await stage.wait { stage.inserted.count == 3 }
         #expect(stage.inserted == ["One.", "Two.", "Three."])
     }
@@ -133,22 +140,11 @@ struct BuiltInVoiceTypingTests {
         library.install(.english)
         #expect(library.states[.english] == .installing(progress: 0))
         let stage = Stage(engine: engine)
-        try await stage.wait { library.isInstalled(.english) }
-        #expect(changes == ["en true"])
+        try await stage.wait { changes == ["en true"] }
+        #expect(library.isInstalled(.english))
         library.remove(.english)
         try await stage.wait { !library.isInstalled(.english) }
         try await stage.wait { changes == ["en true", "en false"] }
-    }
-
-    @Test func everyProblemHasAText() throws {
-        let texts = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent()
-            .appendingPathComponent("../../Resources/en.lproj/Localizable.strings"), encoding: .utf8)
-        let problems: [BuiltInVoiceTyping.Problem] = [
-            .noLanguage, .copiedInstead, .noPermission, .secureField, .engine(.engineUnavailable), .engine(.engineStopped),
-            .engine(.timedOut), .engine(.failed("")), .engine(.languageNotInstalled(.english)),
-            .engine(.languageNotSupported(.english)),
-        ]
-        for problem in problems { #expect(texts.contains("\"\(problem.textKey)\" = "), "\(problem.textKey)") }
     }
 
     @Test func theModelSwitchesAnInstalledLanguageOnAndARemovedOneOff() async throws {
@@ -233,10 +229,10 @@ private final class Stage {
     }
 
     @discardableResult
-    func speak() -> BuiltInVoiceTyping.Utterance {
+    func speak(seconds: Int = 1) -> BuiltInVoiceTyping.Utterance {
         let utterance = utterance()
         typing.begin(utterance)
-        typing.append(Self.sound)
+        for _ in 0..<seconds { typing.append(Self.sound) }
         typing.finish()
         return utterance
     }
@@ -253,17 +249,25 @@ private final class Stage {
 private final class FakeEngine: SpeechEngine, SpeechLanguageInstaller, @unchecked Sendable {
     private let lock = NSLock()
     private var texts: [String]
-    private var delays: [Duration]
+    private let answer: (@Sendable (SpeechAudio) -> (String, Duration))?
     private var installed: Set<SpeechLanguage>
     private var _calls = 0
     private var _unloads = 0
     private var _installError: LanguageInstallError?
     private var _transcribeError: SpeechEngineError?
 
-    init(texts: [String], delays: [Duration] = [], installed: Set<SpeechLanguage> = [.english]) {
+    /// Gives one text after the other.
+    init(texts: [String], installed: Set<SpeechLanguage> = [.english]) {
         self.texts = texts
-        self.delays = delays
         self.installed = installed
+        answer = nil
+    }
+
+    /// Gives a text for the sound, after a while.
+    init(answer: @escaping @Sendable (SpeechAudio) -> (String, Duration)) {
+        texts = []
+        installed = [.english]
+        self.answer = answer
     }
 
     var calls: Int { lock.withLock { _calls } }
@@ -291,7 +295,7 @@ private final class FakeEngine: SpeechEngine, SpeechLanguageInstaller, @unchecke
         if let transcribeError { throw transcribeError }
         let (text, delay) = lock.withLock {
             _calls += 1
-            return (texts.isEmpty ? "" : texts.removeFirst(), delays.isEmpty ? .zero : delays.removeFirst())
+            return answer?(audio) ?? (texts.isEmpty ? "" : texts.removeFirst(), .zero)
         }
         try await Task.sleep(for: delay)
         return RecognizedText(text: text, language: options.language, endsSentence: true)

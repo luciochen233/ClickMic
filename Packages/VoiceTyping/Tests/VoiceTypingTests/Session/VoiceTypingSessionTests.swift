@@ -299,7 +299,7 @@ import Testing
             text: "One. Two.", language: .english, error: .failed("broken")))
     }
 
-    @Test func theBeginningOfAVeryLongRecordingKeepsItsLiveText() async {
+    @Test func afterMinutesOfSpeechTheBeginningKeepsItsLiveText() async {
         let engine = FakeEngine()
         engine.liveFails = (13, .engineStopped)
         let (session, _) = session(engine, .live, limits: .init(recording: 2))

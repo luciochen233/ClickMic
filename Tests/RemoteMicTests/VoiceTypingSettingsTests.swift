@@ -125,12 +125,12 @@ import VoiceTyping
     }
 
     @Test func aFullListStillTakesCorrections() {
-        var words = Vocabulary(entries: (0..<Vocabulary.maximumCount).map { VocabularyEntry(word: "word \($0)") })
+        var words = Vocabulary(entries: (0..<Vocabulary.maximumEntries).map { VocabularyEntry(word: "word \($0)") })
         #expect(words.isFull)
         words.add("one more", replacing: "")
-        #expect(words.entries.count == Vocabulary.maximumCount)
+        #expect(words.entries.count == Vocabulary.maximumEntries)
         words.add("word 7", replacing: "ward 7")
-        #expect(words.entries.count == Vocabulary.maximumCount)
+        #expect(words.entries.count == Vocabulary.maximumEntries)
         #expect(words.entries.first?.misheard == ["ward 7"])
     }
 
@@ -149,16 +149,18 @@ import VoiceTyping
 
     @Test func everyProblemHasAShortText() throws {
         let problems: [BuiltInVoiceTyping.Problem] = [
-            .noLanguage, .copiedInstead, .secureField, .engine(.engineUnavailable), .engine(.languageNotInstalled(.english)),
+            .noLanguage, .copiedInstead, .noPermission, .secureField, .engine(.engineUnavailable),
+            .engine(.languageNotInstalled(.english)),
             .engine(.languageNotSupported(.english)), .engine(.engineStopped), .engine(.timedOut), .engine(.failed("")),
         ]
         for (language, texts) in try allTexts() {
             for problem in problems {
                 let text = try #require(texts[problem.textKey], "\(language) \(problem.textKey)")
-                #expect(text.count <= 60, "\(language) \(problem.textKey)")
+                // With the name of a permission in it, a text can take two lines.
+                #expect(text.count <= (problem == .noPermission ? 90 : 60), "\(language) \(problem.textKey)")
             }
         }
-        #expect(Set(problems.map(\.textKey)).count == 5)
+        #expect(Set(problems.map(\.textKey)).count == 6)
     }
 
     @Test func everyEngineHasItsTexts() throws {

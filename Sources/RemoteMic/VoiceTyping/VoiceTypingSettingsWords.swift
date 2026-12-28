@@ -2,10 +2,7 @@ import SwiftUI
 import VoiceTyping
 
 extension Vocabulary {
-    static let maximumCount = 200
-    static let maximumLength = 60
-
-    var isFull: Bool { entries.count >= Self.maximumCount }
+    var isFull: Bool { entries.count >= Self.maximumEntries }
 
     /// The newest word comes first. A word that is there already takes the new spelling and keeps its corrections.
     mutating func add(_ word: String, replacing misheard: String) {
@@ -75,7 +72,7 @@ struct VoiceTypingWords: View {
                 .foregroundStyle(.secondary)
                 .accessibilityHidden(true)
                 if words.isFull {
-                    Text(String(format: localization.text("voice_typing.words.full"), Vocabulary.maximumCount))
+                    Text(String(format: localization.text("voice_typing.words.full"), Vocabulary.maximumEntries))
                         .font(.system(size: 12))
                         .foregroundStyle(.secondary)
                 } else {
