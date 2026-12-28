@@ -4347,7 +4347,8 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
     /// follows when the person goes on to the next page.
     func applyVoiceToolChosenInGuide(insteadOf previousTool: VoiceInputTool) {
         let usedBuiltIn = previousTool == .builtIn
-        guard usedBuiltIn != usesBuiltInVoiceTyping else { return }
+        // `startIfNeeded` applies the settings when the app is not running yet.
+        guard started, usedBuiltIn != usesBuiltInVoiceTyping else { return }
         if usesBuiltInVoiceTyping {
             applyVoiceInputToolRuntime(.builtIn)
         } else {
@@ -4498,7 +4499,8 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
         voiceFnTapModeRequested: Bool? = nil,
         voiceKeyModeRequested: VoiceKeyMode? = nil
     ) {
-        guard settings.needsAccessibility else { return }
+        // Tests build this model without starting it, and must not make macOS ask for a permission.
+        guard started, settings.needsAccessibility else { return }
         let request = HIDPermissionGate.nextPermissionRequest(
             mappingEnabled: settings.customMappingEnabled,
             // Putting text into a text field needs the same permission as sending a key.
