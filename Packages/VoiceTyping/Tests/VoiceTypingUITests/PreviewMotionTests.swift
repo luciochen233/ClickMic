@@ -213,6 +213,9 @@ private let story = String(repeating: "Thanks for the photos from Saturday, I li
         #expect(player.isSized(PreviewMetrics().smallestBoxWidth, 40))
         player.run(PreviewMotion.failureRest + 1.5)
         #expect(player.motion.stage == .hidden)
+        // The next press can fail the same way.
+        player.show(.failed(.engineUnavailable))
+        #expect(player.motion.stage != .hidden)
     }
 
     @Test func aFailureReplacesALongText() {

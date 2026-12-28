@@ -135,6 +135,7 @@ public final class VoiceTypingPreview {
         ticker = nil
         panel?.orderOut(nil)
         layout = nil
+        if case .failed = shown.phase { shown.phase = .idle }
         return false
     }
 

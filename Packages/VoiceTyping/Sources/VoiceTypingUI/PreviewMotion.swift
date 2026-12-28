@@ -329,6 +329,8 @@ package struct PreviewMotion: Sendable {
             if opacity.value < 0.01 {
                 stage = .hidden
                 lines = []
+                // The same failure is shown again after the next press.
+                if case .failed = phase { phase = .idle }
             }
         case .hidden: break
         }
