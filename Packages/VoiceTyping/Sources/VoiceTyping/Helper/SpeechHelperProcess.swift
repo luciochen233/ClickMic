@@ -76,12 +76,16 @@ package actor SpeechHelperProcess {
             throw SpeechEngineError.engineUnavailable
         }
         let ready = Task { [timing, log] in
-            let hello = try await connection.answer(to: SpeechHelperRequest(.hello), timeout: timing.start)
-            guard hello.protocol == Self.protocolVersion else {
+            do {
+                let hello = try await connection.answer(to: SpeechHelperRequest(.hello), timeout: timing.start)
+                guard hello.protocol == Self.protocolVersion else {
+                    throw SpeechEngineError.failed("The speech helper speaks another protocol.")
+                }
+                log("Speech helper \(hello.engine ?? "?") \(hello.version ?? "?") is running")
+            } catch {
                 connection.giveUp()
-                throw SpeechEngineError.failed("The speech helper speaks another protocol.")
+                throw error
             }
-            log("Speech helper \(hello.engine ?? "?") \(hello.version ?? "?") is running")
         }
         let run = Run(connection: connection, ready: ready)
         self.run = run

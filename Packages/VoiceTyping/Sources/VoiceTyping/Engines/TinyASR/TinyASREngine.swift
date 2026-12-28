@@ -2,8 +2,11 @@ import Foundation
 
 /// Recognizes nine languages on this Mac with TinyASR, which runs in a helper program.
 public final class TinyASREngine: SpeechEngine {
-    /// Each one takes about 100 MB of memory.
+    /// Each one takes about 80 MB of memory.
     static let mostRecognizers = 3
+    /// Without a moment of silence before the first word, the model can lose the first words or the whole sentence.
+    /// More than this does not help, and silence at the end makes it add words that nobody said.
+    static let silence = Array(repeating: Int16(0), count: SpeechAudio.sampleRate / 5)
 
     public let id = SpeechEngineID.tinyASR
     public let features = SpeechEngineFeatures(
@@ -83,15 +86,18 @@ public final class TinyASREngine: SpeechEngine {
     public func transcribe(_ audio: SpeechAudio, options: RecognitionOptions) async throws -> RecognizedText {
         let client = try availableClient()
         let (text, endsSentence) = try await client.transcribe(
-            audio, language: TinyASRCatalog.modelCode(for: options.language), hotWords: options.hotWords,
+            SpeechAudio(samples: Self.silence + audio.samples),
+            language: TinyASRCatalog.modelCode(for: options.language), hotWords: options.hotWords,
             model: recognizer(for: options.language))
         return RecognizedText(text: text, language: options.language, endsSentence: endsSentence)
     }
 
     public func startLive(options: RecognitionOptions) async throws -> any LiveRecognition {
-        try await availableClient().startLive(
+        let live = try await availableClient().startLive(
             language: TinyASRCatalog.modelCode(for: options.language), hotWords: options.hotWords,
             model: recognizer(for: options.language))
+        live.append(SpeechAudio(samples: Self.silence))
+        return live
     }
 
     public func unload() async { await client?.stop() }
