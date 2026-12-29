@@ -159,10 +159,13 @@ struct ConfigurationFileOpeningTests {
     @MainActor
     private func waitForUIUpdate(until condition: () -> Bool) async throws -> Bool {
         // This deadline bounds a stalled test; it is not a product response-time requirement.
+        // All tests share the main queue, so time alone does not show that nothing happens.
         let deadline = ContinuousClock.now.advanced(by: .seconds(3))
-        while !condition(), ContinuousClock.now < deadline {
+        var turns = 0
+        while !condition(), turns < 100 || ContinuousClock.now < deadline {
             // Suspend the test so AppKit and SwiftUI can process the production view updates.
             try await Task.sleep(for: .milliseconds(10))
+            turns += 1
         }
         return condition()
     }

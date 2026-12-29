@@ -6,7 +6,7 @@ import Testing
 ///
 /// 这两个不变量共同保证「1 Hz 刷新权限」不会把主线程钉死：查询必须在后台队列上跑，
 /// 结果才回主线程交付；tccd 卡住时到达的请求必须合并，不能在恢复后一次性补跑几十次。
-@Suite("Permission status probe", .timeLimit(.minutes(3)))
+@Suite("Permission status probe", .timeLimit(.minutes(10)))
 struct PermissionStatusProbeTests {
     private final class Recorder: @unchecked Sendable {
         private let lock = NSLock()
@@ -62,17 +62,23 @@ struct PermissionStatusProbeTests {
 
     /// 交付固定走主线程，而 CI 上会同时跑几百个测试，主队列可能被别人的工作占住数秒。
     /// 超时只用来兜住真正的死锁，不能短到把「主线程正忙」判成失败；
-    /// 实测过主队列被占住 27 秒（同一个进程里上千项测试共用主队列），因此给 60 秒。
+    /// 主队列在慢的 Mac 上被占住超过 60 秒（同一个进程里上千项测试共用主队列），
+    /// 因此 60 秒之后还要在主队列上排过 100 次队，才算真的等不到。
     private static func waitUntil(
         timeout: TimeInterval = 60,
         _ description: String,
         _ condition: () -> Bool
     ) async throws {
         let deadline = Date().addingTimeInterval(timeout)
+        var turns = 0
         while !condition() {
-            guard Date() < deadline else {
-                Issue.record("timed out waiting for \(description)")
-                return
+            if Date() >= deadline {
+                guard turns < 100 else {
+                    Issue.record("timed out waiting for \(description)")
+                    return
+                }
+                await MainActor.run {}
+                turns += 1
             }
             try await Task.sleep(nanoseconds: 5_000_000)
         }

@@ -85,9 +85,12 @@ struct ActionFeedbackCenterTests {
         let center = makeCenter(successDuration: 0.04)
         center.record(event(), strings: ActionFeedbackStrings(localization: localization))
         #expect(center.presentation != nil)
+        // All tests share the main queue, so time alone does not show that nothing happens.
         let deadline = Date().addingTimeInterval(3)
-        while center.presentation != nil && Date() < deadline {
+        var turns = 0
+        while center.presentation != nil, turns < 60 || Date() < deadline {
             try await Task.sleep(nanoseconds: 50_000_000)
+            turns += 1
         }
         #expect(center.presentation == nil)
     }

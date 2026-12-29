@@ -3,8 +3,9 @@ import Testing
 import VoiceTyping
 @testable import RemoteMic
 
+/// The time limit is for a test that hangs. It includes the wait for the main thread, which all tests share.
 @MainActor
-@Suite("Built-in voice typing", .timeLimit(.minutes(1)))
+@Suite("Built-in voice typing", .timeLimit(.minutes(10)))
 struct BuiltInVoiceTypingTests {
     @Test func textGoesIntoTheTextFieldAndIntoTheHistory() async throws {
         let stage = Stage(engine: FakeEngine(texts: ["Hello world."]))

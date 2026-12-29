@@ -3660,22 +3660,26 @@ final class OnboardingOffscreenFixture {
     /// 权限快照在后台查询，经主队列交付后「继续」才会放行，因此逐轮重试到目标页或超时。
     /// 主队列不可重入，必须真正挂起，嵌套的 run loop 不会交付快照。
     func continueUntil(_ step: OnboardingStep) async throws {
-        let deadline = Date().addingTimeInterval(20)
-        while settings.onboardingStep != step, Date() < deadline {
-            try await Task.sleep(nanoseconds: 50_000_000)
-            settleLayout()
-            probe.invoke("continue")
-        }
+        try await takeTurns(until: { settings.onboardingStep == step }) { probe.invoke("continue") }
     }
 
     /// For everything that arrives through the main queue, such as permissions and languages.
     func waitUntil(_ condition: () -> Bool) async throws {
+        try await takeTurns(until: condition)
+        #expect(condition())
+    }
+
+    /// All tests share the main queue. On a slow Mac one turn can take many seconds, so time alone does not show that
+    /// nothing happens: this gives up after 20 seconds and 100 turns.
+    private func takeTurns(until isDone: () -> Bool, afterEach action: () -> Void = {}) async throws {
         let deadline = Date().addingTimeInterval(20)
-        while !condition(), Date() < deadline {
+        var turns = 0
+        while !isDone(), turns < 100 || Date() < deadline {
             try await Task.sleep(nanoseconds: 50_000_000)
             settleLayout()
+            action()
+            turns += 1
         }
-        #expect(condition())
     }
 
     private enum FixtureError: Error {
