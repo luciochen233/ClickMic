@@ -757,6 +757,8 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
     }
     private let voiceFunctionMapper = RemoteVoiceFunctionMapper()
     private let remoteNativeKeyMapper = RemoteNativeKeyMapper()
+    /// Keyboards whose keys do something else.
+    let keyboards: KeyboardController
     private lazy var preferredInputSourceMonitor = PreferredInputSourceMonitor(
         automaticTarget: { [weak self] in
             guard let self,
@@ -1176,6 +1178,9 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
         self.customApplicationURLResolver = customApplicationURLResolver
         self.appearanceToggle = appearanceToggle
         self.appearanceAuthorizationRequest = appearanceAuthorizationRequest
+        keyboards = KeyboardController(
+            settings: settings, devices: SystemKeyboards(), mapper: KeyboardMapper(), presses: KeyboardPressWatcher()
+        )
         super.init()
         audioDevices = initialAudioDevices
         macMicrophoneDevices = initialMacMicrophoneDevices
@@ -1222,6 +1227,7 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
         wakeUpBuiltInVoiceTyping()
         startAudioSubsystem()
         applyHIDSettings()
+        keyboards.start()
         refreshRemoteDeviceNames(reason: .startup)
         macMicrophoneHotKey.onPress = { [weak self] in self?.toggleMacMicrophone(from: .shortcut) }
         macMicrophoneShortcutSubscription = settings.$macMicrophoneShortcut
@@ -1357,6 +1363,7 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
         }
         voiceFunctionMapper.restore()
         remoteNativeKeyMapper.restore()
+        keyboards.stop()
         if let terminationObserver {
             NotificationCenter.default.removeObserver(terminationObserver)
             self.terminationObserver = nil
@@ -2587,6 +2594,7 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
                 "microphone_voice=\(microphoneVoice.isActive) " +
                 "audio_ready=\(isAudioOutputReady)"
         )
+        if event == .systemDidWake { keyboards.refresh() }
         // 唤醒补写不放在 `changed` 之后：即使本次没有观察到配对的睡眠事件，
         // 系统唤醒本身仍会让 HID 服务重新附着，语音键映射同样需要写回。
         if VoiceFunctionMappingWakeRecoveryPolicy.shouldSchedule(

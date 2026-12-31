@@ -19,10 +19,12 @@ xcuserdata/
 *.provisionprofile
 *.keychain*
 
-# 3D remotes stay in ~/Library/Application Support/ClickMic/Remotes
+# 3D remotes and keyboards stay in ~/Library/Application Support/ClickMic/Remotes
 *.usdz
 *.usd
 *.usda
 *.usdc
 *.scn
 /Remotes/
+remote.json
+keyboard.json

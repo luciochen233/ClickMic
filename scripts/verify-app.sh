@@ -31,16 +31,16 @@ for file in AppIcon.icns AppIcons/{standard,dark}.png \
   Onboarding/vokie-step-{1,2}-{light,dark}.png LICENSE.md COPYRIGHT.md THIRD_PARTY_NOTICES.md; do
   [[ -s "$RESOURCES/$file" ]] || fail "$file is missing"
 done
-# The 3D remotes have their own license. They may only be in their own folder, complete and with that license.
+# The 3D remotes and keyboards have their own license. They may only be in their own folder, complete and with that license.
 REMOTES="$RESOURCES/Remotes"
-models="$(find "$APP" -path "$REMOTES" -prune -o \( -iname '*.usd*' -o -iname '*.scn' -o -iname 'remote.json' -o -iname '*remote-photo*' \) -print)"
-[[ -z "$models" ]] || fail "a 3D remote is in the wrong place: $models"
+models="$(find "$APP" -path "$REMOTES" -prune -o \( -iname '*.usd*' -o -iname '*.scn' -o -iname 'remote.json' -o -iname 'keyboard.json' -o -iname '*remote-photo*' \) -print)"
+[[ -z "$models" ]] || fail "a 3D model is in the wrong place: $models"
 remotes="without 3D remotes"
 if [[ -e "$REMOTES" ]]; then
-  for file in LICENSE.md {rc001,rc003}/{remote.json,model.usdz}; do
+  for file in LICENSE.md {rc001,rc003}/{remote.json,model.usdz} {keyboard104,candysign84}/{keyboard.json,model.usdz}; do
     [[ -s "$REMOTES/$file" ]] || fail "Remotes/$file is missing"
   done
-  extra="$(cd "$REMOTES" && find . -type f | grep -vE '^\./(LICENSE\.md|rc00[13]/(remote\.json|model\.usdz|sign-[a-z_]+\.png))$' || true)"
+  extra="$(cd "$REMOTES" && find . -type f | grep -vE '^\./(LICENSE\.md|rc00[13]/(remote\.json|model\.usdz|sign-[a-z_]+\.png)|(keyboard104|candysign84)/(keyboard\.json|model\.usdz))$' || true)"
   [[ -z "$extra" ]] || fail "unexpected files in Remotes: $extra"
   remotes="with 3D remotes"
 fi

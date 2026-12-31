@@ -1068,6 +1068,93 @@
 /* R */
 "keyboard.modifier.right" = "D";
 
+/* Choose Your Keyboard */
+"keyboards.add.choose" = "Choisissez votre clavier";
+/* Change what its keys do. It can use a cable or Bluetooth. */
+"keyboards.add.detail" = "Changez ce que font ses touches. Par câble ou en Bluetooth.";
+/* No other keyboard is connected. Connect one with a cable or over Bluetooth. */
+"keyboards.add.none" = "Aucun autre clavier n’est connecté. Connectez-en un par câble ou en Bluetooth.";
+/* Add a Keyboard */
+"keyboards.add.title" = "Ajouter un clavier";
+/* Every key does what is printed on it. */
+"keyboards.changed.none" = "Chaque touche fait ce qui est imprimé dessus.";
+/* Changed Keys */
+"keyboards.changed.title" = "Touches modifiées";
+/* Changed keys work while ClickMic is open. */
+"keyboards.changed.while_open" = "Les touches modifiées fonctionnent tant que ClickMic est ouverte.";
+/* Use the Original Key */
+"keyboards.editor.original" = "Garder la touche d’origine";
+/* Another Key */
+"keyboards.editor.other" = "Autre touche";
+/* %1$@ Works As */
+"keyboards.editor.title" = "Fonction de la touche %1$@";
+/* Click a key to change it. */
+"keyboards.hint.click" = "Cliquez sur une touche pour la modifier.";
+/* This key works only inside the keyboard, so it cannot be changed. */
+"keyboards.hint.internal" = "Cette touche n’agit qu’à l’intérieur du clavier. Impossible de la modifier.";
+/* Light */
+"keyboards.key.backlight" = "Éclairage";
+/* Backspace */
+"keyboards.key.backspace" = "Backspace (Retour arrière)";
+/* Caps Lock */
+"keyboards.key.caps_lock" = "Verrouillage majuscule";
+/* Delete */
+"keyboards.key.delete_forward" = "Delete (Suppr)";
+/* Insert */
+"keyboards.key.insert" = "Inser";
+/* Fn of the Keyboard */
+"keyboards.key.keyboard_fn" = "Fn du clavier";
+/* Menu */
+"keyboards.key.menu" = "Menu";
+/* Num Lock */
+"keyboards.key.num_lock" = "Verr. num";
+/* Number Pad %1$@ */
+"keyboards.key.number_pad" = "%1$@ (pavé numérique)";
+/* Pause */
+"keyboards.key.pause" = "Pause";
+/* Print Screen */
+"keyboards.key.print_screen" = "Impr. écran";
+/* Scroll Lock */
+"keyboards.key.scroll_lock" = "Arrêt défil";
+/* Works as %1$@ */
+"keyboards.key.works_as" = "Fonction : %1$@";
+/* Candysign, 84 Keys */
+"keyboards.look.candysign84" = "Candysign, 84 touches";
+/* Full Size, 104 Keys */
+"keyboards.look.keyboard104" = "Grand format, 104 touches";
+/* Picture */
+"keyboards.look.title" = "Image";
+/* This keyboard is not connected. Your changes start when it is. */
+"keyboards.notice.disconnected" = "Ce clavier n’est pas connecté. Vos changements s’appliqueront dès qu’il le sera.";
+/* The changed keys are not working. Disconnect the keyboard and connect it again. */
+"keyboards.notice.failed" = "Les touches modifiées ne fonctionnent pas. Déconnectez le clavier, puis reconnectez-le.";
+/* Karabiner-Elements is open. If a changed key does not work, turn off this keyboard in Karabiner-Elements. */
+"keyboards.notice.karabiner" = "Karabiner-Elements est ouverte. Si une touche modifiée ne fonctionne pas, désactivez ce clavier dans Karabiner-Elements.";
+/* To change letters, digits and signs, allow Input Monitoring. */
+"keyboards.notice.permission" = "Pour modifier les lettres, chiffres et signes, autorisez « Surveillance de l’entrée ».";
+/* Picture of %1$@ */
+"keyboards.picture.accessibility" = "Image du clavier %1$@";
+/* Remove Keyboard */
+"keyboards.remove.action" = "Retirer le clavier";
+/* Its keys do what is printed on them again, and your changes are deleted. */
+"keyboards.remove.detail" = "Ses touches refont ce qui est imprimé dessus et vos changements sont supprimés.";
+/* Remove “%1$@”? */
+"keyboards.remove.title" = "Retirer « %1$@ » ?";
+/* Restore All Keys */
+"keyboards.reset.action" = "Rétablir les touches";
+/* Every key does what is printed on it again. */
+"keyboards.reset.detail" = "Chaque touche refait ce qui est imprimé dessus.";
+/* Restore all keys? */
+"keyboards.reset.title" = "Rétablir toutes les touches ?";
+/* Change Keys */
+"keyboards.row.open" = "Modifier les touches";
+/* Globe (Fn) */
+"keyboards.target.globe" = "Globe (Fn)";
+/* The key that only Mac keyboards have. */
+"keyboards.target.globe.detail" = "La touche que seuls les claviers Mac possèdent.";
+/* No Action */
+"keyboards.target.nothing" = "Aucun effet";
+
 /* System Default */
 "language.system" = "Réglages par défaut du système";
 

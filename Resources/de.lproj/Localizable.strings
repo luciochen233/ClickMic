@@ -1068,6 +1068,93 @@
 /* R */
 "keyboard.modifier.right" = "R";
 
+/* Choose Your Keyboard */
+"keyboards.add.choose" = "Wähle deine Tastatur";
+/* Change what its keys do. It can use a cable or Bluetooth. */
+"keyboards.add.detail" = "Ändere, was ihre Tasten tun. Mit Kabel oder über Bluetooth.";
+/* No other keyboard is connected. Connect one with a cable or over Bluetooth. */
+"keyboards.add.none" = "Keine andere Tastatur ist verbunden. Verbinde eine mit Kabel oder über Bluetooth.";
+/* Add a Keyboard */
+"keyboards.add.title" = "Tastatur hinzufügen";
+/* Every key does what is printed on it. */
+"keyboards.changed.none" = "Jede Taste tut, was auf ihr steht.";
+/* Changed Keys */
+"keyboards.changed.title" = "Geänderte Tasten";
+/* Changed keys work while ClickMic is open. */
+"keyboards.changed.while_open" = "Geänderte Tasten funktionieren, solange ClickMic geöffnet ist.";
+/* Use the Original Key */
+"keyboards.editor.original" = "Originaltaste verwenden";
+/* Another Key */
+"keyboards.editor.other" = "Andere Taste";
+/* %1$@ Works As */
+"keyboards.editor.title" = "Funktion von %1$@";
+/* Click a key to change it. */
+"keyboards.hint.click" = "Klicke auf eine Taste, um sie zu ändern.";
+/* This key works only inside the keyboard, so it cannot be changed. */
+"keyboards.hint.internal" = "Diese Taste wirkt nur in der Tastatur selbst und kann nicht geändert werden.";
+/* Light */
+"keyboards.key.backlight" = "Licht";
+/* Backspace */
+"keyboards.key.backspace" = "Backspace (Rücktaste)";
+/* Caps Lock */
+"keyboards.key.caps_lock" = "Feststelltaste";
+/* Delete */
+"keyboards.key.delete_forward" = "Delete (Entf)";
+/* Insert */
+"keyboards.key.insert" = "Insert";
+/* Fn of the Keyboard */
+"keyboards.key.keyboard_fn" = "Fn der Tastatur";
+/* Menu */
+"keyboards.key.menu" = "Menü";
+/* Num Lock */
+"keyboards.key.num_lock" = "Num Lock";
+/* Number Pad %1$@ */
+"keyboards.key.number_pad" = "%1$@ (Ziffernblock)";
+/* Pause */
+"keyboards.key.pause" = "Pause";
+/* Print Screen */
+"keyboards.key.print_screen" = "Print Screen";
+/* Scroll Lock */
+"keyboards.key.scroll_lock" = "Scroll Lock";
+/* Works as %1$@ */
+"keyboards.key.works_as" = "Funktion: %1$@";
+/* Candysign, 84 Keys */
+"keyboards.look.candysign84" = "Candysign, 84 Tasten";
+/* Full Size, 104 Keys */
+"keyboards.look.keyboard104" = "Volle Größe, 104 Tasten";
+/* Picture */
+"keyboards.look.title" = "Bild";
+/* This keyboard is not connected. Your changes start when it is. */
+"keyboards.notice.disconnected" = "Diese Tastatur ist nicht verbunden. Deine Änderungen gelten, sobald sie es ist.";
+/* The changed keys are not working. Disconnect the keyboard and connect it again. */
+"keyboards.notice.failed" = "Die geänderten Tasten funktionieren nicht. Trenne die Tastatur und verbinde sie erneut.";
+/* Karabiner-Elements is open. If a changed key does not work, turn off this keyboard in Karabiner-Elements. */
+"keyboards.notice.karabiner" = "Karabiner-Elements ist geöffnet. Wenn eine geänderte Taste nicht funktioniert, deaktiviere dort diese Tastatur.";
+/* To change letters, digits and signs, allow Input Monitoring. */
+"keyboards.notice.permission" = "Um Buchstaben, Ziffern und Zeichen zu ändern, erlaube „Eingabeüberwachung“.";
+/* Picture of %1$@ */
+"keyboards.picture.accessibility" = "Bild von %1$@";
+/* Remove Keyboard */
+"keyboards.remove.action" = "Tastatur entfernen";
+/* Its keys do what is printed on them again, and your changes are deleted. */
+"keyboards.remove.detail" = "Die Tasten tun wieder, was auf ihnen steht, und deine Änderungen werden gelöscht.";
+/* Remove “%1$@”? */
+"keyboards.remove.title" = "„%1$@“ entfernen?";
+/* Restore All Keys */
+"keyboards.reset.action" = "Alle Tasten zurücksetzen";
+/* Every key does what is printed on it again. */
+"keyboards.reset.detail" = "Jede Taste tut wieder, was auf ihr steht.";
+/* Restore all keys? */
+"keyboards.reset.title" = "Alle Tasten zurücksetzen?";
+/* Change Keys */
+"keyboards.row.open" = "Tasten ändern";
+/* Globe (Fn) */
+"keyboards.target.globe" = "Globus (Fn)";
+/* The key that only Mac keyboards have. */
+"keyboards.target.globe.detail" = "Die Taste, die nur Mac-Tastaturen haben.";
+/* No Action */
+"keyboards.target.nothing" = "Keine Aktion";
+
 /* System Default */
 "language.system" = "Systemstandard";
 

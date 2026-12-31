@@ -2,7 +2,7 @@
 # Build the downloads for a release: one disk image for Apple silicon, one for Intel, and their checksums.
 # They end up in dist/release. Commit first: a release has to match its source code.
 #
-# The downloads include the 3D remotes. These are not open source and not in this repository.
+# The downloads include the 3D remotes and keyboards. These are not open source and not in this repository.
 # Tell Git once where they are:
 #
 #   git config clickmic.remotes /path/to/Remotes
@@ -19,12 +19,12 @@ VERSION="$(plutil -extract CFBundleShortVersionString raw -o - "$ROOT/Resources/
 remotes=""
 if [[ "${CLICKMIC_WITHOUT_REMOTES:-}" != 1 ]]; then
   remotes="${CLICKMIC_REMOTES:-$(git -C "$ROOT" config clickmic.remotes || true)}"
-  [[ -s "$remotes/LICENSE.md" && -d "$remotes/rc001" && -d "$remotes/rc003" ]] || {
-    print -u2 "The 3D remotes were not found${remotes:+ in $remotes}. Set their folder with: git config clickmic.remotes /path/to/Remotes"
+  [[ -s "$remotes/LICENSE.md" && -d "$remotes/rc001" && -d "$remotes/rc003" && -d "$remotes/keyboard104" && -d "$remotes/candysign84" ]] || {
+    print -u2 "The 3D remotes and keyboards were not found${remotes:+ in $remotes}. Set their folder with: git config clickmic.remotes /path/to/Remotes"
     print -u2 "To build downloads without them, set CLICKMIC_WITHOUT_REMOTES=1."
     exit 1
   }
-  [[ -z "$(git -C "$remotes" status --porcelain -- . 2>&1)" ]] || { print -u2 "The 3D remotes have changes that are not committed, or are not in a Git repository."; exit 1; }
+  [[ -z "$(git -C "$remotes" status --porcelain -- . 2>&1)" ]] || { print -u2 "The 3D remotes and keyboards have changes that are not committed, or are not in a Git repository."; exit 1; }
 fi
 
 work="$(mktemp -d)"
@@ -44,5 +44,5 @@ cd "$OUT"
 shasum -a 256 *.dmg > SHA256SUMS.txt
 hdiutil verify -quiet "ClickMic-$VERSION-apple-silicon.dmg"
 hdiutil verify -quiet "ClickMic-$VERSION-intel.dmg"
-print "Ready in $OUT, ${${remotes:+with the 3D remotes at commit $(git -C "$remotes" rev-parse --short HEAD)}:-without 3D remotes}:"
+print "Ready in $OUT, ${${remotes:+with the 3D models at commit $(git -C "$remotes" rev-parse --short HEAD)}:-without 3D models}:"
 ls -lh "$OUT"

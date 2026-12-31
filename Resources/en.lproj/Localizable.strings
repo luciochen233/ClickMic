@@ -1068,6 +1068,93 @@
 /* Key picker, label. Means “right”; stands directly before a key sign, for example “R⌘”, or before a key name, “R Command”. One letter, if the language allows. [max 4] */
 "keyboard.modifier.right" = "R";
 
+/* Connection page, title of the list that “Add a Keyboard” opens. Below it are the names of keyboards to click. */
+"keyboards.add.choose" = "Choose Your Keyboard";
+/* Connection page, hint under the button “Add a Keyboard”. */
+"keyboards.add.detail" = "Change what its keys do. It can use a cable or Bluetooth.";
+/* Connection page, in the list that “Add a Keyboard” opens. Shows if there is no keyboard to add. It goes away by itself when one is connected. */
+"keyboards.add.none" = "No other keyboard is connected. Connect one with a cable or over Bluetooth.";
+/* Connection page, button. Opens a list of the keyboards that are connected to this Mac. The same form as connection.devices.new.title. */
+"keyboards.add.title" = "Add a Keyboard";
+/* Buttons page, below “Changed Keys” as long as the list is empty. */
+"keyboards.changed.none" = "Every key does what is printed on it.";
+/* Buttons page, title above the list of the keys of a keyboard that do something else now. */
+"keyboards.changed.title" = "Changed Keys";
+/* Buttons page, hint below the list “Changed Keys”. */
+"keyboards.changed.while_open" = "Changed keys work while ClickMic is open.";
+/* Buttons page, button in the settings of one key. Takes the change back, so that the key does what is printed on it. [max 26] */
+"keyboards.editor.original" = "Use the Original Key";
+/* Buttons page, title above a small picture of a keyboard. A click on a key there chooses it. */
+"keyboards.editor.other" = "Another Key";
+/* Buttons page, title above the choices for one key. %1$@ is the name of the key, for example Delete. */
+"keyboards.editor.title" = "%1$@ Works As";
+/* Buttons page, hint under the picture of a keyboard. [max 58] */
+"keyboards.hint.click" = "Click a key to change it.";
+/* Buttons page, hint under the picture of a keyboard, after a click on a key such as its own Fn key. The keyboard uses this key itself and does not tell the Mac about it, so ClickMic cannot change it. */
+"keyboards.hint.internal" = "This key works only inside the keyboard, so it cannot be changed.";
+/* Name of a key on a small keyboard. It changes the light behind the keys. */
+"keyboards.key.backlight" = "Light";
+/* Name of a key. The big key above Return that deletes the letter before the cursor. On a Windows keyboard it is called Backspace. In brackets you may explain the key. */
+"keyboards.key.backspace" = "Backspace";
+/* Name of a key. The key on a keyboard that keeps capital letters on. */
+"keyboards.key.caps_lock" = "Caps Lock";
+/* Name of a key. The key that is called Delete or Del on a Windows keyboard; it deletes the letter after the cursor. In brackets you may explain the key. */
+"keyboards.key.delete_forward" = "Delete";
+/* Name of a key on a Windows keyboard. */
+"keyboards.key.insert" = "Insert";
+/* Name of a key on a small keyboard. The keyboard uses this Fn key itself; it is not the Fn key of a Mac. */
+"keyboards.key.keyboard_fn" = "Fn of the Keyboard";
+/* Name of a key on a Windows keyboard. It has a small picture of a menu on it and opens the menu of a right-click. */
+"keyboards.key.menu" = "Menu";
+/* Name of a key on a Windows keyboard, on the number pad. */
+"keyboards.key.num_lock" = "Num Lock";
+/* Name of a key on the number pad. %1$@ is what is printed on it, for example 7 or Enter. */
+"keyboards.key.number_pad" = "Number Pad %1$@";
+/* Name of a key on a Windows keyboard. On the key it says Pause and Break. */
+"keyboards.key.pause" = "Pause";
+/* Name of a key on a Windows keyboard. */
+"keyboards.key.print_screen" = "Print Screen";
+/* Name of a key on a Windows keyboard. */
+"keyboards.key.scroll_lock" = "Scroll Lock";
+/* Buttons page, label next to a key and in VoiceOver. Says what a changed key does now. %1$@ is a key, for example Globe (Fn). */
+"keyboards.key.works_as" = "Works as %1$@";
+/* Buttons page, choice in the menu “Picture”. Candysign is the maker of a small keyboard; do not translate it. [max 26] */
+"keyboards.look.candysign84" = "Candysign, 84 Keys";
+/* Buttons page, choice in the menu “Picture”. A common full-size keyboard with a number pad. [max 26] */
+"keyboards.look.keyboard104" = "Full Size, 104 Keys";
+/* Buttons page, name of a menu. It chooses which picture of a keyboard is shown. Its choices are keyboards.look.keyboard104 and keyboards.look.candysign84. [max 20] */
+"keyboards.look.title" = "Picture";
+/* Buttons page, notice above the changed keys. The keyboard is turned off or not plugged in. */
+"keyboards.notice.disconnected" = "This keyboard is not connected. Your changes start when it is.";
+/* Buttons page, error above the changed keys. macOS did not accept the changes. */
+"keyboards.notice.failed" = "The changed keys are not working. Disconnect the keyboard and connect it again.";
+/* Buttons page, notice above the changed keys. Karabiner-Elements is another app that changes keys, and it can take a keyboard for itself. Do not translate its name. */
+"keyboards.notice.karabiner" = "Karabiner-Elements is open. If a changed key does not work, turn off this keyboard in Karabiner-Elements.";
+/* Buttons page, notice above the changed keys. Shows if a letter, a digit or a sign was changed and the permission is missing. The button “Open Settings” is next to it. [quotes permission.input_monitoring.title] */
+"keyboards.notice.permission" = "To change letters, digits and signs, allow Input Monitoring.";
+/* VoiceOver only. The picture of a keyboard on the Buttons page. %1$@ is the name of the keyboard. */
+"keyboards.picture.accessibility" = "Picture of %1$@";
+/* Connection page, button next to a keyboard that was added, and the button in the question that follows. [max 24] */
+"keyboards.remove.action" = "Remove Keyboard";
+/* Question after a click on “Remove Keyboard”, text. Says what happens. */
+"keyboards.remove.detail" = "Its keys do what is printed on them again, and your changes are deleted.";
+/* Question after a click on “Remove Keyboard”, title. %1$@ is the name of the keyboard. */
+"keyboards.remove.title" = "Remove “%1$@”?";
+/* Buttons page, button next to “Changed Keys”, and the button in the question that follows. [max 24] */
+"keyboards.reset.action" = "Restore All Keys";
+/* Question after a click on “Restore All Keys”, text. Says what happens. */
+"keyboards.reset.detail" = "Every key does what is printed on it again.";
+/* Question after a click on “Restore All Keys”, title. */
+"keyboards.reset.title" = "Restore all keys?";
+/* Connection page, button next to a keyboard that was added. Opens the Buttons page with this keyboard. [max 20] */
+"keyboards.row.open" = "Change Keys";
+/* Name of a key. The key with the globe on a Mac keyboard, which also has the letters fn. Use Apple’s name for it, with Fn in brackets. */
+"keyboards.target.globe" = "Globe (Fn)";
+/* Buttons page, hint under the choice “Globe (Fn)”. Third-party keyboards do not have this key. */
+"keyboards.target.globe.detail" = "The key that only Mac keyboards have.";
+/* Buttons page, choice for a key. The key does nothing when it is pressed. Also after “Works as”. */
+"keyboards.target.nothing" = "No Action";
+
 /* Settings page and Menu bar menu, choice in the language menu. ClickMic uses the same language as macOS. The other choices are names of languages. */
 "language.system" = "System Default";
 

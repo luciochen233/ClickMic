@@ -84,7 +84,7 @@ Report only what you ran. If a check failed or you skipped it, say so and paste 
 - **Texts:** no text on screen is written in the code. It has a key in `Resources/en.lproj`, a comment that says where it is used, and a translation in every language. The words come from `Translations/glossary.json`. The app is called ClickMic, and 巧麦 in Simplified Chinese.
 - **One way online:** only `Packages/VoiceTyping/Sources/VoiceTyping/Models/ModelDownload.swift` uses the network, and only after a person has added a language. The addresses are in `TinyASRCatalog.swift` and `Qwen3ASRCatalog.swift`. The languages of Apple Speech are downloaded by macOS.
 - **No outside packages,** for Swift and for Rust.
-- **Clean repository:** no 3D remotes, speech models, signing files, secrets, built apps or folder names from your own Mac.
+- **Clean repository:** no 3D remotes or keyboards, speech models, signing files, secrets, built apps or folder names from your own Mac.
 - **Credit:** SayAll by HD838A stays named in both READMEs and in `COPYRIGHT.md`.
 
 No script can test these. Read your diff once more for them:
@@ -118,6 +118,7 @@ Stop and ask before you do any of this:
 | Actions of the buttons | `KeyboardInjector.swift`, `ScrollRegionInjector.swift`, `MousePointerMotionController.swift` |
 | Sound | `AudioOutput.swift`, `MacMicrophoneCapture.swift`, `VirtualMicrophone.swift` |
 | Remote in 3D | `RemoteModelFile.swift`, `RemoteModel3D.swift`, `RemoteModelView.swift` |
+| Keyboards | the folder `Keyboards`: `KeyboardController.swift` connects settings and devices, `KeyboardMapper.swift` writes the keys, `KeyboardLayout.swift` has the keys and their places, `KeyboardMappingPage.swift` is the page |
 | ClickMic's own voice typing | the folder `VoiceTyping` |
 | Log | `AppLogger.swift`, `DiagnosticEvent.swift` |
 
@@ -175,7 +176,7 @@ Tests of the app are in `Tests/RemoteMicTests`, texts in `Resources/<language>.l
 
 `--disable-keychain` keeps SwiftPM from asking for access to your login keychain.
 
-The downloads include the 3D remotes, which are not open source. Without their files, `package-release.sh` stops and says how to build downloads without them. Everything else in this guide works without them.
+The downloads include the 3D remotes and keyboards, which are not open source. Without their files, `package-release.sh` stops and says how to build downloads without them. Everything else in this guide works without them.
 
 ## License
 

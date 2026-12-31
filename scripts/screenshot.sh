@@ -6,6 +6,7 @@
 #   scripts/screenshot.sh setup de                 every page of the setup guide
 #
 # Pages: buttons button voice apps connection history settings statistics setup
+# Keyboards: keyboard keyboard-key candysign candysign-key
 # ClickMic's own voice typing: voice-empty voice-downloading voice-ready voice-error voice-recording voice-apple voice-qwen
 # The pictures are written to .build/screenshots, and their names are printed.
 # SettingsScreenshotRenderer.swift and OnboardingScreenshotRenderer.swift list more states. Set them as
@@ -24,6 +25,10 @@ extra=()
 case "$page" in
   buttons) section=mapping ;;
   button) section=mapping extra=(${S}_OPEN_ACTION_EDITOR=1) ;;
+  keyboard) section=mapping extra=(${S}_KEYBOARD=keyboard104) ;;
+  keyboard-key) section=mapping extra=(${S}_KEYBOARD=keyboard104 ${S}_KEYBOARD_KEY=delete_forward) ;;
+  candysign) section=mapping extra=(${S}_KEYBOARD=candysign84) ;;
+  candysign-key) section=mapping extra=(${S}_KEYBOARD=candysign84 ${S}_KEYBOARD_KEY=delete_forward) ;;
   voice) section=voiceInput ;;
   voice-empty) section=voiceInput extra=(${S}_LANGUAGES=empty) ;;
   voice-downloading) section=voiceInput extra=(${S}_LANGUAGES=downloading) ;;

@@ -1068,6 +1068,93 @@
 /* R */
 "keyboard.modifier.right" = "우";
 
+/* Choose Your Keyboard */
+"keyboards.add.choose" = "키보드 선택";
+/* Change what its keys do. It can use a cable or Bluetooth. */
+"keyboards.add.detail" = "키의 기능을 바꿉니다. 케이블이나 Bluetooth로 연결할 수 있습니다.";
+/* No other keyboard is connected. Connect one with a cable or over Bluetooth. */
+"keyboards.add.none" = "연결된 다른 키보드가 없습니다. 케이블이나 Bluetooth로 연결하십시오.";
+/* Add a Keyboard */
+"keyboards.add.title" = "키보드 추가";
+/* Every key does what is printed on it. */
+"keyboards.changed.none" = "모든 키가 키에 표시된 대로 작동합니다.";
+/* Changed Keys */
+"keyboards.changed.title" = "변경한 키";
+/* Changed keys work while ClickMic is open. */
+"keyboards.changed.while_open" = "변경한 키는 ClickMic이 실행 중일 때만 작동합니다.";
+/* Use the Original Key */
+"keyboards.editor.original" = "원래 키 사용";
+/* Another Key */
+"keyboards.editor.other" = "다른 키";
+/* %1$@ Works As */
+"keyboards.editor.title" = "%1$@ 키의 기능";
+/* Click a key to change it. */
+"keyboards.hint.click" = "바꾸려는 키를 클릭하십시오.";
+/* This key works only inside the keyboard, so it cannot be changed. */
+"keyboards.hint.internal" = "이 키는 키보드 안에서만 작동하므로 변경할 수 없습니다.";
+/* Light */
+"keyboards.key.backlight" = "조명";
+/* Backspace */
+"keyboards.key.backspace" = "Backspace";
+/* Caps Lock */
+"keyboards.key.caps_lock" = "Caps Lock";
+/* Delete */
+"keyboards.key.delete_forward" = "Delete(앞으로 삭제)";
+/* Insert */
+"keyboards.key.insert" = "Insert";
+/* Fn of the Keyboard */
+"keyboards.key.keyboard_fn" = "키보드의 Fn";
+/* Menu */
+"keyboards.key.menu" = "메뉴";
+/* Num Lock */
+"keyboards.key.num_lock" = "Num Lock";
+/* Number Pad %1$@ */
+"keyboards.key.number_pad" = "숫자 키패드 %1$@";
+/* Pause */
+"keyboards.key.pause" = "Pause";
+/* Print Screen */
+"keyboards.key.print_screen" = "Print Screen";
+/* Scroll Lock */
+"keyboards.key.scroll_lock" = "Scroll Lock";
+/* Works as %1$@ */
+"keyboards.key.works_as" = "기능: %1$@";
+/* Candysign, 84 Keys */
+"keyboards.look.candysign84" = "Candysign, 84키";
+/* Full Size, 104 Keys */
+"keyboards.look.keyboard104" = "풀 사이즈, 104키";
+/* Picture */
+"keyboards.look.title" = "그림";
+/* This keyboard is not connected. Your changes start when it is. */
+"keyboards.notice.disconnected" = "이 키보드는 연결되어 있지 않습니다. 연결하면 변경 사항이 적용됩니다.";
+/* The changed keys are not working. Disconnect the keyboard and connect it again. */
+"keyboards.notice.failed" = "변경한 키가 작동하지 않습니다. 키보드 연결을 해제한 다음 다시 연결하십시오.";
+/* Karabiner-Elements is open. If a changed key does not work, turn off this keyboard in Karabiner-Elements. */
+"keyboards.notice.karabiner" = "Karabiner-Elements가 실행 중입니다. 변경한 키가 작동하지 않으면 Karabiner-Elements에서 이 키보드를 끄십시오.";
+/* To change letters, digits and signs, allow Input Monitoring. */
+"keyboards.notice.permission" = "글자, 숫자, 기호를 바꾸려면 ‘입력 모니터링’ 권한을 허용하십시오.";
+/* Picture of %1$@ */
+"keyboards.picture.accessibility" = "%1$@ 그림";
+/* Remove Keyboard */
+"keyboards.remove.action" = "키보드 제거";
+/* Its keys do what is printed on them again, and your changes are deleted. */
+"keyboards.remove.detail" = "키가 다시 표시된 대로 작동하며 변경 사항은 삭제됩니다.";
+/* Remove “%1$@”? */
+"keyboards.remove.title" = "‘%1$@’ 키보드를 제거하겠습니까?";
+/* Restore All Keys */
+"keyboards.reset.action" = "모든 키 복원";
+/* Every key does what is printed on it again. */
+"keyboards.reset.detail" = "모든 키가 다시 표시된 대로 작동합니다.";
+/* Restore all keys? */
+"keyboards.reset.title" = "모든 키를 복원하겠습니까?";
+/* Change Keys */
+"keyboards.row.open" = "키 변경";
+/* Globe (Fn) */
+"keyboards.target.globe" = "지구본(Fn)";
+/* The key that only Mac keyboards have. */
+"keyboards.target.globe.detail" = "Mac 키보드에만 있는 키입니다.";
+/* No Action */
+"keyboards.target.nothing" = "동작 없음";
+
 /* System Default */
 "language.system" = "시스템 기본";
 

@@ -966,7 +966,11 @@ struct SettingsView: View {
         case .voiceInput:
             voiceInputPage
         case .mapping:
-            mappingPage
+            if let keyboard = settings.keyboards.selected {
+                KeyboardMappingPage(keyboard: keyboard, keyboards: model.keyboards) { selectSidebarSection(.about) }
+            } else {
+                mappingPage
+            }
         case .statistics:
             statisticsPage
         case .transcripts:
@@ -1018,6 +1022,7 @@ struct SettingsView: View {
             VStack(spacing: 14) {
                 connectionDevicePanel
                 if !settings.isUsedWithoutRemote { devicesPanel }
+                KeyboardDevicesPanel(keyboards: model.keyboards, settings: settings) { selectSidebarSection(.mapping) }
             }
         }
         .onAppear {
@@ -2479,6 +2484,9 @@ struct SettingsView: View {
     private var sidebarRemoteBox: some View {
         let profiles = connectedRemoteProfiles
         return SidebarRemoteBox(
+            keyboards: model.keyboards,
+            addedKeyboards: settings.keyboards,
+            hidesEmptyState: settings.isUsedWithoutRemote,
             remotes: profiles.map { profile in
                 let status = model.remoteCardStatus(for: profile, history: false)
                 let level = model.batteryLevel(for: profile.id), power = model.powerState(for: profile.id)
@@ -2507,7 +2515,14 @@ struct SettingsView: View {
                 model.noteManualRemoteProfileSelection()
                 model.selectRemoteProfile(id)
                 // A single remote leaves nothing to choose, so the click shows more about it.
-                if profiles.count == 1 { selectSidebarSection(.connection) }
+                if SidebarRemoteBox.remoteClickShowsConnection(
+                    remoteCount: profiles.count, added: settings.keyboards, connected: model.keyboards.connected
+                ) { selectSidebarSection(.connection) }
+                model.keyboards.select(nil)
+            },
+            onSelectKeyboard: { id in
+                model.keyboards.select(id)
+                selectSidebarSection(.mapping)
             },
             onRecoverVoice: { model.recoverRemoteVoiceAudio() },
             onEmptyAction: {
@@ -2560,6 +2575,8 @@ struct SettingsView: View {
             onSelect: {
                 model.noteManualRemoteProfileSelection()
                 model.selectRemoteProfile(profile.id)
+                // The way back from a keyboard while no remote is connected and in the sidebar.
+                model.keyboards.select(nil)
             },
             onRecoverVoice: { model.recoverRemoteVoiceAudio() },
             onConnect: {

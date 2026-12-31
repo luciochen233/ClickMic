@@ -1068,6 +1068,93 @@
 /* R */
 "keyboard.modifier.right" = "右";
 
+/* Choose Your Keyboard */
+"keyboards.add.choose" = "选择你的键盘";
+/* Change what its keys do. It can use a cable or Bluetooth. */
+"keyboards.add.detail" = "更改它的键有什么作用。有线或蓝牙键盘都可以。";
+/* No other keyboard is connected. Connect one with a cable or over Bluetooth. */
+"keyboards.add.none" = "没有其他已连接的键盘。请用数据线或蓝牙连接一个。";
+/* Add a Keyboard */
+"keyboards.add.title" = "添加键盘";
+/* Every key does what is printed on it. */
+"keyboards.changed.none" = "每个键的作用都和键帽上印的一样。";
+/* Changed Keys */
+"keyboards.changed.title" = "已更改的键";
+/* Changed keys work while ClickMic is open. */
+"keyboards.changed.while_open" = "巧麦打开时，已更改的键才会生效。";
+/* Use the Original Key */
+"keyboards.editor.original" = "使用原来的键";
+/* Another Key */
+"keyboards.editor.other" = "其他键";
+/* %1$@ Works As */
+"keyboards.editor.title" = "“%1$@”的作用";
+/* Click a key to change it. */
+"keyboards.hint.click" = "点击一个键即可更改。";
+/* This key works only inside the keyboard, so it cannot be changed. */
+"keyboards.hint.internal" = "这个键只在键盘内部起作用，无法更改。";
+/* Light */
+"keyboards.key.backlight" = "灯光";
+/* Backspace */
+"keyboards.key.backspace" = "Backspace（退格）";
+/* Caps Lock */
+"keyboards.key.caps_lock" = "Caps Lock（大写锁定）";
+/* Delete */
+"keyboards.key.delete_forward" = "Delete（向前删除）";
+/* Insert */
+"keyboards.key.insert" = "Insert（插入）";
+/* Fn of the Keyboard */
+"keyboards.key.keyboard_fn" = "键盘自带的 Fn";
+/* Menu */
+"keyboards.key.menu" = "菜单键";
+/* Num Lock */
+"keyboards.key.num_lock" = "Num Lock（数字锁定）";
+/* Number Pad %1$@ */
+"keyboards.key.number_pad" = "数字键盘 %1$@";
+/* Pause */
+"keyboards.key.pause" = "Pause（暂停）";
+/* Print Screen */
+"keyboards.key.print_screen" = "Print Screen（打印屏幕）";
+/* Scroll Lock */
+"keyboards.key.scroll_lock" = "Scroll Lock（滚动锁定）";
+/* Works as %1$@ */
+"keyboards.key.works_as" = "作用：%1$@";
+/* Candysign, 84 Keys */
+"keyboards.look.candysign84" = "Candysign，84 键";
+/* Full Size, 104 Keys */
+"keyboards.look.keyboard104" = "全尺寸，104 键";
+/* Picture */
+"keyboards.look.title" = "图片";
+/* This keyboard is not connected. Your changes start when it is. */
+"keyboards.notice.disconnected" = "这个键盘未连接。连接后，你的更改就会生效。";
+/* The changed keys are not working. Disconnect the keyboard and connect it again. */
+"keyboards.notice.failed" = "已更改的键不能用。请断开键盘，然后重新连接。";
+/* Karabiner-Elements is open. If a changed key does not work, turn off this keyboard in Karabiner-Elements. */
+"keyboards.notice.karabiner" = "Karabiner-Elements 已打开。如果更改的键不能用，请在 Karabiner-Elements 里关闭这个键盘。";
+/* To change letters, digits and signs, allow Input Monitoring. */
+"keyboards.notice.permission" = "要更改字母、数字和符号，请允许“输入监控”。";
+/* Picture of %1$@ */
+"keyboards.picture.accessibility" = "“%1$@”的图片";
+/* Remove Keyboard */
+"keyboards.remove.action" = "删除键盘";
+/* Its keys do what is printed on them again, and your changes are deleted. */
+"keyboards.remove.detail" = "它的键会恢复为键帽上印的作用，你的更改会被删除。";
+/* Remove “%1$@”? */
+"keyboards.remove.title" = "删除“%1$@”？";
+/* Restore All Keys */
+"keyboards.reset.action" = "恢复所有键";
+/* Every key does what is printed on it again. */
+"keyboards.reset.detail" = "每个键都会恢复为键帽上印的作用。";
+/* Restore all keys? */
+"keyboards.reset.title" = "恢复所有键？";
+/* Change Keys */
+"keyboards.row.open" = "更改键位";
+/* Globe (Fn) */
+"keyboards.target.globe" = "地球仪（Fn）";
+/* The key that only Mac keyboards have. */
+"keyboards.target.globe.detail" = "只有 Mac 键盘才有的键。";
+/* No Action */
+"keyboards.target.nothing" = "无动作";
+
 /* System Default */
 "language.system" = "跟随系统";
 

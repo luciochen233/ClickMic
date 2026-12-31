@@ -100,6 +100,8 @@ private struct PersonalizedConfiguration: Codable {
     let restorePreviousInputSourceEnabled: Bool?
     /// Missing in files from before ClickMic had its own voice typing; the current choices stay then.
     let voiceTyping: VoiceTypingPreferences?
+    /// Missing in files from before keyboards could be added; the current ones stay then.
+    let keyboards: KeyboardPreferences?
     /// 唯一的用户音量（百分比）。早期配置没有这个字段，导入时回退到 `gainDB`。
     let outputVolumePercent: Double?
 }
@@ -342,6 +344,7 @@ final class AppSettings: ObservableObject {
         static let automaticInputSourceTargetID = "automaticInputSourceTargetID"
         static let restorePreviousInputSourceEnabled = "restorePreviousInputSourceEnabled"
         static let voiceTyping = "voiceTyping"
+        static let keyboards = "keyboards"
         static let localTranscriptHistoryEnabled = "localTranscriptHistoryEnabled"
         static let localOriginalAudioRecordingEnabled = "localOriginalAudioRecordingEnabled"
         static let localTranscriptAllowedBundleIdentifiers = "localTranscript.allowedBundleIdentifiers"
@@ -823,6 +826,11 @@ final class AppSettings: ObservableObject {
     /// The choices for ClickMic's own voice typing.
     @Published var voiceTyping: VoiceTypingPreferences {
         didSet { persistPreference(try? JSONEncoder().encode(voiceTyping), forKey: Keys.voiceTyping) }
+    }
+
+    /// The keyboards whose keys can be changed.
+    @Published var keyboards: KeyboardPreferences {
+        didSet { persistPreference(try? JSONEncoder().encode(keyboards), forKey: Keys.keyboards) }
     }
 
     var effectiveVoiceInputTriggerPlan: VoiceInputTriggerPlan {
@@ -1345,6 +1353,8 @@ final class AppSettings: ObservableObject {
         ) == nil || defaults.bool(forKey: Keys.restorePreviousInputSourceEnabled)
         voiceTyping = defaults.data(forKey: Keys.voiceTyping)
             .flatMap { try? JSONDecoder().decode(VoiceTypingPreferences.self, from: $0) } ?? VoiceTypingPreferences()
+        keyboards = defaults.data(forKey: Keys.keyboards)
+            .flatMap { try? JSONDecoder().decode(KeyboardPreferences.self, from: $0) } ?? KeyboardPreferences()
         let resolvedVoiceTriggerShortcut: CustomKeyboardShortcut?
         if let data = defaults.data(forKey: Keys.voiceTriggerShortcut),
            let shortcut = try? JSONDecoder().decode(CustomKeyboardShortcut.self, from: data),
@@ -3402,6 +3412,7 @@ final class AppSettings: ObservableObject {
             automaticInputSourceTargetID: automaticInputSourceTargetID,
             restorePreviousInputSourceEnabled: restorePreviousInputSourceEnabled,
             voiceTyping: voiceTyping,
+            keyboards: keyboards,
             outputVolumePercent: outputVolumePercent
         )
         let encoder = JSONEncoder()
@@ -3630,6 +3641,7 @@ final class AppSettings: ObservableObject {
         automaticInputSourceTargetID = Self.validatedInputSourceID(c.automaticInputSourceTargetID)
         restorePreviousInputSourceEnabled = c.restorePreviousInputSourceEnabled ?? true
         if let voiceTyping = c.voiceTyping { self.voiceTyping = voiceTyping }
+        if let keyboards = c.keyboards { self.keyboards = keyboards }
         if !voiceInputTool.requiresFunctionTap {
             voiceFnTapModeEnabled = false
         }
@@ -3895,6 +3907,7 @@ final class AppSettings: ObservableObject {
         )
         restorePreviousInputSourceEnabled = importedVoiceKeyConfiguration.restorePreviousInputSourceEnabled ?? true
         if let voiceTyping = configuration.voiceTyping { self.voiceTyping = voiceTyping }
+        if let keyboards = configuration.keyboards { self.keyboards = keyboards }
         if !voiceInputTool.requiresFunctionTap {
             voiceFnTapModeEnabled = false
         }

@@ -39,8 +39,8 @@ check_rules() {
   local bad=0 found
   rule() { [[ -z "$found" ]] || { print -r -- "RULE $1"; print -r -- "$found" | sed 's/^/  /'; bad=1; }; }
 
-  found="$(files | tr '\0' '\n' | grep -iE '\.(usd[azc]?|scn|tzf|onnx|p12|p8|pem|key|cer|mobileprovision|provisionprofile|dmg|pkg|zip)$|(^|/)(\.env[^/]*|remote\.json|tinylid\.bin|[^/]*remote-photo[^/]*)$')"
-  rule "3D remotes, speech models, signing files, secrets and built downloads stay out of the repository:"
+  found="$(files | tr '\0' '\n' | grep -iE '\.(usd[azc]?|scn|tzf|onnx|p12|p8|pem|key|cer|mobileprovision|provisionprofile|dmg|pkg|zip)$|(^|/)(\.env[^/]*|remote\.json|keyboard\.json|tinylid\.bin|[^/]*remote-photo[^/]*)$')"
+  rule "3D remotes and keyboards, speech models, signing files, secrets and built downloads stay out of the repository:"
 
   # The app may name URLSessionModelTransport, the type in ModelDownload.swift.
   found="$(search 'URLSession([^M]|M[^o]|$)|URLRequest|NSURLConnection|NWConnection|NWListener|CFSocket|WKWebView|import (Network|WebKit)$|std::net|(Tcp|Udp|Unix)(Stream|Listener|Socket|Datagram)' \

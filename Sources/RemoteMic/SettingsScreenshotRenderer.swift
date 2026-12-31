@@ -437,6 +437,13 @@ enum SettingsScreenshotRenderer {
         if let scenario = ProcessInfo.processInfo.environment["REMOTE_MIC_SETTINGS_SCREENSHOT_CARD_SCENARIO"], scenario != "none" {
             model.configureUnifiedRemoteCardsForSettingsScreenshot(scenario)
         }
+        // An example keyboard, keyboard104 or candysign84, with changed keys, shown on the Buttons page.
+        // KEYBOARD_KEY chooses a key, KEYBOARD_PRESSED holds one down, and KEYBOARD_NOTICES takes
+        // disconnected, failed, permission and karabiner, separated by commas.
+        if let look = ProcessInfo.processInfo.environment["REMOTE_MIC_SETTINGS_SCREENSHOT_KEYBOARD"]
+            .flatMap(KeyboardLayoutID.init(rawValue:)) {
+            seedKeyboardForScreenshot(look, model: model)
+        }
         let localization = LocalizationStore(settings: settings, resourceBundle: RemoteMicResourceBundle.mainOrDevelopment)
         if let holdModeValue = ProcessInfo.processInfo.environment[
             "REMOTE_MIC_SETTINGS_SCREENSHOT_HOLD_MODE"
@@ -620,6 +627,31 @@ enum SettingsScreenshotRenderer {
             NoticeCenter.shared.dismiss()
         }
 
+    }
+
+    private static func seedKeyboardForScreenshot(_ look: KeyboardLayoutID, model: BridgeAppModel) {
+        let identity = KeyboardIdentity(vendorID: 1, productID: 1)
+        let name = look == .candysign84 ? "CANDYSIGN KB1" : "USB Keyboard"
+        var profile = KeyboardProfile(identity: identity, name: name, layout: look)
+        profile.setTarget(.globe, of: .key(0x4C))
+        profile.setTarget(.key(0xE0), of: .key(0x39))
+        let environment = ProcessInfo.processInfo.environment
+        let notices = environment["REMOTE_MIC_SETTINGS_SCREENSHOT_KEYBOARD_NOTICES"] ?? ""
+        // Only a changed letter needs the permission.
+        if notices.contains("permission") { profile.setTarget(.key(0x05), of: .key(0x04)) }
+        var preferences = KeyboardPreferences()
+        preferences.keyboards = [profile]
+        preferences.selectedID = profile.id
+        model.settings.keyboards = preferences
+        // The id of a key that is held down.
+        let pressed = environment["REMOTE_MIC_SETTINGS_SCREENSHOT_KEYBOARD_PRESSED"]
+            .flatMap { KeyboardKeyCatalog.keys[$0] }.map { KeyboardUsage.key($0.usage) }
+        model.keyboards.configureForSettingsScreenshot(
+            connected: notices.contains("disconnected")
+                ? [] : [ConnectedKeyboard(identity: identity, name: name, isBluetooth: false)],
+            states: notices.contains("failed") ? [identity: .failed] : [:],
+            pressed: pressed.map { [$0] } ?? []
+        )
     }
 
     /// 按需把提示气泡放进生产设置视图，供离屏截图复核视觉，不改变默认截图内容。
