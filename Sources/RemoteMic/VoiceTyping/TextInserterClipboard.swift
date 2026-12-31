@@ -93,12 +93,12 @@ final class SystemClipboard: TextInserterClipboard {
         deadline: TimeInterval
     ) -> ClipboardContents? {
         guard let items = pasteboard.pasteboardItems else { return nil }
-        guard !items.contains(where: { $0.types.contains(where: isBoundToItsOwner) }) else { return nil }
+        guard !items.contains(where: { isBoundToItsOwner($0.types) }) else { return nil }
         var contents = ClipboardContents()
         var bytes = 0
         for item in items {
             var entries: [ClipboardContents.Entry] = []
-            for type in item.types {
+            for type in item.types where type != remoteMark {
                 guard ProcessInfo.processInfo.systemUptime < deadline else { return nil }
                 guard let data = item.data(forType: type) else {
                     // Its owner has nothing to give, so no other app could paste it either. A mark
@@ -119,12 +119,19 @@ final class SystemClipboard: TextInserterClipboard {
     }
 
     /// Content that is worth nothing once ClickMic has put it back: a file that the other app
-    /// only creates when it is pasted, and the clipboard of a nearby iPhone or Mac, which macOS
-    /// would first fetch and show a progress window for.
-    private nonisolated static func isBoundToItsOwner(_ type: NSPasteboard.PasteboardType) -> Bool {
-        type.rawValue == "com.apple.is-remote-clipboard"
-            || type.rawValue.range(of: "promise", options: .caseInsensitive) != nil
+    /// only creates when it is pasted, and a picture or a file on the clipboard of a nearby iPhone or
+    /// Mac, which macOS would first fetch and show a progress window for. A link or a text from there
+    /// is small. If it does not come in time, it stays where it is.
+    private nonisolated static func isBoundToItsOwner(_ types: [NSPasteboard.PasteboardType]) -> Bool {
+        if types.contains(where: { $0.rawValue.range(of: "promise", options: .caseInsensitive) != nil }) { return true }
+        return types.contains(remoteMark) && !types.allSatisfy { $0 == remoteMark || smallTypes.contains($0.rawValue) }
     }
+
+    private nonisolated static let remoteMark = NSPasteboard.PasteboardType("com.apple.is-remote-clipboard")
+    private nonisolated static let smallTypes: Set<String> = [
+        "public.text", "public.plain-text", "public.utf8-plain-text", "public.utf16-plain-text",
+        "public.utf16-external-plain-text", "public.html", "public.rtf", "public.url", "public.url-name",
+    ]
 
     func write(_ text: String, as writing: ClipboardWriting) -> Int? {
         pasteboard.prepareForNewContents(with: writing == .copy ? [] : .currentHostOnly)

@@ -695,8 +695,26 @@ struct TextInserterTestsClipboard {
         #expect(await read(byteLimit: 2_000) != nil)
         put([[("com.apple.pasteboard.promised-file-content-type", Data("public.png".utf8))]])
         #expect(await read() == nil)
-        put([[("public.utf8-plain-text", Data("a".utf8)), ("com.apple.is-remote-clipboard", Data())]])
+        // A picture on the clipboard of an iPhone.
+        put([[("public.png", Data([1])), ("com.apple.is-remote-clipboard", Data())]])
         #expect(await read() == nil)
+        put([[("public.utf8-plain-text", Data("a".utf8)), ("public.png", Data([1])), ("com.apple.is-remote-clipboard", Data())]])
+        #expect(await read() == nil)
+    }
+
+    /// Otherwise every text would be typed for as long as it is there, and typing does not tell whether a text field
+    /// takes the text.
+    @Test func aLinkFromAnIPhoneIsKept() async throws {
+        defer { pasteboard.releaseGlobally() }
+        let link = Data("https://example.com".utf8)
+        put([[("public.url", link), ("public.utf8-plain-text", link), ("com.apple.is-remote-clipboard", Data())]])
+        let old = try #require(await read())
+        // Once ClickMic gives it back, it is a copy on this Mac.
+        #expect(old.items.map { $0.map(\.type.rawValue) } == [["public.url", "public.utf8-plain-text"]])
+        let clipboard = SystemClipboard(pasteboard: pasteboard)
+        _ = clipboard.offer("spoken", onRead: {})
+        #expect(clipboard.restore(old))
+        #expect(pasteboard.string(forType: .string) == "https://example.com")
     }
 
     @Test func dataThatIsOnlyMadeOnRequestIsKept() async throws {
