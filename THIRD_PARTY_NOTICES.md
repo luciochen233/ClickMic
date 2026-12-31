@@ -52,6 +52,15 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## cohere-asr
+
+- Project: `antirez/cohere-asr.c`
+- Source: <https://github.com/antirez/cohere-asr.c>
+- Pinned source revision: `41d2e04e75ed663a369b477e06eda7d29012f14f`
+- License: MIT, Copyright (c) 2026 Salvatore Sanfilippo
+
+The app for Macs with Apple silicon contains `Contents/Helpers/clickmic-cohere-transcribe`. That program runs the speech models Cohere Transcribe 2 and Cohere Transcribe 2 nano. It is built from `helpers/cohere-transcribe` and from parts of the source code of cohere-asr in `third_party/cohere-asr`. `third_party/cohere-asr/README.md` lists what the ClickMic contributors changed. The license text is the one above, under qwen-asr, with the same copyright line.
+
 ## Speech models
 
 ClickMic comes without speech models. When you add a language for voice typing, ClickMic downloads its files from TinyASR's repository on GitHub, or from [TinyASR's page on Hugging Face](https://huggingface.co/TelegramMessenger/TinyASR). It checks that they are the expected files.
@@ -73,6 +82,15 @@ TinyASR's README says about its models:
 TinyASR describes `tinylid.bin` as a “4-bit Whisper-tiny encoder”. [Whisper](https://github.com/openai/whisper) is by OpenAI and has the MIT license, Copyright (c) 2022 OpenAI.
 
 When you add Qwen3-ASR, ClickMic downloads `Qwen/Qwen3-ASR-0.6B` from [its page on Hugging Face](https://huggingface.co/Qwen/Qwen3-ASR-0.6B). The model is by the Qwen team of Alibaba Cloud and has the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). ClickMic does not change it.
+
+When you add Cohere Transcribe 2 or Cohere Transcribe 2 nano, ClickMic downloads these files from Hugging Face. All of them have the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0), as their pages say. ClickMic does not change them.
+
+| Files | What they are | By |
+| --- | --- | --- |
+| `cohere-transcribe-2-nano-q8_0.gguf` from [cstr/cohere-transcribe-2.0-nano-GGUF](https://huggingface.co/cstr/cohere-transcribe-2.0-nano-GGUF) | the small model, with 8 bits for each number | Cohere, made smaller by cstr |
+| `cohere-transcribe-2-q5_k.gguf` from [cstr/cohere-transcribe-2.0-GGUF](https://huggingface.co/cstr/cohere-transcribe-2.0-GGUF) | the large model, with 5 bits for each number | Cohere, made smaller by cstr |
+| `tokenizer.json` from [CohereLabs/cohere-transcribe-2.0-nano](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano) | the pieces of words that both models write | Cohere |
+| `weights.pt` from [diarize-io/cohere-transcribe-2.0-context-lora](https://huggingface.co/diarize-io/cohere-transcribe-2.0-context-lora) | an add-on that lets the large model read a list of words | Diarize |
 
 ## Silero VAD
 

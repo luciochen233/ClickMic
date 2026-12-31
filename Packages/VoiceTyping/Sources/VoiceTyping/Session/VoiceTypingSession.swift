@@ -84,6 +84,12 @@ public final class VoiceTypingSession {
         var lastWords: TimeInterval = 5
         /// A part is only recognized together with its sentence if that is faster than this.
         var sentence: TimeInterval = 1.5
+        /// An engine without a live mode of its own recognizes an unfinished sentence at most this often. It never
+        /// works more than half of the time, so a slow Mac shows new words less often.
+        var glance: TimeInterval = 0.4
+        /// If it takes longer than this, a sentence is only recognized once it is finished. Otherwise the person
+        /// would wait for it after letting go.
+        var longestGlance: TimeInterval = 1.2
         /// Sound kept to recognize it again if a live recognition fails.
         var recording: TimeInterval = 5 * 60
     }
@@ -97,6 +103,8 @@ public final class VoiceTypingSession {
     /// Speech needed to tell the language.
     private static let speechFramesForLanguage = Int(1 / SpeechDetector.frameDuration)
     private static let shortestSpeechForLanguage: TimeInterval = 0.8
+    /// With less speech, an engine only guesses.
+    private static let shortestGlance: TimeInterval = 0.5
     private static let levelInterval = Duration.milliseconds(33)
 
     private let engine: any SpeechEngine
@@ -123,6 +131,15 @@ public final class VoiceTypingSession {
     private var transcript: Transcript
     /// How long the engine takes for a second of sound, at its best.
     private var timePerSecond: Double?
+
+    // Live mode with an engine that only knows finished sound
+    private let glances: Bool
+    /// The earliest time to look at the unfinished sentence again.
+    private var nextGlance = ContinuousClock.now
+    /// How much speech of it has been recognized.
+    private var glancedSpeech: TimeInterval = 0
+    /// The words of the unfinished sentence, after the ones in `transcript`.
+    private var glanced: LiveText?
 
     // Live mode
     private var isLive: Bool
@@ -157,7 +174,9 @@ public final class VoiceTypingSession {
         languages = configuration.languages.filter(engine.features.languages.contains)
         choosesLanguage = languages.count > 1 && engine.features.detectsLanguage
         let modes = engine.features.modes
-        isLive = modes.contains(.live) && (configuration.mode == .live || !modes.contains(.recording))
+        let wantsLive = modes.contains(.live) && (configuration.mode == .live || !modes.contains(.recording))
+        glances = wantsLive && engine.features.repeatsForLive
+        isLive = wantsLive && !glances
         let range = VoiceTypingConfiguration.pauseRange
         segmenter = PauseSegmenter(pause: min(max(configuration.pause, range.lowerBound), range.upperBound))
         transcript = Transcript(hotWords: configuration.vocabulary.hotWords)
@@ -185,6 +204,8 @@ public final class VoiceTypingSession {
             let new = segmenter.append(samples) { meter.add(level: $0, floor: $1) }
             if !new.isEmpty {
                 parts += new
+                wake()
+            } else if canGlance {
                 wake()
             }
         }
@@ -278,15 +299,18 @@ public final class VoiceTypingSession {
         while state != .over {
             guard let part = parts.first else {
                 if state == .finishing { return }
-                await sleep()
+                if canGlance { await glance(first: first) } else { await sleep() }
                 continue
             }
             do {
-                update { $0.isRecognizing = true }
+                // Live words show by themselves that something happens.
+                if !glances { update { $0.isRecognizing = true } }
                 try await recognize(part, first: first)
                 guard state != .over else { return }
                 parts.removeFirst()
                 failures = 0
+                glanced = nil
+                glancedSpeech = 0
                 update {
                     $0.text = corrected(shownText)
                     $0.isRecognizing = !parts.isEmpty
@@ -305,6 +329,41 @@ public final class VoiceTypingSession {
                 while state == .running { await sleep() }
             }
         }
+    }
+
+    /// There are new words in the unfinished sentence, and the engine has had its rest.
+    private var canGlance: Bool {
+        guard glances, state == .running, parts.isEmpty, ContinuousClock.now >= nextGlance else { return false }
+        return segmenter.openSpeech >= max(glancedSpeech + PauseSegmenter.shortestSpeech, Self.shortestGlance)
+    }
+
+    /// Recognizes the unfinished sentence so far, only for the preview. A failure does not matter: the finished part
+    /// is recognized again, and that call says what is wrong.
+    private func glance(first: SpeechLanguage) async {
+        let part = segmenter.openPart, start = ContinuousClock.now
+        glancedSpeech = segmenter.openSpeech
+        nextGlance = start + .seconds(limits.glance)
+        let findsLanguage = engine.features.recognizesEveryLanguage, expected = snapshot.language ?? first
+        func isQuick(_ audio: SpeechAudio) -> Bool { (timePerSecond ?? 0) * audio.duration <= limits.longestGlance }
+        let passage = transcript.passage(with: part, language: expected).flatMap { isQuick($0) ? $0 : nil }
+        let audio = passage ?? part.audio
+        guard isQuick(audio) else { return }
+        do {
+            let text = try await transcribe(audio, language: findsLanguage ? first : expected)
+            // A part that was finished in the meantime is on its way, with more words than these.
+            guard state == .running else { return }
+            var next = transcript
+            if passage == nil {
+                next.add(text, of: part, language: findsLanguage ? text.language : expected)
+            } else if !next.extend(with: text, audio: audio, part: part) {
+                return
+            }
+            glanced = next.text
+            update { $0.text = corrected(shownText) }
+        } catch {
+            nextGlance = .now + .seconds(limits.call)
+        }
+        nextGlance = max(nextGlance, .now + start.duration(to: .now))
     }
 
     /// An engine that hangs would not answer the next call either. The next one loads it again.
@@ -518,7 +577,7 @@ public final class VoiceTypingSession {
 
     /// What is known so far. The text of a failed live recognition stays until there is more of the new one.
     private var shownText: LiveText {
-        let text = transcript.text
+        let text = glanced ?? transcript.text
         let isLonger = text.settled.count + text.open.count >= liveText.settled.count + liveText.open.count
         return isLonger ? text : liveText
     }

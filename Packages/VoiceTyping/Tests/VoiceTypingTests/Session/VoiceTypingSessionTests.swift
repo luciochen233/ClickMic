@@ -125,6 +125,70 @@ import Testing
             == ["de", "en", "en", "en"])
     }
 
+    // MARK: - Live mode with an engine that only knows finished sound
+
+    private func repeatingEngine() -> FakeEngine {
+        FakeEngine(detectsLanguage: false, recognizesEveryLanguage: true, repeatsForLive: true)
+    }
+
+    @Test func anEngineWithoutALiveModeShowsWordsBeforeThePause() async {
+        let engine = repeatingEngine()
+        let (session, preview) = session(engine, .live, limits: .init(sentence: 60, glance: 0))
+        session.start()
+        await speak(TestSound().say(1, 2, 3), to: session)
+        await until { session.snapshot.text.open.hasPrefix("One two") }
+        #expect(session.snapshot.text.settled.isEmpty)
+        #expect(session.snapshot.phase == .listening)
+        await speak(TestSound().say(4).silence(0.6).say(5, 6), to: session)
+        await until { session.snapshot.text.open.hasPrefix("One two three four five") }
+        let result = await session.finish()
+        #expect(result == VoiceTypingResult(text: "One two three four five six.", language: .english))
+        // The words themselves show that something happens.
+        #expect(!preview.seen.contains { $0.isRecognizing })
+        #expect(!engine.calls.contains(.startLive("en")))
+        #expect(!engine.hadTwoCallsAtOnce)
+        #expect(engine.transcribed.contains([1, 2, 3, 4]))
+        #expect(engine.transcribed.last == [1, 2, 3, 4, 5, 6])
+    }
+
+    @Test func recordingModeWaitsForThePauseWithEveryEngine() async {
+        let engine = repeatingEngine()
+        let (session, _) = session(engine, .recording, limits: .init(sentence: 60, glance: 0))
+        session.start()
+        await speak(TestSound().say(1, 2, 3, 4), to: session)
+        try? await Task.sleep(for: .milliseconds(30))
+        #expect(engine.transcribed.isEmpty)
+        #expect(await session.finish().text == "One two three four.")
+        #expect(engine.transcribed == [[1, 2, 3, 4]])
+    }
+
+    @Test func aFailedLookAtAnUnfinishedSentenceDoesNotMatter() async {
+        let engine = repeatingEngine()
+        engine.transcribe = { $0 == 0 ? .fails(.failed("broken")) : .works }
+        let (session, _) = session(engine, .live, limits: .init(sentence: 60, glance: 0))
+        session.start()
+        await speak(TestSound().say(1, 2, 3), to: session)
+        await until { engine.transcribed.count == 1 }
+        await speak(TestSound().say(4), to: session)
+        #expect(await session.finish() == VoiceTypingResult(text: "One two three four.", language: .english))
+        // No second look after the failure.
+        #expect(engine.transcribed.count == 2)
+    }
+
+    @Test func aSlowEngineOnlyGetsFinishedSentences() async {
+        let engine = repeatingEngine()
+        engine.transcribe = { _ in .takes(.milliseconds(40)) }
+        let (session, _) = session(engine, .live, limits: .init(sentence: 60, glance: 0, longestGlance: 0.02))
+        session.start()
+        await speak(TestSound().say(1, 2, 3), to: session)
+        await until { !session.snapshot.text.open.isEmpty }
+        let looks = engine.transcribed.count
+        await speak(TestSound().say(4, 5, 6), to: session)
+        try? await Task.sleep(for: .milliseconds(100))
+        #expect(engine.transcribed.count == looks)
+        #expect(await session.finish().text == "One two three four five six.")
+    }
+
     @Test func anEngineThatKnowsEveryLanguageIsAlwaysAskedForTheSame() async {
         let engine = FakeEngine(modes: [.recording], detectsLanguage: false, recognizesEveryLanguage: true)
         engine.spoken = { $0 < 4 ? .german : .english }

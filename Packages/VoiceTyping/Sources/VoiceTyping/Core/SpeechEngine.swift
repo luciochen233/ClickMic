@@ -14,11 +14,15 @@ public struct SpeechEngineID: RawRepresentable, Hashable, Codable, Sendable, Ide
     public static let tinyASR = Self(rawValue: "tinyasr")
     public static let appleSpeech = Self(rawValue: "apple-speech")
     public static let qwen3ASR = Self(rawValue: "qwen3-asr")
+    public static let cohereTranscribeNano = Self(rawValue: "cohere-transcribe")
+    public static let cohereTranscribe2 = Self(rawValue: "cohere-transcribe-2")
 }
 
 public struct SpeechEngineFeatures: Equatable, Sendable {
     public var languages: [SpeechLanguage]
     public var modes: Set<RecognitionMode>
+    /// For live mode, it recognizes the unfinished sentence again and again. `startLive` is then never called.
+    public var repeatsForLive: Bool
     public var usesHotWords: Bool
     /// It does not hear more hot words than this well, so it only gets the newest ones.
     public var hotWordLimit: Int?
@@ -32,10 +36,12 @@ public struct SpeechEngineFeatures: Equatable, Sendable {
 
     public init(
         languages: [SpeechLanguage], modes: Set<RecognitionMode>, usesHotWords: Bool, detectsLanguage: Bool,
-        recognizesEveryLanguage: Bool = false, removesLanguages: Bool = true, hotWordLimit: Int? = nil
+        recognizesEveryLanguage: Bool = false, removesLanguages: Bool = true, hotWordLimit: Int? = nil,
+        repeatsForLive: Bool = false
     ) {
         self.languages = languages
         self.modes = modes
+        self.repeatsForLive = repeatsForLive
         self.usesHotWords = usesHotWords
         self.hotWordLimit = hotWordLimit
         self.detectsLanguage = detectsLanguage
@@ -65,7 +71,8 @@ public protocol SpeechEngine: Sendable {
     /// The text of a finished piece of sound. An empty text means that nobody spoke.
     func transcribe(_ audio: SpeechAudio, options: RecognitionOptions) async throws -> RecognizedText
 
-    /// Starts to recognize while someone is speaking. Only called if `features.modes` has `.live`.
+    /// Starts to recognize while someone is speaking. Only called if `features.modes` has `.live`
+    /// and not `features.repeatsForLive`.
     func startLive(options: RecognitionOptions) async throws -> any LiveRecognition
 
     /// Frees memory. The next call loads everything again.

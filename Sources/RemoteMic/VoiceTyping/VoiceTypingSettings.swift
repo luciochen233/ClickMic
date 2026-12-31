@@ -31,9 +31,11 @@ struct VoiceTypingSettings: View {
             VStack(alignment: .leading, spacing: 14) {
                 if voiceTyping.libraries.count > 1 {
                     ChoiceGroup("voice_typing.engine.title") {
-                        HStack(spacing: 8) {
-                            ForEach(voiceTyping.libraries.map(\.engine.id)) { engine in
-                                engineButton(engine)
+                        Grid(horizontalSpacing: 8, verticalSpacing: 8) {
+                            ForEach(engineRows, id: \.self) { row in
+                                GridRow {
+                                    ForEach(row) { engine in engineButton(engine) }
+                                }
                             }
                         }
                         .fixedSize(horizontal: false, vertical: true)
@@ -50,6 +52,15 @@ struct VoiceTypingSettings: View {
                     if features.recognizesEveryLanguage { chineseRow }
                 }
             }
+        }
+    }
+
+    /// Up to three engines fit next to each other. More take two rows.
+    private var engineRows: [[SpeechEngineID]] {
+        let engines = voiceTyping.libraries.map(\.engine.id)
+        let columns = engines.count == 4 ? 2 : min(max(engines.count, 1), 3)
+        return stride(from: 0, to: engines.count, by: columns).map {
+            Array(engines[$0 ..< min($0 + columns, engines.count)])
         }
     }
 
@@ -169,6 +180,8 @@ private extension SpeechEngineID {
         switch self {
         case .appleSpeech: "apple.logo"
         case .qwen3ASR: "sparkles"
+        case .cohereTranscribeNano: "text.bubble"
+        case .cohereTranscribe2: "text.bubble.fill"
         default: "bolt"
         }
     }

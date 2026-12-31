@@ -2397,6 +2397,18 @@
 "voice_typing.engine.apple_speech.download" = "Los idiomas vienen de Apple. Tu voz se convierte en texto en este Mac.";
 /* Apple Speech */
 "voice_typing.engine.apple_speech.name" = "Apple Speech";
+/* Fast, 506 MB download */
+"voice_typing.engine.cohere_transcribe.detail" = "Rápido, descarga de 506 MB";
+/* The languages come from Hugging Face. Your speech becomes text on this Mac. */
+"voice_typing.engine.cohere_transcribe.download" = "Los idiomas vienen de Hugging Face. Tu voz se convierte en texto en este Mac.";
+/* Cohere Transcribe 2 nano */
+"voice_typing.engine.cohere_transcribe.name" = "Cohere Transcribe 2 nano";
+/* More accurate, 1.55 GB download */
+"voice_typing.engine.cohere_transcribe_2.detail" = "Más preciso, descarga de 1,55 GB";
+/* The languages come from Hugging Face. Your speech becomes text on this Mac. */
+"voice_typing.engine.cohere_transcribe_2.download" = "Los idiomas vienen de Hugging Face. Tu voz se convierte en texto en este Mac.";
+/* Cohere Transcribe 2 */
+"voice_typing.engine.cohere_transcribe_2.name" = "Cohere Transcribe 2";
 /* More accurate, large download */
 "voice_typing.engine.qwen3_asr.detail" = "Más preciso, descarga grande";
 /* The languages come from Hugging Face. Your speech becomes text on this Mac. */

@@ -64,6 +64,12 @@ struct PauseSegmenter {
         return parts
     }
 
+    /// How much speech is in the sound that is not in a part yet, in seconds.
+    var openSpeech: TimeInterval { speech(in: frames[...]) }
+
+    /// The sound that is not in a part yet, as if it were cut here. It stays for the next part.
+    var openPart: Part { part(of: frames.count, endsAtPause: false) }
+
     /// The last part, also if it is short. Nil if there is only silence.
     mutating func finish() -> Part? {
         let isSilent = frames.count { $0.kind != .silence } < 3

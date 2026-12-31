@@ -69,7 +69,13 @@ final class ScreenshotSpeechEngine: SpeechEngine, SpeechLanguageInstaller, @unch
 
     func state(of language: SpeechLanguage) async -> LanguageInstallState {
         guard features.languages.contains(language) else { return .unsupported }
-        let bytes = features.recognizesEveryLanguage ? Qwen3ASRCatalog.pack.downloadBytes
+        // An engine that knows every language has one download for all of them.
+        let oneDownload = switch id {
+        case .cohereTranscribeNano: CohereTranscribeCatalog.nano
+        case .cohereTranscribe2: CohereTranscribeCatalog.large
+        default: Qwen3ASRCatalog.pack
+        }
+        let bytes = features.recognizesEveryLanguage ? oneDownload.downloadBytes
             : TinyASRCatalog.pack(for: language).map { $0.downloadBytes + TinyASRCatalog.common.downloadBytes }
         return lock.withLock { installed.contains(language) } ? .installed(bytes: bytes) : .notInstalled(downloadBytes: bytes)
     }

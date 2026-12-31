@@ -123,7 +123,7 @@ private struct Helper {
             if language?.hasPrefix("zh-") == true { language = "zh" }
             answer(id, ["language": language ?? NSNull(), "probability": 0.9])
         case "transcribe":
-            guard loaded[model]?["asr"] != nil else { return fail(id, "unknown_model") }
+            guard loaded[model]?["asr"] ?? loaded[model]?["weights"] != nil else { return fail(id, "unknown_model") }
             transcribe(id, request["language"] as? String, hotWords, samples)
         default:
             handleLive(op, id, request["session"] as? Int ?? 0, model, hotWords, samples)
@@ -149,7 +149,7 @@ private struct Helper {
     ) {
         switch op {
         case "live.start":
-            guard loaded[model]?["asr"] != nil else { return fail(id, "unknown_model") }
+            guard loaded[model]?["asr"] ?? loaded[model]?["weights"] != nil else { return fail(id, "unknown_model") }
             if hotWords.contains("fail") { return fail(id, "failed") }
             sessions[session] = LiveSession(hotWords: hotWords)
             answer(id)

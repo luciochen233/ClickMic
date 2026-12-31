@@ -2397,6 +2397,18 @@
 "voice_typing.engine.apple_speech.download" = "The languages come from Apple. Your speech becomes text on this Mac.";
 /* Voice Typing page, choice under voice_typing.engine.title. The name of an engine. It stays the same in every language. */
 "voice_typing.engine.apple_speech.name" = "Apple Speech";
+/* Voice Typing page, choice under voice_typing.engine.title, short description of the engine Cohere Transcribe 2 nano, the smaller one of two. The number is the size of its download. */
+"voice_typing.engine.cohere_transcribe.detail" = "Fast, 506 MB download";
+/* Voice Typing page and Setup guide, hint below the list of languages, for the engine Cohere Transcribe 2 nano. The first sentence says where the downloads come from, the second one where speech is turned into text. Hugging Face is a website. */
+"voice_typing.engine.cohere_transcribe.download" = "The languages come from Hugging Face. Your speech becomes text on this Mac.";
+/* Voice Typing page, choice under voice_typing.engine.title. The name of an engine. It stays the same in every language. */
+"voice_typing.engine.cohere_transcribe.name" = "Cohere Transcribe 2 nano";
+/* Voice Typing page, choice under voice_typing.engine.title, short description of the engine Cohere Transcribe 2. It makes fewer mistakes than Cohere Transcribe 2 nano. The number is the size of its download. */
+"voice_typing.engine.cohere_transcribe_2.detail" = "More accurate, 1.55 GB download";
+/* Voice Typing page and Setup guide, hint below the list of languages, for the engine Cohere Transcribe 2. The first sentence says where the downloads come from, the second one where speech is turned into text. Hugging Face is a website. */
+"voice_typing.engine.cohere_transcribe_2.download" = "The languages come from Hugging Face. Your speech becomes text on this Mac.";
+/* Voice Typing page, choice under voice_typing.engine.title. The name of an engine. It stays the same in every language. */
+"voice_typing.engine.cohere_transcribe_2.name" = "Cohere Transcribe 2";
 /* Voice Typing page, choice under voice_typing.engine.title, short description of the engine Qwen3-ASR. It understands more, but its download is much bigger than that of TinyASR. */
 "voice_typing.engine.qwen3_asr.detail" = "More accurate, large download";
 /* Voice Typing page and Setup guide, hint below the list of languages, for the engine Qwen3-ASR. The first sentence says where the downloads come from, the second one where speech is turned into text. Hugging Face is a website. */
@@ -2409,7 +2421,7 @@
 "voice_typing.engine.tinyasr.download" = "The languages come from GitHub or Hugging Face. Your speech becomes text on this Mac.";
 /* Voice Typing page, choice under voice_typing.engine.title. The name of an engine. It stays the same in every language. */
 "voice_typing.engine.tinyasr.name" = "TinyASR";
-/* Voice Typing page, title of a row with 2 or 3 engines: TinyASR, Apple Speech, Qwen3-ASR. Shows only if there is more than one. */
+/* Voice Typing page, title of a group with 2 to 4 engines: TinyASR, Apple Speech, Qwen3-ASR, Cohere Transcribe 2 nano. Shows only if there is more than one. */
 "voice_typing.engine.title" = "Turn speech into text with";
 /* Voice Typing page and Setup guide, list of languages, button. Downloads the language, so that ClickMic can turn it into text. The size of the download is next to it. [max 12] */
 "voice_typing.language.add" = "Add";

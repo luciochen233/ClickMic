@@ -17,7 +17,7 @@ VARIANT="${RELEASE_VARIANT:-apple-silicon}"
 BUILD="$ROOT/.build/app-$VARIANT"
 
 case "$VARIANT" in
-  apple-silicon) TRIPLE=arm64-apple-macosx14.0 MINIMUM=14.0 ICON=AppIcon.icns HELPERS=(tinyasr qwen3-asr) ;;
+  apple-silicon) TRIPLE=arm64-apple-macosx14.0 MINIMUM=14.0 ICON=AppIcon.icns HELPERS=(tinyasr qwen3-asr cohere-transcribe) ;;
   intel) TRIPLE=x86_64-apple-macosx13.0 MINIMUM=13.0 ICON=AppIcon-intel.icns HELPERS=(tinyasr) ;;
   *) print -u2 "RELEASE_VARIANT must be apple-silicon or intel"; exit 1 ;;
 esac
@@ -31,6 +31,7 @@ xcode="$(xcodebuild -version | awk 'NR == 1 { print int($2) }' || true)"
 # First, because it takes only seconds and says so if Rust is missing.
 "$ROOT/scripts/build-speech-helper.sh" "$BUILD/helper"
 (( ! ${HELPERS[(Ie)qwen3-asr]} )) || "$ROOT/scripts/build-qwen-helper.sh" "$BUILD/helper"
+(( ! ${HELPERS[(Ie)cohere-transcribe]} )) || "$ROOT/scripts/build-cohere-helper.sh" "$BUILD/helper"
 
 # The prefix map keeps this Mac's folder names out of the binary.
 build_flags=(--package-path "$ROOT" --scratch-path "$BUILD" --disable-keychain -c release --triple "$TRIPLE"

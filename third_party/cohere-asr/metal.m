@@ -1,0 +1,259 @@
+#import <Foundation/Foundation.h>
+#import <Metal/Metal.h>
+#include "cohere_asr.h"
+#include "backend.h"
+#include <stdio.h>
+#include <string.h>
+
+/* Embed source so the executable also works outside the build directory.
+ * Compilation uses Metal.framework, no separately installed shader tools. */
+static const unsigned char shaders[] = {
+#include "build/shaders.h"
+};
+typedef struct {
+    int n, p, q, r, op;
+} Params;
+enum pipeline { POINT, HEADS, RMS, ATTEND, SELECT, ROW, GEMV, PACK, GEMM, GROUP, Q5_ROW, Q5_GEMV, Q5_UNPACK,
+    Q8_ROW, Q8_GEMV, Q8_UNPACK, COUNT };
+@interface MetalState : NSObject {
+  @public
+    id<MTLDevice> gpu;
+    id<MTLCommandQueue> queue;
+    id<MTLCommandBuffer> command;
+    id<MTLComputeCommandEncoder> encoder;
+    id<MTLComputePipelineState> pipelines[COUNT];
+    NSMutableArray<id<MTLBuffer>> *owned;
+    id<MTLBuffer> scratch, unpacked, token;
+    NSMapTable<id<MTLBuffer>, NSNumber *> *packed;
+    BOOL failed;
+}
+@end
+@implementation MetalState
+@end
+
+static MetalState *state(device *d) {
+    return (__bridge MetalState *)(void *)d;
+}
+static id<MTLBuffer> buffer(buf b) {
+    return (__bridge id<MTLBuffer>)b;
+}
+device *dev_open(void) {
+    @autoreleasepool {
+        MetalState *s = [MetalState new];
+        s->gpu = MTLCreateSystemDefaultDevice();
+        s->queue = [s->gpu newCommandQueue];
+        s->owned = [NSMutableArray array];
+        if (!s->queue) {
+            fprintf(stderr, "No Metal device\n");
+            return NULL;
+        }
+        NSError *err = nil;
+        NSString *code = [[NSString alloc] initWithBytes:shaders
+                                                  length:sizeof(shaders)
+                                                encoding:NSUTF8StringEncoding];
+        MTLCompileOptions *options = [MTLCompileOptions new];
+        id<MTLLibrary> lib = [s->gpu newLibraryWithSource:code options:options error:&err];
+        if (!lib) {
+            fprintf(stderr, "%s\n", err.localizedDescription.UTF8String);
+            return NULL;
+        }
+        NSArray *names = @[
+            @"pointwise", @"head_norm", @"rms_norm", @"attend", @"select_token", @"token_row",
+            @"matrix_vector", @"pack_rows", @"matmul", @"group_norm", @"q5_token_row",
+            @"q5_matrix_vector", @"q5_unpack", @"q8_token_row", @"q8_matrix_vector", @"q8_unpack"
+        ];
+        for (int i = 0; i < COUNT; i++) {
+            id<MTLFunction> fn = [lib newFunctionWithName:names[i]];
+            if (!fn) return NULL;
+            s->pipelines[i] = [s->gpu newComputePipelineStateWithFunction:fn error:&err];
+            if (!s->pipelines[i] || s->pipelines[i].threadExecutionWidth != 32 ||
+                s->pipelines[i].maxTotalThreadsPerThreadgroup < 256) {
+                fprintf(stderr, "Metal pipeline %s unavailable: %s\n", [names[i] UTF8String],
+                        err ? err.localizedDescription.UTF8String : "unsupported threadgroup");
+                return NULL;
+            }
+        }
+        s->scratch = [s->gpu newBufferWithLength:16 * 1024 * 1024
+                                         options:MTLResourceStorageModePrivate];
+        s->token = [s->gpu newBufferWithLength:4 options:MTLResourceStorageModeShared];
+        if (!s->scratch || !s->token) return NULL;
+        return (device *)(__bridge_retained void *)s;
+    }
+}
+int dev_sync(device *d) {
+    @autoreleasepool {
+        MetalState *s = state(d);
+        if (s->command) {
+            [s->encoder endEncoding];
+            [s->command commit];
+            [s->command waitUntilCompleted];
+            if (s->command.status != MTLCommandBufferStatusCompleted) {
+                fprintf(stderr, "Metal: %s\n", s->command.error.localizedDescription.UTF8String);
+                s->failed = YES;
+            }
+            s->encoder = nil;
+            s->command = nil;
+        }
+        return !s->failed;
+    }
+}
+void dev_weights_done(device *d) {
+    (void)d;
+}
+void dev_close(device *d) {
+    if (d) {
+        dev_sync(d);
+        CFBridgingRelease((void *)d);
+    }
+}
+static buf allocate(device *d, size_t bytes) {
+    MetalState *s = state(d);
+    id<MTLBuffer> b = [s->gpu newBufferWithLength:bytes options:MTLResourceStorageModeShared];
+    if (!b) {
+        s->failed = YES;
+        return NULL;
+    }
+    [s->owned addObject:b];
+    return (__bridge void *)b;
+}
+buf dev_alloc(device *d, size_t count, const float *init) {
+    buf b = allocate(d, count * 4);
+    if (b && init) memcpy(buffer(b).contents, init, count * 4);
+    return b;
+}
+buf dev_packed(device *d, size_t bytes, const void *src, enum packing packing) {
+    MetalState *s = state(d);
+    if (!s->unpacked) {
+        /* Room for the largest matrix that is used for several rows at once. */
+        s->unpacked = [s->gpu newBufferWithLength:4096 * 1280 * 2 options:MTLResourceStorageModePrivate];
+        s->packed = [NSMapTable strongToStrongObjectsMapTable];
+    }
+    buf b = s->unpacked ? allocate(d, bytes) : NULL;
+    if (!b) return NULL;
+    memcpy(buffer(b).contents, src, bytes);
+    [s->packed setObject:@(packing) forKey:buffer(b)];
+    return b;
+}
+/* The kernel for a matrix, depending on how its numbers are stored. */
+static enum pipeline kernel(device *d, buf w, enum pipeline plain, enum pipeline q5, enum pipeline q8) {
+    int packing = [state(d)->packed objectForKey:buffer(w)].intValue;
+    return packing == Q5_K ? q5 : packing == Q8_0 ? q8 : plain;
+}
+buf dev_weight(device *d, size_t count, const uint16_t *src, int per_token) {
+    (void)per_token;
+    buf b = allocate(d, count * 2);
+    if (!b) return NULL;
+    _Float16 *dst = buffer(b).contents;
+    /* The checkpoint is mapped. Convert separate pages in parallel
+     * and wait for all readers before the loader releases the mapping. */
+    const size_t chunk = 131072;
+    size_t jobs = (count + chunk - 1) / chunk;
+    dispatch_apply(jobs, DISPATCH_APPLY_AUTO, ^(size_t job) {
+      size_t end = (job + 1) * chunk;
+      if (end > count) end = count;
+      for (size_t i = job * chunk; i < end; i++) {
+          uint32_t bits = (uint32_t)src[i] << 16;
+          float f;
+          memcpy(&f, &bits, 4);
+          dst[i] = (_Float16)f;
+      }
+    });
+    return b;
+}
+buf dev_halves(device *d, size_t count, const float *src) {
+    buf b = allocate(d, count * 2);
+    if (!b) return NULL;
+    _Float16 *dst = buffer(b).contents;
+    for (size_t i = 0; i < count; i++) dst[i] = (_Float16)src[i];
+    return b;
+}
+const float *dev_read(device *d, buf src) {
+    return dev_sync(d) ? buffer(src).contents : NULL;
+}
+void dev_write(device *d, buf y, const float *x, size_t count) {
+    if (dev_sync(d)) memcpy(buffer(y).contents, x, count * 4);
+}
+
+static void dispatch(device *d, enum pipeline op, buf y, buf a, buf b, buf c, Params params, int nx,
+                     int ny) {
+    MetalState *s = state(d);
+    if (s->failed) return;
+    if (!s->command) {
+        @autoreleasepool {
+            s->command = [s->queue commandBuffer];
+            s->encoder = [s->command computeCommandEncoder];
+        }
+        if (!s->encoder) {
+            s->failed = YES;
+            return;
+        }
+    }
+    id<MTLComputeCommandEncoder> enc = s->encoder;
+    [enc setComputePipelineState:s->pipelines[op]];
+    [enc setBuffer:buffer(y) offset:0 atIndex:0];
+    [enc setBuffer:buffer(a) offset:0 atIndex:1];
+    [enc setBuffer:buffer(b ? b : a) offset:0 atIndex:2];
+    [enc setBuffer:buffer(c ? c : a) offset:0 atIndex:3];
+    [enc setBytes:&params length:sizeof params atIndex:4];
+    [enc dispatchThreadgroups:MTLSizeMake(nx, ny, 1)
+        threadsPerThreadgroup:MTLSizeMake(op == GEMM ? 128 : 256, 1, 1)];
+}
+static int groups(int n) {
+    return (n + 255) / 256;
+}
+void launch(device *d, enum operation op, buf y, buf a, buf b, buf c, int n, int p, int q, int r) {
+    Params s = {n, p, q, r, op};
+    enum pipeline pipeline = POINT;
+    int count = groups(n);
+    if (op == GROUP_NORM) {
+        pipeline = GROUP;
+        count = 1;
+    }
+    if (op == NORM) {
+        pipeline = RMS;
+        count = n;
+    }
+    if (op == HEAD_NORM) {
+        pipeline = HEADS;
+        count = (n + 7) / 8;
+    }
+    if (op == ATTENTION) {
+        pipeline = ATTEND;
+        count = n * 8;
+    }
+    dispatch(d, pipeline, y, a, b, c, s, count, 1);
+}
+void linear(device *d, buf y, buf x, buf w, int m, int n, int k) {
+    MetalState *s = state(d);
+    if (m == 1) {
+        dispatch(d, kernel(d, w, GEMV, Q5_GEMV, Q8_GEMV), y, x, w, NULL, (Params){n, k, 0, 0, 0}, (n + 7) / 8, 1);
+    } else {
+        enum pipeline unpack = kernel(d, w, GEMM, Q5_UNPACK, Q8_UNPACK);
+        if (unpack != GEMM) {
+            /* Unpacking takes far less time than multiplying with all the rows. */
+            if ((size_t)n * k * 2 > s->unpacked.length) {
+                s->failed = YES;
+                return;
+            }
+            buf whole = (__bridge void *)s->unpacked;
+            dispatch(d, unpack, whole, w, NULL, NULL, (Params){n * k, 0, 0, 0, 0}, groups(n * k), 1);
+            w = whole;
+        }
+        buf tmp = (__bridge void *)s->scratch;
+        int pad = ((m + 31) / 32) * 32 * k;
+        if (pad * 2 > (int)s->scratch.length || n % 32 || k % 8) {
+            s->failed = YES;
+            return;
+        }
+        dispatch(d, PACK, tmp, x, NULL, NULL, (Params){m * k, pad, 0, 0, 0}, groups(pad), 1);
+        dispatch(d, GEMM, y, tmp, w, NULL, (Params){m, n, k, 0, 0}, n / 32, (m + 31) / 32);
+    }
+}
+void embedding(device *d, buf y, int row, buf w, int token) {
+    dispatch(d, kernel(d, w, ROW, Q5_ROW, Q8_ROW), y, w, NULL, NULL, (Params){token, row, 0, 0, 0}, 4, 1);
+}
+int top_token(device *d, buf logits) {
+    MetalState *s = state(d);
+    dispatch(d, SELECT, (__bridge void *)s->token, logits, NULL, NULL, (Params){0}, 1, 1);
+    return dev_sync(d) ? *(int *)s->token.contents : -1;
+}

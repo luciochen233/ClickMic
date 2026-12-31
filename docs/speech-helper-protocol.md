@@ -73,3 +73,16 @@ Unknown fields are ignored. Sound for a session that does not exist is ignored.
 The files need exactly these names and have to be in one folder. Otherwise `load` answers `bad_request`. There is no `detect` and no `live.*`; both answer `unknown_op`.
 
 The model hears by itself which language is spoken, also when it changes in the middle of a sentence. `language` in `transcribe` does not change that. It only decides how Chinese is written: with `zh-Hant`, the text gets Traditional characters, unless it has Japanese kana in it.
+
+## Models of the Cohere Transcribe helper
+
+| Model | `files` |
+| --- | --- |
+| Cohere Transcribe 2 nano | `tokenizer` (`tokenizer.json`), `weights` (`.gguf`) |
+| Cohere Transcribe 2 | the same, and `words` (`weights.pt`) for the add-on that reads a list of words. It can be left out |
+
+`weights` is a GGUF file with matrices as Q8_0 or Q5_K, or `model.safetensors` as Cohere publishes it. There is no `detect` and no `live.*`; both answer `unknown_op`. For live text, ClickMic sends the unfinished sentence again and again. `threads` has no effect: the graphics processor does the work.
+
+- The model hears by itself which language is spoken. `language` in `transcribe` only decides how Chinese is written, as with Qwen3-ASR.
+- The text has no fillers such as "um", and no words that were said twice by mistake.
+- The model itself takes no `hotWords`. The helper compares them with what the model is about to write, and prefers one of them if the model finds it nearly as likely. This works in every language. With the add-on, an English text is written a second time, and the model reads the first 50 hot words before. A sentence can then come out differently in other places too.

@@ -2397,6 +2397,18 @@
 "voice_typing.engine.apple_speech.download" = "언어는 Apple에서 다운로드됩니다. 음성은 이 Mac에서 텍스트로 바뀝니다.";
 /* Apple Speech */
 "voice_typing.engine.apple_speech.name" = "Apple Speech";
+/* Fast, 506 MB download */
+"voice_typing.engine.cohere_transcribe.detail" = "빠름, 506 MB 다운로드";
+/* The languages come from Hugging Face. Your speech becomes text on this Mac. */
+"voice_typing.engine.cohere_transcribe.download" = "언어는 Hugging Face에서 다운로드됩니다. 음성은 이 Mac에서 텍스트로 바뀝니다.";
+/* Cohere Transcribe 2 nano */
+"voice_typing.engine.cohere_transcribe.name" = "Cohere Transcribe 2 nano";
+/* More accurate, 1.55 GB download */
+"voice_typing.engine.cohere_transcribe_2.detail" = "더 정확함, 1.55 GB 다운로드";
+/* The languages come from Hugging Face. Your speech becomes text on this Mac. */
+"voice_typing.engine.cohere_transcribe_2.download" = "언어는 Hugging Face에서 다운로드됩니다. 음성은 이 Mac에서 텍스트로 바뀝니다.";
+/* Cohere Transcribe 2 */
+"voice_typing.engine.cohere_transcribe_2.name" = "Cohere Transcribe 2";
 /* More accurate, large download */
 "voice_typing.engine.qwen3_asr.detail" = "더 정확함, 큰 다운로드";
 /* The languages come from Hugging Face. Your speech becomes text on this Mac. */

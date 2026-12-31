@@ -21,7 +21,8 @@ done
 for job in "${jobs[@]}"; do wait "$job"; done
 
 xcrun swiftc -O -swift-version 5 "${target[@]}" -file-prefix-map "$ROOT=." \
-  -import-objc-header "$ROOT/helpers/qwen3-asr/Bridge.h" "$ROOT/helpers/qwen3-asr/main.swift" "${objects[@]}" \
+  -import-objc-header "$ROOT/helpers/qwen3-asr/Bridge.h" "$ROOT/helpers/qwen3-asr/main.swift" "$ROOT/helpers/shared/Protocol.swift" \
+  "${objects[@]}" \
   -framework Accelerate -o "$build/clickmic-qwen3-asr"
 strip -x "$build/clickmic-qwen3-asr"
 cp "$build/clickmic-qwen3-asr" "$output/clickmic-qwen3-asr"
