@@ -918,16 +918,21 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
         builtInVoiceTypingWasUsed = true
         let voiceTyping = makeBuiltInVoiceTyping()
         voiceTyping.onText = { [weak self] utterance, text, endedAt in
-            guard let self, let application = utterance.application else { return }
-            self.archiveCapturedTranscript(CapturedTranscript(
+            self?.archiveCapturedTranscript(CapturedTranscript(
                 sessionID: utterance.sessionID,
                 startedAt: utterance.startedAt,
                 endedAt: endedAt,
-                applicationName: application.applicationName,
-                bundleIdentifier: application.bundleIdentifier,
+                applicationName: utterance.application?.applicationName ?? "",
+                bundleIdentifier: utterance.application?.bundleIdentifier ?? "",
                 source: utterance.source,
                 text: text
             ))
+        }
+        voiceTyping.onNothingToKeep = { [weak self] utterance in
+            // Also if History was turned off a moment ago.
+            guard let self else { return }
+            self.recordingAssetCoordinator.forget(sessionID: utterance.sessionID)
+            self.refreshRecordingAssets()
         }
         voiceTypingChoicesCancellable = settings.$voiceTyping
             .map { [$0.engine.rawValue] + $0.languages.map(\.rawValue) }
@@ -987,10 +992,7 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
     private lazy var recordingAssetCoordinator = RecordingAssetCoordinator(
         store: recordingAssetStore,
         isEnabled: { [weak self] in
-            guard let self else { return false }
-            return self.settings.localTranscriptHistoryEnabled &&
-                self.settings.localOriginalAudioRecordingEnabled &&
-                !self.settings.localTranscriptAllowedBundleIdentifiers.isEmpty
+            self?.settings.transcriptAccessPolicy.savesRecordings ?? false
         },
         onCommit: { [weak self] _ in
             self?.refreshRecordingAssets()
@@ -1197,6 +1199,7 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
                     refreshTranscriptRecords()
                 } else {
                     transcriptCaptureCoordinator.cancel()
+                    recordingAssetCoordinator.cancel(reason: "feature_disabled")
                 }
             }
         recordingToggleCancellable = settings.$localOriginalAudioRecordingEnabled
@@ -1369,6 +1372,8 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
     }
 
     private func cancelTranscriptAccessIfTargetChanged() {
+        // ClickMic reads nothing from the app for its own voice typing, so the person may look something up meanwhile.
+        guard !builtInVoiceSessionActive else { return }
         guard isStreaming, let targetBundleIdentifier = voiceSessionTargetBundleIdentifier else {
             return
         }

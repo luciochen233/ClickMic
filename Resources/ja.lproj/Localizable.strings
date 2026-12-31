@@ -2043,6 +2043,14 @@
 "statistics.transcripts.options.text_only" = "テキストのみ";
 /* What Is Saved */
 "statistics.transcripts.options.title" = "保存する内容";
+/* Turn it on to save the text and a recording of what you say. */
+"statistics.transcripts.own.disabled_detail" = "オンにすると、話した内容のテキストと録音が保存されます。";
+/* The next time you speak, the text and the recording will appear here. */
+"statistics.transcripts.own.empty" = "次に話すと、ここにテキストと録音が表示されます。";
+/* What you say is saved in every app, but not in password fields. */
+"statistics.transcripts.own.fact" = "どのアプリで話した内容も保存されますが、パスワード欄では保存されません。";
+/* The text and a recording of what you say are saved. Deleted entries go to the Trash. */
+"statistics.transcripts.own.privacy" = "話した内容のテキストと録音が保存されます。削除した項目はゴミ箱に入ります。";
 /* History cannot save text without this permission. */
 "statistics.transcripts.permission_detail" = "この権限がないと、履歴にテキストを保存できません。";
 /* Only what you say in apps you added is saved. Deleted entries go to the Trash. */
@@ -2505,6 +2513,10 @@
 "voice_typing.readiness.language_off.title" = "オンになっている言語がありません";
 /* Using this Mac’s microphone. Hold the voice key while you speak. */
 "voice_typing.readiness.ready.mac_microphone" = "このMacのマイクを使用しています。話す間、音声キーを押し続けてください。";
+/* Saved in clipboard */
+"voice_typing.saved_in_clipboard" = "クリップボードに保存しました";
+/* ⌘V to paste */
+"voice_typing.saved_in_clipboard.detail" = "⌘Vでペースト";
 /* Hold it while you speak with this Mac’s microphone. */
 "voice_typing.voice_key.detail" = "このMacのマイクで話す間、押し続けてください。";
 /* Add Word */

@@ -10,6 +10,13 @@ struct TranscriptAccessPolicy: Equatable {
     let isEnabled: Bool
     let isRecordingEnabled: Bool
     let allowedBundleIdentifiers: Set<String>
+    /// ClickMic writes the text itself. It then has the text and the sound without reading anything from an app, so
+    /// both are saved, and nobody has to choose apps.
+    var coversEveryApplication = false
+
+    /// Whether anything can be saved at all.
+    var savesText: Bool { isEnabled && (coversEveryApplication || !allowedBundleIdentifiers.isEmpty) }
+    var savesRecordings: Bool { savesText && (coversEveryApplication || isRecordingEnabled) }
 
     static func isExcluded(bundleIdentifier: String) -> Bool {
         let normalized = normalizedIdentifier(bundleIdentifier)
@@ -22,6 +29,7 @@ struct TranscriptAccessPolicy: Equatable {
 
     func isAllowed(bundleIdentifier: String) -> Bool {
         guard isEnabled else { return false }
+        if coversEveryApplication { return true }
         let identifier = bundleIdentifier.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !identifier.isEmpty,
               allowedBundleIdentifiers.contains(identifier)
@@ -30,7 +38,7 @@ struct TranscriptAccessPolicy: Equatable {
     }
 
     func canRecord(bundleIdentifier: String) -> Bool {
-        isRecordingEnabled && isAllowed(bundleIdentifier: bundleIdentifier)
+        savesRecordings && isAllowed(bundleIdentifier: bundleIdentifier)
     }
 
     static func sanitizedAllowedBundleIdentifiers(_ identifiers: [String]) -> [String] {

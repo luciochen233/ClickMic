@@ -14,6 +14,7 @@ struct BuiltInVoiceTypingTests {
         try await stage.wait { stage.inserted == ["Hello world."] }
         #expect(stage.history.map(\.text) == ["Hello world."])
         #expect(stage.history.first?.sessionID == utterance.sessionID)
+        #expect(stage.nothingToKeep.isEmpty)
         #expect(stage.copied.isEmpty)
         #expect(stage.problems.isEmpty)
     }
@@ -78,6 +79,8 @@ struct BuiltInVoiceTypingTests {
         try await stage.wait { stage.problems == [.secureField] }
         #expect(stage.copied.isEmpty)
         #expect(stage.history.isEmpty)
+        // Not even the sound.
+        #expect(stage.nothingToKeep.count == 1)
         // The person can still copy it, if ClickMic was wrong about the field.
         #expect(stage.typing.lastText == "Secret.")
     }
@@ -231,7 +234,19 @@ struct BuiltInVoiceTypingTests {
         try await stage.wait { stage.typing.problem == .nothingHeard }
         #expect(stage.inserted.isEmpty)
         #expect(stage.history.isEmpty)
+        #expect(stage.nothingToKeep.count == 1)
         #expect(stage.problems.isEmpty)
+    }
+
+    /// The recording is all that is left of what the person said.
+    @Test func afterAFailureTheSoundIsKept() async throws {
+        let engine = FakeEngine(texts: [])
+        engine.transcribeError = .engineStopped
+        let stage = Stage(engine: engine)
+        await stage.typing.refresh()
+        stage.speak()
+        try await stage.wait { stage.typing.problem == .engine(.engineStopped) }
+        #expect(stage.nothingToKeep.isEmpty)
     }
 
     @Test func cancelTypesNothing() async throws {
@@ -347,6 +362,7 @@ private final class Stage {
     private(set) var failedPreviews = 0
     private(set) var announcements = 0
     private(set) var history: [(sessionID: UUID, text: String)] = []
+    private(set) var nothingToKeep: [UUID] = []
 
     init(
         engine: FakeEngine, other: FakeEngine? = nil, insertion: TextInserter.Outcome = .inserted,
@@ -377,6 +393,7 @@ private final class Stage {
             idleTime: idleTime, latestInsertion: latestInsertion
         )
         typing.onText = { [weak self] utterance, text, _ in self?.history.append((utterance.sessionID, text)) }
+        typing.onNothingToKeep = { [weak self] in self?.nothingToKeep.append($0.sessionID) }
     }
 
     func utterance() -> BuiltInVoiceTyping.Utterance {

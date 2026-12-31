@@ -164,45 +164,41 @@ struct TranscriptHistorySection: View {
     @State private var lastDisplayDiagnosticSignature: String?
     @State private var allowedAppsPickerDelegate = TranscriptAllowedAppsPickerDelegate()
 
-    private var accessPolicy: TranscriptAccessPolicy {
-        settings.transcriptAccessPolicy
-    }
+    /// ClickMic has the text and the sound itself and saves both, whichever app is in front. Only for another voice
+    /// typing app does the person choose where ClickMic may read.
+    private var savesEverything: Bool { model.usesBuiltInVoiceTyping }
 
     private var allowedBundleIdentifiers: [String] {
-        settings.localTranscriptAllowedBundleIdentifiers
+        savesEverything ? [] : settings.localTranscriptAllowedBundleIdentifiers
     }
 
-    private var filteredRecords: [TranscriptRecord] {
-        guard accessPolicy.isEnabled else { return [] }
-        return model.transcriptRecords.filter {
-            accessPolicy.isAllowed(bundleIdentifier: $0.bundleIdentifier)
-        }
+    /// Everything that is saved can be seen, also from an app or a voice typing app that is no longer used.
+    private var records: [TranscriptRecord] {
+        settings.localTranscriptHistoryEnabled ? model.transcriptRecords : []
     }
 
-    private var filteredAssets: [RecordingAssetManifest] {
-        guard accessPolicy.isEnabled else { return [] }
-        return model.recordingAssets.filter { asset in
-            guard let bundleIdentifier = asset.bundleIdentifier else { return false }
-            return accessPolicy.isAllowed(bundleIdentifier: bundleIdentifier)
-        }
+    private var assets: [RecordingAssetManifest] {
+        settings.localTranscriptHistoryEnabled ? model.recordingAssets : []
     }
 
     private var recordingAssetsBySessionID: [UUID: RecordingAssetManifest] {
         Dictionary(
-            filteredAssets.map { ($0.sessionID, $0) },
+            assets.map { ($0.sessionID, $0) },
             uniquingKeysWith: { first, _ in first }
         )
     }
 
     private var presentationNow: Date { Date() }
 
+    /// The apps the person chose, and the ones with entries.
     private var applications: [TranscriptApplicationSummary] {
-        allowedBundleIdentifiers.map { bundleIdentifier in
-            let records = filteredRecords.filter {
+        let withEntries = records.map(\.bundleIdentifier) + assets.map { $0.bundleIdentifier ?? "" }
+        return Set(allowedBundleIdentifiers + withEntries).map { bundleIdentifier in
+            let records = records.filter {
                 $0.bundleIdentifier == bundleIdentifier
             }
-            let assets = filteredAssets.filter {
-                $0.bundleIdentifier == bundleIdentifier
+            let assets = assets.filter {
+                ($0.bundleIdentifier ?? "") == bundleIdentifier
             }
             let applicationKey = records.first?.applicationKey
                 ?? assets.first?.applicationKey
@@ -212,7 +208,7 @@ struct TranscriptHistorySection: View {
                 )
             return TranscriptApplicationSummary(
                 id: applicationKey,
-                name: allowedApplicationDisplayName(bundleIdentifier),
+                name: applicationDisplayName(bundleIdentifier),
                 bundleIdentifier: bundleIdentifier,
                 count: Set(records.map(\.sessionID) + assets.map(\.sessionID)).count,
                 latestEndedAt: max(
@@ -229,6 +225,10 @@ struct TranscriptHistorySection: View {
         }
     }
 
+    private var allowedApplicationSummaries: [TranscriptApplicationSummary] {
+        applications.filter { allowedBundleIdentifiers.contains($0.bundleIdentifier) }
+    }
+
     private var activeApplicationKey: String? {
         guard let selectedApplicationKey,
               applications.contains(where: { $0.id == selectedApplicationKey })
@@ -243,8 +243,8 @@ struct TranscriptHistorySection: View {
 
     private var dayGroups: [TranscriptDayGroup] {
         TranscriptHistoryPresentationPolicy.dayGroups(
-            records: filteredRecords,
-            assets: filteredAssets,
+            records: records,
+            assets: assets,
             applicationKey: activeApplicationKey,
             now: presentationNow
         )
@@ -253,12 +253,12 @@ struct TranscriptHistorySection: View {
     private var visibleTotalEntryCount: Int {
         Set(
             TranscriptHistoryPresentationPolicy.visibleRecords(
-                filteredRecords,
+                records,
                 applicationKey: nil,
                 now: presentationNow
             ).map(\.sessionID)
                 + TranscriptHistoryPresentationPolicy.visibleAssets(
-                    filteredAssets,
+                    assets,
                     applicationKey: nil,
                     now: presentationNow
                 ).map(\.sessionID)
@@ -273,21 +273,21 @@ struct TranscriptHistorySection: View {
                 }
             } else {
                 // ClickMic's own voice typing knows the text without reading it back.
-                if !accessibilityGranted, !model.usesBuiltInVoiceTyping {
+                if !accessibilityGranted, !savesEverything {
                     accessibilityNotice
                 }
-                if allowedBundleIdentifiers.isEmpty {
+                let isEmpty = records.isEmpty && assets.isEmpty
+                if !savesEverything, allowedBundleIdentifiers.isEmpty {
                     ContentCard {
                         emptyAllowedApplicationsState
                     }
-                } else if filteredRecords.isEmpty && filteredAssets.isEmpty {
+                } else if isEmpty {
                     ContentCard {
                         emptyState
                     }
-                } else {
-                    historyContent
                 }
-                savingOptionsPanel
+                if !isEmpty { historyContent }
+                if !savesEverything { savingOptionsPanel }
                 deleteAllRow
             }
         }
@@ -359,10 +359,15 @@ struct TranscriptHistorySection: View {
             placeholder(
                 symbol: "text.bubble",
                 title: localization.text("statistics.transcripts.disabled_title"),
-                detail: localization.text("statistics.transcripts.disabled_detail")
+                detail: localization.text(savesEverything
+                    ? "statistics.transcripts.own.disabled_detail" : "statistics.transcripts.disabled_detail")
             )
             VStack(alignment: .leading, spacing: 10) {
-                privacyFact("checklist", "statistics.transcripts.fact.apps")
+                if savesEverything {
+                    privacyFact("waveform", "statistics.transcripts.own.fact")
+                } else {
+                    privacyFact("checklist", "statistics.transcripts.fact.apps")
+                }
                 privacyFact("lock", "statistics.transcripts.fact.local")
                 privacyFact("trash", "statistics.transcripts.fact.trash")
             }
@@ -417,7 +422,8 @@ struct TranscriptHistorySection: View {
         placeholder(
             symbol: "text.bubble",
             title: localization.text("statistics.transcripts.empty_title"),
-            detail: localization.text("statistics.transcripts.empty")
+            detail: localization.text(savesEverything
+                ? "statistics.transcripts.own.empty" : "statistics.transcripts.empty")
         )
         .padding(.vertical, 28)
         .padding(.horizontal, 22)
@@ -467,12 +473,7 @@ struct TranscriptHistorySection: View {
 
     private var addApplicationButton: some View {
         Button {
-            // The warning is about apps whose text ClickMic cannot read back. It does not have to with its own voice typing.
-            if model.usesBuiltInVoiceTyping {
-                presentAllowedApplicationsPicker()
-            } else {
-                confirmationRequest = .addAllowedApplication
-            }
+            confirmationRequest = .addAllowedApplication
         } label: {
             Label("statistics.transcripts.allowed_apps.add", systemImage: "plus")
         }
@@ -482,6 +483,7 @@ struct TranscriptHistorySection: View {
     // MARK: - What is saved
 
     private var savingOptionsSummary: String {
+        let applications = allowedApplicationSummaries
         guard !applications.isEmpty else {
             return localization.text("statistics.transcripts.options.no_apps")
         }
@@ -528,13 +530,13 @@ struct TranscriptHistorySection: View {
                 addApplicationButton
                     .compatibilityButtonStyle(.standard)
             }
-            if !applications.isEmpty {
+            if !allowedApplicationSummaries.isEmpty {
                 LazyVGrid(
                     columns: [GridItem(.adaptive(minimum: 200), spacing: 8)],
                     alignment: .leading,
                     spacing: 8
                 ) {
-                    ForEach(applications) { application in
+                    ForEach(allowedApplicationSummaries) { application in
                         allowedApplicationTile(application)
                     }
                 }
@@ -575,7 +577,8 @@ struct TranscriptHistorySection: View {
         .background(Color.primary.opacity(0.045), in: RoundedRectangle(cornerRadius: 10))
     }
 
-    private func allowedApplicationDisplayName(_ bundleIdentifier: String) -> String {
+    private func applicationDisplayName(_ bundleIdentifier: String) -> String {
+        guard !bundleIdentifier.isEmpty else { return localization.text("statistics.transcripts.unknown_application") }
         let recordedName = model.transcriptRecords.first {
             $0.bundleIdentifier == bundleIdentifier
         }?.applicationName.nilIfBlank

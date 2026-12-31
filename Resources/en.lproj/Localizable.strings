@@ -2043,6 +2043,14 @@
 "statistics.transcripts.options.text_only" = "Text only";
 /* History page, section title. Click it to open the switch for recordings and the list of apps you added. */
 "statistics.transcripts.options.title" = "What Is Saved";
+/* History page, below the title, while History is off and ClickMic’s own voice typing is in use. Says what is saved after turning it on. */
+"statistics.transcripts.own.disabled_detail" = "Turn it on to save the text and a recording of what you say.";
+/* History page, while nothing is saved yet and ClickMic’s own voice typing is in use. Says what to do to see the first entry. */
+"statistics.transcripts.own.empty" = "The next time you speak, the text and the recording will appear here.";
+/* History page, first of the facts about privacy, while History is off and ClickMic’s own voice typing is in use. */
+"statistics.transcripts.own.fact" = "What you say is saved in every app, but not in password fields.";
+/* History page, below the page title, while History is on and ClickMic’s own voice typing is in use. */
+"statistics.transcripts.own.privacy" = "The text and a recording of what you say are saved. Deleted entries go to the Trash.";
 /* History page, error. Below the title of voice_input.permission.title, which names the missing macOS permission; a button that opens the permission’s settings is next to it. [quotes settings.section.transcripts] */
 "statistics.transcripts.permission_detail" = "History cannot save text without this permission.";
 /* History page, hint. Privacy promise below the page title while History is on; keep “only”. Same words as statistics.transcripts.fact.apps and .trash. */
@@ -2475,7 +2483,7 @@
 "voice_typing.preview.detail" = "When you are done speaking, the text goes where your cursor is.";
 /* Voice Typing page, switch. ON: a small box at the bottom of the screen shows what ClickMic understands while the person speaks. */
 "voice_typing.preview.title" = "Show the text at the bottom of the screen";
-/* Notice at the bottom of the screen after you spoke. The text could not be put into the text field, so ClickMic copied it. [max 50] */
+/* VoiceOver says it, and the setup guide shows it, after you spoke. No text field took the text, so ClickMic copied it. The notice on the screen is “Saved in clipboard”. [max 50] */
 "voice_typing.problem.copied" = "Your text is copied. Press Command-V to paste it.";
 /* Notice at the bottom of the screen when you start to speak. A part of ClickMic is missing on this Mac. [max 50] */
 "voice_typing.problem.engine_missing" = "Install ClickMic again to use voice typing.";
@@ -2505,6 +2513,10 @@
 "voice_typing.readiness.language_off.title" = "No language is on";
 /* Voice Typing page, hint in the card at the top, under “ClickMic is ready”, with ClickMic’s own voice typing, when you speak with this Mac’s microphone and not with the remote. The voice key is a key on the Mac’s keyboard. */
 "voice_typing.readiness.ready.mac_microphone" = "Using this Mac’s microphone. Hold the voice key while you speak.";
+/* Notice at the bottom of the screen after you spoke while no text field was selected, first line. The text is on the clipboard now. [max 34] */
+"voice_typing.saved_in_clipboard" = "Saved in clipboard";
+/* Same notice as “Saved in clipboard”, smaller second line. The shortcut that pastes the text. [max 34] */
+"voice_typing.saved_in_clipboard.detail" = "⌘V to paste";
 /* Voice Typing page, hint next to “Voice key”. Shows only while this Mac’s microphone is used; the remote needs no key. */
 "voice_typing.voice_key.detail" = "Hold it while you speak with this Mac’s microphone.";
 /* Voice Typing page, under “Names and Special Words”, button with a plus sign. Help tag and VoiceOver name. */

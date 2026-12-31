@@ -2952,6 +2952,27 @@
     }
   },
   {
+    "id": "clipboard",
+    "meaning": "Where macOS keeps what was copied last, until it is pasted.",
+    "kind": "macos",
+    "avoid": {
+      "en": [
+        "pasteboard"
+      ]
+    },
+    "terms": {
+      "en": "clipboard",
+      "zh-Hans": "剪贴板",
+      "zh-Hant": "剪貼板",
+      "ja": "クリップボード",
+      "ko": "클립보드",
+      "de": "Zwischenablage",
+      "es": "portapapeles",
+      "fr": "presse-papiers",
+      "pt-BR": "área de transferência"
+    }
+  },
+  {
     "id": "system_settings",
     "meaning": "The macOS app for all settings of the Mac.",
     "kind": "macos",

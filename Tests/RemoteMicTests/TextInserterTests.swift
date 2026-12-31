@@ -11,7 +11,8 @@ private final class FakeMac: TextInserterClipboard {
     // The clipboard
     private(set) var changeCount = 1
     private(set) var contents = ClipboardContents()
-    private(set) var temporaryWrites = 0
+    private(set) var offers = 0
+    private var onRead: (() -> Void)?
     var canBeKept = true
     var readingTakes: TimeInterval = 0
     var writingWorks = true
@@ -28,8 +29,9 @@ private final class FakeMac: TextInserterClipboard {
     private(set) var log: [String] = []
     private(set) var events: [CGEvent] = []
 
-    // The app in front. It needs this long until it reads the clipboard after a Command-V.
-    var appReadsClipboardAfter: TimeInterval = 0.01
+    // The app in front. It needs this long until it reads the clipboard after a Command-V. Without a text field to
+    // put the text into, it never does.
+    var appReadsClipboardAfter: TimeInterval? = 0.01
     private(set) var field = ""
 
     private(set) var now: TimeInterval = 50
@@ -85,7 +87,11 @@ private final class FakeMac: TextInserterClipboard {
         events.append(event)
         guard event.type == .keyDown else { return true }
         if event.flags.contains(.maskCommand) {
-            schedule(appReadsClipboardAfter) { self.field += self.text ?? "<no text>" }
+            guard let appReadsClipboardAfter else { return true }
+            schedule(appReadsClipboardAfter) {
+                self.field += self.text ?? "<no text>"
+                self.onRead?()
+            }
         } else {
             field += Self.characters(of: event)
         }
@@ -108,6 +114,7 @@ private final class FakeMac: TextInserterClipboard {
     /// Another app or the person copies something.
     func userCopies(_ items: [[ClipboardContents.Entry]]) {
         changeCount += 1
+        onRead = nil
         contents = ClipboardContents(items: items)
     }
 
@@ -124,12 +131,19 @@ private final class FakeMac: TextInserterClipboard {
     func write(_ text: String, as writing: ClipboardWriting) -> Int? {
         userCopies(text)
         if !writingWorks { contents = ClipboardContents() }
-        if writing == .temporary { temporaryWrites += 1 }
         return writingWorks ? changeCount : nil
+    }
+
+    func offer(_ text: String, onRead: @escaping () -> Void) -> Int? {
+        guard let count = write(text, as: .onlyOnThisMac) else { return nil }
+        offers += 1
+        self.onRead = onRead
+        return count
     }
 
     func restore(_ contents: ClipboardContents) -> Bool {
         changeCount += 1
+        onRead = nil
         self.contents = contents
         return true
     }
@@ -150,7 +164,7 @@ struct TextInserterTests {
         mac.userCopies(old)
 
         #expect(mac.insert("Hello there") == .inserted)
-        #expect(mac.temporaryWrites == 1)
+        #expect(mac.offers == 1)
         mac.wait(TextInserter.clipboardHold - 0.1)
         #expect(mac.field == "Hello there")
         #expect(mac.text == "Hello there")
@@ -160,10 +174,50 @@ struct TextInserterTests {
 
     @Test func aSlowAppStillGetsTheText() {
         mac.userCopies("old")
-        mac.appReadsClipboardAfter = 1.2
+        mac.appReadsClipboardAfter = TextInserter.readLimit - 0.05
         #expect(mac.insert("Hello") == .inserted)
         mac.wait(3)
         #expect(mac.field == "Hello")
+        #expect(mac.text == "old")
+    }
+
+    /// Most apps do not say whether a text field is selected.
+    @Test func aTextThatNoAppTakesIsNotInserted() {
+        mac.userCopies("old")
+        mac.focus = TextInsertionFocus(place: .unknown)
+        mac.appReadsClipboardAfter = nil
+        let start = mac.now
+        #expect(mac.insert("Hello") == .noTextField)
+        #expect(mac.now - start < TextInserter.readLimit + 0.1)
+        // Until the caller copies it for good, it does not leave the clipboard.
+        #expect(mac.text == "Hello")
+        #expect(mac.inserter.copy("Hello", as: .onlyOnThisMac))
+        mac.wait(3)
+        #expect(mac.text == "Hello")
+        #expect(mac.field.isEmpty)
+    }
+
+    @Test func aVerySlowAppFindsTheCopiedText() {
+        mac.userCopies("old")
+        mac.appReadsClipboardAfter = 1.2
+        #expect(mac.insert("Hello") == .noTextField)
+        #expect(mac.inserter.copy("Hello", as: .onlyOnThisMac))
+        mac.wait(3)
+        #expect(mac.field == "Hello")
+        #expect(mac.text == "Hello")
+    }
+
+    @Test func aTextThatNoAppTakesDoesNotHoldUpTheNextOne() {
+        mac.userCopies("old")
+        mac.appReadsClipboardAfter = nil
+        var outcomes: [TextInserter.Outcome] = []
+        for text in ["1", "2"] { mac.inserter.insert(text) { outcomes.append($0) } }
+        mac.wait(TextInserter.readLimit + 0.05)
+        #expect(outcomes == [.noTextField])
+        mac.appReadsClipboardAfter = 0.01
+        mac.wait(3)
+        #expect(outcomes == [.noTextField, .inserted])
+        #expect(mac.field == "2")
         #expect(mac.text == "old")
     }
 
@@ -271,7 +325,7 @@ struct TextInserterTests {
         #expect(mac.inserter.copy("Keep this"))
         mac.wait(3)
         #expect(mac.text == "Keep this")
-        #expect(mac.temporaryWrites == 1)
+        #expect(mac.offers == 1)
     }
 
     @Test func appKitUnderstandsTheEvents() throws {
@@ -591,7 +645,7 @@ struct TextInserterTestsClipboard {
         #expect(old.items.map(\.count) == [3, 1, 2])
 
         let clipboard = SystemClipboard(pasteboard: pasteboard)
-        let count = try #require(clipboard.write("spoken", as: .temporary))
+        let count = try #require(clipboard.offer("spoken", onRead: {}))
         #expect(count == pasteboard.changeCount)
         #expect(pasteboard.string(forType: .string) == "spoken")
         let types = try #require(pasteboard.types)
@@ -599,6 +653,21 @@ struct TextInserterTestsClipboard {
 
         #expect(clipboard.restore(old))
         #expect(await read() == old)
+    }
+
+    @Test func onlyTakingTheTextCounts() async throws {
+        defer { pasteboard.releaseGlobally() }
+        var reads = 0
+        let clipboard = SystemClipboard(pasteboard: pasteboard)
+        #expect(clipboard.offer("spoken", onRead: { reads += 1 }) != nil)
+        // Apps look at the kinds of content all the time, for example for their Paste menu item.
+        #expect(pasteboard.types?.contains(.string) == true)
+        #expect(pasteboard.canReadObject(forClasses: [NSString.self]))
+        try await Task.sleep(for: .milliseconds(50))
+        #expect(reads == 0)
+        #expect(pasteboard.string(forType: .string) == "spoken")
+        for _ in 0..<200 where reads == 0 { try await Task.sleep(for: .milliseconds(10)) }
+        #expect(reads == 1)
     }
 
     @Test func anOrdinaryCopyHasNoMarks() throws {
@@ -614,7 +683,7 @@ struct TextInserterTestsClipboard {
         let old = try #require(await read())
         #expect(old.items.isEmpty)
         let clipboard = SystemClipboard(pasteboard: pasteboard)
-        _ = clipboard.write("spoken", as: .temporary)
+        _ = clipboard.offer("spoken", onRead: {})
         #expect(clipboard.restore(old))
         #expect(pasteboard.pasteboardItems?.isEmpty == true)
     }

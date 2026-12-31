@@ -1823,7 +1823,7 @@ struct SettingsPageRegressionTests {
             range: offStart.upperBound..<historySource.endIndex
         ))
         let offSource = historySource[offStart.lowerBound..<offEnd.lowerBound]
-        for fact in ["fact.apps", "fact.local", "fact.trash", "disabled_detail"] {
+        for fact in ["fact.apps", "own.fact", "fact.local", "fact.trash", "disabled_detail", "own.disabled_detail"] {
             #expect(offSource.contains("statistics.transcripts.\(fact)"), "\(fact)")
         }
         #expect(offSource.contains("settings.localTranscriptHistoryEnabled = true"))
@@ -1833,10 +1833,14 @@ struct SettingsPageRegressionTests {
         ))
         #expect(audioToggle.lowerBound > offEnd.lowerBound)
         #expect(!settingsSource.contains("$settings.localOriginalAudioRecordingEnabled"))
-        #expect(settingsSource.contains("let policy = settings.transcriptAccessPolicy"))
-        #expect(settingsSource.contains("policy.isAllowed(bundleIdentifier: $0.bundleIdentifier)"))
-        #expect(historySource.contains("allowedBundleIdentifiers.map { bundleIdentifier in"))
+        // Everything that is saved can be seen, and nothing while History is off.
+        #expect(settingsSource.contains("records: isOn ? model.transcriptRecords : []"))
+        #expect(historySource.contains("settings.localTranscriptHistoryEnabled ? model.transcriptRecords : []"))
+        #expect(historySource.contains("Set(allowedBundleIdentifiers + withEntries).map { bundleIdentifier in"))
         #expect(historySource.contains("private var savingOptionsPanel"))
+        // With ClickMic's own voice typing, there are no apps to choose.
+        #expect(historySource.contains("if !savesEverything { savingOptionsPanel }"))
+        #expect(historySource.contains("if !savesEverything, allowedBundleIdentifiers.isEmpty {"))
         #expect(historySource.contains("private var applicationFilter"))
         #expect(!historySource.contains("private var allowedApplicationsSection"))
         #expect(historySource.contains("Dictionary(grouping: entries"))
