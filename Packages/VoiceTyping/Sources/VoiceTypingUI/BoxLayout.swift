@@ -7,6 +7,8 @@ package struct PreviewMetrics: Equatable, Sendable {
     package static let mostRows = 4
 
     package let textSize: CGFloat
+    /// For the line below a message.
+    package let detailSize: CGFloat
     package let scale: CGFloat
     /// The tiny remote.
     package let remote: CGSize
@@ -25,6 +27,7 @@ package struct PreviewMetrics: Equatable, Sendable {
         self.textSize = textSize
         scale = textSize / Self.standardTextSize
         func scaled(_ value: CGFloat) -> CGFloat { (value * textSize / Self.standardTextSize).rounded() }
+        detailSize = scaled(12)
         remote = CGSize(width: scaled(132), height: scaled(32))
         rowHeight = scaled(21)
         rowBoxHeight = scaled(40)
@@ -40,6 +43,7 @@ package struct PreviewMetrics: Equatable, Sendable {
     }
 
     var font: NSFont { .systemFont(ofSize: textSize, weight: .medium) }
+    var detailFont: NSFont { .systemFont(ofSize: detailSize, weight: .medium) }
 }
 
 /// One line of the text in the box.
@@ -50,6 +54,8 @@ package struct PreviewLine: Equatable, Identifiable, Sendable {
     /// How many of its characters no longer change.
     package let settled: Int
     package let width: CGFloat
+    /// The smaller line below a message.
+    package var isDetail = false
 }
 
 /// What to show and how large. Always the same for the same input: how it gets there is up to `PreviewMotion`.
@@ -77,10 +83,11 @@ package struct BoxLayout: Equatable, Sendable {
     static let sideMargin: CGFloat = 24
     package static let unknownLanguage = "en"
 
-    /// `screen` is the part of the screen without the Dock and the menu bar. `failure` is the text for a failure.
-    /// `previous` only saves time: lines that are still the same are not measured again.
+    /// `screen` is the part of the screen without the Dock and the menu bar. `failure` is the text for a failure,
+    /// and `detail` a smaller line below it. `previous` only saves time: lines that are still the same are
+    /// not measured again.
     package init(
-        snapshot: VoiceTypingSnapshot, failure: String = "", textSize: CGFloat, screen: CGRect,
+        snapshot: VoiceTypingSnapshot, failure: String = "", detail: String = "", textSize: CGFloat, screen: CGRect,
         previous: BoxLayout? = nil
     ) {
         let metrics = PreviewMetrics(textSize: textSize)
@@ -97,11 +104,20 @@ package struct BoxLayout: Equatable, Sendable {
         let language = snapshot.language?.rawValue ?? Self.unknownLanguage
         self.language = language
         let isSameKind = previous.map { ($0.language, $0.widest, $0.textSize) == (language, widest, textSize) } ?? false
-        lines = Self.lines(
-            settled: settled, open: open, language: language,
-            width: widest - metrics.textStart - metrics.textEnd, font: metrics.font,
+        let room = widest - metrics.textStart - metrics.textEnd
+        var lines = Self.lines(
+            settled: settled, open: open, language: language, width: room, font: metrics.font,
             previous: isSameKind ? previous?.lines ?? [] : []
         )
+        var hasDetail = false
+        if case .failed = snapshot.phase, !lines.isEmpty,
+           let line = Self.lines(settled: detail, open: "", language: language, width: room, font: metrics.detailFont).first {
+            hasDetail = true
+            lines.append(PreviewLine(
+                id: lines.count, text: line.text, settled: line.settled, width: line.width, isDetail: true
+            ))
+        }
+        self.lines = lines
 
         let size: CGSize
         if snapshot.phase == .idle {
@@ -113,7 +129,9 @@ package struct BoxLayout: Equatable, Sendable {
         } else {
             form = .box
             let isGrowing = snapshot.phase == .listening
-            let text = lines.count > 1 ? widest : lines[0].width.rounded(.up)
+            // A text that goes on in the next line needs all the room. A line with another one below it does not.
+            let isWide = lines.count > (hasDetail ? 2 : 1)
+            let text = isWide ? widest : (lines.map(\.width).max() ?? 0).rounded(.up)
             let width = metrics.textStart + text + metrics.textEnd + (isGrowing ? metrics.lead : 0)
             size = CGSize(
                 width: min(max(width, metrics.smallestBoxWidth), widest),

@@ -42,15 +42,21 @@ import VoiceTyping
 
     @Test func aLineOfTheAppIsAnnouncedOnceAndNotWhileSomeoneSpeaks() {
         let (preview, announced) = preview()
-        preview.show(message: "Add a language first.")
-        preview.show(message: "Add a language first.")
+        preview.show(.init("Add a language first."))
+        preview.show(.init("Add a language first."))
         #expect(announced() == ["Add a language first.", "Add a language first."])
         preview.update(VoiceTypingSnapshot(phase: .listening))
-        preview.show(message: "Not now")
+        preview.show(.init("Not now"))
         #expect(announced().count == 2)
         // The next failure of a session has its own text again.
         preview.update(VoiceTypingSnapshot(phase: .failed(.engineStopped)))
         #expect(announced().last != "Add a language first.")
+    }
+
+    @Test func voiceOverSaysAShortcutInWords() {
+        let (preview, announced) = preview()
+        preview.show(.init("Saved", detail: "⌘V to paste", spoken: "Saved. Press Command-V.", isWarning: false))
+        #expect(announced() == ["Saved. Press Command-V."])
     }
 
     @Test func withoutThePictureTheTextIsStillAnnounced() {

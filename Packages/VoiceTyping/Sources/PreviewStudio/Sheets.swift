@@ -15,6 +15,7 @@ struct Sheet {
         Sheet(name: "3-lines", scenes: lines),
         Sheet(name: "4-languages", scenes: languages),
         Sheet(name: "5-end", scenes: end, cell: CGSize(width: 740, height: 84)),
+        Sheet(name: "9-saved", scenes: saved, cell: CGSize(width: 740, height: 120)),
         Sheet(name: "6-access", scenes: access, cell: CGSize(width: 740, height: 150)),
     ]
 
@@ -69,6 +70,22 @@ struct Sheet {
             + [(2.6, "finished"), (3.08, "shrinks, +0.08 s"), (3.16, "+0.16 s"), (3.26, "+0.26 s"), (3.45, "+0.45 s")]
             .map { Scene(title: $0.1, steps: [talking, finishing, finished], moment: $0.0) }
             + [Scene(title: "failed", steps: [talking, failed], moment: 2)]
+    }()
+
+    static let saved: [Scene] = {
+        let done = LiveText(settled: "Could you send me the notes from this morning?")
+        let steps: [Scene.Step] = [
+            .show(at: 0, Scene.talking(Sample.short)),
+            .show(at: 1, VoiceTypingSnapshot(phase: .finished, text: done)),
+            .show(at: 1.7, VoiceTypingSnapshot(phase: .failed(.failed("")))),
+        ]
+        return [
+            Scene(title: "+0.1 s", steps: steps, moment: 1.8, message: Sample.saved),
+            Scene(title: "saved", steps: steps, moment: 3, message: Sample.saved),
+            Scene(title: "German", steps: steps, moment: 3, message: Sample.savedGerman),
+            Scene(title: "Simplified Chinese", steps: steps, moment: 3, message: Sample.savedChinese),
+            Scene(title: "large text", steps: steps, moment: 3, message: Sample.saved, textSize: 21),
+        ]
     }()
 
     static let access: [Scene] = [

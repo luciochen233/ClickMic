@@ -18,8 +18,12 @@ VoiceTypingSession  ───►  preview on the screen
 SpeechEngine              a speech helper, a program of its own; for Apple Speech: macOS
         │  text
         ▼
-the text field in front, and History if the person saves it for this app
+the text field in front or the clipboard, and History if the person turned it on
 ```
+
+macOS does not tell every time whether a text field is selected. So `TextInserter` offers the text on the clipboard, presses Command-V and looks whether an app takes it. If none does within 0.7 seconds, the text stays on the clipboard, and the preview says "Saved in clipboard".
+
+If History is on, `BridgeAppModel` keeps the text and the sound of every press, whichever app is in front. For a password field, and if nothing was heard, neither of them stays.
 
 `BridgeAppModel` and `BuiltInVoiceTyping` are in `Sources/RemoteMic`. The rest is in `Packages/VoiceTyping` and knows nothing about the app.
 

@@ -2,6 +2,7 @@
 # Take a picture of a page of the app with example data. Opens no window and leaves your own ClickMic and its settings alone.
 #
 #   scripts/screenshot.sh buttons                  one page, in English
+#   scripts/screenshot.sh history-own              also -empty or -off, with ClickMic's own voice typing
 #   scripts/screenshot.sh voice zh-Hans dark       another language, dark mode
 #   scripts/screenshot.sh setup de                 every page of the setup guide
 #
@@ -43,6 +44,9 @@ case "$page" in
   apps) section=applications extra=(${S}_APPLICATIONS_FIXTURE=1) ;;
   connection|statistics) section=$page ;;
   history) section=transcripts extra=(${S}_MIXED_HISTORY=1) ;;
+  history-own) section=transcripts extra=(${S}_MIXED_HISTORY=1 ${S}_VOICE_TOOL=built_in) ;;
+  history-own-empty) section=transcripts extra=(${S}_TRANSCRIPT_STATE=empty ${S}_VOICE_TOOL=built_in) ;;
+  history-own-off) section=transcripts extra=(${S}_TRANSCRIPT_STATE=off ${S}_VOICE_TOOL=built_in) ;;
   settings) section=about ;;
   setup) section="" ;;
   *) usage ;;

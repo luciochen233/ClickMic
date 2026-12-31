@@ -8,10 +8,11 @@ import Carbon
 @MainActor
 final class TextInserter {
     enum Outcome: String, Equatable {
-        /// The text was sent to the app. macOS does not say whether the app took it.
+        /// An app took the text from the clipboard, or it was typed.
         case inserted
         case noAccessibilityPermission = "no_accessibility_permission"
         case passwordField = "password_field"
+        /// There is no text field, or no app took the text. Then it is still on the clipboard for a moment.
         case noTextField = "no_text_field"
         /// The keys could not be pressed, or typing had to stop on the way.
         case failed
@@ -45,6 +46,9 @@ final class TextInserter {
     static let clipboardHold: TimeInterval = 1.5
     /// When the next text may replace this one on the clipboard. Shorter, because somebody waits.
     static let nextPasteDelay: TimeInterval = 0.8
+    /// Most apps do not say whether a text field is selected, but one that pastes reads the clipboard within a few
+    /// milliseconds. If nobody has done that by then, the text went nowhere. A slower app still finds it there.
+    static let readLimit: TimeInterval = 0.7
     /// How long to wait for the person to let go of Shift, Option and so on.
     static let modifierLimit: TimeInterval = 0.8
     private static let modifierInterval: TimeInterval = 0.02
@@ -77,6 +81,8 @@ final class TextInserter {
     private var held: Kept?
     private var pastedAt: TimeInterval = 0
     private var restoreTask: VoiceFnTapScheduledTask?
+    /// Set from Command-V until an app has read the text.
+    private var unreadTask: VoiceFnTapScheduledTask?
     private var returnToInputMethod: (() -> Void)?
 
     init(clipboard: TextInserterClipboard? = nil, environment: Environment? = nil) {
@@ -180,7 +186,8 @@ final class TextInserter {
         restoreTask?.cancel()
         restoreTask = nil
         held = nil
-        guard let changeCount = clipboard.write(text, as: .temporary) else {
+        let offered = clipboard.offer(text) { [weak self] in self?.endPaste(.inserted) }
+        guard let changeCount = offered else {
             _ = clipboard.restore(contents)
             return type(text)
         }
@@ -202,7 +209,15 @@ final class TextInserter {
         }
         // Not weak: the old clipboard comes back also if nobody needs this object any more.
         restoreTask = environment.schedule(Self.clipboardHold) { self.restoreClipboard() }
-        finish(.inserted, way: "paste")
+        unreadTask = environment.schedule(Self.readLimit) { self.endPaste(.noTextField) }
+    }
+
+    /// Only the first call counts. An app can read the text several times.
+    private func endPaste(_ outcome: Outcome) {
+        guard let task = unreadTask else { return }
+        task.cancel()
+        unreadTask = nil
+        finish(outcome, way: "paste")
     }
 
     private func restoreClipboard() {

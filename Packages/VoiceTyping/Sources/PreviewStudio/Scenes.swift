@@ -12,6 +12,8 @@ struct Scene {
     let title: String
     let steps: [Step]
     let moment: Double
+    /// A line of the app in place of the failure.
+    var message: VoiceTypingPreview.Message?
     var look = PreviewLook(material: .tint)
     var textSize = PreviewMetrics.standardTextSize
     var screen = CGRect(x: 0, y: 0, width: 760, height: 600)
@@ -32,9 +34,10 @@ struct Scene {
                 guard time <= moment else { break }
                 play(to: time)
                 let layout = BoxLayout(
-                    snapshot: snapshot, failure: Sample.failure, textSize: textSize, screen: screen
+                    snapshot: snapshot, failure: message?.title ?? Sample.failure, detail: message?.detail ?? "",
+                    textSize: textSize, screen: screen
                 )
-                motion.show(snapshot, layout: layout, at: time)
+                motion.show(snapshot, layout: layout, warns: message?.isWarning ?? true, at: time)
             case .dismiss(let time):
                 guard time <= moment else { break }
                 play(to: time)
@@ -48,6 +51,11 @@ struct Scene {
 
 enum Sample {
     static let failure = "Download English first, in Voice Typing."
+    static let saved = VoiceTypingPreview.Message("Saved in clipboard", detail: "⌘V to paste", isWarning: false)
+    static let savedGerman = VoiceTypingPreview.Message(
+        "In der Zwischenablage gesichert", detail: "⌘V zum Einsetzen", isWarning: false
+    )
+    static let savedChinese = VoiceTypingPreview.Message("已保存到剪贴板", detail: "按 ⌘V 粘贴", isWarning: false)
     static let words = "Could you send me the notes from this morning"
     static let short = LiveText(settled: "Could you send me the ", open: "notes from this")
     static let long = LiveText(

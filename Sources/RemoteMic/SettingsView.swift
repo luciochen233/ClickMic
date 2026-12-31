@@ -4980,9 +4980,11 @@ struct SettingsView: View {
         let isOn = settings.localTranscriptHistoryEnabled
         return settingsPage(
             title: localization.text("statistics.transcripts.title"),
-            subtitle: localization.text(isOn
-                ? "statistics.transcripts.privacy"
-                : "statistics.transcripts.subtitle")
+            subtitle: localization.text(!isOn
+                ? "statistics.transcripts.subtitle"
+                : model.usesBuiltInVoiceTyping
+                    ? "statistics.transcripts.own.privacy"
+                    : "statistics.transcripts.privacy")
         ) {
             if isOn {
                 Toggle(
@@ -5421,21 +5423,11 @@ struct SettingsView: View {
     private func statisticsCalendarDays(endingAt date: Date) -> [StatisticsCalendarDay] {
         var calendar = StatisticsCalendarDay.calendar
         calendar.locale = localization.locale
-        let policy = settings.transcriptAccessPolicy
-        let records = policy.isEnabled
-            ? model.transcriptRecords.filter {
-                policy.isAllowed(bundleIdentifier: $0.bundleIdentifier)
-            }
-            : []
-        let assets = policy.isEnabled
-            ? model.recordingAssets.filter { asset in
-                guard let bundleIdentifier = asset.bundleIdentifier else { return false }
-                return policy.isAllowed(bundleIdentifier: bundleIdentifier)
-            }
-            : []
+        // The same entries as in History.
+        let isOn = settings.localTranscriptHistoryEnabled
         return StatisticsCalendarDay.recentDays(
             settings: settings, endingAt: date, calendar: calendar,
-            records: records, assets: assets
+            records: isOn ? model.transcriptRecords : [], assets: isOn ? model.recordingAssets : []
         )
     }
 

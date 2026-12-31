@@ -54,6 +54,36 @@ struct TranscriptAccessPolicyTests {
         #expect(!recordingOn.canRecord(bundleIdentifier: "com.example.other"))
     }
 
+    @Test(arguments: ["com.example.notes", "com.tencent.xinWeChat", ""])
+    func ownVoiceTypingIsSavedInEveryAppWithItsSound(bundleIdentifier: String) {
+        var policy = TranscriptAccessPolicy(
+            isEnabled: true, isRecordingEnabled: false, allowedBundleIdentifiers: [], coversEveryApplication: true
+        )
+        #expect(policy.isAllowed(bundleIdentifier: bundleIdentifier))
+        #expect(policy.canRecord(bundleIdentifier: bundleIdentifier))
+        #expect(policy.savesRecordings)
+        policy = TranscriptAccessPolicy(
+            isEnabled: false, isRecordingEnabled: true, allowedBundleIdentifiers: [], coversEveryApplication: true
+        )
+        #expect(!policy.isAllowed(bundleIdentifier: bundleIdentifier))
+        #expect(!policy.canRecord(bundleIdentifier: bundleIdentifier))
+        #expect(!policy.savesRecordings)
+    }
+
+    @Test func anotherVoiceTypingAppOnlyCountsInTheChosenApps() throws {
+        let suiteName = "RemoteMicTests.TranscriptAccessPolicy.\(UUID().uuidString)"
+        let defaults = try #require(TestUserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        let settings = AppSettings(defaults: defaults)
+        settings.localTranscriptHistoryEnabled = true
+        settings.voiceInputTool = .builtIn
+        #expect(settings.transcriptAccessPolicy.canRecord(bundleIdentifier: "com.example.notes"))
+        let other = try #require(VoiceInputTool.allCases.first { $0 != .builtIn })
+        settings.voiceInputTool = other
+        #expect(!settings.transcriptAccessPolicy.isAllowed(bundleIdentifier: "com.example.notes"))
+        #expect(!settings.transcriptAccessPolicy.savesRecordings)
+    }
+
     @Test func excludedIdentifierMatchingIsCaseInsensitiveAndHandlesEmptyInput() {
         #expect(TranscriptAccessPolicy.isExcluded(bundleIdentifier: "com.tencent.xinWeChat"))
         #expect(TranscriptAccessPolicy.isExcluded(bundleIdentifier: " COM.TENCENT.QQ "))

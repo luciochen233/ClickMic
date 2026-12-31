@@ -26,6 +26,25 @@ public final class VoiceTypingPreview {
         }
     }
 
+    /// Something the app says.
+    public struct Message: Sendable {
+        /// One short line.
+        public var title: String
+        /// A smaller line below it.
+        public var detail: String
+        /// What VoiceOver says.
+        public var spoken: String
+        /// Something went wrong or is missing.
+        public var isWarning: Bool
+
+        public init(_ title: String, detail: String = "", spoken: String? = nil, isWarning: Bool = true) {
+            self.title = title
+            self.detail = detail
+            self.spoken = spoken ?? title
+            self.isWarning = isWarning
+        }
+    }
+
     private let texts: Texts
     private let screen: () -> NSScreen?
     private let metrics: PreviewMetrics
@@ -36,8 +55,8 @@ public final class VoiceTypingPreview {
     private var area = CGRect.zero
     private var layout: BoxLayout?
     private var shown = VoiceTypingSnapshot()
-    /// What `show(message:)` says in place of the text for an error.
-    private var message: String?
+    /// What `show(_:)` says in place of the text for an error.
+    private var message: Message?
 
     var motion: PreviewMotion
     /// Shows what other systems and settings would show.
@@ -68,26 +87,27 @@ public final class VoiceTypingPreview {
         if motion.stage == .hidden || (snapshot.phase == .listening && previous.phase != .listening) {
             prepareForDictation()
         }
-        var failure = ""
-        if case .failed(let error) = snapshot.phase { failure = message ?? texts.failure(error) }
+        var failure = Message("")
+        if case .failed(let error) = snapshot.phase { failure = message ?? Message(texts.failure(error)) }
         message = nil
-        if previous.phase != snapshot.phase { announceEnd(of: snapshot, failure: failure) }
+        if previous.phase != snapshot.phase { announceEnd(of: snapshot, failure: failure.spoken) }
         guard !area.isEmpty else { return }
 
         // Most updates only change the level.
         if layout == nil || previous.text != snapshot.text || previous.phase != snapshot.phase
             || previous.language != snapshot.language {
             layout = BoxLayout(
-                snapshot: snapshot, failure: failure, textSize: metrics.textSize, screen: area, previous: layout
+                snapshot: snapshot, failure: failure.title, detail: failure.detail, textSize: metrics.textSize,
+                screen: area, previous: layout
             )
         }
         guard let layout else { return }
-        motion.show(snapshot, layout: layout, at: CACurrentMediaTime())
+        motion.show(snapshot, layout: layout, warns: failure.isWarning, at: CACurrentMediaTime())
         run()
     }
 
-    /// Shows a line of the app, such as "Add a language first.", the way a failure looks. Not while someone speaks.
-    public func show(message: String) {
+    /// Shows a line of the app, such as "Add a language first.", for as long as a failure. Not while someone speaks.
+    public func show(_ message: Message) {
         guard shown.phase != .listening else { return }
         prepareForDictation()
         self.message = message

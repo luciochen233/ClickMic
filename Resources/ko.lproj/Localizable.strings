@@ -2130,6 +2130,14 @@
 "statistics.transcripts.options.text_only" = "텍스트만";
 /* What Is Saved */
 "statistics.transcripts.options.title" = "저장되는 내용";
+/* Turn it on to save the text and a recording of what you say. */
+"statistics.transcripts.own.disabled_detail" = "‘기록’을 켜면 말한 내용의 텍스트와 녹음이 저장됩니다.";
+/* The next time you speak, the text and the recording will appear here. */
+"statistics.transcripts.own.empty" = "다음에 말하면 텍스트와 녹음이 여기에 나타납니다.";
+/* What you say is saved in every app, but not in password fields. */
+"statistics.transcripts.own.fact" = "모든 앱에서 말한 내용이 저장되지만, 암호 필드에서는 저장되지 않습니다.";
+/* The text and a recording of what you say are saved. Deleted entries go to the Trash. */
+"statistics.transcripts.own.privacy" = "말한 내용의 텍스트와 녹음이 저장됩니다. 삭제한 항목은 휴지통으로 이동합니다.";
 /* History cannot save text without this permission. */
 "statistics.transcripts.permission_detail" = "이 권한이 없으면 ‘기록’에 텍스트를 저장할 수 없습니다.";
 /* Only what you say in apps you added is saved. Deleted entries go to the Trash. */
@@ -2604,6 +2612,10 @@
 "voice_typing.readiness.language_off.title" = "켜진 언어가 없음";
 /* Using this Mac’s microphone. Hold the voice key while you speak. */
 "voice_typing.readiness.ready.mac_microphone" = "이 Mac의 마이크를 사용 중입니다. 말하는 동안 음성 키를 누르고 계십시오.";
+/* Saved in clipboard */
+"voice_typing.saved_in_clipboard" = "클립보드에 저장됨";
+/* ⌘V to paste */
+"voice_typing.saved_in_clipboard.detail" = "⌘V로 붙여넣기";
 /* Hold it while you speak with this Mac’s microphone. */
 "voice_typing.voice_key.detail" = "이 Mac의 마이크로 말하는 동안 누르고 계십시오.";
 /* Add Word */

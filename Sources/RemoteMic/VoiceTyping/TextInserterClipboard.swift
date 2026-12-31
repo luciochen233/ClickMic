@@ -18,8 +18,6 @@ enum ClipboardWriting: Equatable {
     case copy
     /// ClickMic copies by itself. macOS does not offer it to the person's iPhone and other Macs.
     case onlyOnThisMac
-    /// Only for the moment in which the app in front pastes it.
-    case temporary
 }
 
 /// What `TextInserter` needs from a clipboard.
@@ -31,6 +29,9 @@ protocol TextInserterClipboard: AnyObject {
     func read(completion: @escaping (ClipboardContents?) -> Void)
     /// Returns the new change count, nil if it did not work.
     func write(_ text: String, as writing: ClipboardWriting) -> Int?
+    /// Only for the moment in which the app in front pastes it. `onRead` is called on the main thread when an app
+    /// takes the text itself. Looking which kinds of content there are does not count.
+    func offer(_ text: String, onRead: @escaping () -> Void) -> Int?
     func restore(_ contents: ClipboardContents) -> Bool
 }
 
@@ -48,6 +49,8 @@ final class SystemClipboard: TextInserterClipboard {
     private let byteLimit: Int
     private let timeLimit: TimeInterval
     private let question = TimeLimitedQuestion<ClipboardContents>(label: "RemoteMic.clipboard")
+    /// The clipboard does not keep it.
+    private var offered: OfferedText?
 
     /// The person waits for the text while the clipboard is read, so half a second is the most.
     /// 64 MB is more than a picture of a whole screen takes.
@@ -90,12 +93,12 @@ final class SystemClipboard: TextInserterClipboard {
         deadline: TimeInterval
     ) -> ClipboardContents? {
         guard let items = pasteboard.pasteboardItems else { return nil }
-        guard !items.contains(where: { $0.types.contains(where: isBoundToItsOwner) }) else { return nil }
+        guard !items.contains(where: { isBoundToItsOwner($0.types) }) else { return nil }
         var contents = ClipboardContents()
         var bytes = 0
         for item in items {
             var entries: [ClipboardContents.Entry] = []
-            for type in item.types {
+            for type in item.types where type != remoteMark {
                 guard ProcessInfo.processInfo.systemUptime < deadline else { return nil }
                 guard let data = item.data(forType: type) else {
                     // Its owner has nothing to give, so no other app could paste it either. A mark
@@ -116,21 +119,36 @@ final class SystemClipboard: TextInserterClipboard {
     }
 
     /// Content that is worth nothing once ClickMic has put it back: a file that the other app
-    /// only creates when it is pasted, and the clipboard of a nearby iPhone or Mac, which macOS
-    /// would first fetch and show a progress window for.
-    private nonisolated static func isBoundToItsOwner(_ type: NSPasteboard.PasteboardType) -> Bool {
-        type.rawValue == "com.apple.is-remote-clipboard"
-            || type.rawValue.range(of: "promise", options: .caseInsensitive) != nil
+    /// only creates when it is pasted, and a picture or a file on the clipboard of a nearby iPhone or
+    /// Mac, which macOS would first fetch and show a progress window for. A link or a text from there
+    /// is small. If it does not come in time, it stays where it is.
+    private nonisolated static func isBoundToItsOwner(_ types: [NSPasteboard.PasteboardType]) -> Bool {
+        if types.contains(where: { $0.rawValue.range(of: "promise", options: .caseInsensitive) != nil }) { return true }
+        return types.contains(remoteMark) && !types.allSatisfy { $0 == remoteMark || smallTypes.contains($0.rawValue) }
     }
+
+    private nonisolated static let remoteMark = NSPasteboard.PasteboardType("com.apple.is-remote-clipboard")
+    private nonisolated static let smallTypes: Set<String> = [
+        "public.text", "public.plain-text", "public.utf8-plain-text", "public.utf16-plain-text",
+        "public.utf16-external-plain-text", "public.html", "public.rtf", "public.url", "public.url-name",
+    ]
 
     func write(_ text: String, as writing: ClipboardWriting) -> Int? {
         pasteboard.prepareForNewContents(with: writing == .copy ? [] : .currentHostOnly)
         let item = NSPasteboardItem()
         guard item.setString(text, forType: .string) else { return nil }
-        if writing == .temporary {
-            for mark in Self.temporaryMarks { item.setData(Data(), forType: mark) }
-        }
         return pasteboard.writeObjects([item]) ? pasteboard.changeCount : nil
+    }
+
+    func offer(_ text: String, onRead: @escaping () -> Void) -> Int? {
+        pasteboard.prepareForNewContents(with: .currentHostOnly)
+        let item = NSPasteboardItem()
+        let offered = OfferedText(text: text, onRead: onRead)
+        guard item.setDataProvider(offered, forTypes: [.string]) else { return nil }
+        for mark in Self.temporaryMarks { item.setData(Data(), forType: mark) }
+        guard pasteboard.writeObjects([item]) else { return nil }
+        self.offered = offered
+        return pasteboard.changeCount
     }
 
     func restore(_ contents: ClipboardContents) -> Bool {
@@ -143,6 +161,25 @@ final class SystemClipboard: TextInserterClipboard {
             for entry in entries { item.setData(entry.data, forType: entry.type) }
             return item
         })
+    }
+}
+
+/// Hands a text over only when an app asks for it, which tells that somebody pastes it.
+private final class OfferedText: NSObject, NSPasteboardItemDataProvider {
+    private let text: String
+    private let onRead: () -> Void
+
+    init(text: String, onRead: @escaping () -> Void) {
+        self.text = text
+        self.onRead = onRead
+    }
+
+    func pasteboard(
+        _ pasteboard: NSPasteboard?, item: NSPasteboardItem, provideDataForType type: NSPasteboard.PasteboardType
+    ) {
+        item.setString(text, forType: type)
+        // The other app waits for this method to end.
+        DispatchQueue.main.async(execute: onRead)
     }
 }
 

@@ -2130,6 +2130,14 @@
 "statistics.transcripts.options.text_only" = "仅文字";
 /* What Is Saved */
 "statistics.transcripts.options.title" = "保存哪些内容";
+/* Turn it on to save the text and a recording of what you say. */
+"statistics.transcripts.own.disabled_detail" = "开启后，会保存你说的话的文字和录音。";
+/* The next time you speak, the text and the recording will appear here. */
+"statistics.transcripts.own.empty" = "下次说话后，文字和录音会显示在这里。";
+/* What you say is saved in every app, but not in password fields. */
+"statistics.transcripts.own.fact" = "在所有 App 里说的话都会保存，密码框除外。";
+/* The text and a recording of what you say are saved. Deleted entries go to the Trash. */
+"statistics.transcripts.own.privacy" = "会保存你说的话的文字和录音。删除的记录会移到废纸篓。";
 /* History cannot save text without this permission. */
 "statistics.transcripts.permission_detail" = "没有这项权限，历史记录无法保存文字。";
 /* Only what you say in apps you added is saved. Deleted entries go to the Trash. */
@@ -2604,6 +2612,10 @@
 "voice_typing.readiness.language_off.title" = "没有开启任何语言";
 /* Using this Mac’s microphone. Hold the voice key while you speak. */
 "voice_typing.readiness.ready.mac_microphone" = "正在使用这台 Mac 的麦克风。按住语音快捷键说话。";
+/* Saved in clipboard */
+"voice_typing.saved_in_clipboard" = "已保存到剪贴板";
+/* ⌘V to paste */
+"voice_typing.saved_in_clipboard.detail" = "按 ⌘V 粘贴";
 /* Hold it while you speak with this Mac’s microphone. */
 "voice_typing.voice_key.detail" = "用这台 Mac 的麦克风说话时，按住这个键。";
 /* Add Word */

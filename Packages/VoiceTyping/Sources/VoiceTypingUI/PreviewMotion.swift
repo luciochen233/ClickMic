@@ -133,7 +133,10 @@ package struct PreviewMotion: Sendable {
 
     // MARK: What to show
 
-    package mutating func show(_ snapshot: VoiceTypingSnapshot, layout: BoxLayout, at now: TimeInterval) {
+    /// `warns` is for a failure: false shows it as good news.
+    package mutating func show(
+        _ snapshot: VoiceTypingSnapshot, layout: BoxLayout, warns: Bool = true, at now: TimeInterval
+    ) {
         advance(to: now)
         let previous = phase
         phase = snapshot.phase
@@ -161,7 +164,7 @@ package struct PreviewMotion: Sendable {
         work.target = phase == .finishing || (phase == .listening && snapshot.isRecognizing) ? 1 : 0
         var isFailure = false
         if case .failed = phase { isFailure = true }
-        warning.target = isFailure ? 1 : 0
+        warning.target = isFailure && warns ? 1 : 0
         // In this order, because the old shell fades with the old text.
         fit(atOnce: isFailure && isNewPhase)
         setText(layout.lines, startsAnew: isFailure && isNewPhase)

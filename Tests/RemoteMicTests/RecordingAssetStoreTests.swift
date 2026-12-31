@@ -214,6 +214,37 @@ struct RecordingAssetStoreTests {
         #expect(finalLog == "RECORDING ASSET canceled reason=feature_disabled")
     }
 
+    /// For example the sound of a password.
+    @Test(arguments: [true, false])
+    func aForgottenRecordingLeavesNothingBehind(isFinishedFirst: Bool) throws {
+        let root = FileManager.default.temporaryDirectory
+            .appendingPathComponent("RemoteMicRecordingForget-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.trashItem(at: root, resultingItemURL: nil) }
+        let store = RecordingAssetStore(rootDirectoryURL: root, trashItem: { _ in Issue.record("It went to the Trash") })
+        let done = DispatchSemaphore(value: 0)
+        let coordinator = RecordingAssetCoordinator(
+            store: store, isEnabled: { true }, onCommit: { _ in done.signal() },
+            log: { if $0.contains("forgotten") { done.signal() } }
+        )
+        let forgotten = UUID(), kept = UUID()
+        coordinator.start(sessionID: kept, startedAt: Date(), source: .unknown)
+        coordinator.append(samples: Array(repeating: 1_200, count: 1_600))
+        coordinator.finish(endedAt: Date())
+        #expect(done.wait(timeout: .now() + 10) == .success)
+
+        coordinator.start(sessionID: forgotten, startedAt: Date(), source: .unknown)
+        coordinator.append(samples: Array(repeating: 1_200, count: 1_600))
+        if !isFinishedFirst { coordinator.forget(sessionID: forgotten) }
+        coordinator.finish(endedAt: Date())
+        #expect(done.wait(timeout: .now() + 10) == .success)
+        if isFinishedFirst { coordinator.forget(sessionID: forgotten) }
+
+        #expect(try store.loadAll().map(\.sessionID) == [kept])
+        let files = FileManager.default.enumerator(atPath: root.path)?.allObjects as? [String] ?? []
+        #expect(files.filter { $0.hasSuffix(".m4a") }.count == 1)
+        #expect(!files.contains { $0.localizedCaseInsensitiveContains(forgotten.uuidString) })
+    }
+
     @Test func metadataFromARecordingDisabledSessionIsNotRetained() throws {
         let root = FileManager.default.temporaryDirectory
             .appendingPathComponent("RemoteMicRecordingMetadata-\(UUID().uuidString)", isDirectory: true)

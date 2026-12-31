@@ -65,6 +65,9 @@ final class BuiltInVoiceTyping: ObservableObject {
 
     /// Called with every finished text, also if it could not be inserted, but not for a password field.
     var onText: ((Utterance, String, _ endedAt: Date) -> Void)?
+    /// Called for a press that must not leave anything behind, not even its sound: there were no words in it, or it
+    /// was for a password field.
+    var onNothingToKeep: ((Utterance) -> Void)?
 
     private let preferences: () -> VoiceTypingPreferences
     private let dependencies: Dependencies
@@ -270,6 +273,7 @@ final class BuiltInVoiceTyping: ObservableObject {
                 problem = .nothingHeard
             }
         }
+        if result.text.isEmpty, result.error == nil { onNothingToKeep?(utterance) }
         // macOS can delete a language of its own. The page then has to offer it again.
         if case .languageNotInstalled = result.error { Task { await refresh() } }
         if !result.text.isEmpty {
@@ -278,7 +282,11 @@ final class BuiltInVoiceTyping: ObservableObject {
             }
             lastText = result.text
             // A password must not get into History.
-            if outcome != .passwordField { onText?(utterance, result.text, endedAt) }
+            if outcome == .passwordField {
+                onNothingToKeep?(utterance)
+            } else {
+                onText?(utterance, result.text, endedAt)
+            }
             switch outcome {
             case .inserted: break
             case .passwordField: report(.secureField)

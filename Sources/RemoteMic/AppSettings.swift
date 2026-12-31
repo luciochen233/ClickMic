@@ -864,7 +864,8 @@ final class AppSettings: ObservableObject {
         }
     }
 
-    /// Applications the user explicitly allowed. Empty means Reflections records nothing.
+    /// Applications the user explicitly allowed. Empty means Reflections records nothing, except for what
+    /// ClickMic writes itself.
     @Published var localTranscriptAllowedBundleIdentifiers: [String] {
         didSet {
             defaults.set(
@@ -878,7 +879,8 @@ final class AppSettings: ObservableObject {
         TranscriptAccessPolicy(
             isEnabled: localTranscriptHistoryEnabled,
             isRecordingEnabled: localOriginalAudioRecordingEnabled,
-            allowedBundleIdentifiers: Set(localTranscriptAllowedBundleIdentifiers)
+            allowedBundleIdentifiers: Set(localTranscriptAllowedBundleIdentifiers),
+            coversEveryApplication: voiceInputTool == .builtIn
         )
     }
 

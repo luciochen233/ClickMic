@@ -49,6 +49,8 @@ enum RecordingAssetStoreError: Error {
     case unsupportedFormat
     case missingAsset
     case unsafePath
+    /// `forget` came first.
+    case forgotten
 }
 
 enum RecordingPlaybackFailure: Equatable, Sendable {
@@ -79,7 +81,7 @@ enum RecordingPlaybackFailure: Equatable, Sendable {
         switch storeError {
         case .missingAsset:
             return .missingAsset
-        case .invalidAsset, .unsupportedFormat, .unsafePath:
+        case .invalidAsset, .unsupportedFormat, .unsafePath, .forgotten:
             return .invalidAsset
         }
     }
@@ -90,6 +92,8 @@ final class RecordingAssetStore {
     private let fileManager: FileManager
     private let trashItem: (URL) throws -> Void
     private let queue = DispatchQueue(label: "RemoteMic.recordingAssets")
+    /// Sessions whose recording was not finished yet when it had to go.
+    private var forgotten: Set<UUID> = []
 
     init(
         rootDirectoryURL: URL = RecordingAssetStore.defaultRootDirectoryURL(),
@@ -138,6 +142,10 @@ final class RecordingAssetStore {
         bundleIdentifier: String? = nil
     ) throws -> RecordingAssetManifest {
         try queue.sync {
+            if forgotten.remove(draft.sessionID) != nil {
+                try fileManager.removeItem(at: draft.directoryURL)
+                throw RecordingAssetStoreError.forgotten
+            }
             guard mediaURL.standardizedFileURL == draft.temporaryMediaURL.standardizedFileURL,
                   fileManager.fileExists(atPath: mediaURL.path),
                   !isSymbolicLink(mediaURL)
@@ -192,6 +200,18 @@ final class RecordingAssetStore {
                 rootDirectoryURL.standardizedFileURL.path + "/"
             ), fileManager.fileExists(atPath: draft.directoryURL.path) else { return }
             try trashItem(draft.directoryURL)
+        }
+    }
+
+    /// Removes a recording that nobody asked for, for example of a password. It does not go to the Trash.
+    /// If it is still being written, it goes as soon as it is finished.
+    func forget(sessionID: UUID) throws {
+        try queue.sync {
+            if let match = try findManifest(sessionID: sessionID) {
+                try fileManager.removeItem(at: match.sessionDirectory)
+            } else {
+                forgotten.insert(sessionID)
+            }
         }
     }
 
@@ -673,6 +693,8 @@ final class RecordingAssetCoordinator {
                         self.diagnosticContext(activeSession.diagnosticOperationID) + " " + activeSession.writer.diagnosticSummary + finishContext
                 )
                 self.onCommit(manifest)
+            } catch RecordingAssetStoreError.forgotten {
+                self.log("RECORDING ASSET forgotten" + self.diagnosticContext(activeSession.diagnosticOperationID))
             } catch {
                 self.log("RECORDING ASSET finalize_failed reason=store" + self.diagnosticContext(activeSession.diagnosticOperationID) + self.diagnosticError(activeSession.diagnosticOperationID, error) + finishContext + " " + activeSession.writer.diagnosticSummary)
             }
@@ -706,6 +728,15 @@ final class RecordingAssetCoordinator {
             } catch {
                 log("RECORDING ASSET cancel_failed reason=\(reason)" + context + (context.isEmpty ? "" : " " + AppLogger.errorFields(error)))
             }
+        }
+    }
+
+    /// Removes the recording of a session that is over, also if its file is not finished yet.
+    func forget(sessionID: UUID) {
+        do {
+            try store.forget(sessionID: sessionID)
+        } catch {
+            log("RECORDING ASSET forget_failed " + AppLogger.errorFields(error))
         }
     }
 

@@ -125,6 +125,23 @@ import VoiceTyping
         #expect(layout.lines[0].settled == 9)
     }
 
+    @Test func aMessageHasASmallerLineBelowIt() {
+        func message(_ detail: String) -> BoxLayout {
+            BoxLayout(
+                snapshot: VoiceTypingSnapshot(phase: .failed(.failed(""))), failure: "Saved in clipboard", detail: detail,
+                textSize: 15, screen: Self.screen
+            )
+        }
+        let layout = message("⌘V to paste"), oneLine = message("")
+        #expect(layout.lines.map(\.text) == ["Saved in clipboard", "⌘V to paste"])
+        #expect(layout.lines.map(\.isDetail) == [false, true])
+        #expect(layout.lines[1].width < layout.lines[0].width)
+        // As wide as one line needs, not as wide as a text that goes on in the next line.
+        #expect(layout.frame.width == oneLine.frame.width)
+        #expect(layout.frame.height > oneLine.frame.height)
+        #expect(oneLine.lines.count == 1)
+    }
+
     @Test func lineBreaksInTheTextDoNotBreakTheBox() {
         #expect(layout("One\ntwo").lines.map(\.text) == ["One two"])
     }

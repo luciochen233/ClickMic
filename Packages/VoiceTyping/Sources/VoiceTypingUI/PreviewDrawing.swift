@@ -240,14 +240,14 @@ struct PreviewLineView: View {
 
     var body: some View {
         Text(styled)
-            .font(.system(size: metrics.textSize, weight: .medium))
+            .font(.system(size: line.isDetail ? metrics.detailSize : metrics.textSize, weight: .medium))
             .lineLimit(1)
             .fixedSize()
     }
 
     private var styled: AttributedString {
         var settled = AttributedString(String(line.text.prefix(line.settled)))
-        settled.foregroundColor = .primary
+        settled.foregroundColor = .primary.opacity(line.isDetail ? (isStronger ? 0.85 : 0.65) : 1)
         var open = AttributedString(String(line.text.dropFirst(line.settled)))
         open.foregroundColor = .primary.opacity(isStronger ? 0.75 : 0.55)
         var whole = settled + open

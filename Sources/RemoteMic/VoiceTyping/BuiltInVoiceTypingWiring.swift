@@ -53,7 +53,13 @@ extension BridgeAppModel {
                 showPreview: preview.update,
                 announceEnd: preview.announceEnd,
                 dismissPreview: preview.dismiss,
-                showProblem: { preview.show(message: text($0.textKey)) },
+                showProblem: { problem in
+                    guard problem == .copiedInstead else { return preview.show(.init(text(problem.textKey))) }
+                    preview.show(.init(
+                        text("voice_typing.saved_in_clipboard"), detail: text("voice_typing.saved_in_clipboard.detail"),
+                        spoken: text(problem.textKey), isWarning: false
+                    ))
+                },
                 frontmostApplication: { NSWorkspace.shared.frontmostApplication?.bundleIdentifier },
                 insert: inserter.insert,
                 copy: { inserter.copy($0, as: $1) },

@@ -24,14 +24,14 @@ ClickMic is free and open source, and works without an account. Your voice, text
 
 ## What it does
 
-- **Voice typing.** Speak in any app. You see the text at the bottom of the screen while you speak, or after each pause. When you release the button, it goes into the text field. If you add several languages, ClickMic notices which one you are speaking. [How to start](#start-voice-typing)
+- **Voice typing.** Speak in any app. You see the text at the bottom of the screen while you speak, or after each pause. When you release the button, it goes into the text field. If none is selected, it stays on the clipboard, and you paste it with ⌘V. If you add several languages, ClickMic notices which one you are speaking. [How to start](#start-voice-typing)
 - **Your own words.** Add names and special words, and enter what ClickMic should correct.
 - **Other voice typing apps.** You can keep using Typeless, Vokie or another app. ClickMic then sends it the remote's voice through a [virtual microphone](#virtual-microphone).
 - **Mac microphone.** Speak without the remote, with any microphone of your Mac.
 - **Custom buttons.** Give every button except the voice button an action for a single press, a double press and a long press: keys, shortcuts, opening apps, scrolling, moving the pointer. Click a button on the 3D remote, or pick it from the table with all buttons.
 - **Keyboards.** Add a keyboard that uses a cable or Bluetooth, and change any key to any other. A Windows keyboard can get the Globe (Fn) key this way, for example on its Delete key. Changed keys work while ClickMic is open. The app can show a picture of a full-size keyboard or of the Candysign keyboard.
 - **Apps.** Go straight to an app's text field or scroll its page from the remote.
-- **History.** Optionally keep the text and recordings of what you said, only for the apps you add.
+- **History.** Optionally keep the text and a recording of everything you say, except in password fields. If another app does the voice typing, ClickMic keeps them only for the apps you add.
 - **9 languages, for speaking and for the app.** English, German, Spanish, French, Brazilian Portuguese, Japanese, Korean, Simplified and Traditional Chinese. [Translate the app](Translations/README.md) into yours with the help of AI, without writing code.
 
 ## Screenshots
@@ -196,7 +196,7 @@ To remove the ClickMic driver, run `./scripts/uninstall-virtual-mic-driver.sh`.
 Everything is stored on your Mac:
 
 - Settings, statistics and your own words: macOS preferences for `com.luciochen.clickmic`. You can export and import your settings as a `.clickmic` file.
-- History and the languages you added: `~/Library/Application Support/ClickMic`. History starts once you turn it on and add an app.
+- History and the languages you added: `~/Library/Application Support/ClickMic`. History starts once you turn it on. If another app does the voice typing, you also add the apps to save.
 - Logs: `~/Library/Logs/ClickMic`, plain text. They contain times, the remote buttons you press and what they do, the IDs of the apps you use ClickMic with, the names of your audio devices, the languages you speak and how many characters you said. What you say or type is not in them. Old logs go to the Trash after seven days, or sooner if there are many.
 
 ## Contributing

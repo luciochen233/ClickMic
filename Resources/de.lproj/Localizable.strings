@@ -2130,6 +2130,14 @@
 "statistics.transcripts.options.text_only" = "Nur Texte";
 /* What Is Saved */
 "statistics.transcripts.options.title" = "Was gesichert wird";
+/* Turn it on to save the text and a recording of what you say. */
+"statistics.transcripts.own.disabled_detail" = "Aktiviere den Verlauf, um Text und Aufnahme von allem zu sichern, was du sagst.";
+/* The next time you speak, the text and the recording will appear here. */
+"statistics.transcripts.own.empty" = "Wenn du das nächste Mal sprichst, erscheinen Text und Aufnahme hier.";
+/* What you say is saved in every app, but not in password fields. */
+"statistics.transcripts.own.fact" = "Was du sagst, wird in jeder App gesichert, aber nicht in Passwortfeldern.";
+/* The text and a recording of what you say are saved. Deleted entries go to the Trash. */
+"statistics.transcripts.own.privacy" = "Text und Aufnahme von allem, was du sagst, werden gesichert. Gelöschte Einträge kommen in den Papierkorb.";
 /* History cannot save text without this permission. */
 "statistics.transcripts.permission_detail" = "Ohne diese Berechtigung kann der Verlauf keine Texte sichern.";
 /* Only what you say in apps you added is saved. Deleted entries go to the Trash. */
@@ -2604,6 +2612,10 @@
 "voice_typing.readiness.language_off.title" = "Keine Sprache ist aktiviert";
 /* Using this Mac’s microphone. Hold the voice key while you speak. */
 "voice_typing.readiness.ready.mac_microphone" = "Das Mac-Mikrofon wird verwendet. Halte die Diktiertaste gedrückt, während du sprichst.";
+/* Saved in clipboard */
+"voice_typing.saved_in_clipboard" = "In der Zwischenablage gesichert";
+/* ⌘V to paste */
+"voice_typing.saved_in_clipboard.detail" = "⌘V zum Einsetzen";
 /* Hold it while you speak with this Mac’s microphone. */
 "voice_typing.voice_key.detail" = "Halte sie gedrückt, während du mit dem Mac-Mikrofon sprichst.";
 /* Add Word */
