@@ -283,6 +283,10 @@
 "audio.backup_microphone.help.always_on" = "The backup microphone is always on, and apps hear it through the virtual microphone. When you hold the remote’s voice button, they hear the remote instead.";
 /* Connection page, hint under the setting “Backup mode”. Shows while “When an app listens” is chosen. */
 "audio.backup_microphone.help.on_demand" = "The backup microphone turns on only while an app listens to the virtual microphone. When you hold the remote’s voice button, the app hears the remote instead.";
+/* Connection page, explanation under the switch “Automatic level”. */
+"audio.automatic_level.help" = "Makes your voice equally loud, whether you are near the microphone or far away. Also removes low rumble.";
+/* Connection page, switch. ClickMic turns the sound of every microphone up or down by itself. While it is on, the slider “Volume” is hidden. */
+"audio.automatic_level.title" = "Automatic level";
 /* Connection page, setting name. Says when the backup microphone is on; its choices are Manual, When an app listens, and Always on. */
 "audio.backup_microphone.mode" = "Backup mode";
 /* Connection page, choice in the menu “Backup mode”. The backup microphone never turns off. [max 24] */
@@ -838,6 +842,8 @@
 "connection.history.voice_key_ready" = "Holding the voice button is like holding Fn";
 /* Connection page, label at the right of “More Voice Settings” while it is closed. The current settings. %1$@ is the volume, for example 100%; %2$@ is the backup mode, for example Manual. [quotes audio.volume.title, audio.backup_microphone.mode] */
 "connection.more.summary" = "Volume %1$@ · Backup mode: %2$@";
+/* Connection page, label at the right of “More Voice Settings” while it is closed and “Automatic level” is on. %1$@ is the backup mode, for example Manual. [quotes audio.automatic_level.title, audio.backup_microphone.mode] */
+"connection.more.summary.automatic_level" = "Automatic level · Backup mode: %1$@";
 /* Connection page, section title. Opens the less common settings: backup mode, volume and the state of the voice button. */
 "connection.more.title" = "More Voice Settings";
 /* Connection page, Sidebar and Menu bar menu, button. Opens the setup guide to connect the first remote. Shown while ClickMic is used without a remote. [max 16] */

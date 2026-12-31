@@ -116,7 +116,7 @@ Stop and ask before you do any of this:
 | Remote over Bluetooth | `XiaomiBluetoothBridge.swift`, `BluetoothLifecycle.swift`, `ATVVProtocol.swift` |
 | Buttons of the remote | `HIDRemoteMonitor.swift`, `RemoteButtons.swift`, `RemoteButtonInteraction.swift` |
 | Actions of the buttons | `KeyboardInjector.swift`, `ScrollRegionInjector.swift`, `MousePointerMotionController.swift` |
-| Sound | `AudioOutput.swift`, `MacMicrophoneCapture.swift`, `VirtualMicrophone.swift` |
+| Sound | `AudioOutput.swift`, `MacMicrophoneCapture.swift`, `MicrophoneLeveler.swift`, `VirtualMicrophone.swift` |
 | Remote in 3D | `RemoteModelFile.swift`, `RemoteModel3D.swift`, `RemoteModelView.swift` |
 | Keyboards | the folder `Keyboards`: `KeyboardController.swift` connects settings and devices, `KeyboardMapper.swift` writes the keys, `KeyboardLayout.swift` has the keys and their places, `KeyboardMappingPage.swift` is the page |
 | ClickMic's own voice typing | the folder `VoiceTyping` |

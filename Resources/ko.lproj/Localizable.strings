@@ -279,6 +279,10 @@
 
 /* Refresh Devices */
 "audio.action.refresh_devices" = "기기 새로 고침";
+/* Makes your voice equally loud, whether you are near the microphone or far away. Also removes low rumble. */
+"audio.automatic_level.help" = "마이크에서 가깝든 멀든 음성을 같은 크기로 맞춥니다. 낮게 울리는 소음도 없앱니다.";
+/* Automatic level */
+"audio.automatic_level.title" = "자동 음량 조절";
 /* The backup microphone is always on, and apps hear it through the virtual microphone. When you hold the remote’s voice button, they hear the remote instead. */
 "audio.backup_microphone.help.always_on" = "예비 마이크가 항상 켜져 있으며, 앱은 가상 마이크를 통해 그 소리를 듣습니다. 리모컨의 음성 버튼을 누르고 있는 동안에는 리모컨의 소리를 대신 듣습니다.";
 /* The backup microphone turns on only while an app listens to the virtual microphone. When you hold the remote’s voice button, the app hears the remote instead. */
@@ -838,6 +842,8 @@
 "connection.history.voice_key_ready" = "음성 버튼을 누르고 있으면 Fn 키가 눌림";
 /* Volume %1$@ · Backup mode: %2$@ */
 "connection.more.summary" = "음량 %1$@ · 예비 마이크 모드: %2$@";
+/* Automatic level · Backup mode: %1$@ */
+"connection.more.summary.automatic_level" = "자동 음량 조절 · 예비 마이크 모드: %1$@";
 /* More Voice Settings */
 "connection.more.title" = "추가 음성 설정";
 /* Add a Remote */

@@ -279,6 +279,10 @@
 
 /* Refresh Devices */
 "audio.action.refresh_devices" = "重新整理裝置";
+/* Makes your voice equally loud, whether you are near the microphone or far away. Also removes low rumble. */
+"audio.automatic_level.help" = "無論離麥克風遠近，你的聲音都一樣大。也會去除低沉的噪音。";
+/* Automatic level */
+"audio.automatic_level.title" = "自動調整音量";
 /* The backup microphone is always on, and apps hear it through the virtual microphone. When you hold the remote’s voice button, they hear the remote instead. */
 "audio.backup_microphone.help.always_on" = "備用麥克風會一直開啟，App 透過虛擬麥克風收到它的聲音。按住遙控器的語音鍵時，App 會改收遙控器的聲音。";
 /* The backup microphone turns on only while an app listens to the virtual microphone. When you hold the remote’s voice button, the app hears the remote instead. */
@@ -838,6 +842,8 @@
 "connection.history.voice_key_ready" = "按住語音鍵就等於按住 Fn";
 /* Volume %1$@ · Backup mode: %2$@ */
 "connection.more.summary" = "音量 %1$@ · 備用模式：%2$@";
+/* Automatic level · Backup mode: %1$@ */
+"connection.more.summary.automatic_level" = "自動調整音量 · 備用模式：%1$@";
 /* More Voice Settings */
 "connection.more.title" = "更多語音設定";
 /* Add a Remote */

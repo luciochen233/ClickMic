@@ -872,7 +872,9 @@ struct VirtualAudioConnectionLifecycleTests {
         #expect(outputSource.contains("engine.connect(player, to: engine.mainMixerNode"))
         #expect(modelSource.contains("audioOutput.configureAsync("))
         #expect(modelSource.contains("func updateOutputVolumePercent("))
-        #expect(modelSource.contains("audioOutput.setOutputLevelPercent(settings.outputVolumePercent)"))
+        // With the automatic level, the volume has no effect.
+        #expect(modelSource.contains(
+            "settings.levelsMicrophones ? VirtualAudioOutputLevelPolicy.defaultPercent : settings.outputVolumePercent"))
         #expect(!modelSource.contains("audioOutput.configure(deviceUID:"))
     }
 

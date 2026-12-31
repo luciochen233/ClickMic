@@ -33,6 +33,9 @@ struct SpeechDetector {
     /// Noise stays within this range, speech goes up and down with every syllable.
     private static let steadyRange: Float = 3
 
+    /// Added to every level, for a microphone that is known to be quieter than usual.
+    private let boost: Float
+
     private static let historyLength = 250
     private static let steadyLength = 30
 
@@ -50,10 +53,12 @@ struct SpeechDetector {
     /// The last 40 ms without rumble, to tell a long vowel from noise.
     private var recent: [Float] = []
 
+    init(boost: Float = 0) { self.boost = boost }
+
     /// Takes one frame of `frameLength` samples.
     mutating func add(_ samples: ArraySlice<Int16>) -> Frame {
         let level = measure(samples)
-        let smooth = Self.decibels(powers.reduce(0, +) / Float(powers.count))
+        let smooth = Self.decibels(powers.reduce(0, +) / Float(powers.count)) + boost
         history.append(smooth)
         if history.count > Self.historyLength { history.removeFirst() }
         floorLength = min(floorLength + 1, Self.historyLength)
@@ -94,7 +99,7 @@ struct SpeechDetector {
         let power = sum / Float(max(samples.count, 1))
         powers.append(power)
         if powers.count > 3 { powers.removeFirst() }
-        return Self.decibels(power)
+        return Self.decibels(power) + boost
     }
 
     private mutating func updateFloor() {
@@ -115,7 +120,7 @@ struct SpeechDetector {
     }
 
     /// A voice repeats itself 60 to 400 times a second, noise does not.
-    private func isVoiced() -> Bool {
+    func isVoiced() -> Bool {
         let length = 384
         guard recent.count >= length + 256 else { return true }
         return recent.withUnsafeBufferPointer { sound in

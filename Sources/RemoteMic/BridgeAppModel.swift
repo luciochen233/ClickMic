@@ -590,6 +590,8 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
     private var backupMicrophoneProbeUnavailable = false
     private var backupMicrophoneCaptureState: BackupMicrophoneCaptureState = .idle
     private var backupMicrophoneOperationID: UInt64 = 1_000_000
+    private let microphoneLeveler = MicrophoneLeveler()
+    private let backupMicrophoneLeveler = MicrophoneLeveler()
     private var backupMicrophoneCaptureUID = ""
     private var backupMicrophoneFailure: MacMicrophoneFailure?
     private var backupMicrophoneFailureCount = 0
@@ -2416,6 +2418,7 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
         let operation = backupMicrophoneOperationID
         backupMicrophoneCaptureState = .starting
         backupMicrophoneCaptureUID = input.uid
+        backupMicrophoneLeveler.start(input.uid)
         AppLogger.shared.write(
             "BACKUP MICROPHONE operation_id=\(operation) phase=requested " +
                 "mode=\(backupMicrophoneMode.rawValue) remote_busy=\(remoteBusy)"
@@ -2487,7 +2490,7 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
         // The microphone and the virtual device run on different clocks. Dropping a
         // batch when playback falls behind keeps a long always-on feed from lagging.
         guard audioOutput.pendingVoiceSampleCountForDiagnostics < 6_400 else { return }
-        _ = audioOutput.enqueue(samples: samples)
+        _ = audioOutput.enqueue(samples: settings.levelsMicrophones ? backupMicrophoneLeveler.process(samples) : samples)
     }
 
     func toggleMacMicrophone(from entry: MacMicrophoneEntry) {
@@ -2566,7 +2569,18 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
         if settings.outputVolumePercent != clamped {
             settings.outputVolumePercent = clamped
         }
-        audioOutput.setOutputLevelPercent(clamped)
+        applyOutputVolume()
+    }
+
+    /// Takes effect with the next press of the voice button, and at once for the backup microphone.
+    func setLevelsMicrophones(_ isOn: Bool) {
+        settings.levelsMicrophones = isOn
+        applyOutputVolume()
+    }
+
+    private func applyOutputVolume() {
+        audioOutput.setOutputLevelPercent(
+            settings.levelsMicrophones ? VirtualAudioOutputLevelPolicy.defaultPercent : settings.outputVolumePercent)
     }
 
     func applyAudioSettings(
@@ -2760,7 +2774,7 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
         let deviceUID = settings.selectedAudioDeviceUID
         AppLogger.shared.write("AUDIO REBIND begin reason=\(reason) state={\(audioOutput.diagnosticState())}")
         // 音量作用在写缓冲的出口，重启链路不会丢；这里再同步一次，避免外部重建后回到 100%。
-        audioOutput.setOutputLevelPercent(settings.outputVolumePercent)
+        applyOutputVolume()
         audioOutput.configureAsync(deviceUID: deviceUID) { [weak self] configured in
             DispatchQueue.main.async {
                 guard let self,
@@ -6414,22 +6428,23 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
     }
 
     private func routeBluetoothVoiceSamples(
-        _ samples: [Int16],
+        _ original: [Int16],
         from bridge: XiaomiBluetoothBridge,
         identifier: UUID
     ) {
         guard identifier == activeBluetoothVoiceDeviceIdentifier else {
             bluetoothVoiceIdentifierDropCount += 1
-            activeBluetoothVoiceDiagnostic?.reject(.identifier, samples: samples.count)
+            activeBluetoothVoiceDiagnostic?.reject(.identifier, samples: original.count)
             return
         }
+        let samples = microphoneLeveler.process(original)
         recordingAssetCoordinator.append(samples: samples)
         let deliveryGeneration = voiceAudioDeliveryDiagnostic.generation
         let typesItself = builtInVoiceSessionActive
         let handledByFnTapMode = !typesItself && voiceFnTapSession.receive(samples)
         let enqueued: Bool
         if typesItself {
-            onMain { self.builtInVoiceTyping.append(samples) }
+            onMain { self.builtInVoiceTyping.append(samples, original: original) }
             enqueued = true
         } else if handledByFnTapMode {
             enqueued = true
@@ -6450,7 +6465,7 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
         activeBluetoothVoiceDiagnostic?.routed(samples: samples.count, enqueued: enqueued)
         bluetoothVoiceDecodedBatchCount += 1
         bluetoothVoiceDecodedSampleCount += samples.count
-        bluetoothVoiceTailDiagnostics.append(samples, at: ProcessInfo.processInfo.systemUptime)
+        bluetoothVoiceTailDiagnostics.append(original, at: ProcessInfo.processInfo.systemUptime)
         publishCurrentVoiceSampleReceiptIfNeeded(sampleCount: samples.count)
         if !enqueued {
             bluetoothVoiceEnqueueFailureCount += 1
@@ -7643,13 +7658,14 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
         }
     }
 
-    private func receiveMicrophoneAudio(_ samples: [Int16]) {
+    private func receiveMicrophoneAudio(_ original: [Int16]) {
         guard microphoneVoice.isActive else { return }
+        let samples = microphoneLeveler.process(original)
         recordingAssetCoordinator.append(samples: samples)
         publishCurrentVoiceSampleReceiptIfNeeded(sampleCount: samples.count)
         microphoneVoiceAudioBatchCount += 1
-        microphoneVoiceAudioSignalMetrics.append(samples)
-        let accepted = enqueueMicrophoneVoiceAudio(samples)
+        microphoneVoiceAudioSignalMetrics.append(original)
+        let accepted = enqueueMicrophoneVoiceAudio(samples, original: original)
         if microphoneVoiceAudioBatchCount == 1 || microphoneVoiceAudioBatchCount.isMultiple(of: 20) {
             AppLogger.shared.write(
                 "MICROPHONE VOICE audio operation_id=\(activeMicrophoneVoiceOperationID ?? "none") " +
@@ -7665,10 +7681,10 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
         }
     }
 
-    private func enqueueMicrophoneVoiceAudio(_ samples: [Int16]) -> Bool {
+    private func enqueueMicrophoneVoiceAudio(_ samples: [Int16], original: [Int16]) -> Bool {
         let deliveryGeneration = voiceAudioDeliveryDiagnostic.generation
         if builtInVoiceSessionActive {
-            onMain { self.builtInVoiceTyping.append(samples) }
+            onMain { self.builtInVoiceTyping.append(samples, original: original) }
             recordVoiceAudioReceipt(samples: samples, route: .builtIn)
             microphoneVoiceAudioEnqueuedSampleCount += samples.count
             return true
@@ -7932,13 +7948,17 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
         } else {
             AppLogger.shared.write("RECORDING ASSET skipped reason=not_allowed")
         }
+        if settings.levelsMicrophones {
+            microphoneLeveler.start(
+                activeBluetoothVoiceDeviceIdentifier?.uuidString ?? macMicrophoneSelectedDevice?.uid ?? "")
+        }
         if usesBuiltInVoiceTyping {
             // The text is known here, so nothing has to be read back from the text field.
             builtInVoiceSessionActive = true
             onMain {
                 self.builtInVoiceTyping.begin(.init(
                     sessionID: sessionID, startedAt: startedAt, source: source, application: frontmostApplication
-                ))
+                ), gain: self.microphoneLeveler.firstGain)
             }
         } else if canCapture {
             transcriptCaptureCoordinator.startSession(
@@ -7983,6 +8003,7 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
         )
         isStreaming = false
         activeVoiceSource = nil
+        if let levels = microphoneLeveler.stop() { AppLogger.shared.write("MICROPHONE LEVEL \(levels)") }
         if builtInVoiceSessionActive {
             builtInVoiceSessionActive = false
             onMain { self.builtInVoiceTyping.finish() }

@@ -57,15 +57,6 @@ struct ATVVProtocolTests {
         #expect(decoder.stepIndex == 88)
     }
 
-    @Test func postprocessorAppliesSmoothingAndClampedGain() {
-        let unchanged = PCMPostprocessor.process([0, 1000, 0], gainDB: 0)
-        #expect(unchanged == [0, 500, 0])
-
-        let clipped = PCMPostprocessor.process([20_000], gainDB: 24)
-        #expect(clipped == [Int16.max])
-        #expect(PCMPostprocessor.process([20_000], gainDB: .infinity) == [20_000])
-    }
-
     @Test func frameAccumulatorPreservesPartialData() {
         var accumulator = FrameAccumulator()
         #expect(accumulator.append(Data([1, 2]), frameSize: 3).isEmpty)

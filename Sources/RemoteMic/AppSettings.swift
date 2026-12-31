@@ -104,6 +104,8 @@ private struct PersonalizedConfiguration: Codable {
     let keyboards: KeyboardPreferences?
     /// 唯一的用户音量（百分比）。早期配置没有这个字段，导入时回退到 `gainDB`。
     let outputVolumePercent: Double?
+    /// Missing in files from before the automatic level; the current choice stays then.
+    let levelsMicrophones: Bool?
 }
 
 enum UsageStatisticsPeriod: String, CaseIterable, Identifiable {
@@ -466,6 +468,11 @@ final class AppSettings: ObservableObject {
                 VirtualAudioOutputLevelPolicy.percent(decibels: newValue)
             )
         }
+    }
+
+    /// Sound from every microphone is made equally loud. The volume then has no effect.
+    @Published var levelsMicrophones: Bool {
+        didSet { defaults.set(levelsMicrophones, forKey: "levelsMicrophones") }
     }
 
     @Published var selectedAudioDeviceUID: String {
@@ -1127,6 +1134,7 @@ final class AppSettings: ObservableObject {
         remoteDeviceProfiles = []
         selectedRemoteProfileID = nil
         outputVolumePercent = Self.initialOutputVolumePercent(defaults: defaults)
+        levelsMicrophones = defaults.object(forKey: "levelsMicrophones") as? Bool ?? true
         macMicrophoneInputUID = defaults.string(forKey: "macMicrophoneInputUID") ?? ""
         macMicrophoneShortcut = Self.decodeSetting(CustomKeyboardShortcut.self,
             forKey: "macMicrophoneShortcut", from: defaults, corrupted: &corruptedKeys)
@@ -3415,7 +3423,8 @@ final class AppSettings: ObservableObject {
             restorePreviousInputSourceEnabled: restorePreviousInputSourceEnabled,
             voiceTyping: voiceTyping,
             keyboards: keyboards,
-            outputVolumePercent: outputVolumePercent
+            outputVolumePercent: outputVolumePercent,
+            levelsMicrophones: levelsMicrophones
         )
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
@@ -3576,6 +3585,7 @@ final class AppSettings: ObservableObject {
         if outputVolumePercent != importedVolumePercent {
             outputVolumePercent = importedVolumePercent
         }
+        if let isOn = c.levelsMicrophones, levelsMicrophones != isOn { levelsMicrophones = isOn }
         if selectedAudioDeviceUID != c.selectedAudioDeviceUID { selectedAudioDeviceUID = c.selectedAudioDeviceUID }
         macMicrophoneInputUID = c.macMicrophoneInputUID ?? ""
         macMicrophoneShortcut = c.macMicrophoneShortcut.flatMap { $0.isMacMicrophoneCombination ? Self.validatedShortcut($0) : nil }
@@ -3836,6 +3846,7 @@ final class AppSettings: ObservableObject {
             configuration.outputVolumePercent
                 ?? VirtualAudioOutputLevelPolicy.percent(decibels: configuration.gainDB)
         )
+        if let isOn = configuration.levelsMicrophones { levelsMicrophones = isOn }
         selectedAudioDeviceUID = importedAudioDeviceUID
         macMicrophoneInputUID = configuration.macMicrophoneInputUID.flatMap {
             $0.count <= Self.maximumImportedIdentifierLength ? $0 : nil

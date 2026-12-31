@@ -279,6 +279,10 @@
 
 /* Refresh Devices */
 "audio.action.refresh_devices" = "デバイスを再検索";
+/* Makes your voice equally loud, whether you are near the microphone or far away. Also removes low rumble. */
+"audio.automatic_level.help" = "マイクから近くても遠くても、声を同じ大きさにそろえます。低い雑音も取り除きます。";
+/* Automatic level */
+"audio.automatic_level.title" = "自動音量調整";
 /* The backup microphone is always on, and apps hear it through the virtual microphone. When you hold the remote’s voice button, they hear the remote instead. */
 "audio.backup_microphone.help.always_on" = "予備マイクは常にオンで、アプリは仮想マイクを通してその音を聞き取ります。リモコンの音声ボタンを押している間は、リモコンのマイクに切り替わります。";
 /* The backup microphone turns on only while an app listens to the virtual microphone. When you hold the remote’s voice button, the app hears the remote instead. */
@@ -838,6 +842,8 @@
 "connection.history.voice_key_ready" = "音声ボタンがFnキーの代わりになります";
 /* Volume %1$@ · Backup mode: %2$@ */
 "connection.more.summary" = "音量 %1$@ · 予備マイクのモード: %2$@";
+/* Automatic level · Backup mode: %1$@ */
+"connection.more.summary.automatic_level" = "自動音量調整 · 予備マイクのモード: %1$@";
 /* More Voice Settings */
 "connection.more.title" = "その他の音声設定";
 /* Add a Remote */

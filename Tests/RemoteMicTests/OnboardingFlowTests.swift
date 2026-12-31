@@ -3383,7 +3383,19 @@ struct OnboardingFlowTests {
             #expect(steps.settings.onboardingStep == .voiceTest)
         }
 
+        // The volume is only there without the automatic level.
+        let leveled = try OnboardingOffscreenFixture(
+            step: .voiceTest,
+            remoteAvailability: .hasRemote,
+            controlMethod: .physicalRemote,
+            voiceTool: .typeless
+        )
+        defer { leveled.close() }
+        #expect(leveled.probe.actions.keys.contains("voice-test.confirm.voice-key"))
+        #expect(!leveled.probe.actions.keys.contains("voice-test.volume.set-400"))
+
         let voiceTest = try OnboardingOffscreenFixture(
+            levelsMicrophones: false,
             step: .voiceTest,
             remoteAvailability: .hasRemote,
             controlMethod: .physicalRemote,
@@ -3532,6 +3544,7 @@ final class OnboardingOffscreenFixture {
     let window: NSWindow
 
     init(
+        levelsMicrophones: Bool = true,
         step: OnboardingStep,
         remoteAvailability: OnboardingRemoteAvailability = .unselected,
         controlMethod: OnboardingControlMethod = .unselected,
@@ -3562,6 +3575,7 @@ final class OnboardingOffscreenFixture {
         self.defaults = defaults
         settings = AppSettings(defaults: defaults)
         settings.applicationLanguage = .simplifiedChinese
+        settings.levelsMicrophones = levelsMicrophones
         settings.setOnboardingVoiceTool(voiceTool)
         if let autoSwitchEnabled {
             settings.automaticInputSourceSwitchEnabled = autoSwitchEnabled

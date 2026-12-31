@@ -151,27 +151,6 @@ final class IMAADPCMDecoder {
     }
 }
 
-enum PCMPostprocessor {
-    static func process(_ input: [Int16], gainDB: Double) -> [Int16] {
-        guard !input.isEmpty else { return [] }
-        var filtered = input.map(Int.init)
-        if input.count >= 3 {
-            for index in 1..<(input.count - 1) {
-                filtered[index] = (
-                    Int(input[index - 1]) + 2 * Int(input[index]) + Int(input[index + 1])
-                ) >> 2
-            }
-        }
-        let finiteGainDB = gainDB.isFinite ? gainDB : 0
-        let safeGainDB = min(24.0, max(-24.0, finiteGainDB))
-        let gain = pow(10.0, safeGainDB / 20.0)
-        return filtered.map { value in
-            let scaled = Int((Double(value) * gain).rounded())
-            return Int16(min(32_767, max(-32_768, scaled)))
-        }
-    }
-}
-
 struct FrameAccumulator {
     private(set) var pending = Data()
 
