@@ -33,7 +33,7 @@ The main changes are:
 
 ## 3D remotes
 
-The downloads show the remote in 3D. These 3D remotes are a separate work and not part of this source code. The GNU General Public License does not apply to them, nor to the way they look in `docs/screenshots`.
+The downloads show the remotes and keyboards in 3D. These 3D models, called 3D remotes below, are a separate work and not part of this source code. The GNU General Public License does not apply to them, nor to the way they look in `docs/screenshots`.
 
 Copyright (C) 2026 Guoliang Chen. All rights reserved.
 

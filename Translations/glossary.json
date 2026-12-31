@@ -1499,6 +1499,104 @@
     }
   },
   {
+    "id": "keyboard",
+    "meaning": "A keyboard with keys, also one of another maker that you add to ClickMic with a cable or over Bluetooth.",
+    "note": "Its keys are 键 in Chinese, never 按键, which is for the remote.",
+    "terms": {
+      "en": "keyboard",
+      "zh-Hans": "键盘",
+      "zh-Hant": "鍵盤",
+      "ja": "キーボード",
+      "ko": "키보드",
+      "de": "Tastatur",
+      "es": "teclado",
+      "fr": "clavier",
+      "pt-BR": "teclado"
+    }
+  },
+  {
+    "id": "globe_key",
+    "meaning": "The key of a Mac keyboard with the globe and the letters fn, as a choice for what another key does.",
+    "note": "Apple’s name of the key with Fn in brackets. Where the key at the lower left of the Mac is meant as the voice key, write Fn key, see fn_key.",
+    "kind": "macos",
+    "terms": {
+      "en": "Globe (Fn)",
+      "zh-Hans": "地球仪（Fn）",
+      "zh-Hant": "地球鍵（Fn）",
+      "ja": "地球儀（Fn）",
+      "ko": "지구본(Fn)",
+      "de": "Globus (Fn)",
+      "es": "Globo (Fn)",
+      "fr": "Globe (Fn)",
+      "pt-BR": "Globo (Fn)"
+    }
+  },
+  {
+    "id": "number_pad",
+    "meaning": "The block of number keys at the right end of a full-size keyboard.",
+    "note": "In a key’s name it goes with what is printed on the key.",
+    "terms": {
+      "en": "number pad",
+      "zh-Hans": "数字键盘",
+      "zh-Hant": "數字鍵盤",
+      "ja": "テンキー",
+      "ko": "숫자 키패드",
+      "de": "Ziffernblock",
+      "es": "teclado numérico",
+      "fr": "pavé numérique",
+      "pt-BR": "teclado numérico"
+    }
+  },
+  {
+    "id": "backspace_key",
+    "meaning": "The big key above Return on a Windows keyboard; it deletes the letter before the cursor.",
+    "note": "Never the same name as forward_delete_key. German shows the English name that is printed on the picture, with the German one in brackets.",
+    "terms": {
+      "en": "Backspace",
+      "zh-Hans": "Backspace（退格）",
+      "zh-Hant": "Backspace（退格）",
+      "ja": "Backspace",
+      "ko": "Backspace",
+      "de": "Backspace (Rücktaste)",
+      "es": "Backspace (Retroceso)",
+      "fr": "Backspace (Retour arrière)",
+      "pt-BR": "Backspace"
+    }
+  },
+  {
+    "id": "forward_delete_key",
+    "meaning": "The key called Delete or Del on a Windows keyboard; it deletes the letter after the cursor.",
+    "note": "Never the same name as backspace_key, and never the name that macOS uses for the key above Return (keyboard.key.delete).",
+    "terms": {
+      "en": "forward delete",
+      "zh-Hans": "Delete（向前删除）",
+      "zh-Hant": "Delete（向前刪除）",
+      "ja": "Delete（前方削除）",
+      "ko": "Delete(앞으로 삭제)",
+      "de": "Delete (Entf)",
+      "es": "Delete (Supr)",
+      "fr": "Delete (Suppr)",
+      "pt-BR": "Delete (apagar à frente)"
+    }
+  },
+  {
+    "id": "caps_lock",
+    "meaning": "The key on a keyboard that keeps capital letters on.",
+    "note": "Apple’s name of the key.",
+    "kind": "macos",
+    "terms": {
+      "en": "Caps Lock",
+      "zh-Hans": "Caps Lock（大写锁定）",
+      "zh-Hant": "Caps Lock（大寫鎖定）",
+      "ja": "Caps Lock",
+      "ko": "Caps Lock",
+      "de": "Feststelltaste",
+      "es": "Bloqueo de mayúsculas",
+      "fr": "Verrouillage majuscule",
+      "pt-BR": "Caps Lock"
+    }
+  },
+  {
     "id": "record_shortcut",
     "meaning": "Setting a shortcut by pressing it on the keyboard.",
     "note": "Only for shortcuts. For voice and History see listening and recording.",
@@ -3340,6 +3438,22 @@
       "es": "Typeless",
       "fr": "Typeless",
       "pt-BR": "Typeless"
+    }
+  },
+  {
+    "id": "candysign",
+    "meaning": "The maker of a small keyboard with 84 keys.",
+    "note": "A name; do not translate it.",
+    "terms": {
+      "en": "Candysign",
+      "zh-Hans": "Candysign",
+      "zh-Hant": "Candysign",
+      "ja": "Candysign",
+      "ko": "Candysign",
+      "de": "Candysign",
+      "es": "Candysign",
+      "fr": "Candysign",
+      "pt-BR": "Candysign"
     }
   },
   {

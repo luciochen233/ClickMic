@@ -29,6 +29,7 @@ ClickMic is free and open source, and works without an account. Your voice, text
 - **Other voice typing apps.** You can keep using Typeless, Vokie or another app. ClickMic then sends it the remote's voice through a [virtual microphone](#virtual-microphone).
 - **Mac microphone.** Speak without the remote, with any microphone of your Mac.
 - **Custom buttons.** Give every button except the voice button an action for a single press, a double press and a long press: keys, shortcuts, opening apps, scrolling, moving the pointer. Click a button on the 3D remote, or pick it from the table with all buttons.
+- **Keyboards.** Add a keyboard that uses a cable or Bluetooth, and change any key to any other. A Windows keyboard can get the Globe (Fn) key this way, for example on its Delete key. Changed keys work while ClickMic is open. The app can show a picture of a full-size keyboard or of the Candysign keyboard.
 - **Apps.** Go straight to an app's text field or scroll its page from the remote.
 - **History.** Optionally keep the text and recordings of what you said, only for the apps you add.
 - **9 languages, for speaking and for the app.** English, German, Spanish, French, Brazilian Portuguese, Japanese, Korean, Simplified and Traditional Chinese. [Translate the app](Translations/README.md) into yours with the help of AI, without writing code.
@@ -84,7 +85,7 @@ git clone https://github.com/luciochen233/ClickMic.git
 cd ClickMic && ./scripts/install-app.sh
 ```
 
-This puts ClickMic in the Applications folder of your home folder and opens it. An app you build yourself does not show the remote in 3D, because the 3D remotes are not open source. Everything else is the same.
+This puts ClickMic in the Applications folder of your home folder and opens it. An app you build yourself does not show the remote and the keyboards in 3D, because the 3D models are not open source. Keyboards are drawn flat instead. Everything else is the same.
 
 To update later, run `git pull` in the same folder, then `./scripts/install-app.sh` again.
 
@@ -115,7 +116,7 @@ macOS asks for these permissions. Without a remote, you do not need Bluetooth.
 | Permission | Used for |
 | --- | --- |
 | Bluetooth | connecting to the remote and receiving its sound |
-| Input Monitoring | reading the remote's buttons, and noticing your voice key when you use a Mac microphone |
+| Input Monitoring | reading the remote's buttons, noticing your voice key when you use a Mac microphone, and, for a keyboard you added, showing the keys you press and changing letters, digits and signs |
 | Accessibility | typing what you say into other apps, sending them keys and shortcuts, finding their text fields and scroll areas, and, if another app does the voice typing, reading what you said for History |
 | Microphone | only for using a Mac microphone |
 | Automation (System Events) | only for the button action that switches between light and dark mode |
@@ -206,6 +207,6 @@ ClickMic is based on SayAll by HD838A.
 
 It is released under the [GNU General Public License v3.0](LICENSE.md). See [COPYRIGHT.md](COPYRIGHT.md) for copyright and the changes made, and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the other projects it builds on.
 
-The 3D remotes in the downloads and in the screenshots are the exception: they are not open source, and all rights are reserved. You may use them by running ClickMic. [COPYRIGHT.md](COPYRIGHT.md#3d-remotes) has the details.
+The 3D remotes and keyboards in the downloads and in the screenshots are the exception: they are not open source, and all rights are reserved. You may use them by running ClickMic. [COPYRIGHT.md](COPYRIGHT.md#3d-remotes) has the details.
 
 ClickMic is not affiliated with or endorsed by SayAll or Xiaomi. Xiaomi is a trademark of its owner.

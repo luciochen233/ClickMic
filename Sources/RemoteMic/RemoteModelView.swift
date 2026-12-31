@@ -88,7 +88,7 @@ struct RemoteModelHover: Equatable {
     let point: CGPoint
 }
 
-private struct RemoteModelHoverLabel: View {
+struct RemoteModelHoverLabel: View {
     let text: (title: String, detail: String?)
 
     var body: some View {

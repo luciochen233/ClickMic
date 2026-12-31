@@ -258,12 +258,15 @@ final class RemoteModel3D {
 
 /// Lights and camera around the remote.
 enum RemoteModelStudio {
-    static func makeScene(with model: RemoteModel3D) -> SCNScene {
+    static func makeScene(with model: RemoteModel3D) -> SCNScene { makeScene(around: model.node) }
+
+    /// `shadowScale` is half of the longest side that throws shadows, in millimetres, and a little more.
+    static func makeScene(around node: SCNNode, shadowScale: CGFloat = 90) -> SCNScene {
         let scene = SCNScene()
         scene.background.contents = NSColor.clear
         scene.lightingEnvironment.contents = softboxes
         scene.lightingEnvironment.intensity = 2.1
-        scene.rootNode.addChildNode(model.node)
+        scene.rootNode.addChildNode(node)
 
         let key = SCNNode()
         key.light = SCNLight()
@@ -274,7 +277,7 @@ enum RemoteModelStudio {
         key.light?.shadowSampleCount = 16
         key.light?.shadowRadius = 4
         key.light?.shadowColor = NSColor(white: 0, alpha: 0.45)
-        key.light?.orthographicScale = 90
+        key.light?.orthographicScale = shadowScale
         key.position = SCNVector3(-60, 90, 140)
         key.look(at: SCNVector3(0, 0, 0))
         scene.rootNode.addChildNode(key)
@@ -340,8 +343,12 @@ extension RemoteModelStudio {
     static func picture(of model: RemoteModel3D, pixels: CGSize, device: MTLDevice) -> CGImage? {
         let camera = makeCamera()
         camera.position = cameraPosition(for: model.remote, in: pixels)
+        return picture(of: makeScene(with: model), from: camera, pixels: pixels, device: device)
+    }
+
+    static func picture(of scene: SCNScene, from camera: SCNNode, pixels: CGSize, device: MTLDevice) -> CGImage? {
         let renderer = SCNRenderer(device: device, options: nil)
-        renderer.scene = makeScene(with: model)
+        renderer.scene = scene
         renderer.scene?.rootNode.addChildNode(camera)
         renderer.pointOfView = camera
         let large = renderer.snapshot(

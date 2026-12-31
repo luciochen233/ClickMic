@@ -1068,6 +1068,93 @@
 /* R */
 "keyboard.modifier.right" = "右";
 
+/* Choose Your Keyboard */
+"keyboards.add.choose" = "選擇你的鍵盤";
+/* Change what its keys do. It can use a cable or Bluetooth. */
+"keyboards.add.detail" = "更改它的鍵有什麼作用。有線或藍牙鍵盤都可以。";
+/* No other keyboard is connected. Connect one with a cable or over Bluetooth. */
+"keyboards.add.none" = "沒有其他已連線的鍵盤。請用連接線或藍牙連接一個。";
+/* Add a Keyboard */
+"keyboards.add.title" = "加入鍵盤";
+/* Every key does what is printed on it. */
+"keyboards.changed.none" = "每個鍵的作用都和鍵帽上印的一樣。";
+/* Changed Keys */
+"keyboards.changed.title" = "已更改的鍵";
+/* Changed keys work while ClickMic is open. */
+"keyboards.changed.while_open" = "ClickMic 打開時，已更改的鍵才會生效。";
+/* Use the Original Key */
+"keyboards.editor.original" = "使用原本的鍵";
+/* Another Key */
+"keyboards.editor.other" = "其他鍵";
+/* %1$@ Works As */
+"keyboards.editor.title" = "「%1$@」的作用";
+/* Click a key to change it. */
+"keyboards.hint.click" = "按一下某個鍵即可更改。";
+/* This key works only inside the keyboard, so it cannot be changed. */
+"keyboards.hint.internal" = "這個鍵只在鍵盤內部起作用，無法更改。";
+/* Light */
+"keyboards.key.backlight" = "燈光";
+/* Backspace */
+"keyboards.key.backspace" = "Backspace（退格）";
+/* Caps Lock */
+"keyboards.key.caps_lock" = "Caps Lock（大寫鎖定）";
+/* Delete */
+"keyboards.key.delete_forward" = "Delete（向前刪除）";
+/* Insert */
+"keyboards.key.insert" = "Insert（插入）";
+/* Fn of the Keyboard */
+"keyboards.key.keyboard_fn" = "鍵盤本身的 Fn";
+/* Menu */
+"keyboards.key.menu" = "選單鍵";
+/* Num Lock */
+"keyboards.key.num_lock" = "Num Lock（數字鎖定）";
+/* Number Pad %1$@ */
+"keyboards.key.number_pad" = "數字鍵盤 %1$@";
+/* Pause */
+"keyboards.key.pause" = "Pause（暫停）";
+/* Print Screen */
+"keyboards.key.print_screen" = "Print Screen（列印螢幕）";
+/* Scroll Lock */
+"keyboards.key.scroll_lock" = "Scroll Lock（捲動鎖定）";
+/* Works as %1$@ */
+"keyboards.key.works_as" = "作用：%1$@";
+/* Candysign, 84 Keys */
+"keyboards.look.candysign84" = "Candysign，84 鍵";
+/* Full Size, 104 Keys */
+"keyboards.look.keyboard104" = "全尺寸，104 鍵";
+/* Picture */
+"keyboards.look.title" = "圖片";
+/* This keyboard is not connected. Your changes start when it is. */
+"keyboards.notice.disconnected" = "這個鍵盤未連線。連線後，你的更改就會生效。";
+/* The changed keys are not working. Disconnect the keyboard and connect it again. */
+"keyboards.notice.failed" = "已更改的鍵無法運作。請中斷鍵盤連線，然後重新連接。";
+/* Karabiner-Elements is open. If a changed key does not work, turn off this keyboard in Karabiner-Elements. */
+"keyboards.notice.karabiner" = "Karabiner-Elements 已打開。如果更改的鍵無法運作，請在 Karabiner-Elements 中關閉這個鍵盤。";
+/* To change letters, digits and signs, allow Input Monitoring. */
+"keyboards.notice.permission" = "若要更改字母、數字和符號，請允許「輸入監控」。";
+/* Picture of %1$@ */
+"keyboards.picture.accessibility" = "「%1$@」的圖片";
+/* Remove Keyboard */
+"keyboards.remove.action" = "移除鍵盤";
+/* Its keys do what is printed on them again, and your changes are deleted. */
+"keyboards.remove.detail" = "它的鍵會回復為鍵帽上印的作用，你的更改會被刪除。";
+/* Remove “%1$@”? */
+"keyboards.remove.title" = "要移除「%1$@」嗎？";
+/* Restore All Keys */
+"keyboards.reset.action" = "回復所有鍵";
+/* Every key does what is printed on it again. */
+"keyboards.reset.detail" = "每個鍵都會回復為鍵帽上印的作用。";
+/* Restore all keys? */
+"keyboards.reset.title" = "要回復所有鍵嗎？";
+/* Change Keys */
+"keyboards.row.open" = "更改按鍵";
+/* Globe (Fn) */
+"keyboards.target.globe" = "地球鍵（Fn）";
+/* The key that only Mac keyboards have. */
+"keyboards.target.globe.detail" = "只有 Mac 鍵盤才有的鍵。";
+/* No Action */
+"keyboards.target.nothing" = "無動作";
+
 /* System Default */
 "language.system" = "系統預設值";
 

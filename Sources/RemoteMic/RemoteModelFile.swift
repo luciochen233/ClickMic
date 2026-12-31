@@ -99,18 +99,7 @@ final class RemoteModelAsset {
         keys = try Self.check(description, folderName: folder.lastPathComponent)
 
         let modelURL = try Self.contents(of: description.model, type: "usdz", in: folder, limit: 64 * 1024 * 1024)
-        // A file that is not a model can come back as an empty scene.
-        guard let scene = try? SCNScene(url: modelURL, options: nil), !scene.rootNode.childNodes.isEmpty else {
-            throw RemoteModelProblem.unreadable
-        }
-        let template = SCNNode()
-        scene.rootNode.childNodes.forEach(template.addChildNode)
-        // Only shapes are wanted. The app has its own lights, camera and motion.
-        template.enumerateHierarchy { node, _ in
-            node.light = nil
-            node.camera = nil
-            node.removeAllAnimations()
-        }
+        let template = try Self.shapes(in: modelURL)
         try Self.check(template, against: description)
         Self.correctColors(of: template)
 
@@ -135,8 +124,25 @@ final class RemoteModelAsset {
         self.signs = signs
     }
 
+    /// What can be seen in a model file, below one node.
+    static func shapes(in url: URL) throws -> SCNNode {
+        // A file that is not a model can come back as an empty scene.
+        guard let scene = try? SCNScene(url: url, options: nil), !scene.rootNode.childNodes.isEmpty else {
+            throw RemoteModelProblem.unreadable
+        }
+        let template = SCNNode()
+        scene.rootNode.childNodes.forEach(template.addChildNode)
+        // Only shapes are wanted. The app has its own lights, camera and motion.
+        template.enumerateHierarchy { node, _ in
+            node.light = nil
+            node.camera = nil
+            node.removeAllAnimations()
+        }
+        return template
+    }
+
     /// A file of this folder. A name that leads out of the folder, also through a link, is refused.
-    private static func contents(of name: String, type: String, in folder: URL, limit: Int) throws -> URL {
+    static func contents(of name: String, type: String, in folder: URL, limit: Int) throws -> URL {
         guard !name.isEmpty, !name.contains("/"), !name.hasPrefix("."),
               (name as NSString).pathExtension.lowercased() == type
         else { throw RemoteModelProblem.outsideFolder }
@@ -226,7 +232,7 @@ final class RemoteModelAsset {
     }
 }
 
-/// The 3D remotes: one folder per remote, each with a `remote.json` and a model.
+/// The 3D remotes and keyboards: one folder for each, with a `remote.json` or a `keyboard.json` and a model.
 ///
 /// They are not open source, so an app that is built from the source code has none. The downloads have them inside.
 /// A remote in the folder of the user is used instead of the one inside the app.
@@ -234,9 +240,11 @@ final class RemoteModelAsset {
 final class RemoteModelLibrary: @unchecked Sendable {
     static let shared = RemoteModelLibrary(folder: defaultFolder, builtIn: builtInFolder)
 
-    private let folders: [URL]
-    private let log: (String) -> Void
-    private let lock = NSLock()
+    let folders: [URL]
+    let log: (String) -> Void
+    let lock = NSLock()
+    /// What `keyboard(_:)` has read, guarded by `lock` as well.
+    var loadedKeyboards: [KeyboardLayoutID: KeyboardModelAsset?] = [:]
     private var loaded: [String: RemoteModelAsset?] = [:]
 
     init(folder: URL?, builtIn: URL? = nil, log: @escaping (String) -> Void = AppLogger.shared.write) {
@@ -277,6 +285,7 @@ final class RemoteModelLibrary: @unchecked Sendable {
     func preload() {
         DispatchQueue.global(qos: .userInitiated).async { [self] in
             for model in [XiaomiRemoteModel.rc003, .rc001] { _ = remote(for: model) }
+            for id in KeyboardLayoutID.allCases { _ = keyboard(id) }
         }
     }
 
