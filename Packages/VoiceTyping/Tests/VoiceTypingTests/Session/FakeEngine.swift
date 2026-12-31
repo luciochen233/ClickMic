@@ -47,11 +47,11 @@ final class FakeEngine: SpeechEngine, @unchecked Sendable {
     init(
         languages: [SpeechLanguage] = [.english, .german, .simplifiedChinese],
         modes: Set<RecognitionMode> = [.live, .recording], detectsLanguage: Bool = true,
-        recognizesEveryLanguage: Bool = false, isAvailable: Bool = true
+        recognizesEveryLanguage: Bool = false, repeatsForLive: Bool = false, isAvailable: Bool = true
     ) {
         features = SpeechEngineFeatures(
             languages: languages, modes: modes, usesHotWords: true, detectsLanguage: detectsLanguage,
-            recognizesEveryLanguage: recognizesEveryLanguage)
+            recognizesEveryLanguage: recognizesEveryLanguage, repeatsForLive: repeatsForLive)
         self.isAvailable = isAvailable
     }
 

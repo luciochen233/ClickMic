@@ -146,7 +146,10 @@ struct AppIdentityTests {
     /// The addresses of the speech models are in the lists of the engines, and each belongs to one of three servers.
     @Test func voiceTypingOnlyKnowsTheAddressesOfItsModels() throws {
         let engines = "Packages/VoiceTyping/Sources/VoiceTyping/Engines/"
-        let catalogs = ["TinyASR/TinyASRCatalog.swift", "Qwen3ASR/Qwen3ASRCatalog.swift"].map { engines + $0 }
+        let catalogs = [
+            "TinyASR/TinyASRCatalog.swift", "Qwen3ASR/Qwen3ASRCatalog.swift",
+            "CohereTranscribe/CohereTranscribeCatalog.swift",
+        ].map { engines + $0 }
         let servers = ["https://github.com/", "https://raw.githubusercontent.com/", "https://huggingface.co/"]
         let address = #"\b[A-Za-z][A-Za-z0-9+.-]*://[^\s"]*"#
         for source in try Self.appSources() where Self.path(of: source).hasPrefix("Packages/") {

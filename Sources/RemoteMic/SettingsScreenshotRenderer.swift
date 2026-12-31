@@ -360,7 +360,7 @@ enum SettingsScreenshotRenderer {
             recordingAssetStore: recordingStore
         )
         if let languageScenario {
-            // All recognizers with their own abilities. "apple-speech" and "qwen3-asr" choose one of them.
+            // All recognizers with their own abilities. The variable below chooses one by the value of its `SpeechEngineID`.
             let own = ProcessInfo.processInfo.environment["REMOTE_MIC_SETTINGS_SCREENSHOT_LANGUAGE"].map(SpeechLanguage.init(_:))
             model.makeSpeechEngines = {
                 SpeechEngines.all().map { ScreenshotSpeechEngine(languageScenario, id: $0.id, features: $0.features, own: own) }

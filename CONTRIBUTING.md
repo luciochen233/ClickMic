@@ -72,7 +72,7 @@ Report only what you ran. If a check failed or you skipped it, say so and paste 
 | Something that needs a newer macOS | Check for it with `if #available`. The Intel app runs on macOS 13, the other one on macOS 14 | `./scripts/check.sh intel app` passes |
 | A script, or what goes into the app | Run the script | `./scripts/check.sh rules intel app` passes |
 | `Packages/VoiceTyping` | Add or change a test in `Packages/VoiceTyping/Tests` | `./scripts/check.sh voice` passes |
-| `helpers`, `third_party/tinyasr` or `third_party/qwen-asr` | Keep [the protocol](docs/speech-helper-protocol.md) up to date, and list every change to the other project's code in the `README.md` of its folder | `./scripts/check.sh helper intel app` passes |
+| `helpers`, `third_party/tinyasr`, `third_party/qwen-asr` or `third_party/cohere-asr` | Keep [the protocol](docs/speech-helper-protocol.md) up to date, and list every change to the other project's code in the `README.md` of its folder | `./scripts/check.sh helper intel app` passes |
 | Something from another project | Check its license at the source, and add it to `THIRD_PARTY_NOTICES.md` | A person can follow the link and find the same license |
 | Bluetooth, audio or buttons | Add a test, and ask a person to try it with a real remote | The test passes. Without a try, write "Not tested with a remote" |
 | `README.md` | Make the same change in `README.zh-Hans.md` | `./scripts/check.sh rules` passes |
@@ -82,7 +82,7 @@ Report only what you ran. If a check failed or you skipped it, say so and paste 
 `check.sh` tests these for you:
 
 - **Texts:** no text on screen is written in the code. It has a key in `Resources/en.lproj`, a comment that says where it is used, and a translation in every language. The words come from `Translations/glossary.json`. The app is called ClickMic, and 巧麦 in Simplified Chinese.
-- **One way online:** only `Packages/VoiceTyping/Sources/VoiceTyping/Models/ModelDownload.swift` uses the network, and only after a person has added a language. The addresses are in `TinyASRCatalog.swift` and `Qwen3ASRCatalog.swift`. The languages of Apple Speech are downloaded by macOS.
+- **One way online:** only `Packages/VoiceTyping/Sources/VoiceTyping/Models/ModelDownload.swift` uses the network, and only after a person has added a language. The addresses are in `TinyASRCatalog.swift`, `Qwen3ASRCatalog.swift` and `CohereTranscribeCatalog.swift`. The languages of Apple Speech are downloaded by macOS.
 - **No outside packages,** for Swift and for Rust.
 - **Clean repository:** no 3D remotes or keyboards, speech models, signing files, secrets, built apps or folder names from your own Mac.
 - **Credit:** SayAll by HD838A stays named in both READMEs and in `COPYRIGHT.md`.
@@ -131,6 +131,9 @@ Voice typing has parts outside of that folder. [docs/speech-engines.md](docs/spe
 | `third_party/tinyasr` | The source code of TinyASR, with our changes listed in its `README.md` |
 | `helpers/qwen3-asr` | The speech helper for Qwen3-ASR in Swift, only for Apple silicon. `test.py` in it needs the model, see its first lines |
 | `third_party/qwen-asr` | The C code that runs Qwen3-ASR, with our changes listed in its `README.md` |
+| `helpers/cohere-transcribe` | The speech helper for both models of Cohere Transcribe 2 in Swift, only for Apple silicon. `test.py` in it runs without the model too |
+| `third_party/cohere-asr` | The C and Metal code that runs Cohere Transcribe 2, with our changes listed in its `README.md` |
+| `helpers/shared` | What the speech helpers in Swift have in common, such as the protocol |
 
 Tests of the app are in `Tests/RemoteMicTests`, texts in `Resources/<language>.lproj`, and the word list and style in `Translations`. `swift test list --disable-keychain` prints the names of all tests.
 
@@ -164,8 +167,8 @@ Tests of the app are in `Tests/RemoteMicTests`, texts in `Resources/<language>.l
 | Run all tests of the app | `swift test --disable-keychain` |
 | Run all tests of the voice typing package | `swift test --disable-keychain --package-path Packages/VoiceTyping` |
 | Run all tests of the speech helper | `cargo test --manifest-path helpers/tinyasr/Cargo.toml` |
-| Build a speech helper alone | `./scripts/build-speech-helper.sh <folder>` or `./scripts/build-qwen-helper.sh <folder>` |
-| Test a built speech helper with real speech models | `helpers/tinyasr/test.py <program> <folder with the models>` or `helpers/qwen3-asr/test.py <program> <folder with the model> <folder with WAV files>` |
+| Build a speech helper alone | `./scripts/build-speech-helper.sh <folder>`, `./scripts/build-qwen-helper.sh <folder>` or `./scripts/build-cohere-helper.sh <folder>` |
+| Test a built speech helper with real speech models | `helpers/tinyasr/test.py <program> <folder with the models>` or `helpers/qwen3-asr/test.py <program> <folder with the model> <folder with WAV files>`, `helpers/cohere-transcribe/test.py <program> [<folder with the model> <folder with WAV files>]` |
 | Draw the preview of voice typing into pictures | `swift run --package-path Packages/VoiceTyping PreviewStudio <folder>` |
 | Build `dist/ClickMic.app` | `./scripts/build-app.sh` |
 | Build `dist/ClickMic.app` for Intel Macs | `RELEASE_VARIANT=intel ./scripts/build-app.sh` |

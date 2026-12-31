@@ -161,6 +161,8 @@ On a Mac with Apple silicon, you can choose the recognizer under **Turn speech i
 | TinyASR | The languages in the table above. It notices which one you are speaking, and listens for your own words. |
 | Apple Speech | Part of macOS 26 and later. macOS downloads the languages from Apple and deletes them when no app needs them. You choose one language at a time. Your own words are corrected in the finished text. |
 | Qwen3-ASR | Usually makes fewer mistakes and understands several languages in one sentence. It is one download of 1.88 GB from Hugging Face for all languages, needs more memory and is slower. The text appears after each pause. It listens for about 40 of your own words, the newest ones. |
+| Cohere Transcribe 2 nano | One download of 506 MB from Hugging Face for all languages. It is fast, leaves out fillers such as “um”, and prefers your own words when it is not sure. |
+| Cohere Transcribe 2 | Like nano, but makes fewer mistakes. One download of 1.55 GB for all languages, and it needs about 1.8 GB of memory. In English, it also reads a list of your own words, the newest 50. |
 
 ## Virtual microphone
 

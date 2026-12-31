@@ -1,92 +1,10 @@
 // ClickMic's speech helper for Qwen3-ASR: sound in, text out. See docs/speech-helper-protocol.md.
 //
-// One thread reads what ClickMic sends, the main thread recognizes. It has no live mode.
+// One thread reads what ClickMic sends, the main thread recognizes. It has no live mode. helpers/shared holds the
+// protocol.
 // Recognized text and hot words are never written to standard error.
 
 import Foundation
-
-struct Request {
-    var fields: [String: Any]
-    var sound: Data
-
-    var op: String { fields["op"] as? String ?? "" }
-    var id: Int? { fields["id"] as? Int }
-    var model: String { fields["model"] as? String ?? "" }
-}
-
-/// Ends the helper with a technical message.
-func stop(_ message: String) -> Never {
-    FileHandle.standardError.write(Data("clickmic-qwen3-asr: \(message)\n".utf8))
-    exit(2)
-}
-
-final class RequestQueue: @unchecked Sendable {
-    private let condition = NSCondition()
-    private var requests: [Request] = []
-
-    func push(_ request: Request) {
-        condition.lock()
-        requests.append(request)
-        condition.signal()
-        condition.unlock()
-    }
-
-    func next() -> Request {
-        condition.lock()
-        defer { condition.unlock() }
-        while requests.isEmpty { condition.wait() }
-        return requests.removeFirst()
-    }
-}
-
-/// Nil at the end of the input.
-func readExactly(_ count: Int) -> Data? {
-    var data = Data(count: count)
-    var filled = 0
-    while filled < count {
-        let result = data.withUnsafeMutableBytes { read(STDIN_FILENO, $0.baseAddress! + filled, count - filled) }
-        if result < 0, errno == EINTR { continue }
-        guard result > 0 else { return nil }
-        filled += result
-    }
-    return data
-}
-
-func readRequest() -> Request? {
-    guard let header = readExactly(8) else { return nil }
-    let (jsonLength, soundLength) = header.withUnsafeBytes { bytes in
-        (Int(UInt32(littleEndian: bytes.loadUnaligned(as: UInt32.self))),
-         Int(UInt32(littleEndian: bytes.loadUnaligned(fromByteOffset: 4, as: UInt32.self))))
-    }
-    guard jsonLength <= 1 << 20, soundLength <= 64 << 20 else { stop("a frame is too long") }
-    guard let json = jsonLength == 0 ? Data() : readExactly(jsonLength),
-          let sound = soundLength == 0 ? Data() : readExactly(soundLength)
-    else { return nil }
-    let fields = (try? JSONSerialization.jsonObject(with: json)) as? [String: Any]
-    return Request(fields: fields ?? [:], sound: sound)
-}
-
-func answer(_ id: Int?, _ fields: [String: Any]) {
-    guard let id else { return }
-    var line = fields
-    line["id"] = id
-    guard var data = try? JSONSerialization.data(withJSONObject: line, options: .sortedKeys) else { return }
-    data.append(0x0A)
-    data.withUnsafeBytes { bytes in
-        var sent = 0
-        while sent < bytes.count {
-            let result = write(STDOUT_FILENO, bytes.baseAddress! + sent, bytes.count - sent)
-            if result < 0, errno == EINTR { continue }
-            // Nobody reads the answers any more.
-            guard result > 0 else { exit(0) }
-            sent += result
-        }
-    }
-}
-
-func fail(_ id: Int?, _ error: String, _ message: String = "") {
-    answer(id, ["ok": false, "error": error, "message": message])
-}
 
 /// A model that is loaded.
 struct Model {
@@ -94,7 +12,6 @@ struct Model {
     var context: UnsafeMutablePointer<qwen_ctx_t>
 }
 
-let languages = ["en", "de", "es", "fr", "pt", "ja", "ko", "zh-Hans", "zh-Hant"]
 let modelFiles = [
     "config": "config.json", "vocab": "vocab.json", "merges": "merges.txt", "weights": "model.safetensors",
 ]
@@ -129,11 +46,7 @@ func transcribe(_ request: Request) {
     guard let language = request.fields["language"] as? String, languages.contains(language) else {
         return fail(request.id, "unknown_language")
     }
-    var samples: [Float] = request.sound.withUnsafeBytes { bytes in
-        (0..<bytes.count / 2).map {
-            Float(Int16(littleEndian: bytes.loadUnaligned(fromByteOffset: $0 * 2, as: Int16.self))) / 32_768
-        }
-    }
+    var samples = samples(of: request.sound)
     guard !samples.isEmpty else { return answer(request.id, ["ok": true, "text": "", "endsSentence": NSNull()]) }
     let length = samples.count
     // The model wants at least half a second.
@@ -156,11 +69,7 @@ func transcribe(_ request: Request) {
         guard let plain = recognize([]) else { return fail(request.id, "failed", "recognition") }
         if repeated > 1 || plain.isEmpty { text = plain }
     }
-    // The language only says how to write Chinese. Japanese shares characters with it and has to stay as it is.
-    let isJapanese = text.unicodeScalars.contains { (0x3041...0x30FF).contains($0.value) && $0.properties.isAlphabetic }
-    if language == "zh-Hant", !isJapanese {
-        text = text.applyingTransform(StringTransform("Hans-Hant"), reverse: false) ?? text
-    }
+    text = writingChinese(text, as: language)
     answer(request.id, ["ok": true, "text": text, "endsSentence": NSNull()])
 }
 
@@ -188,30 +97,20 @@ func prompt(from words: [String]) -> String {
     return prompt
 }
 
-let queue = RequestQueue()
-Thread.detachNewThread {
-    while let request = readRequest() { queue.push(request) }
-    // ClickMic is gone, and nobody needs the waiting work.
-    exit(0)
-}
-
-while true {
-    let request = queue.next()
-    autoreleasepool {
-        switch request.op {
-        case "hello":
-            answer(request.id, ["ok": true, "protocol": 1, "engine": "qwen3-asr", "version": "0.6B"])
-        case "load":
-            load(request)
-        case "unload":
-            if let model = models.removeValue(forKey: request.model) { qwen_free(model.context) }
-            answer(request.id, ["ok": true])
-        case "transcribe":
-            transcribe(request)
-        case "":
-            fail(request.id, "bad_request", "no op")
-        default:
-            fail(request.id, "unknown_op")
-        }
+serve { request in
+    switch request.op {
+    case "hello":
+        answer(request.id, ["ok": true, "protocol": 1, "engine": "qwen3-asr", "version": "0.6B"])
+    case "load":
+        load(request)
+    case "unload":
+        if let model = models.removeValue(forKey: request.model) { qwen_free(model.context) }
+        answer(request.id, ["ok": true])
+    case "transcribe":
+        transcribe(request)
+    case "":
+        fail(request.id, "bad_request", "no op")
+    default:
+        fail(request.id, "unknown_op")
     }
 }

@@ -12,9 +12,9 @@ value() { plutil -extract "$1" raw -o - "$PLIST" 2>/dev/null || true; }
 
 [[ -x "$BINARY" ]] || fail "the program is missing"
 architecture="$(lipo -archs "$BINARY")"
-# Qwen3-ASR is too slow on Intel Macs.
+# Qwen3-ASR is too slow on Intel Macs, and Cohere Transcribe needs the graphics processor of Apple silicon.
 engines=(tinyasr)
-[[ "$architecture" != arm64 ]] || engines=(qwen3-asr tinyasr)
+[[ "$architecture" != arm64 ]] || engines=(cohere-transcribe qwen3-asr tinyasr)
 names=(clickmic-$^engines)
 helpers=("$APP/Contents/Helpers/"$^names)
 [[ "$(ls -A "$APP/Contents/Helpers")" == "${(F)names}" ]] || fail "Helpers must hold $names and nothing else"

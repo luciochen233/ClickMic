@@ -10,8 +10,10 @@ enum SpeechEngines {
         return [
             TinyASREngine(helper: helper("clickmic-tinyasr"), store: store, log: log),
             AppleSpeechEngine(),
-            // The app for Intel Macs does not have this helper, so the engine is not offered there.
+            // The app for Intel Macs does not have the helpers of the last three, so they are not offered there.
             Qwen3ASREngine(helper: helper("clickmic-qwen3-asr"), store: store, log: log),
+            CohereTranscribeEngine(.nano, helper: helper("clickmic-cohere-transcribe"), store: store, log: log),
+            CohereTranscribeEngine(.large, helper: helper("clickmic-cohere-transcribe"), store: store, log: log),
         ]
     }
 

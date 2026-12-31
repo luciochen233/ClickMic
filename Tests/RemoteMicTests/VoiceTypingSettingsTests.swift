@@ -216,7 +216,7 @@ import VoiceTyping
 
     @Test func everyEngineHasItsTexts() throws {
         for (language, texts) in try allTexts() {
-            for engine in [SpeechEngineID.tinyASR, .appleSpeech, .qwen3ASR] {
+            for engine in [SpeechEngineID.tinyASR, .appleSpeech, .qwen3ASR, .cohereTranscribeNano, .cohereTranscribe2] {
                 for part in ["name", "detail", "download"] {
                     #expect(texts[engine.textKey(part)] != nil, "\(language) \(engine.textKey(part))")
                 }
