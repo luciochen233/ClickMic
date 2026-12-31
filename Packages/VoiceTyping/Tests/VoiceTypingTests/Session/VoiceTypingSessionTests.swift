@@ -42,6 +42,18 @@ import Testing
         #expect(condition(), sourceLocation: location)
     }
 
+    /// Waits for words of an unfinished sentence. The session rests after each look at it, and looks again when more
+    /// sound comes. A microphone never stops, so this goes on with a little silence, much shorter than a pause.
+    private func until(
+        hearing session: VoiceTypingSession, _ condition: () -> Bool, _ location: SourceLocation = #_sourceLocation
+    ) async {
+        for _ in 0..<2_000 where !condition() {
+            session.append([0])
+            try? await Task.sleep(for: .milliseconds(5))
+        }
+        #expect(condition(), sourceLocation: location)
+    }
+
     private let twoParts = TestSound().say(1, 2, 3).silence(0.6).say(4, 5, 6).silence(0.3)
 
     // MARK: - Recording mode
@@ -131,16 +143,18 @@ import Testing
         FakeEngine(detectsLanguage: false, recognizesEveryLanguage: true, repeatsForLive: true)
     }
 
-    @Test func anEngineWithoutALiveModeShowsWordsBeforeThePause() async {
+    /// On a slow Mac the first look can take longer than all the others.
+    @Test(arguments: [0, 300]) func anEngineWithoutALiveModeShowsWordsBeforeThePause(firstLook: Int) async {
         let engine = repeatingEngine()
+        engine.transcribe = { $0 == 0 ? .takes(.milliseconds(firstLook)) : .works }
         let (session, preview) = session(engine, .live, limits: .init(sentence: 60, glance: 0))
         session.start()
         await speak(TestSound().say(1, 2, 3), to: session)
-        await until { session.snapshot.text.open.hasPrefix("One two") }
+        await until(hearing: session) { session.snapshot.text.open.hasPrefix("One two") }
         #expect(session.snapshot.text.settled.isEmpty)
         #expect(session.snapshot.phase == .listening)
         await speak(TestSound().say(4).silence(0.6).say(5, 6), to: session)
-        await until { session.snapshot.text.open.hasPrefix("One two three four five") }
+        await until(hearing: session) { session.snapshot.text.open.hasPrefix("One two three four five") }
         let result = await session.finish()
         #expect(result == VoiceTypingResult(text: "One two three four five six.", language: .english))
         // The words themselves show that something happens.

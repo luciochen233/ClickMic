@@ -63,7 +63,7 @@ private enum TestKeyboard {
         material.diffuse.contents = NSColor(srgbRed: white, green: white, blue: white * 0.94, alpha: 1)
         material.roughness.contents = 0.55
         material.metalness.contents = 0.0
-        box.materials = [material]
+        box.paint(with: material)
         return box
     }
 

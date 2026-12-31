@@ -123,12 +123,11 @@ enum TestRemote {
         return node
     }
 
-    /// Every surface of the shape gets its own entry. Older versions of SceneKit crash when they save a shape with fewer.
     private static func paint(_ geometry: SCNGeometry, white: CGFloat) {
         let material = SCNMaterial()
         material.lightingModel = .physicallyBased
         material.diffuse.contents = NSColor(white: white, alpha: 1)
-        geometry.materials = Array(repeating: material, count: max(1, geometry.elementCount))
+        geometry.paint(with: material)
     }
 
     /// A white dot in the middle of a clear picture.
@@ -144,6 +143,12 @@ enum TestRemote {
         else { throw CocoaError(.fileWriteUnknown) }
         return data
     }
+}
+
+extension SCNGeometry {
+    /// Gives every surface of a simple shape its own entry. Older versions of SceneKit crash when they save a shape with
+    /// fewer. A box has the most, six. With `elementCount` instead, the crash still came back now and then.
+    func paint(with material: SCNMaterial) { materials = Array(repeating: material, count: 6) }
 }
 
 private extension RemoteModelKey {
