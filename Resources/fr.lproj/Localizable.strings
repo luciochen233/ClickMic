@@ -279,6 +279,10 @@
 
 /* Refresh Devices */
 "audio.action.refresh_devices" = "Actualiser les appareils";
+/* Makes your voice equally loud, whether you are near the microphone or far away. Also removes low rumble. */
+"audio.automatic_level.help" = "Garde votre voix au même volume, que vous soyez près ou loin du micro. Supprime aussi les grondements graves.";
+/* Automatic level */
+"audio.automatic_level.title" = "Niveau automatique";
 /* The backup microphone is always on, and apps hear it through the virtual microphone. When you hold the remote’s voice button, they hear the remote instead. */
 "audio.backup_microphone.help.always_on" = "Le micro de secours est toujours actif, et les apps l’entendent via le micro virtuel. Quand vous maintenez le bouton Micro de la télécommande, elles entendent la télécommande à la place.";
 /* The backup microphone turns on only while an app listens to the virtual microphone. When you hold the remote’s voice button, the app hears the remote instead. */
@@ -838,6 +842,8 @@
 "connection.history.voice_key_ready" = "Maintenir le bouton Micro revient à maintenir Fn";
 /* Volume %1$@ · Backup mode: %2$@ */
 "connection.more.summary" = "Volume %1$@ · Mode du micro de secours : %2$@";
+/* Automatic level · Backup mode: %1$@ */
+"connection.more.summary.automatic_level" = "Niveau automatique · Mode du micro de secours : %1$@";
 /* More Voice Settings */
 "connection.more.title" = "Autres réglages de la voix";
 /* Add a Remote */

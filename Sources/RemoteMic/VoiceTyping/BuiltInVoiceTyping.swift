@@ -157,7 +157,8 @@ final class BuiltInVoiceTyping: ObservableObject {
         }
     }
 
-    func begin(_ utterance: Utterance) {
+    /// `gain` is where the leveler of the microphone starts, nil without one.
+    func begin(_ utterance: Utterance, gain: Float? = nil) {
         stopSession()
         unloading?.cancel()
         problem = nil
@@ -177,7 +178,8 @@ final class BuiltInVoiceTyping: ObservableObject {
                 mode: mode,
                 languages: Self.languages(for: engine.features, ready: languages, choices: choices),
                 vocabulary: choices.vocabulary,
-                pause: choices.pause
+                pause: choices.pause,
+                gain: gain
             )
         )
         let show = choices.showsPreview ? dependencies.showPreview : dependencies.announceEnd
@@ -202,8 +204,8 @@ final class BuiltInVoiceTyping: ObservableObject {
         return features.detectsLanguage ? ready : Array(ready.prefix(1))
     }
 
-    func append(_ samples: [Int16]) {
-        session?.append(samples)
+    func append(_ samples: [Int16], original: [Int16]? = nil) {
+        session?.append(samples, original: original)
     }
 
     /// The person let go of the button. The text follows as soon as the last words are understood.

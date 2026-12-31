@@ -2008,8 +2008,8 @@ struct OnboardingView: View {
                 }
             }
 
-            // The volume only changes what another app hears.
-            if !usesBuiltIn {
+            // The volume only changes what another app hears, and only without the automatic level.
+            if !usesBuiltIn, !settings.levelsMicrophones {
                 moreOptions(
                     "onboarding.voice_test.volume.title",
                     summary: localization.percent(Int(settings.outputVolumePercent.rounded()))

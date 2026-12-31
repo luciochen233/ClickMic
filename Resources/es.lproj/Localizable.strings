@@ -279,6 +279,10 @@
 
 /* Refresh Devices */
 "audio.action.refresh_devices" = "Actualizar dispositivos";
+/* Makes your voice equally loud, whether you are near the microphone or far away. Also removes low rumble. */
+"audio.automatic_level.help" = "Hace que tu voz suene siempre igual de fuerte, estés cerca o lejos del micrófono. También quita los ruidos graves.";
+/* Automatic level */
+"audio.automatic_level.title" = "Nivel automático";
 /* The backup microphone is always on, and apps hear it through the virtual microphone. When you hold the remote’s voice button, they hear the remote instead. */
 "audio.backup_microphone.help.always_on" = "El micrófono de reserva está siempre activado y las apps lo oyen a través del micrófono virtual. Cuando mantienes pulsado el botón de voz del control remoto, oyen el control remoto.";
 /* The backup microphone turns on only while an app listens to the virtual microphone. When you hold the remote’s voice button, the app hears the remote instead. */
@@ -838,6 +842,8 @@
 "connection.history.voice_key_ready" = "Mantener pulsado el botón de voz equivale a mantener pulsada la tecla Fn";
 /* Volume %1$@ · Backup mode: %2$@ */
 "connection.more.summary" = "Volumen %1$@ · Modo de reserva: %2$@";
+/* Automatic level · Backup mode: %1$@ */
+"connection.more.summary.automatic_level" = "Nivel automático · Modo de reserva: %1$@";
 /* More Voice Settings */
 "connection.more.title" = "Más ajustes de voz";
 /* Add a Remote */

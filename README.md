@@ -28,6 +28,7 @@ ClickMic is free and open source, and works without an account. Your voice, text
 - **Your own words.** Add names and special words, and enter what ClickMic should correct.
 - **Other voice typing apps.** You can keep using Typeless, Vokie or another app. ClickMic then sends it the remote's voice through a [virtual microphone](#virtual-microphone).
 - **Mac microphone.** Speak without the remote, with any microphone of your Mac.
+- **Automatic level.** Your voice is equally loud, whether you are near the microphone or far away. You can turn this off.
 - **Custom buttons.** Give every button except the voice button an action for a single press, a double press and a long press: keys, shortcuts, opening apps, scrolling, moving the pointer. Click a button on the 3D remote, or pick it from the table with all buttons.
 - **Keyboards.** Add a keyboard that uses a cable or Bluetooth, and change any key to any other. A Windows keyboard can get the Globe (Fn) key this way, for example on its Delete key. Changed keys work while ClickMic is open. The app can show a picture of a full-size keyboard or of the Candysign keyboard.
 - **Apps.** Go straight to an app's text field or scroll its page from the remote.

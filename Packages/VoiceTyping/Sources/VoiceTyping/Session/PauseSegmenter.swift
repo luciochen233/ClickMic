@@ -31,7 +31,7 @@ struct PauseSegmenter {
 
     private let pauseFrames: Int
     private let marginFrames = Self.frames(Self.margin)
-    private var detector = SpeechDetector()
+    private var detector: SpeechDetector
     /// The sound that is not in a part yet, in whole frames.
     private var samples: [Int16] = []
     private var frames: [Frame] = []
@@ -40,8 +40,11 @@ struct PauseSegmenter {
     private var lastSpeech: Int?
     /// Less than one frame.
     private var rest: [Int16] = []
+    /// The same moment, as the microphone heard it.
+    private var originalRest: [Int16] = []
 
-    init(pause: TimeInterval = 0.4) {
+    init(pause: TimeInterval = 0.4, boost: Float = 0) {
+        detector = SpeechDetector(boost: boost)
         pauseFrames = max(Self.frames(pause), 5)
     }
 
@@ -50,17 +53,22 @@ struct PauseSegmenter {
     }
 
     /// Returns the parts that are complete with this sound. `meter` gets the loudness of the sound and of the
-    /// background for every frame.
-    mutating func append(_ sound: [Int16], meter: (Float, Float) -> Void = { _, _ in }) -> [Part] {
+    /// background for every frame. For sound from a `SoundLeveler`, `original` is the sound before it. Pauses are found
+    /// in that, because the background changes with the gain.
+    mutating func append(
+        _ sound: [Int16], original: [Int16]? = nil, meter: (Float, Float) -> Void = { _, _ in }
+    ) -> [Part] {
         rest += sound
+        originalRest += original ?? sound
         var parts: [Part] = []
         var start = 0
         while rest.count - start >= SpeechDetector.frameLength {
             let end = start + SpeechDetector.frameLength
-            if let part = add(rest[start..<end], meter: meter) { parts.append(part) }
+            if let part = add(rest[start..<end], original: originalRest[start..<end], meter: meter) { parts.append(part) }
             start = end
         }
         rest.removeFirst(start)
+        originalRest.removeFirst(start)
         return parts
     }
 
@@ -77,6 +85,7 @@ struct PauseSegmenter {
             samples = []
             frames = []
             rest = []
+            originalRest = []
         }
         guard !isSilent else { return nil }
         var part = part(of: frames.count, endsAtPause: true)
@@ -84,8 +93,10 @@ struct PauseSegmenter {
         return part
     }
 
-    private mutating func add(_ sound: ArraySlice<Int16>, meter: (Float, Float) -> Void) -> Part? {
-        let frame = detector.add(sound)
+    private mutating func add(
+        _ sound: ArraySlice<Int16>, original: ArraySlice<Int16>, meter: (Float, Float) -> Void
+    ) -> Part? {
+        let frame = detector.add(original)
         meter(frame.level, detector.floor)
         samples += sound
         frames.append(Frame(kind: frame.kind, level: frame.level, number: frameCount))

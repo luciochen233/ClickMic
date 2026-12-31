@@ -9,16 +9,20 @@ public struct VoiceTypingConfiguration: Equatable, Sendable {
     public var vocabulary: Vocabulary
     /// The silence that ends a part in recording mode, in seconds.
     public var pause: TimeInterval
+    /// The gain the `SoundLeveler` starts with. Nil if the sound does not come from one.
+    public var gain: Float?
     public init(
         mode: RecognitionMode,
         languages: [SpeechLanguage],
         vocabulary: Vocabulary = Vocabulary(),
-        pause: TimeInterval = 0.4
+        pause: TimeInterval = 0.4,
+        gain: Float? = nil
     ) {
         self.mode = mode
         self.languages = languages
         self.vocabulary = vocabulary
         self.pause = pause
+        self.gain = gain
     }
 }
 
@@ -143,7 +147,7 @@ public final class VoiceTypingSession {
 
     // Live mode
     private var isLive: Bool
-    private var detector = SpeechDetector()
+    private var detector: SpeechDetector
     /// Less than one frame for the detector.
     private var rest: [Int16] = []
     private var speechFrames = 0
@@ -178,7 +182,13 @@ public final class VoiceTypingSession {
         glances = wantsLive && engine.features.repeatsForLive
         isLive = wantsLive && !glances
         let range = VoiceTypingConfiguration.pauseRange
-        segmenter = PauseSegmenter(pause: min(max(configuration.pause, range.lowerBound), range.upperBound))
+        let boost = configuration.gain.map { $0 - SoundLeveler.usualGain } ?? 0
+        detector = SpeechDetector(boost: boost)
+        // After a live recognition has failed, it only gets the leveled sound.
+        let isLeveled = isLive && configuration.gain != nil
+        segmenter = PauseSegmenter(
+            pause: min(max(configuration.pause, range.lowerBound), range.upperBound),
+            boost: isLeveled ? -SoundLeveler.usualGain : boost)
         transcript = Transcript(hotWords: configuration.vocabulary.hotWords)
     }
 
@@ -196,12 +206,13 @@ public final class VoiceTypingSession {
         }
     }
 
-    public func append(_ samples: [Int16]) {
+    /// For sound from a `SoundLeveler`, `original` is the same sound before it.
+    public func append(_ samples: [Int16], original: [Int16]? = nil) {
         guard state == .running, failure == nil, !samples.isEmpty else { return }
         if isLive {
-            appendLive(samples)
+            appendLive(samples, original: original ?? samples)
         } else {
-            let new = segmenter.append(samples) { meter.add(level: $0, floor: $1) }
+            let new = segmenter.append(samples, original: original) { meter.add(level: $0, floor: $1) }
             if !new.isEmpty {
                 parts += new
                 wake()
@@ -420,7 +431,7 @@ public final class VoiceTypingSession {
 
     // MARK: - Live mode
 
-    private func appendLive(_ samples: [Int16]) {
+    private func appendLive(_ samples: [Int16], original: [Int16]) {
         recording += samples
         let longest = Int(limits.recording) * SpeechAudio.sampleRate
         // Not with every piece of sound, since it moves all the rest.
@@ -430,7 +441,7 @@ public final class VoiceTypingSession {
         }
         live?.append(SpeechAudio(samples: samples))
 
-        rest += samples
+        rest += original
         var start = 0
         while rest.count - start >= SpeechDetector.frameLength {
             let frame = detector.add(rest[start..<start + SpeechDetector.frameLength])

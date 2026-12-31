@@ -1665,10 +1665,7 @@ final class XiaomiBluetoothBridge: NSObject {
                 )
                 self.pendingSync = nil
             }
-            let decoded = decoder.decode(frame)
-            // 用户音量统一在 VirtualAudioOutput 写缓冲时应用，这里保留平滑与安全限幅即可，
-            // 否则蓝牙链路会被放大两次，音量含义也会和其它遥控器不一致。
-            let samples = PCMPostprocessor.process(decoded, gainDB: 0)
+            let samples = decoder.decode(frame)
             audioDiagnostics?.decoded(bytes: frame.count, samples: samples.count)
             delegate?.bluetoothBridge(self, didDecode: samples)
         }

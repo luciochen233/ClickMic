@@ -9,6 +9,9 @@ remote or Mac microphone
         │  sound, 16 000 samples a second
         ▼
 BridgeAppModel            a press of the voice button starts and ends a voice session
+        │
+        ▼
+SoundLeveler              makes the voice equally loud, near or far
         ▼
 BuiltInVoiceTyping        picks the engine and the languages, delivers the text
         ▼
@@ -21,6 +24,13 @@ SpeechEngine              a speech helper, a program of its own; for Apple Speec
 the text field in front or the clipboard, and History if the person turned it on
 ```
 
+`SoundLeveler` takes out rumble below 80 Hz, moves the voice slowly to about -25 dB and keeps loud moments below -1 dB. It adds no delay. `MicrophoneLeveler` in the app remembers the gain of each microphone until ClickMic quits. The virtual microphone and the recordings in History get the same sound. With "Automatic level" switched off, the sound stays as it is.
+
+Two things are on purpose:
+
+- **Pauses are found in the original sound,** which is why `append` takes both. The gain also moves the background, and `SpeechDetector` compares every moment with the background before it.
+- **Noise is not removed.** Speech engines are made for sound with noise in it, and understand less of what a noise filter leaves.
+
 macOS does not tell every time whether a text field is selected. So `TextInserter` offers the text on the clipboard, presses Command-V and looks whether an app takes it. If none does within 0.7 seconds, the text stays on the clipboard, and the preview says "Saved in clipboard".
 
 If History is on, `BridgeAppModel` keeps the text and the sound of every press, whichever app is in front. For a password field, and if nothing was heard, neither of them stays.
@@ -30,6 +40,7 @@ If History is on, `BridgeAppModel` keeps the text and the sound of every press, 
 | Part | Files in `Packages/VoiceTyping/Sources` |
 | --- | --- |
 | The interface and its types | `VoiceTyping/Core` |
+| The same loudness for every microphone | `VoiceTyping/Sound` |
 | One press of the button, own words | `VoiceTyping/Session` |
 | The engines | `VoiceTyping/Engines` |
 | Starting a speech helper and talking to it | `VoiceTyping/Helper` |

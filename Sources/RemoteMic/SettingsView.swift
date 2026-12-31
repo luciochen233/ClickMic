@@ -1359,24 +1359,25 @@ struct SettingsView: View {
                     }
                 }
             }
-            // Without a remote and without another app, there is nothing more to set.
-            if model.needsVirtualMicrophone || !settings.isUsedWithoutRemote {
-                Divider()
-                MoreOptions(
-                    localization.text("connection.more.title"),
-                    summary: model.needsVirtualMicrophone
-                        ? String(
-                            format: localization.text("connection.more.summary"),
-                            localization.percent(Int(settings.outputVolumePercent.rounded())),
-                            localization.text(backupMicrophoneModeKey(model.backupMicrophoneMode))
-                        )
-                        : nil,
-                    isOpen: opensMoreOptions
-                ) {
-                    moreVoiceSettings
-                }
+            Divider()
+            MoreOptions(
+                localization.text("connection.more.title"), summary: moreVoiceSettingsSummary, isOpen: opensMoreOptions
+            ) {
+                moreVoiceSettings
             }
         }
+    }
+
+    private var moreVoiceSettingsSummary: String? {
+        guard model.needsVirtualMicrophone else { return nil }
+        let backupMode = localization.text(backupMicrophoneModeKey(model.backupMicrophoneMode))
+        guard !settings.levelsMicrophones else {
+            return String(format: localization.text("connection.more.summary.automatic_level"), backupMode)
+        }
+        return String(
+            format: localization.text("connection.more.summary"),
+            localization.percent(Int(settings.outputVolumePercent.rounded())), backupMode
+        )
     }
 
     private var outputDeviceHasProblem: Bool {
@@ -1613,7 +1614,20 @@ struct SettingsView: View {
                 }
             }
             if model.needsVirtualMicrophone || !settings.isUsedWithoutRemote { Divider() }
-            if model.needsVirtualMicrophone {
+            SettingRow(
+                localization.text("audio.automatic_level.title"),
+                detail: localization.text("audio.automatic_level.help")
+            ) {
+                Toggle("audio.automatic_level.title", isOn: Binding(
+                    get: { settings.levelsMicrophones },
+                    set: { model.setLevelsMicrophones($0) }
+                ))
+                .labelsHidden()
+                .toggleStyle(.switch)
+                .accessibilityIdentifier("audio.automatic-level")
+            }
+            // Everything comes out equally loud, so there is nothing to turn up.
+            if model.needsVirtualMicrophone, !settings.levelsMicrophones {
                 VStack(alignment: .leading, spacing: 6) {
                     OutputVolumeSlider(settings: settings, model: model)
                     Text("audio.volume.help")
@@ -1621,8 +1635,8 @@ struct SettingsView: View {
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                Divider()
             }
+            if model.needsVirtualMicrophone || !settings.isUsedWithoutRemote { Divider() }
             VStack(alignment: .leading, spacing: 0) {
                 if !settings.isUsedWithoutRemote {
                     SettingRow(
