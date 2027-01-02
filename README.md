@@ -167,7 +167,7 @@ On a Mac with Apple silicon, you can choose the recognizer under **Turn speech i
 
 ## Virtual microphone
 
-You only need this to use another voice typing app. ClickMic sends the remote's voice to a virtual microphone, and the app listens to it. Install one of these:
+You only need this so that other apps hear you through ClickMic, for example another voice typing app or a call. ClickMic sends your voice to a virtual microphone, and the app listens to it. Install one of these:
 
 - **[BlackHole 2ch](https://github.com/ExistentialAudio/BlackHole)**, a free audio driver with its own installer. This is the easiest choice.
 - **The ClickMic driver**, built from BlackHole's source. It appears as a USB device named ClickMic, which helps with apps that ignore virtual devices.
@@ -186,9 +186,9 @@ For an Intel Mac, put `RELEASE_VARIANT=intel` in front of the first command, cop
 
 The sound on your Mac stops for a moment while the driver is installed.
 
-Then choose it in two places: under **Virtual microphone** on ClickMic's Connection page, and as the microphone in your voice typing app. The app may work online, so check its own privacy policy.
+Then choose it in two places: under **Virtual microphone** on ClickMic's Connection page, and as the microphone in the other app. The app may work online, so check its own privacy policy.
 
-When the remote is not at hand, a Mac microphone can take its place as the backup microphone: switched on by hand, only while an app is listening (needs a recent macOS), or always on. In the last two modes, pressing the remote's voice button switches to the remote.
+The app always hears something: the remote while you hold its voice button, and otherwise the **backup microphone**, which can be any microphone of your Mac. There is nothing to switch. The backup microphone turns on when an app listens to the virtual microphone, and turns off when it stops. This also works while ClickMic types by itself, so you can choose the virtual microphone for calls and recordings too. On older versions of macOS, you turn on the backup microphone by hand.
 
 To remove the ClickMic driver, run `./scripts/uninstall-virtual-mic-driver.sh`.
 

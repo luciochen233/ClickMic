@@ -196,14 +196,13 @@ struct OnboardingWithoutRemoteTests {
         #expect(opens(.unselected, input: true))
     }
 
-    @Test func theLastPageExplainsTheModeThatIsReallySet() {
-        func guide(_ microphone: Bool, _ mode: BackupMicrophoneMode) -> OnboardingMacMicrophoneGuide {
-            .resolve(hasMicrophone: microphone, backupMode: mode, gesture: .toggle)
+    @Test func theLastPageExplainsHowTheMicrophoneReallyStarts() {
+        func guide(_ microphone: Bool, needsVoiceKey: Bool) -> OnboardingMacMicrophoneGuide {
+            .resolve(hasMicrophone: microphone, needsVoiceKey: needsVoiceKey, gesture: .toggle)
         }
-        #expect(guide(true, .manual) == .voiceKey(.toggle))
-        #expect(guide(true, .onDemand) == .automatic)
-        #expect(guide(true, .alwaysOn) == .automatic)
-        for mode in BackupMicrophoneMode.allCases { #expect(guide(false, mode) == .noMicrophone) }
+        #expect(guide(true, needsVoiceKey: true) == .voiceKey(.toggle))
+        #expect(guide(true, needsVoiceKey: false) == .automatic)
+        for needed in [true, false] { #expect(guide(false, needsVoiceKey: needed) == .noMicrophone) }
     }
 
     // MARK: - Bluetooth

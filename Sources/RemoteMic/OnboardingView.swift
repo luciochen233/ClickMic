@@ -2345,7 +2345,7 @@ struct OnboardingView: View {
     private var macMicrophoneGuide: OnboardingMacMicrophoneGuide {
         .resolve(
             hasMicrophone: model.macMicrophoneSelectedDeviceIsReady,
-            backupMode: model.backupMicrophoneMode,
+            needsVoiceKey: model.macMicrophoneNeedsVoiceKey,
             gesture: model.macMicrophoneVoiceGesture
         )
     }

@@ -428,12 +428,29 @@ enum CoreAudioDeviceCatalog {
         }
     }
 
+    /// Older versions of macOS don't tell which apps are recording.
+    static let tellsWhichAppsRecord: Bool = {
+        var address = AudioObjectPropertyAddress(
+            mSelector: kAudioHardwarePropertyProcessObjectList,
+            mScope: kAudioObjectPropertyScopeGlobal,
+            mElement: kAudioObjectPropertyElementMain
+        )
+        return AudioObjectHasProperty(AudioObjectID(kAudioObjectSystemObject), &address)
+    }()
+
     /// Bundle identifiers of other processes currently recording from the device
     /// with `deviceUID`, directly or through an aggregate that contains it.
     /// Returns nil when the system does not expose per-process audio IO.
     static func inputConsumerBundleIDs(ofDeviceUID deviceUID: String) -> [String]? {
         guard !deviceUID.isEmpty else { return [] }
         return withPropertyLock {
+            // Asking every process takes about 500 times as long as this, and mostly nobody uses the device.
+            if let device = deviceID(forUID: deviceUID),
+               uint32PropertyLocked(
+                   device,
+                   selector: kAudioDevicePropertyDeviceIsRunningSomewhere,
+                   scope: kAudioObjectPropertyScopeGlobal
+               ) == 0 { return [] }
             guard let processIDs = objectIDArrayPropertyLocked(
                 AudioObjectID(kAudioObjectSystemObject),
                 selector: kAudioHardwarePropertyProcessObjectList,
@@ -756,6 +773,22 @@ enum CoreAudioDeviceCatalog {
         )
     }
 
+    private static func deviceID(forUID uid: String) -> AudioDeviceID? {
+        var address = AudioObjectPropertyAddress(
+            mSelector: kAudioHardwarePropertyTranslateUIDToDevice,
+            mScope: kAudioObjectPropertyScopeGlobal,
+            mElement: kAudioObjectPropertyElementMain
+        )
+        var name = uid as CFString
+        var device = AudioDeviceID(kAudioObjectUnknown)
+        var size = UInt32(MemoryLayout<AudioDeviceID>.size)
+        let status = AudioObjectGetPropertyData(
+            AudioObjectID(kAudioObjectSystemObject), &address,
+            UInt32(MemoryLayout<CFString>.size), &name, &size, &device
+        )
+        return status == noErr && device != kAudioObjectUnknown ? device : nil
+    }
+
     private static func uint32PropertyLocked(
         _ objectID: AudioObjectID,
         selector: AudioObjectPropertySelector,
@@ -917,6 +950,11 @@ struct SystemAudioSuspensionState {
 
     var isSuspended: Bool {
         !reasons.isEmpty
+    }
+
+    /// A dark screen does not end a call, but sleep does. Nobody is recorded while another person uses the Mac.
+    var silencesBackupMicrophone: Bool {
+        reasons.contains(.systemSleeping) || reasons.contains(.sessionInactive)
     }
 
     var diagnostic: String {

@@ -877,7 +877,7 @@ private final class RemoteMicAppDelegate: NSObject, NSApplicationDelegate, NSMen
         macMicrophoneItem.state = model.macMicrophoneEnabled ? .on : .off
         macMicrophoneItem.isEnabled = model.macMicrophoneState != .stopping
         macMicrophoneItem.isHidden = !model.macMicrophoneSelectedDeviceIsReady ||
-            model.backupMicrophoneMode != .manual
+            !model.macMicrophoneNeedsVoiceKey
     }
 
     private func refreshStatusItemPresentation() {

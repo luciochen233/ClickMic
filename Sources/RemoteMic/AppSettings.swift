@@ -489,10 +489,6 @@ final class AppSettings: ObservableObject {
         didSet { defaults.set(macMicrophoneInputUID, forKey: "macMicrophoneInputUID") }
     }
 
-    @Published var backupMicrophoneMode: BackupMicrophoneMode {
-        didSet { defaults.set(backupMicrophoneMode.rawValue, forKey: "backupMicrophoneMode") }
-    }
-
     @Published var macMicrophoneShortcut: CustomKeyboardShortcut? {
         didSet {
             persistPreference(
@@ -1138,8 +1134,6 @@ final class AppSettings: ObservableObject {
         macMicrophoneInputUID = defaults.string(forKey: "macMicrophoneInputUID") ?? ""
         macMicrophoneShortcut = Self.decodeSetting(CustomKeyboardShortcut.self,
             forKey: "macMicrophoneShortcut", from: defaults, corrupted: &corruptedKeys)
-        backupMicrophoneMode = defaults.string(forKey: "backupMicrophoneMode")
-            .flatMap(BackupMicrophoneMode.init(rawValue:)) ?? .manual
         selectedAudioDeviceUID = defaults.string(forKey: Keys.selectedAudioDeviceUID) ?? ""
         lastKnownAudioDeviceUID = defaults.string(forKey: Keys.lastKnownAudioDeviceUID) ?? ""
         customMappingEnabled = defaults.bool(forKey: Keys.customMappingEnabled)
@@ -6332,14 +6326,4 @@ final class AppSettings: ObservableObject {
         .menu: .contextMenu,
         .tv: .appSwitcher,
     ]
-}
-
-/// How the backup microphone feeds the virtual microphone when no remote is speaking.
-enum BackupMicrophoneMode: String, CaseIterable {
-    /// The original behavior: the user arms the microphone and a voice key starts it.
-    case manual
-    /// Capture only while another app records from the virtual microphone.
-    case onDemand = "on_demand"
-    /// Capture continuously.
-    case alwaysOn = "always_on"
 }

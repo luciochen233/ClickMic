@@ -587,7 +587,6 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
     private var backupMicrophoneRouting = BackupMicrophoneRouting()
     private var backupMicrophoneTimer: DispatchSourceTimer?
     private var backupMicrophoneProbeInFlight = false
-    private var backupMicrophoneProbeUnavailable = false
     private var backupMicrophoneCaptureState: BackupMicrophoneCaptureState = .idle
     private var backupMicrophoneOperationID: UInt64 = 1_000_000
     private let microphoneLeveler = MicrophoneLeveler()
@@ -884,13 +883,21 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
 
     /// ClickMic turns speech into text itself, without another app.
     var usesBuiltInVoiceTyping: Bool { settings.voiceInputTool == .builtIn }
-    /// Only other apps listen to the virtual microphone.
+    /// Without it, nothing that is said arrives anywhere.
     var needsVirtualMicrophone: Bool { !usesBuiltInVoiceTyping }
-    /// The microphone of this Mac can fill in for the remote by itself, but only for other apps.
-    /// The choice for them stays in the settings.
-    var backupMicrophoneMode: BackupMicrophoneMode {
-        usesBuiltInVoiceTyping ? .manual : settings.backupMicrophoneMode
+    /// With ClickMic's own voice typing, the virtual microphone is an extra for other apps.
+    var offersVirtualMicrophone: Bool { needsVirtualMicrophone || hasCompatibleVoiceOutputDevice }
+    /// Tests and pictures choose this, everybody else depends on the version of macOS.
+    var seesRecordingApps = CoreAudioDeviceCatalog.tellsWhichAppsRecord
+    /// An app that records from the virtual microphone hears the microphone of this Mac whenever the
+    /// remote is not speaking. ClickMic's own voice typing makes no difference to these apps.
+    var backupMicrophoneFeedsApps: Bool {
+        let output = audioDevices.first { $0.uid == settings.selectedAudioDeviceUID }
+        return seesRecordingApps && output.map { VoiceOutputDevicePolicy.hasCompatibleDevice(in: [$0]) } == true
     }
+    /// Somebody has to say when to speak with the microphone of this Mac: ClickMic's own voice typing
+    /// has no other sign, and older versions of macOS don't tell that an app is recording.
+    var macMicrophoneNeedsVoiceKey: Bool { usesBuiltInVoiceTyping || !seesRecordingApps }
     /// ClickMic's own voice typing has nothing it could write down.
     var needsSpeechLanguage: Bool { usesBuiltInVoiceTyping && onMain { self.builtInVoiceTyping.readyLanguages.isEmpty } }
     private var voiceButtonReadyKey: String {
@@ -1300,6 +1307,8 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
         macMicrophoneSession.shutdown()
         backupMicrophoneTimer?.cancel()
         backupMicrophoneTimer = nil
+        backupMicrophoneRouting = BackupMicrophoneRouting()
+        backupMicrophoneConsumers = []
         stopBackupMicrophoneCapture(reason: "app_stop")
         preferredInputSourceMonitor.stop()
         transcriptCaptureCoordinator.cancel()
@@ -2178,6 +2187,7 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
             }
         }
         audioDevices = devices
+        refreshBackupMicrophoneTimer()
     }
 
     private static func audioDevicesDiagnostic(_ devices: [AudioDeviceInfo]) -> String {
@@ -2226,12 +2236,18 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
         macMicrophoneSelectedDevice != nil
     }
 
-    /// Selecting a device also makes it macOS's default input. The picker only
+    /// Selecting a device also makes it macOS's default input, unless that is the virtual
+    /// microphone: apps then hear the selected device through it. The picker only
     /// offers input-ready devices, so this is a synchronous route request.
     func selectMacMicrophoneInput(_ uid: String) {
         guard settings.macMicrophoneInputUID != uid else { return }
         settings.macMicrophoneInputUID = uid
         guard let device = macMicrophoneDevices.first(where: { $0.uid == uid }) else { return }
+        if backupMicrophoneFeedsApps,
+           CoreAudioDeviceCatalog.defaultInputDevice()?.uid == settings.selectedAudioDeviceUID {
+            AppLogger.shared.write("MAC MICROPHONE INPUT phase=switch_skipped reason=virtual_microphone_is_default")
+            return
+        }
         // The Bluetooth route can be recreated while the picker is open.
         let currentDevice = CoreAudioDeviceCatalog.inputDevices().first(where: {
             $0.uid == device.uid
@@ -2243,50 +2259,44 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
         )
     }
 
-    // MARK: Backup microphone modes
+    // MARK: Backup microphone
 
     /// Any remote or manual voice activity owns the virtual microphone.
     /// While this is true the backup microphone's audio is dropped, not mixed.
     private var voiceActivityBlocksBackupMicrophone: Bool {
-        isStreaming || bluetoothVoiceActive || microphoneVoice.isActive || microphoneVoice.isStopping ||
+        let remoteIsBusy = bluetoothVoiceActive ||
             pendingBluetoothVoiceStartIdentifier != nil || pendingBluetoothVoiceStopReason != nil ||
-            bluetoothVoiceStartupQueueOwner != nil ||
-            voiceKeyLatch.isHeld ||
-            macMicrophoneState.isActive
+            bluetoothVoiceStartupQueueOwner != nil
+        // ClickMic types from the microphone of this Mac without the virtual one. Apps keep hearing it.
+        if usesBuiltInVoiceTyping { return remoteIsBusy }
+        return remoteIsBusy || isStreaming || microphoneVoice.isActive || microphoneVoice.isStopping ||
+            voiceKeyLatch.isHeld || macMicrophoneState.isActive
     }
 
     private var backupMicrophoneHoldsVirtualAudio: Bool {
-        started && backupMicrophoneMode != .manual &&
-            (backupMicrophoneMode == .alwaysOn || backupMicrophoneCaptureState != .idle)
+        started && !systemAudioSuspensionState.silencesBackupMicrophone &&
+            (backupMicrophoneRouting.owner != .none || backupMicrophoneCaptureState != .idle)
     }
 
-    func setBackupMicrophoneMode(_ mode: BackupMicrophoneMode) {
-        guard settings.backupMicrophoneMode != mode else { return }
-        settings.backupMicrophoneMode = mode
-        AppLogger.shared.write("BACKUP MICROPHONE phase=mode_changed mode=\(mode.rawValue)")
-        applyBackupMicrophoneMode()
+    /// With a backup microphone, an app that records from the virtual microphone never hears silence.
+    private var backupMicrophoneCanAnswer: Bool {
+        started && backupMicrophoneFeedsApps && macMicrophoneSelectedDeviceIsReady &&
+            AVCaptureDevice.authorizationStatus(for: .audio) == .authorized
     }
 
-    /// After a change of the mode or of the voice typing tool.
-    private func applyBackupMicrophoneMode() {
-        let mode = backupMicrophoneMode
-        if mode != .manual, macMicrophoneSession.isEnabled {
+    /// After a change of the virtual microphone or of the voice typing tool.
+    private func applyBackupMicrophoneChange() {
+        if !macMicrophoneNeedsVoiceKey, macMicrophoneSession.isEnabled {
             macMicrophoneSession.toggle(from: .connectionPage)
         }
         backupMicrophoneFailure = nil
         backupMicrophoneFailureCount = 0
         backupMicrophoneRetryAt = 0
-        if mode != .manual, AVCaptureDevice.authorizationStatus(for: .audio) == .notDetermined {
-            AVCaptureDevice.requestAccess(for: .audio) { [weak self] _ in
-                DispatchQueue.main.async { [weak self] in self?.refreshBackupMicrophone() }
-            }
-        }
         refreshBackupMicrophoneTimer()
-        refreshBackupMicrophone()
     }
 
     private func refreshBackupMicrophoneTimer() {
-        let needed = started && backupMicrophoneMode != .manual
+        let needed = started && backupMicrophoneFeedsApps
         if needed, backupMicrophoneTimer == nil {
             let timer = DispatchSource.makeTimerSource(queue: .main)
             timer.schedule(deadline: .now() + 0.15, repeating: 0.15, leeway: .milliseconds(30))
@@ -2296,13 +2306,13 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
         } else if !needed, let timer = backupMicrophoneTimer {
             timer.cancel()
             backupMicrophoneTimer = nil
+            refreshBackupMicrophone()
         }
     }
 
     private func refreshBackupMicrophone() {
-        let mode: BackupMicrophoneMode = started ? backupMicrophoneMode : .manual
-        guard mode == .onDemand else {
-            applyBackupMicrophoneRouting(mode: mode, consumers: [])
+        guard started, backupMicrophoneFeedsApps else {
+            applyBackupMicrophoneRouting(consumers: [])
             return
         }
         guard !backupMicrophoneProbeInFlight else { return }
@@ -2313,20 +2323,13 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
             DispatchQueue.main.async {
                 guard let self else { return }
                 self.backupMicrophoneProbeInFlight = false
-                let wasUnavailable = self.backupMicrophoneProbeUnavailable
-                self.backupMicrophoneProbeUnavailable = consumers == nil
-                if consumers == nil, !wasUnavailable {
-                    AppLogger.shared.write("BACKUP MICROPHONE phase=probe result=unavailable reason=process_io_unsupported")
-                }
-                self.applyBackupMicrophoneRouting(
-                    mode: self.started ? self.backupMicrophoneMode : .manual,
-                    consumers: consumers ?? []
-                )
+                self.applyBackupMicrophoneRouting(consumers: consumers ?? [])
             }
         }
     }
 
-    private func applyBackupMicrophoneRouting(mode: BackupMicrophoneMode, consumers: [String]) {
+    private func applyBackupMicrophoneRouting(consumers: [String]) {
+        let isOn = started && backupMicrophoneFeedsApps
         if consumers != backupMicrophoneConsumers {
             backupMicrophoneConsumers = consumers
             AppLogger.shared.write(
@@ -2337,7 +2340,7 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
         let remoteBusy = voiceActivityBlocksBackupMicrophone
         let previousOwner = backupMicrophoneRouting.owner
         let decision = backupMicrophoneRouting.update(
-            mode: mode,
+            isOn: isOn,
             consumerActive: !consumers.isEmpty,
             remoteBusy: remoteBusy,
             now: ProcessInfo.processInfo.systemUptime
@@ -2351,11 +2354,15 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
                 backupMicrophoneRetryAt = 0
             }
         }
-        if decision.capture, !systemAudioSuspensionState.isSuspended {
+        if decision.capture, !systemAudioSuspensionState.silencesBackupMicrophone {
             startBackupMicrophoneCaptureIfNeeded(remoteBusy: remoteBusy)
         } else {
+            let onlyTheRemoteWasHeard = backupMicrophoneCaptureState == .idle
             stopBackupMicrophoneCapture(reason: decision.capture ? "system_suspended" : "not_needed")
             if !decision.capture { backupMicrophoneFailure = nil }
+            if onlyTheRemoteWasHeard, owner == .none, previousOwner != .none {
+                releaseVirtualAudioOutputIfUnused(reason: "apps_stopped_recording")
+            }
         }
         let paused = decision.capture && !decision.feed
         if paused != backupMicrophoneFeedPaused {
@@ -2363,12 +2370,12 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
             AppLogger.shared.write("BACKUP MICROPHONE phase=feed result=\(paused ? "yielded_to_remote" : "resumed")")
         }
         let status: BackupMicrophoneStatus
-        if mode == .manual {
+        if !isOn {
             status = .off
         } else if remoteBusy || owner == .remote {
             status = .remote
         } else if !decision.capture {
-            status = backupMicrophoneProbeUnavailable ? .unsupported : .waiting
+            status = .waiting
         } else if let failure = backupMicrophoneFailure {
             status = .failed(failure)
         } else {
@@ -2397,7 +2404,7 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
         switch AVCaptureDevice.authorizationStatus(for: .audio) {
         case .authorized: break
         case .notDetermined:
-            // A mode restored at launch has not asked for the microphone yet.
+            // Nobody is asked before an app really wants to hear this microphone.
             backupMicrophoneRetryAt = now + 1
             if !backupMicrophonePermissionRequested {
                 backupMicrophonePermissionRequested = true
@@ -2421,7 +2428,7 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
         backupMicrophoneLeveler.start(input.uid)
         AppLogger.shared.write(
             "BACKUP MICROPHONE operation_id=\(operation) phase=requested " +
-                "mode=\(backupMicrophoneMode.rawValue) remote_busy=\(remoteBusy)"
+                "remote_busy=\(remoteBusy)"
         )
         if !remoteBusy { requestVirtualAudioForBackupMicrophone() }
         backupMicrophoneCapture.start(
@@ -2493,8 +2500,18 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
         _ = audioOutput.enqueue(samples: settings.levelsMicrophones ? backupMicrophoneLeveler.process(samples) : samples)
     }
 
+    /// ClickMic writes down what the remote says. An app that records from the virtual microphone hears it too.
+    private func sendRemoteVoiceToRecordingApps(_ samples: [Int16]) {
+        guard !backupMicrophoneConsumers.isEmpty else { return }
+        guard audioOutput.isOutputReady else {
+            requestVirtualAudioForBackupMicrophone()
+            return
+        }
+        _ = audioOutput.enqueue(samples: samples)
+    }
+
     func toggleMacMicrophone(from entry: MacMicrophoneEntry) {
-        guard backupMicrophoneMode == .manual else { return }
+        guard macMicrophoneNeedsVoiceKey else { return }
         if !macMicrophoneSession.isEnabled {
             guard macMicrophoneSelectedDeviceIsReady else {
                 AppLogger.shared.write("MAC MICROPHONE phase=rejected reason=input_unavailable")
@@ -2592,6 +2609,7 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
             completion(false)
             return
         }
+        refreshBackupMicrophoneTimer()
         guard shouldKeepVirtualAudioActive else {
             releaseVirtualAudioOutputIfUnused(reason: reason)
             completion(false)
@@ -4283,7 +4301,7 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
         preferredInputSourceMonitor.endVoiceSession()
         preferredInputSourceMonitor.finishAfterAudioDrain(reason: "configuration_restore")
         automaticInputSourceSwitchFailed = false
-        applyBackupMicrophoneMode()
+        applyBackupMicrophoneChange()
         applyAudioSettings(reason: "configuration_import")
         applyHIDSettings()
         // The file can name languages that are not on this Mac.
@@ -4310,7 +4328,7 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
             preferredInputSourceMonitor.finishAfterAudioDrain(reason: "configuration_import")
         }
         automaticInputSourceSwitchFailed = false
-        applyBackupMicrophoneMode()
+        applyBackupMicrophoneChange()
         applyAudioSettings(reason: "configuration_import")
         applyHIDSettings()
         // The file can name languages that are not on this Mac.
@@ -4418,7 +4436,7 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
         applyVoiceInputToolRuntime(tool)
         if usedBuiltIn != usesBuiltInVoiceTyping {
             // Only other apps need the virtual microphone.
-            applyBackupMicrophoneMode()
+            applyBackupMicrophoneChange()
             applyAudioSettings(reason: "voice_tool_change")
             if usedBuiltIn { onMain { self.builtInVoiceTyping.shutDown() } }
             wakeUpBuiltInVoiceTyping()
@@ -4440,7 +4458,7 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
             applyHIDSettings()
             onMain { self.builtInVoiceTyping.shutDown() }
         }
-        applyBackupMicrophoneMode()
+        applyBackupMicrophoneChange()
         applyAudioSettings(reason: "onboarding_voice_tool_change")
     }
 
@@ -6179,10 +6197,9 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
         // reached the virtual microphone. Flush is still false, so
         // pending audio is preserved rather than discarded.
         let restoreGeneration = voiceInputSessionGeneration
-        audioOutput.endSessionAfterDraining(
+        endVoiceAfterDraining(
             source: "bluetooth_voice_stop",
-            operationID: UInt64(traceID),
-            maximumDelay: nil
+            operationID: UInt64(traceID)
         ) { [weak self, weak bridge] outcome in
             guard let self,
                   self.voiceInputSessionGeneration == restoreGeneration,
@@ -6445,6 +6462,7 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
         let enqueued: Bool
         if typesItself {
             onMain { self.builtInVoiceTyping.append(samples, original: original) }
+            sendRemoteVoiceToRecordingApps(samples)
             enqueued = true
         } else if handledByFnTapMode {
             enqueued = true
@@ -7258,6 +7276,20 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
         return true
     }
 
+    /// Waits until the virtual microphone has played the last words. ClickMic's own voice typing has them
+    /// already, and the backup microphone may keep the virtual one playing for as long as an app records.
+    private func endVoiceAfterDraining(
+        source: String, operationID: UInt64, completion: @escaping (VirtualAudioDrainOutcome) -> Void
+    ) {
+        if builtInVoiceSessionActive {
+            completion(.normal)
+            return
+        }
+        audioOutput.endSessionAfterDraining(
+            source: source, operationID: operationID, maximumDelay: nil, completion: completion
+        )
+    }
+
     private func stopMicrophoneVoice() {
         guard let generation = microphoneVoice.beginStop() else {
             AppLogger.shared.write(
@@ -7268,10 +7300,9 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
         }
         logMicrophoneVoiceAudioSummary()
         let operationID = activeMicrophoneVoiceOperationID ?? "none"
-        audioOutput.endSessionAfterDraining(
+        endVoiceAfterDraining(
             source: Self.microphoneSourceName,
-            operationID: generation,
-            maximumDelay: nil
+            operationID: generation
         ) { [weak self] outcome in
             AppLogger.shared.write(
                 "MICROPHONE VOICE playback_stop phase=completed operation_id=\(operationID) " +
@@ -7559,7 +7590,7 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
     }
 
     private func switchDefaultInputToFallbackIfNeeded(reason: String) {
-        guard !macMicrophoneState.isActive else { return }
+        guard !macMicrophoneState.isActive, !backupMicrophoneCanAnswer else { return }
         guard managedDefaultInputTransition == nil else { return }
         let selectedUID = settings.selectedAudioDeviceUID
         guard !selectedUID.isEmpty,

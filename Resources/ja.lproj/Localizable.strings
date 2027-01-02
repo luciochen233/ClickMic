@@ -283,18 +283,8 @@
 "audio.automatic_level.help" = "マイクから近くても遠くても、声を同じ大きさにそろえます。低い雑音も取り除きます。";
 /* Automatic level */
 "audio.automatic_level.title" = "自動音量調整";
-/* The backup microphone is always on, and apps hear it through the virtual microphone. When you hold the remote’s voice button, they hear the remote instead. */
-"audio.backup_microphone.help.always_on" = "予備マイクは常にオンで、アプリは仮想マイクを通してその音を聞き取ります。リモコンの音声ボタンを押している間は、リモコンのマイクに切り替わります。";
-/* The backup microphone turns on only while an app listens to the virtual microphone. When you hold the remote’s voice button, the app hears the remote instead. */
-"audio.backup_microphone.help.on_demand" = "アプリが仮想マイクで聞き取っている間だけ、予備マイクがオンになります。リモコンの音声ボタンを押している間は、リモコンのマイクに切り替わります。";
-/* Backup mode */
-"audio.backup_microphone.mode" = "予備マイクのモード";
-/* Always on */
-"audio.backup_microphone.mode.always_on" = "常にオン";
-/* Manual */
-"audio.backup_microphone.mode.manual" = "手動";
-/* When an app listens */
-"audio.backup_microphone.mode.on_demand" = "アプリが聞き取り中のとき";
+/* Apps that listen to the virtual microphone hear the backup microphone. While you hold the remote’s voice button, they hear the remote. */
+"audio.backup_microphone.help" = "仮想マイクで聞き取るアプリには、予備マイクの音が届きます。リモコンの音声ボタンを押している間は、リモコンの音が届きます。";
 /* Listening… */
 "audio.backup_microphone.status.live" = "聞き取り中…";
 /* Off */
@@ -303,8 +293,6 @@
 "audio.backup_microphone.status.remote" = "一時停止中: リモコンを使用中";
 /* Starting… */
 "audio.backup_microphone.status.starting" = "準備中…";
-/* Needs a newer macOS version */
-"audio.backup_microphone.status.unsupported" = "新しいバージョンのmacOSが必要です";
 /* Waiting for an app to listen… */
 "audio.backup_microphone.status.waiting" = "アプリが聞き取りを始めるのを待っています…";
 /* No virtual microphone found. Without it, your voice typing app cannot hear you. */
@@ -339,16 +327,14 @@
 "audio.mac_microphone.error.timed_out" = "マイクの準備に時間がかかりすぎました。やり直してください。";
 /* Backup microphone */
 "audio.mac_microphone.fallback" = "予備マイク";
-/* You turn the backup microphone on and off yourself, here or in the menu bar. */
-"audio.mac_microphone.fallback_help" = "予備マイクのオンとオフは、ここかメニューバーから自分で切り替えます。";
 /* Speak with this microphone when you are not using the remote. */
 "audio.mac_microphone.help" = "リモコンを使わないときは、このマイクで話せます。";
 /* Not listening */
 "audio.mac_microphone.idle" = "聞き取っていません";
 /* Microphone */
 "audio.mac_microphone.input" = "マイク";
-/* The microphone you choose also becomes the Mac’s default microphone. */
-"audio.mac_microphone.input.detail" = "選択したマイクは、Macのデフォルトのマイクにもなります。";
+/* The microphone you choose also becomes the Mac’s default microphone, unless the virtual microphone is the default. */
+"audio.mac_microphone.input.detail" = "選択したマイクは、Macのデフォルトのマイクにもなります。仮想マイクがデフォルトの場合は変わりません。";
 /* No microphone found */
 "audio.mac_microphone.none" = "マイクが見つかりません";
 /* Starting… */
@@ -373,14 +359,14 @@
 "audio.output.core_audio_open_failed" = "仮想マイクを使用できませんでした。もう一度選択してください。";
 /* Your voice goes to %1$@ */
 "audio.output.current_format" = "音声の送り先: %1$@";
-/* Choose BlackHole 2ch or ClickMic here, and the same microphone in your voice typing app. */
-"audio.output.detail" = "ここでBlackHole 2chまたはClickMicを選択し、音声入力アプリでも同じマイクを選択します。";
+/* Choose BlackHole 2ch or ClickMic here, and the same microphone in the app that listens to you. */
+"audio.output.detail" = "ここでBlackHole 2chまたはClickMicを選択し、声を聞き取るアプリでも同じマイクを選択します。";
 /* None */
 "audio.output.disabled" = "なし";
 /* No virtual microphone chosen */
 "audio.output.none_selected" = "仮想マイク未選択";
-/* ClickMic sends your voice to the virtual microphone you chose. If that is also the Mac’s default microphone, ClickMic changes the default to another microphone when the last remote disconnects. It changes it back when a remote connects again, unless you chose another default microphone yourself. */
-"audio.output.privacy_help" = "ClickMicは、選択した仮想マイクに音声を送ります。その仮想マイクがMacのデフォルトのマイクにもなっている場合は、最後のリモコンの接続が切れたときに、デフォルトを別のマイクに変更します。リモコンが再び接続されると元に戻しますが、その間に自分で別のデフォルトのマイクを選んでいた場合は戻しません。";
+/* ClickMic sends your voice to the virtual microphone you chose. If that is also the Mac’s default microphone and there is no backup microphone, ClickMic changes the default to another microphone when the last remote disconnects. It changes it back when a remote connects again, unless you chose another default microphone yourself. */
+"audio.output.privacy_help" = "ClickMicは、選択した仮想マイクに音声を送ります。その仮想マイクがMacのデフォルトのマイクにもなっていて、予備マイクがない場合は、最後のリモコンの接続が切れたときに、デフォルトを別のマイクに変更します。リモコンが再び接続されると元に戻しますが、その間に自分で別のデフォルトのマイクを選んでいた場合は戻しません。";
 /* Could not use the virtual microphone. Choose it again. Error: %1$@ */
 "audio.output.select_failed" = "仮想マイクを使用できませんでした。もう一度選択してください。エラー: %1$@";
 /* The virtual microphone is not available. Choose another one. */
@@ -840,10 +826,8 @@
 "connection.history.title" = "その他のリモコン";
 /* Holding the voice button is like holding Fn */
 "connection.history.voice_key_ready" = "音声ボタンがFnキーの代わりになります";
-/* Volume %1$@ · Backup mode: %2$@ */
-"connection.more.summary" = "音量 %1$@ · 予備マイクのモード: %2$@";
-/* Automatic level · Backup mode: %1$@ */
-"connection.more.summary.automatic_level" = "自動音量調整 · 予備マイクのモード: %1$@";
+/* Volume %1$@ */
+"connection.more.summary" = "音量 %1$@";
 /* More Voice Settings */
 "connection.more.title" = "その他の音声設定";
 /* Add a Remote */
@@ -1232,8 +1216,8 @@
 "onboarding.complete.no_microphone.title" = "設定は完了しましたが、マイクがありません";
 /* When you get a remote, add it on the Connection page. */
 "onboarding.complete.no_remote.add_remote" = "リモコンを手に入れたら、「接続」ページで追加してください。";
-/* The microphone turns on by itself. You can change this on the Connection page. */
-"onboarding.complete.no_remote.automatic" = "マイクは自動的にオンになります。この設定は「接続」ページで変更できます。";
+/* The microphone turns on by itself when the app listens. */
+"onboarding.complete.no_remote.automatic" = "アプリが聞き取りを始めると、マイクは自動的にオンになります。";
 /* Click into a text field, then hold %1$@ while you speak. */
 "onboarding.complete.no_remote.built_in.voice_key" = "入力欄をクリックし、%1$@を押しながら話します。";
 /* You can now speak with this Mac’s microphone. The first time, macOS asks for permission to use it. */

@@ -821,7 +821,7 @@
   {
     "id": "backup_microphone",
     "meaning": "This Mac's microphone when ClickMic uses it because the remote is not in use.",
-    "note": "The setting “backup mode” (备用模式) says when it is on: “Manual” 手动, “When an app listens” App 收音时, “Always on” 始终开启.",
+    "note": "It turns on by itself while an app listens to the virtual microphone and the remote is not speaking.",
     "avoid": {
       "en": [
         "backup mic",

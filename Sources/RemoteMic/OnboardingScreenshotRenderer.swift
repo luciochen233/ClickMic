@@ -254,11 +254,6 @@ enum OnboardingScreenshotRenderer {
             "REMOTE_MIC_ONBOARDING_SCREENSHOT_MAC_MICROPHONE"
         ] != "none"
         settings.macMicrophoneInputUID = screenshotMicrophone.uid
-        if let mode = ProcessInfo.processInfo.environment[
-            "REMOTE_MIC_ONBOARDING_SCREENSHOT_BACKUP_MODE"
-        ].flatMap(BackupMicrophoneMode.init(rawValue:)) {
-            settings.backupMicrophoneMode = mode
-        }
         let model = BridgeAppModel(
             settings: settings,
             initialAudioDevices: hasVirtualAudioDevice ? screenshotAudioDevices : [],

@@ -1346,7 +1346,7 @@ struct SettingsView: View {
         VStack(alignment: .leading, spacing: 10) {
             microphoneRow
             microphoneProblems
-            if model.needsVirtualMicrophone {
+            if model.offersVirtualMicrophone {
                 outputDeviceRow
                 if !model.hasCompatibleVoiceOutputDevice {
                     connectionNotice(localization.text("audio.compatibility.missing_notice")) {
@@ -1369,14 +1369,11 @@ struct SettingsView: View {
     }
 
     private var moreVoiceSettingsSummary: String? {
-        guard model.needsVirtualMicrophone else { return nil }
-        let backupMode = localization.text(backupMicrophoneModeKey(model.backupMicrophoneMode))
-        guard !settings.levelsMicrophones else {
-            return String(format: localization.text("connection.more.summary.automatic_level"), backupMode)
-        }
+        guard !settings.levelsMicrophones else { return localization.text("audio.automatic_level.title") }
+        guard model.offersVirtualMicrophone else { return nil }
         return String(
             format: localization.text("connection.more.summary"),
-            localization.percent(Int(settings.outputVolumePercent.rounded())), backupMode
+            localization.percent(Int(settings.outputVolumePercent.rounded()))
         )
     }
 
@@ -1430,7 +1427,7 @@ struct SettingsView: View {
                                 ? Color.primary : Color.secondary
                         )
                         .lineLimit(1)
-                    if model.backupMicrophoneMode == .manual, model.macMicrophoneEnabled {
+                    if model.macMicrophoneEnabled {
                         macMicrophoneButton(title: localization.text("audio.mac_microphone.stop.short"))
                     }
                 }
@@ -1448,9 +1445,10 @@ struct SettingsView: View {
 
     /// Nil while the microphone of this Mac is simply not in use.
     private var microphoneStatusKey: String? {
-        guard model.backupMicrophoneMode == .manual else { return model.backupMicrophoneStatus.statusKey }
         let state = model.macMicrophoneState
-        return state == .armed || state.isActive ? state.statusKey : nil
+        if state == .armed || state.isActive { return state.statusKey }
+        let status = model.backupMicrophoneStatus
+        return status == .off ? nil : status.statusKey
     }
 
     private var macMicrophonePicker: some View {
@@ -1472,12 +1470,18 @@ struct SettingsView: View {
         .help(model.macMicrophoneSelectedDevice?.name ?? "")
     }
 
+    /// Other apps need no key. Next to a remote, ClickMic's own voice typing needs it only after the microphone was turned on.
+    private var showsMicrophoneVoiceKey: Bool {
+        model.macMicrophoneNeedsVoiceKey &&
+            (!model.usesBuiltInVoiceTyping || settings.isUsedWithoutRemote || model.macMicrophoneEnabled)
+    }
+
     /// Starts and stops the microphone of this Mac by hand, and says what it is doing.
     @ViewBuilder
     private var microphoneSpeakRow: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 12) {
-                if model.backupMicrophoneMode == .manual, model.macMicrophoneSelectedDeviceIsReady {
+                if model.macMicrophoneNeedsVoiceKey, model.macMicrophoneSelectedDeviceIsReady {
                     macMicrophoneButton(title: model.macMicrophoneButtonTitle(using: localization))
                 }
                 HStack(spacing: 5) {
@@ -1490,7 +1494,7 @@ struct SettingsView: View {
                 }
                 .fixedSize()
             }
-            if model.backupMicrophoneMode == .manual {
+            if showsMicrophoneVoiceKey {
                 HStack(spacing: 8) {
                     Text("audio.mac_microphone.voice_key")
                     Text(LocalizedStringKey(settings.voiceKeyMode.localizationKey)).foregroundStyle(.primary)
@@ -1594,26 +1598,15 @@ struct SettingsView: View {
                     localization.text("audio.mac_microphone.fallback"),
                     detail: localization.text("audio.mac_microphone.input.detail")
                 ) { macMicrophonePicker }
+                if model.backupMicrophoneFeedsApps {
+                    Text("audio.backup_microphone.help")
+                        .font(.system(size: 12))
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 microphoneSpeakRow
             }
-            if model.needsVirtualMicrophone {
-                SettingRow(
-                    localization.text("audio.backup_microphone.mode"),
-                    detail: localization.text(backupMicrophoneHelpKey)
-                ) {
-                    Picker("audio.backup_microphone.mode", selection: Binding(
-                        get: { settings.backupMicrophoneMode },
-                        set: { model.setBackupMicrophoneMode($0) }
-                    )) {
-                        ForEach(BackupMicrophoneMode.allCases, id: \.self) { mode in
-                            Text(LocalizedStringKey(backupMicrophoneModeKey(mode))).tag(mode)
-                        }
-                    }
-                    .labelsHidden()
-                    .frame(width: 214)
-                }
-            }
-            if model.needsVirtualMicrophone || !settings.isUsedWithoutRemote { Divider() }
+            if model.offersVirtualMicrophone || !settings.isUsedWithoutRemote { Divider() }
             SettingRow(
                 localization.text("audio.automatic_level.title"),
                 detail: localization.text("audio.automatic_level.help")
@@ -1627,7 +1620,7 @@ struct SettingsView: View {
                 .accessibilityIdentifier("audio.automatic-level")
             }
             // Everything comes out equally loud, so there is nothing to turn up.
-            if model.needsVirtualMicrophone, !settings.levelsMicrophones {
+            if model.offersVirtualMicrophone, !settings.levelsMicrophones {
                 VStack(alignment: .leading, spacing: 6) {
                     OutputVolumeSlider(settings: settings, model: model)
                     Text("audio.volume.help")
@@ -1636,7 +1629,7 @@ struct SettingsView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            if model.needsVirtualMicrophone || !settings.isUsedWithoutRemote { Divider() }
+            if model.offersVirtualMicrophone || !settings.isUsedWithoutRemote { Divider() }
             VStack(alignment: .leading, spacing: 0) {
                 if !settings.isUsedWithoutRemote {
                     SettingRow(
@@ -1671,18 +1664,6 @@ struct SettingsView: View {
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             }
-        }
-    }
-
-    private func backupMicrophoneModeKey(_ mode: BackupMicrophoneMode) -> String {
-        "audio.backup_microphone.mode.\(mode.rawValue)"
-    }
-
-    private var backupMicrophoneHelpKey: String {
-        switch settings.backupMicrophoneMode {
-        case .manual: return "audio.mac_microphone.fallback_help"
-        case .onDemand: return "audio.backup_microphone.help.on_demand"
-        case .alwaysOn: return "audio.backup_microphone.help.always_on"
         }
     }
 

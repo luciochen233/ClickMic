@@ -266,8 +266,7 @@ struct VoiceInputSettingsView: View {
 
     /// The remote's voice button needs no key with ClickMic's own voice typing. The microphone of this Mac does.
     private var usesVoiceKey: Bool {
-        !typesItself || model.backupMicrophoneMode == .manual &&
-            (settings.isUsedWithoutRemote || model.macMicrophoneEnabled)
+        !typesItself || settings.isUsedWithoutRemote || model.macMicrophoneEnabled
     }
 
     private var ownLanguages: VoiceInputReadiness.Languages {
@@ -291,13 +290,11 @@ struct VoiceInputSettingsView: View {
     }
 
     private var macMicrophone: VoiceInputReadiness.MacMicrophone {
-        guard model.backupMicrophoneMode != .manual else {
+        guard !model.macMicrophoneNeedsVoiceKey else {
             return model.macMicrophoneEnabled ? .on : .off
         }
-        switch model.backupMicrophoneStatus {
-        case .failed, .unsupported: return .failed
-        default: return .on
-        }
+        if case .failed = model.backupMicrophoneStatus { return .failed }
+        return model.macMicrophoneSelectedDeviceIsReady ? .on : .off
     }
 
     private var readiness: VoiceInputReadiness {

@@ -283,18 +283,8 @@
 "audio.automatic_level.help" = "無論離麥克風遠近，你的聲音都一樣大。也會去除低沉的噪音。";
 /* Automatic level */
 "audio.automatic_level.title" = "自動調整音量";
-/* The backup microphone is always on, and apps hear it through the virtual microphone. When you hold the remote’s voice button, they hear the remote instead. */
-"audio.backup_microphone.help.always_on" = "備用麥克風會一直開啟，App 透過虛擬麥克風收到它的聲音。按住遙控器的語音鍵時，App 會改收遙控器的聲音。";
-/* The backup microphone turns on only while an app listens to the virtual microphone. When you hold the remote’s voice button, the app hears the remote instead. */
-"audio.backup_microphone.help.on_demand" = "只有在 App 透過虛擬麥克風收音時，備用麥克風才會開啟。按住遙控器的語音鍵時，App 會改收遙控器的聲音。";
-/* Backup mode */
-"audio.backup_microphone.mode" = "備用模式";
-/* Always on */
-"audio.backup_microphone.mode.always_on" = "一直開啟";
-/* Manual */
-"audio.backup_microphone.mode.manual" = "手動";
-/* When an app listens */
-"audio.backup_microphone.mode.on_demand" = "App 收音時";
+/* Apps that listen to the virtual microphone hear the backup microphone. While you hold the remote’s voice button, they hear the remote. */
+"audio.backup_microphone.help" = "App 透過虛擬麥克風收音時，聽到的是備用麥克風。按住遙控器的語音鍵時，聽到的是遙控器。";
 /* Listening… */
 "audio.backup_microphone.status.live" = "正在收音⋯";
 /* Off */
@@ -303,8 +293,6 @@
 "audio.backup_microphone.status.remote" = "已暫停：正在使用遙控器";
 /* Starting… */
 "audio.backup_microphone.status.starting" = "正在啟動⋯";
-/* Needs a newer macOS version */
-"audio.backup_microphone.status.unsupported" = "需要較新版本的 macOS";
 /* Waiting for an app to listen… */
 "audio.backup_microphone.status.waiting" = "正在等待 App 收音⋯";
 /* No virtual microphone found. Without it, your voice typing app cannot hear you. */
@@ -339,16 +327,14 @@
 "audio.mac_microphone.error.timed_out" = "麥克風花了太久時間才啟動。請再試一次。";
 /* Backup microphone */
 "audio.mac_microphone.fallback" = "備用麥克風";
-/* You turn the backup microphone on and off yourself, here or in the menu bar. */
-"audio.mac_microphone.fallback_help" = "由你自行開啟和關閉備用麥克風，在這裡或選單列中都可以。";
 /* Speak with this microphone when you are not using the remote. */
 "audio.mac_microphone.help" = "不使用遙控器時，可以用這個麥克風說話。";
 /* Not listening */
 "audio.mac_microphone.idle" = "未收音";
 /* Microphone */
 "audio.mac_microphone.input" = "麥克風";
-/* The microphone you choose also becomes the Mac’s default microphone. */
-"audio.mac_microphone.input.detail" = "你選擇的麥克風也會成為這台 Mac 的預設麥克風。";
+/* The microphone you choose also becomes the Mac’s default microphone, unless the virtual microphone is the default. */
+"audio.mac_microphone.input.detail" = "你選擇的麥克風也會成為這台 Mac 的預設麥克風。如果預設的是虛擬麥克風，就維持原樣。";
 /* No microphone found */
 "audio.mac_microphone.none" = "找不到麥克風";
 /* Starting… */
@@ -373,14 +359,14 @@
 "audio.output.core_audio_open_failed" = "無法使用虛擬麥克風。請重新選擇。";
 /* Your voice goes to %1$@ */
 "audio.output.current_format" = "你的聲音會傳到 %1$@";
-/* Choose BlackHole 2ch or ClickMic here, and the same microphone in your voice typing app. */
-"audio.output.detail" = "在這裡選擇 BlackHole 2ch 或 ClickMic，並在語音輸入 App 中選擇同一個麥克風。";
+/* Choose BlackHole 2ch or ClickMic here, and the same microphone in the app that listens to you. */
+"audio.output.detail" = "在這裡選擇 BlackHole 2ch 或 ClickMic，並在收音的 App 中選擇同一個麥克風。";
 /* None */
 "audio.output.disabled" = "無";
 /* No virtual microphone chosen */
 "audio.output.none_selected" = "未選擇虛擬麥克風";
-/* ClickMic sends your voice to the virtual microphone you chose. If that is also the Mac’s default microphone, ClickMic changes the default to another microphone when the last remote disconnects. It changes it back when a remote connects again, unless you chose another default microphone yourself. */
-"audio.output.privacy_help" = "ClickMic 會將你的聲音傳到你選擇的虛擬麥克風。如果它也是這台 Mac 的預設麥克風，當最後一個遙控器中斷連線時，ClickMic 會將預設麥克風改成另一個。遙控器再次連線時會改回來，除非你自己選擇了其他預設麥克風。";
+/* ClickMic sends your voice to the virtual microphone you chose. If that is also the Mac’s default microphone and there is no backup microphone, ClickMic changes the default to another microphone when the last remote disconnects. It changes it back when a remote connects again, unless you chose another default microphone yourself. */
+"audio.output.privacy_help" = "ClickMic 會將你的聲音傳到你選擇的虛擬麥克風。如果它也是這台 Mac 的預設麥克風，而且沒有備用麥克風，當最後一個遙控器中斷連線時，ClickMic 會將預設麥克風改成另一個。遙控器再次連線時會改回來，除非你自己選擇了其他預設麥克風。";
 /* Could not use the virtual microphone. Choose it again. Error: %1$@ */
 "audio.output.select_failed" = "無法使用虛擬麥克風。請重新選擇。錯誤：%1$@";
 /* The virtual microphone is not available. Choose another one. */
@@ -840,10 +826,8 @@
 "connection.history.title" = "其他遙控器";
 /* Holding the voice button is like holding Fn */
 "connection.history.voice_key_ready" = "按住語音鍵就等於按住 Fn";
-/* Volume %1$@ · Backup mode: %2$@ */
-"connection.more.summary" = "音量 %1$@ · 備用模式：%2$@";
-/* Automatic level · Backup mode: %1$@ */
-"connection.more.summary.automatic_level" = "自動調整音量 · 備用模式：%1$@";
+/* Volume %1$@ */
+"connection.more.summary" = "音量 %1$@";
 /* More Voice Settings */
 "connection.more.title" = "更多語音設定";
 /* Add a Remote */
@@ -1232,8 +1216,8 @@
 "onboarding.complete.no_microphone.title" = "設定已完成，但沒有麥克風";
 /* When you get a remote, add it on the Connection page. */
 "onboarding.complete.no_remote.add_remote" = "有了遙控器後，可以在「連線」頁面加入。";
-/* The microphone turns on by itself. You can change this on the Connection page. */
-"onboarding.complete.no_remote.automatic" = "麥克風會自動開啟。你可以在「連線」頁面更改。";
+/* The microphone turns on by itself when the app listens. */
+"onboarding.complete.no_remote.automatic" = "App 收音時，麥克風會自動開啟。";
 /* Click into a text field, then hold %1$@ while you speak. */
 "onboarding.complete.no_remote.built_in.voice_key" = "按一下文字欄位，再按住 %1$@ 說話。";
 /* You can now speak with this Mac’s microphone. The first time, macOS asks for permission to use it. */

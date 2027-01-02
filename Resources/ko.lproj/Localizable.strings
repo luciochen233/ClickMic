@@ -283,18 +283,8 @@
 "audio.automatic_level.help" = "마이크에서 가깝든 멀든 음성을 같은 크기로 맞춥니다. 낮게 울리는 소음도 없앱니다.";
 /* Automatic level */
 "audio.automatic_level.title" = "자동 음량 조절";
-/* The backup microphone is always on, and apps hear it through the virtual microphone. When you hold the remote’s voice button, they hear the remote instead. */
-"audio.backup_microphone.help.always_on" = "예비 마이크가 항상 켜져 있으며, 앱은 가상 마이크를 통해 그 소리를 듣습니다. 리모컨의 음성 버튼을 누르고 있는 동안에는 리모컨의 소리를 대신 듣습니다.";
-/* The backup microphone turns on only while an app listens to the virtual microphone. When you hold the remote’s voice button, the app hears the remote instead. */
-"audio.backup_microphone.help.on_demand" = "앱이 가상 마이크를 사용하는 동안에만 예비 마이크가 켜집니다. 리모컨의 음성 버튼을 누르고 있는 동안에는 앱이 리모컨의 소리를 대신 듣습니다.";
-/* Backup mode */
-"audio.backup_microphone.mode" = "예비 마이크 모드";
-/* Always on */
-"audio.backup_microphone.mode.always_on" = "항상 켬";
-/* Manual */
-"audio.backup_microphone.mode.manual" = "수동";
-/* When an app listens */
-"audio.backup_microphone.mode.on_demand" = "앱이 마이크를 사용할 때";
+/* Apps that listen to the virtual microphone hear the backup microphone. While you hold the remote’s voice button, they hear the remote. */
+"audio.backup_microphone.help" = "가상 마이크를 사용하는 앱은 예비 마이크의 소리를 듣습니다. 리모컨의 음성 버튼을 누르고 있는 동안에는 리모컨의 소리를 듣습니다.";
 /* Listening… */
 "audio.backup_microphone.status.live" = "듣는 중…";
 /* Off */
@@ -303,8 +293,6 @@
 "audio.backup_microphone.status.remote" = "일시 정지됨: 리모컨 사용 중";
 /* Starting… */
 "audio.backup_microphone.status.starting" = "시작 중…";
-/* Needs a newer macOS version */
-"audio.backup_microphone.status.unsupported" = "더 최신 버전의 macOS 필요";
 /* Waiting for an app to listen… */
 "audio.backup_microphone.status.waiting" = "앱이 마이크를 사용하기를 기다리는 중…";
 /* No virtual microphone found. Without it, your voice typing app cannot hear you. */
@@ -339,16 +327,14 @@
 "audio.mac_microphone.error.timed_out" = "마이크를 시작하는 데 시간이 너무 오래 걸렸습니다. 다시 시도하십시오.";
 /* Backup microphone */
 "audio.mac_microphone.fallback" = "예비 마이크";
-/* You turn the backup microphone on and off yourself, here or in the menu bar. */
-"audio.mac_microphone.fallback_help" = "여기 또는 메뉴 막대에서 예비 마이크를 직접 켜고 끕니다.";
 /* Speak with this microphone when you are not using the remote. */
 "audio.mac_microphone.help" = "리모컨을 사용하지 않을 때 이 마이크로 말할 수 있습니다.";
 /* Not listening */
 "audio.mac_microphone.idle" = "듣고 있지 않음";
 /* Microphone */
 "audio.mac_microphone.input" = "마이크";
-/* The microphone you choose also becomes the Mac’s default microphone. */
-"audio.mac_microphone.input.detail" = "선택한 마이크가 Mac의 기본 마이크로도 설정됩니다.";
+/* The microphone you choose also becomes the Mac’s default microphone, unless the virtual microphone is the default. */
+"audio.mac_microphone.input.detail" = "선택한 마이크가 Mac의 기본 마이크로도 설정됩니다. 가상 마이크가 기본 마이크이면 그대로 유지됩니다.";
 /* No microphone found */
 "audio.mac_microphone.none" = "마이크를 찾을 수 없음";
 /* Starting… */
@@ -373,14 +359,14 @@
 "audio.output.core_audio_open_failed" = "가상 마이크를 사용할 수 없습니다. 다시 선택하십시오.";
 /* Your voice goes to %1$@ */
 "audio.output.current_format" = "%1$@(으)로 음성을 보내는 중";
-/* Choose BlackHole 2ch or ClickMic here, and the same microphone in your voice typing app. */
-"audio.output.detail" = "여기에서 BlackHole 2ch 또는 ClickMic을 선택하고, 음성 입력 앱에서도 같은 마이크를 선택하십시오.";
+/* Choose BlackHole 2ch or ClickMic here, and the same microphone in the app that listens to you. */
+"audio.output.detail" = "여기에서 BlackHole 2ch 또는 ClickMic을 선택하고, 음성을 듣는 앱에서도 같은 마이크를 선택하십시오.";
 /* None */
 "audio.output.disabled" = "없음";
 /* No virtual microphone chosen */
 "audio.output.none_selected" = "선택한 가상 마이크 없음";
-/* ClickMic sends your voice to the virtual microphone you chose. If that is also the Mac’s default microphone, ClickMic changes the default to another microphone when the last remote disconnects. It changes it back when a remote connects again, unless you chose another default microphone yourself. */
-"audio.output.privacy_help" = "ClickMic은 선택한 가상 마이크로 사용자의 음성을 보냅니다. 그 가상 마이크가 Mac의 기본 마이크이기도 하면, 마지막 리모컨의 연결이 해제될 때 ClickMic이 기본 마이크를 다른 마이크로 변경합니다. 리모컨이 다시 연결되면 원래 마이크로 되돌리지만, 사용자가 직접 다른 기본 마이크를 선택한 경우에는 되돌리지 않습니다.";
+/* ClickMic sends your voice to the virtual microphone you chose. If that is also the Mac’s default microphone and there is no backup microphone, ClickMic changes the default to another microphone when the last remote disconnects. It changes it back when a remote connects again, unless you chose another default microphone yourself. */
+"audio.output.privacy_help" = "ClickMic은 선택한 가상 마이크로 사용자의 음성을 보냅니다. 그 가상 마이크가 Mac의 기본 마이크이기도 하고 예비 마이크가 없으면, 마지막 리모컨의 연결이 해제될 때 ClickMic이 기본 마이크를 다른 마이크로 변경합니다. 리모컨이 다시 연결되면 원래 마이크로 되돌리지만, 사용자가 직접 다른 기본 마이크를 선택한 경우에는 되돌리지 않습니다.";
 /* Could not use the virtual microphone. Choose it again. Error: %1$@ */
 "audio.output.select_failed" = "가상 마이크를 사용할 수 없습니다. 다시 선택하십시오. 오류: %1$@";
 /* The virtual microphone is not available. Choose another one. */
@@ -840,10 +826,8 @@
 "connection.history.title" = "다른 리모컨";
 /* Holding the voice button is like holding Fn */
 "connection.history.voice_key_ready" = "음성 버튼을 누르고 있으면 Fn 키가 눌림";
-/* Volume %1$@ · Backup mode: %2$@ */
-"connection.more.summary" = "음량 %1$@ · 예비 마이크 모드: %2$@";
-/* Automatic level · Backup mode: %1$@ */
-"connection.more.summary.automatic_level" = "자동 음량 조절 · 예비 마이크 모드: %1$@";
+/* Volume %1$@ */
+"connection.more.summary" = "음량 %1$@";
 /* More Voice Settings */
 "connection.more.title" = "추가 음성 설정";
 /* Add a Remote */
@@ -1232,8 +1216,8 @@
 "onboarding.complete.no_microphone.title" = "설정은 완료되었지만 마이크가 없음";
 /* When you get a remote, add it on the Connection page. */
 "onboarding.complete.no_remote.add_remote" = "리모컨이 생기면 ‘연결’ 페이지에서 추가하십시오.";
-/* The microphone turns on by itself. You can change this on the Connection page. */
-"onboarding.complete.no_remote.automatic" = "마이크는 자동으로 켜집니다. 이 설정은 ‘연결’ 페이지에서 변경할 수 있습니다.";
+/* The microphone turns on by itself when the app listens. */
+"onboarding.complete.no_remote.automatic" = "앱이 음성을 들으면 마이크가 자동으로 켜집니다.";
 /* Click into a text field, then hold %1$@ while you speak. */
 "onboarding.complete.no_remote.built_in.voice_key" = "텍스트 필드를 클릭한 다음 %1$@ 키를 누른 채로 말하십시오.";
 /* You can now speak with this Mac’s microphone. The first time, macOS asks for permission to use it. */

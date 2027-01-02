@@ -283,18 +283,8 @@
 "audio.automatic_level.help" = "Hace que tu voz suene siempre igual de fuerte, estés cerca o lejos del micrófono. También quita los ruidos graves.";
 /* Automatic level */
 "audio.automatic_level.title" = "Nivel automático";
-/* The backup microphone is always on, and apps hear it through the virtual microphone. When you hold the remote’s voice button, they hear the remote instead. */
-"audio.backup_microphone.help.always_on" = "El micrófono de reserva está siempre activado y las apps lo oyen a través del micrófono virtual. Cuando mantienes pulsado el botón de voz del control remoto, oyen el control remoto.";
-/* The backup microphone turns on only while an app listens to the virtual microphone. When you hold the remote’s voice button, the app hears the remote instead. */
-"audio.backup_microphone.help.on_demand" = "El micrófono de reserva solo se activa mientras una app escucha el micrófono virtual. Cuando mantienes pulsado el botón de voz del control remoto, la app oye el control remoto.";
-/* Backup mode */
-"audio.backup_microphone.mode" = "Modo de reserva";
-/* Always on */
-"audio.backup_microphone.mode.always_on" = "Siempre activado";
-/* Manual */
-"audio.backup_microphone.mode.manual" = "Manual";
-/* When an app listens */
-"audio.backup_microphone.mode.on_demand" = "Cuando una app escucha";
+/* Apps that listen to the virtual microphone hear the backup microphone. While you hold the remote’s voice button, they hear the remote. */
+"audio.backup_microphone.help" = "Las apps que escuchan el micrófono virtual oyen el micrófono de reserva. Mientras mantienes pulsado el botón de voz del control remoto, oyen el control remoto.";
 /* Listening… */
 "audio.backup_microphone.status.live" = "Escuchando…";
 /* Off */
@@ -303,8 +293,6 @@
 "audio.backup_microphone.status.remote" = "En pausa: se usa el control remoto";
 /* Starting… */
 "audio.backup_microphone.status.starting" = "Iniciando…";
-/* Needs a newer macOS version */
-"audio.backup_microphone.status.unsupported" = "Necesita una versión más reciente de macOS";
 /* Waiting for an app to listen… */
 "audio.backup_microphone.status.waiting" = "Esperando a que una app escuche…";
 /* No virtual microphone found. Without it, your voice typing app cannot hear you. */
@@ -339,16 +327,14 @@
 "audio.mac_microphone.error.timed_out" = "El micrófono tardó demasiado en iniciarse. Inténtalo de nuevo.";
 /* Backup microphone */
 "audio.mac_microphone.fallback" = "Micrófono de reserva";
-/* You turn the backup microphone on and off yourself, here or in the menu bar. */
-"audio.mac_microphone.fallback_help" = "Tú activas y desactivas el micrófono de reserva, aquí o en la barra de menús.";
 /* Speak with this microphone when you are not using the remote. */
 "audio.mac_microphone.help" = "Habla con este micrófono cuando no uses el control remoto.";
 /* Not listening */
 "audio.mac_microphone.idle" = "Sin escuchar";
 /* Microphone */
 "audio.mac_microphone.input" = "Micrófono";
-/* The microphone you choose also becomes the Mac’s default microphone. */
-"audio.mac_microphone.input.detail" = "El micrófono que elijas pasa a ser también el micrófono predeterminado de tu Mac.";
+/* The microphone you choose also becomes the Mac’s default microphone, unless the virtual microphone is the default. */
+"audio.mac_microphone.input.detail" = "El micrófono que elijas pasa a ser también el micrófono predeterminado de tu Mac, a menos que el predeterminado sea el micrófono virtual.";
 /* No microphone found */
 "audio.mac_microphone.none" = "Ningún micrófono";
 /* Starting… */
@@ -373,14 +359,14 @@
 "audio.output.core_audio_open_failed" = "No se pudo usar el micrófono virtual. Vuelve a elegirlo.";
 /* Your voice goes to %1$@ */
 "audio.output.current_format" = "Tu voz se envía a %1$@";
-/* Choose BlackHole 2ch or ClickMic here, and the same microphone in your voice typing app. */
-"audio.output.detail" = "Elige BlackHole 2ch o ClickMic aquí y el mismo micrófono en tu app de voz a texto.";
+/* Choose BlackHole 2ch or ClickMic here, and the same microphone in the app that listens to you. */
+"audio.output.detail" = "Elige BlackHole 2ch o ClickMic aquí y el mismo micrófono en la app que te escucha.";
 /* None */
 "audio.output.disabled" = "Ninguno";
 /* No virtual microphone chosen */
 "audio.output.none_selected" = "Ningún micrófono virtual elegido";
-/* ClickMic sends your voice to the virtual microphone you chose. If that is also the Mac’s default microphone, ClickMic changes the default to another microphone when the last remote disconnects. It changes it back when a remote connects again, unless you chose another default microphone yourself. */
-"audio.output.privacy_help" = "ClickMic envía tu voz al micrófono virtual que elegiste. Si también es el micrófono predeterminado de tu Mac, ClickMic pone otro como predeterminado cuando se desconecta el último control remoto. Cuando se vuelve a conectar un control remoto, ClickMic vuelve a poner el de antes, a menos que tú hayas elegido otro micrófono predeterminado.";
+/* ClickMic sends your voice to the virtual microphone you chose. If that is also the Mac’s default microphone and there is no backup microphone, ClickMic changes the default to another microphone when the last remote disconnects. It changes it back when a remote connects again, unless you chose another default microphone yourself. */
+"audio.output.privacy_help" = "ClickMic envía tu voz al micrófono virtual que elegiste. Si también es el micrófono predeterminado de tu Mac y no hay un micrófono de reserva, ClickMic pone otro como predeterminado cuando se desconecta el último control remoto. Cuando se vuelve a conectar un control remoto, ClickMic vuelve a poner el de antes, a menos que tú hayas elegido otro micrófono predeterminado.";
 /* Could not use the virtual microphone. Choose it again. Error: %1$@ */
 "audio.output.select_failed" = "No se pudo usar el micrófono virtual. Vuelve a elegirlo. Error: %1$@";
 /* The virtual microphone is not available. Choose another one. */
@@ -840,10 +826,8 @@
 "connection.history.title" = "Otros controles remotos";
 /* Holding the voice button is like holding Fn */
 "connection.history.voice_key_ready" = "Mantener pulsado el botón de voz equivale a mantener pulsada la tecla Fn";
-/* Volume %1$@ · Backup mode: %2$@ */
-"connection.more.summary" = "Volumen %1$@ · Modo de reserva: %2$@";
-/* Automatic level · Backup mode: %1$@ */
-"connection.more.summary.automatic_level" = "Nivel automático · Modo de reserva: %1$@";
+/* Volume %1$@ */
+"connection.more.summary" = "Volumen %1$@";
 /* More Voice Settings */
 "connection.more.title" = "Más ajustes de voz";
 /* Add a Remote */
@@ -1232,8 +1216,8 @@
 "onboarding.complete.no_microphone.title" = "Todo está configurado, pero no hay ningún micrófono";
 /* When you get a remote, add it on the Connection page. */
 "onboarding.complete.no_remote.add_remote" = "Cuando tengas un control remoto, añádelo en la página Conexión.";
-/* The microphone turns on by itself. You can change this on the Connection page. */
-"onboarding.complete.no_remote.automatic" = "El micrófono se activa automáticamente. Puedes cambiarlo en la página Conexión.";
+/* The microphone turns on by itself when the app listens. */
+"onboarding.complete.no_remote.automatic" = "El micrófono se activa automáticamente cuando la app escucha.";
 /* Click into a text field, then hold %1$@ while you speak. */
 "onboarding.complete.no_remote.built_in.voice_key" = "Haz clic en un campo de texto y mantén pulsada la tecla %1$@ mientras hablas.";
 /* You can now speak with this Mac’s microphone. The first time, macOS asks for permission to use it. */

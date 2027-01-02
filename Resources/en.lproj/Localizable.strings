@@ -279,22 +279,12 @@
 
 /* Connection page, button. Looks again for the microphones and speakers of this Mac, for example after a virtual microphone was installed. */
 "audio.action.refresh_devices" = "Refresh Devices";
-/* Connection page, hint under the setting “Backup mode”. Shows while “Always on” is chosen. */
-"audio.backup_microphone.help.always_on" = "The backup microphone is always on, and apps hear it through the virtual microphone. When you hold the remote’s voice button, they hear the remote instead.";
-/* Connection page, hint under the setting “Backup mode”. Shows while “When an app listens” is chosen. */
-"audio.backup_microphone.help.on_demand" = "The backup microphone turns on only while an app listens to the virtual microphone. When you hold the remote’s voice button, the app hears the remote instead.";
 /* Connection page, explanation under the switch “Automatic level”. */
 "audio.automatic_level.help" = "Makes your voice equally loud, whether you are near the microphone or far away. Also removes low rumble.";
 /* Connection page, switch. ClickMic turns the sound of every microphone up or down by itself. While it is on, the slider “Volume” is hidden. */
 "audio.automatic_level.title" = "Automatic level";
-/* Connection page, setting name. Says when the backup microphone is on; its choices are Manual, When an app listens, and Always on. */
-"audio.backup_microphone.mode" = "Backup mode";
-/* Connection page, choice in the menu “Backup mode”. The backup microphone never turns off. [max 24] */
-"audio.backup_microphone.mode.always_on" = "Always on";
-/* Connection page, choice in the menu “Backup mode”. You turn the backup microphone on and off yourself. [max 24] */
-"audio.backup_microphone.mode.manual" = "Manual";
-/* Connection page, choice in the menu “Backup mode”. The backup microphone is on only while an app listens to the virtual microphone. [max 24] */
-"audio.backup_microphone.mode.on_demand" = "When an app listens";
+/* Connection page, hint under the setting “Backup microphone”. Says what other apps hear that use the virtual microphone: the backup microphone, or the remote while its voice button is held. */
+"audio.backup_microphone.help" = "Apps that listen to the virtual microphone hear the backup microphone. While you hold the remote’s voice button, they hear the remote.";
 /* Connection page, status of the backup microphone. Shows while it is on and apps can hear it. */
 "audio.backup_microphone.status.live" = "Listening…";
 /* Connection page, status of the backup microphone; also Setup guide (voice typing app), the value next to “Switch input source automatically”. Means that this thing is turned off. */
@@ -303,8 +293,6 @@
 "audio.backup_microphone.status.remote" = "Paused: the remote is in use";
 /* Connection page, status of the backup microphone. Shows for a moment before it can be heard. */
 "audio.backup_microphone.status.starting" = "Starting…";
-/* Connection page, status of the backup microphone. Shows if “When an app listens” is chosen but the macOS version is too old for it. */
-"audio.backup_microphone.status.unsupported" = "Needs a newer macOS version";
 /* Connection page, status of the backup microphone. Shows while no app listens to the virtual microphone, so the backup microphone is still off. */
 "audio.backup_microphone.status.waiting" = "Waiting for an app to listen…";
 /* Connection page, notice title. Shows if neither BlackHole 2ch nor ClickMic is installed; the steps to install one follow. */
@@ -339,16 +327,14 @@
 "audio.mac_microphone.error.timed_out" = "The microphone took too long to start. Try again.";
 /* Connection page, setting name; also the value next to “Microphone” if the name of the microphone is not known. The microphone of this Mac that is used when the remote is not in use. */
 "audio.mac_microphone.fallback" = "Backup microphone";
-/* Connection page, hint under the setting “Backup mode”. Shows while “Manual” is chosen; the button for it is on this page and in the menu bar menu. */
-"audio.mac_microphone.fallback_help" = "You turn the backup microphone on and off yourself, here or in the menu bar.";
 /* Connection page and Menu bar menu, tooltip and VoiceOver hint. Explains the button and menu item that turn this Mac’s microphone on. */
 "audio.mac_microphone.help" = "Speak with this microphone when you are not using the remote.";
 /* Connection page, status of this Mac’s microphone. Shows while it is turned off. */
 "audio.mac_microphone.idle" = "Not listening";
 /* Connection page, setting name. The microphone you speak into; a menu with the microphones of this Mac, or the name of the one in use, is next to it. */
 "audio.mac_microphone.input" = "Microphone";
-/* Connection page, hint under the settings “Microphone” and “Backup microphone”. Warns that the choice also changes a macOS setting. */
-"audio.mac_microphone.input.detail" = "The microphone you choose also becomes the Mac’s default microphone.";
+/* Connection page, hint under the settings “Microphone” and “Backup microphone”. Warns that the choice also changes a macOS setting. If the virtual microphone is the default, it stays the default. */
+"audio.mac_microphone.input.detail" = "The microphone you choose also becomes the Mac’s default microphone, unless the virtual microphone is the default.";
 /* Connection page, the only entry in the menu for choosing a microphone if this Mac has none. [max 26] */
 "audio.mac_microphone.none" = "No microphone found";
 /* Connection page, status of this Mac’s microphone. Shows for a moment after you turn it on or press the voice key. */
@@ -373,14 +359,14 @@
 "audio.output.core_audio_open_failed" = "Could not use the virtual microphone. Choose it again.";
 /* Connection page and Menu bar menu, status of the virtual microphone. Shows while it works. %1$@ is the name of the chosen device, for example BlackHole 2ch; it can also be a speaker. */
 "audio.output.current_format" = "Your voice goes to %1$@";
-/* Connection page, hint under the setting “Virtual microphone”. The menu next to it lists every sound output of this Mac, also speakers, so the two names that work are given. They are never translated. */
-"audio.output.detail" = "Choose BlackHole 2ch or ClickMic here, and the same microphone in your voice typing app.";
+/* Connection page, hint under the setting “Virtual microphone”. The menu next to it lists every sound output of this Mac, also speakers, so the two names that work are given. They are never translated. The app can be a voice typing app or any other app that uses a microphone. */
+"audio.output.detail" = "Choose BlackHole 2ch or ClickMic here, and the same microphone in the app that listens to you.";
 /* Connection page, first choice in the menu “Virtual microphone”. With it ClickMic sends your voice nowhere. [max 26] */
 "audio.output.disabled" = "None";
 /* Connection page and Menu bar menu, status of the virtual microphone. Shows if “None” is chosen. */
 "audio.output.none_selected" = "No virtual microphone chosen";
 /* Connection page, hint at the end of “More voice settings”. Says where your voice goes and when ClickMic changes the default microphone of macOS. */
-"audio.output.privacy_help" = "ClickMic sends your voice to the virtual microphone you chose. If that is also the Mac’s default microphone, ClickMic changes the default to another microphone when the last remote disconnects. It changes it back when a remote connects again, unless you chose another default microphone yourself.";
+"audio.output.privacy_help" = "ClickMic sends your voice to the virtual microphone you chose. If that is also the Mac’s default microphone and there is no backup microphone, ClickMic changes the default to another microphone when the last remote disconnects. It changes it back when a remote connects again, unless you chose another default microphone yourself.";
 /* Connection page and Menu bar menu, error about the virtual microphone. Shows if macOS did not accept it. %1$@ is an error number from macOS, for example -10851. */
 "audio.output.select_failed" = "Could not use the virtual microphone. Choose it again. Error: %1$@";
 /* Connection page and Menu bar menu, error about the virtual microphone. Shows if the chosen virtual microphone is no longer on this Mac or does not answer. */
@@ -840,11 +826,9 @@
 "connection.history.title" = "Other Remotes";
 /* Connection page, status next to “Voice button”. Holding the voice button does the same as holding the Fn key. The same wording as voice_button.status.fn_enabled. Shown only in test pictures of the page. */
 "connection.history.voice_key_ready" = "Holding the voice button is like holding Fn";
-/* Connection page, label at the right of “More Voice Settings” while it is closed. The current settings. %1$@ is the volume, for example 100%; %2$@ is the backup mode, for example Manual. [quotes audio.volume.title, audio.backup_microphone.mode] */
-"connection.more.summary" = "Volume %1$@ · Backup mode: %2$@";
-/* Connection page, label at the right of “More Voice Settings” while it is closed and “Automatic level” is on. %1$@ is the backup mode, for example Manual. [quotes audio.automatic_level.title, audio.backup_microphone.mode] */
-"connection.more.summary.automatic_level" = "Automatic level · Backup mode: %1$@";
-/* Connection page, section title. Opens the less common settings: backup mode, volume and the state of the voice button. */
+/* Connection page, label at the right of “More Voice Settings” while it is closed. The current setting. %1$@ is the volume, for example 100%. [quotes audio.volume.title] */
+"connection.more.summary" = "Volume %1$@";
+/* Connection page, section title. Opens the less common settings: backup microphone, volume and the state of the voice button. */
 "connection.more.title" = "More Voice Settings";
 /* Connection page, Sidebar and Menu bar menu, button. Opens the setup guide to connect the first remote. Shown while ClickMic is used without a remote. [max 16] */
 "connection.no_remote.add" = "Add a Remote";
@@ -1232,8 +1216,8 @@
 "onboarding.complete.no_microphone.title" = "Setup is done, but there is no microphone";
 /* Setup guide (last page), hint at the bottom for a person without a remote. [quotes settings.section.connection] */
 "onboarding.complete.no_remote.add_remote" = "When you get a remote, add it on the Connection page.";
-/* Setup guide (last page), step 2 (the last one) in the list for a person without a remote who chose earlier that ClickMic turns on this Mac’s microphone by itself. [quotes settings.section.connection] */
-"onboarding.complete.no_remote.automatic" = "The microphone turns on by itself. You can change this on the Connection page.";
+/* Setup guide (last page), step 2 (the last one) in the list for a person without a remote who uses another app for voice typing. ClickMic turns on this Mac’s microphone by itself. */
+"onboarding.complete.no_remote.automatic" = "The microphone turns on by itself when the app listens.";
 /* Setup guide (last page), step 2 (the last one) in the list for a person without a remote who uses ClickMic’s own voice typing. %1$@ is a key on the Mac’s keyboard, for example Fn or Left Option (⌥). */
 "onboarding.complete.no_remote.built_in.voice_key" = "Click into a text field, then hold %1$@ while you speak.";
 /* Setup guide (last page), hint under “ClickMic is ready” for a person without a remote. macOS will ask for the Microphone permission. */

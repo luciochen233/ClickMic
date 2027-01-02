@@ -213,7 +213,6 @@ struct ReleasedSettingsTests {
         #expect(settings.macMicrophoneInputUID == "BuiltInMicrophoneDevice")
         #expect(settings.macMicrophoneShortcut
             == CustomKeyboardShortcut(keyCode: 46, modifierFlags: [.control, .option], keyLabel: "M"))
-        #expect(settings.backupMicrophoneMode == .onDemand)
         #expect(settings.applicationLanguage == .simplifiedChinese)
         #expect(settings.appIconIdentifier == .standard)
         #expect(!settings.showDockIcon)

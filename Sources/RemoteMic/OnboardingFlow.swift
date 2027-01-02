@@ -837,19 +837,16 @@ enum OnboardingMacMicrophoneGuide: Equatable {
     case noMicrophone
     /// The user turns it on, then speaks with the voice key.
     case voiceKey(VoiceGestureMode)
-    /// A backup mode chosen earlier turns it on by itself.
+    /// It turns on by itself when the voice typing app listens.
     case automatic
 
     static func resolve(
         hasMicrophone: Bool,
-        backupMode: BackupMicrophoneMode,
+        needsVoiceKey: Bool,
         gesture: VoiceGestureMode
     ) -> Self {
         guard hasMicrophone else { return .noMicrophone }
-        switch backupMode {
-        case .manual: return .voiceKey(gesture)
-        case .onDemand, .alwaysOn: return .automatic
-        }
+        return needsVoiceKey ? .voiceKey(gesture) : .automatic
     }
 }
 
