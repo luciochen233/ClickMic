@@ -1891,6 +1891,7 @@ struct RemoteButtonsTests {
                     bundleIdentifier: PresetApplication.safari.bundleIdentifier
                 )
             },
+            appSwitcherDismissObserverInstaller: { _ in {} },
             frontmostProcessIdentifier: { 9999 }
         )
         monitor.connectSimulatedDevice(
@@ -1958,6 +1959,7 @@ struct RemoteButtonsTests {
                     bundleIdentifier: PresetApplication.safari.bundleIdentifier
                 )
             },
+            appSwitcherDismissObserverInstaller: { _ in {} },
             frontmostProcessIdentifier: { 9999 }
         )
         monitor.connectSimulatedDevice(
@@ -2012,6 +2014,7 @@ struct RemoteButtonsTests {
                     bundleIdentifier: PresetApplication.safari.bundleIdentifier
                 )
             },
+            appSwitcherDismissObserverInstaller: { _ in {} },
             frontmostProcessIdentifier: { frontPid }
         )
         monitor.connectSimulatedDevice(
@@ -2077,6 +2080,7 @@ struct RemoteButtonsTests {
                     bundleIdentifier: PresetApplication.safari.bundleIdentifier
                 )
             },
+            appSwitcherDismissObserverInstaller: { _ in {} },
             frontmostProcessIdentifier: { 9999 }
         )
         monitor.connectSimulatedDevice(
@@ -2130,6 +2134,7 @@ struct RemoteButtonsTests {
                     bundleIdentifier: PresetApplication.safari.bundleIdentifier
                 )
             },
+            appSwitcherDismissObserverInstaller: { _ in {} },
             frontmostProcessIdentifier: { 9999 }
         )
         monitor.connectSimulatedDevice(
@@ -2190,6 +2195,7 @@ struct RemoteButtonsTests {
                     bundleIdentifier: PresetApplication.safari.bundleIdentifier
                 )
             },
+            appSwitcherDismissObserverInstaller: { _ in {} },
             frontmostProcessIdentifier: { 9999 }
         )
         monitor.connectSimulatedDevice(
@@ -2248,6 +2254,7 @@ struct RemoteButtonsTests {
                     bundleIdentifier: PresetApplication.safari.bundleIdentifier
                 )
             },
+            appSwitcherDismissObserverInstaller: { _ in {} },
             frontmostProcessIdentifier: { 9999 }
         )
         monitor.connectSimulatedDevice(
@@ -2294,7 +2301,8 @@ struct RemoteButtonsTests {
                 return true
             },
             windowCounter: { _ in 2 },
-            appSwitcherHudState: { hudState }
+            appSwitcherHudState: { hudState },
+            appSwitcherDismissObserverInstaller: { _ in {} }
         )
         monitor.connectSimulatedDevice(
             fingerprint: "app-switcher-hud-watch", profileID: profileID
@@ -2349,7 +2357,8 @@ struct RemoteButtonsTests {
                 return true
             },
             windowCounter: { _ in 2 },
-            appSwitcherHighlightedTitle: { "Safari" }
+            appSwitcherHighlightedTitle: { "Safari" },
+            appSwitcherDismissObserverInstaller: { _ in {} }
         )
         monitor.connectSimulatedDevice(
             fingerprint: "app-switcher-cycle", profileID: profileID
@@ -2406,7 +2415,8 @@ struct RemoteButtonsTests {
                 return true
             },
             windowCounter: { _ in 2 },
-            appSwitcherHighlightedTitle: { highlight }
+            appSwitcherHighlightedTitle: { highlight },
+            appSwitcherDismissObserverInstaller: { _ in {} }
         )
         monitor.connectSimulatedDevice(
             fingerprint: "app-switcher-arrow-nav", profileID: profileID
@@ -2458,7 +2468,8 @@ struct RemoteButtonsTests {
             },
             windowCounter: { _ in 2 },
             appSwitcherHudState: { .absent },
-            appSwitcherDockWindowCount: { 3 }
+            appSwitcherDockWindowCount: { 3 },
+            appSwitcherDismissObserverInstaller: { _ in {} }
         )
         monitor.connectSimulatedDevice(
             fingerprint: "app-switcher-open-retry", profileID: profileID
@@ -2508,7 +2519,8 @@ struct RemoteButtonsTests {
             },
             windowCounter: { _ in 2 },
             appSwitcherHudState: { .absent },
-            appSwitcherDockWindowCount: { dockWindows }
+            appSwitcherDockWindowCount: { dockWindows },
+            appSwitcherDismissObserverInstaller: { _ in {} }
         )
         monitor.connectSimulatedDevice(
             fingerprint: "app-switcher-reopen", profileID: profileID
@@ -2562,7 +2574,8 @@ struct RemoteButtonsTests {
             windowCounter: { _ in 2 },
             appSwitcherHudState: { .absent },
             appSwitcherHighlightedTitle: { "Safari" },
-            appSwitcherDockWindowCount: { dockWindows }
+            appSwitcherDockWindowCount: { dockWindows },
+            appSwitcherDismissObserverInstaller: { _ in {} }
         )
         monitor.connectSimulatedDevice(
             fingerprint: "app-switcher-reopen-guard", profileID: profileID
@@ -2619,7 +2632,8 @@ struct RemoteButtonsTests {
             // 固定 HUD 状态与 Dock 窗口数：本用例只关心连发与收尾汇总，
             // 不该让 500ms 轮询去查真实辅助功能树。
             appSwitcherHudState: { .absent },
-            appSwitcherDockWindowCount: { 3 }
+            appSwitcherDockWindowCount: { 3 },
+            appSwitcherDismissObserverInstaller: { _ in {} }
         )
         monitor.connectSimulatedDevice(
             fingerprint: "app-switcher-repeat", profileID: profileID
@@ -2692,7 +2706,8 @@ struct RemoteButtonsTests {
             minimizedWindowRestorer: { bundle, origin in
                 restoreCalls.append((bundle, origin))
                 return .skippedVisibleWindow
-            }
+            },
+            appSwitcherDismissObserverInstaller: { _ in {} }
         )
         monitor.connectSimulatedDevice(
             fingerprint: "app-switcher-controls", profileID: profileID, isSeized: isSeized
